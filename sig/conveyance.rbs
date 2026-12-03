@@ -1,6 +1,6 @@
-# Moves each doc comment onto the signature it documents, and keeps it there.
+# Conveyance moves each doc comment onto the signature it documents, and keeps it there.
 module Conveyance
-  # Raised when a domain invariant is violated.
+  # The base class of every error Conveyance raises.
   class Error < StandardError
   end
 end
