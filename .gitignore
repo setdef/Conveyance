@@ -6,7 +6,6 @@ vendor/bundle/
 *.rbc
 reports/
 
-# What the Fledge build writes, and the settings of its bundle.
-/build/dist/
+# The settings of the Fledge build's bundle.
 /build/.bundle/
 /build/vendor/

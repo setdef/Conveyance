@@ -9,19 +9,22 @@ FLEDGE_ENV = {
   "BUNDLE_WITHOUT" => "development:test:check",
 }.freeze
 
-desc "Build the app for this computer with Fledge, into build/dist"
+# Where Fledge writes the builds: tmp/ is ignored by Git and left out by RuboCop.
+BUILD_OUT = File.expand_path("../tmp/dist", __dir__)
+
+desc "Build the app for this computer with Fledge, into tmp/dist"
 task :build do
   # The build runs outside the project's bundle, which `bundle exec rake`
   # put in the environment, and takes Fledge's from FLEDGE_ENV.
   Bundler.with_unbundled_env do
     sh FLEDGE_ENV, "bundle", "install", chdir: "build"
-    sh FLEDGE_ENV, "bundle", "exec", "fledge", "build", "..", chdir: "build"
+    sh FLEDGE_ENV, "bundle", "exec", "fledge", "build", "--out", BUILD_OUT, "..", chdir: "build"
   end
 end
 
 desc "Run the built app with nothing on PATH, and check that it prints what exe/conveyance prints"
 task "build:check" do
-  app = Dir["build/dist/*/conveyance{,.exe}"].first || abort("rake build:check: no app in build/dist; run rake build")
+  app = Dir[File.join(BUILD_OUT, "*", "conveyance{,.exe}")].first || abort("rake build:check: no app in tmp/dist; run rake build")
   expected = IO.popen([RbConfig.ruby, "exe/conveyance"], err: %i[child out], &:read)
   expected_status = $?.exitstatus
   Dir.mktmpdir do |empty|

@@ -8,6 +8,5 @@ inherit_from:
 AllCops:
   TargetRubyVersion: "4.1"
   Exclude:
-    - "build/dist/**/*"
     - "tmp/**/*"
     - "vendor/**/*"
