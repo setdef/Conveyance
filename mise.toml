@@ -1,5 +1,17 @@
+# mise finds a precompiled Ruby among jdx/ruby's releases, but not among the
+# ones GitHub marks as prereleases, as jdx/ruby marks 4.1.0-preview1, so
+# precompiled_url holds the URL of jdx/ruby's asset for each version and
+# platform. ruby.compile = false makes an install fail when that download
+# does, where mise would otherwise compile Ruby from source against
+# whatever libraries the computer has.
+[settings]
+ruby.precompiled_url = "https://github.com/jdx/ruby/releases/download/{version}/ruby-{version}.{platform}.tar.gz"
+ruby.compile = false
+
 [tools]
-ruby = "4.0.7"
+# Conveyance runs on the Ruby that Fledge's runtimes carry, 4.1.0-preview1,
+# since Fledge refuses gems locked for another Ruby.
+ruby = "4.1.0-preview1"
 python = "3.14"
 pre-commit = "latest"
 rust = "1.99.0"

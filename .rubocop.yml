@@ -6,7 +6,7 @@ inherit_from:
   - https://raw.githubusercontent.com/Kerrick/ruby_quality/main/config/rubocop.yml
 
 AllCops:
-  TargetRubyVersion: "4.0"
+  TargetRubyVersion: "4.1"
   Exclude:
     - "tmp/**/*"
     - "vendor/**/*"
