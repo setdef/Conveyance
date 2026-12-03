@@ -2,20 +2,28 @@
 
 source "https://rubygems.org"
 
-# Specify your gem's dependencies in conveyance.gemspec
+# Conveyance's gems, from conveyance.gemspec.
 gemspec
 
-gem "irb"
-gem "rake", "~> 13.0"
+# For contributors only. The Fledge build leaves these groups out of the
+# app (Rakefile, build), so the app carries only what the gemspec lists.
+group :development do
+  gem "irb"
+  gem "rake", "~> 13.0"
+  gem "rdoc", "~> 8.0"
+  gem "inch", "~> 0.4"
+end
 
-gem "minitest", "~> 6.0"
-gem "minitest-mock"
+group :test do
+  gem "minitest", "~> 6.0"
+  gem "minitest-mock"
+end
 
-gem "rubocop", "~> 1.21"
-gem "rubycritic", "~> 5.0"
-gem "ostruct", "~> 0.6.3"
-gem "inch", "~> 0.4"
-gem "flog", "4.8.0"
-gem "steep"
-
-gem "rdoc", "~> 8.0"
+# The checks that read the code and don't run it.
+group :check do
+  gem "rubocop", "~> 1.21"
+  gem "rubycritic", "~> 5.0"
+  gem "ostruct", "~> 0.6.3"
+  gem "flog", "4.8.0"
+  gem "steep"
+end
