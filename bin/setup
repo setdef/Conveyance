@@ -27,11 +27,21 @@ install_stryker() {
   rm -rf "$dir"
 }
 
+# Stryker parses Ruby with Prism but doesn't list it as a dependency, and Ruby
+# 4.1 no longer ships Prism as a default gem, so Prism is installed at the
+# version Gemfile.lock locks, the one Bundler loads for the rest of the gates.
+install_prism() {
+  local version
+  version=$(sed -n 's/^    prism (\([0-9][0-9.]*\))$/\1/p' Gemfile.lock)
+  mise x -- gem install prism --version "$version"
+}
+
 if command -v mise >/dev/null 2>&1; then
   mise install
   mise x -- pip install reuse
   mise x -- bundle install
   install_stryker
+  install_prism
   mise x -- reuse download --all
   pre-commit install
   bundle exec rake rdoc
