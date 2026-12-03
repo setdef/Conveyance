@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/setdef/Fledge/v0.17.0/lib/fledge/config.schema.json
+
+# What Fledge builds (rake build): a folder named Conveyance, whose one
+# program, conveyance, runs in a terminal. Its version is the gemspec's.
+name: Conveyance
+publisher: setdef
+description: Moves each doc comment onto the signature it documents, and keeps it there
+homepage: https://github.com/setdef/Conveyance
+programs:
+  - path: exe/conveyance
+    name: conveyance
+    kind: console

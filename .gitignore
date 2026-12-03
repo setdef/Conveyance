@@ -5,3 +5,8 @@ vendor/bundle/
 *.gem
 *.rbc
 reports/
+
+# What the Fledge build writes, and the settings of its bundle.
+/build/dist/
+/build/.bundle/
+/build/vendor/
