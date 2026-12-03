@@ -1,0 +1,199 @@
+name: CI
+
+on:
+  push:
+    branches: [trunk, "release/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# GitHub queues each run behind the run in progress for its branch or tag,
+# and a newer push replaces a queued run, so one run tests every commit
+# pushed meanwhile. GitHub never cancels a run in progress. A rerun of a
+# run's failed jobs and a run started with workflow_dispatch each get a
+# separate group, so no push replaces them while they wait.
+concurrency:
+  group: ci-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  cancel-in-progress: false
+
+env:
+  # mise reads only a mise.toml it trusts, so the workflow trusts the
+  # repository's.
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  # The project's gate, `bundle exec rake`, on Linux: Stryker (for Ruby)
+  # runs only there.
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # RubyCritic reads each file's history.
+          fetch-depth: 0
+          persist-credentials: false
+      # Installs the Ruby and Python of mise.toml, and not its Rust or
+      # pre-commit, which this job doesn't use. The folders of the tools go on
+      # PATH, so the job needs no shims.
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: 2026.11.12
+          install_args: ruby python
+          add_shims_to_path: false
+      # RuboCop and `reuse lint` read gems installed anywhere in the
+      # repository, so the gems go in the runner's temporary folder.
+      - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
+      - run: bundle install
+      - run: python -m pip install reuse==6.2.0
+      # Stryker (for Ruby) is published only as GitHub releases. This pins
+      # one release and its SHA-256, as bin/setup does for the latest. CI
+      # leaves reports/stryker-incremental.json out, so the mutants all run:
+      # a stored result could come from a run nobody trusts. Stryker loads
+      # Prism, which Ruby 4.1 no longer ships as a default gem and which the
+      # Stryker gem doesn't depend on, so Prism is installed first.
+      - name: Install Stryker (for Ruby) v0.4.3
+        env:
+          STRYKER_VERSION: 0.4.3
+          STRYKER_SHA256: 7064fcd233ccedd44ad6f6a1922b8ed11723c593f6af3873d55384ca2f9431a0
+        run: |
+          gem_file="stryker_for_ruby-${STRYKER_VERSION}.gem"
+          gem install prism --version 2.1.0
+          cd "$RUNNER_TEMP"
+          curl --fail --silent --show-error --location --max-time 120 --remote-name "https://github.com/setdef/stryker_for_ruby/releases/download/v${STRYKER_VERSION}/${gem_file}"
+          echo "${STRYKER_SHA256}  ${gem_file}" | sha256sum --check -
+          gem install "./${gem_file}"
+      - run: bundle exec rake
+
+  # Tests the code and builds the app with Fledge on each system that has an
+  # archive. Coverage is 100% for each file on each of them.
+  app:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            platform: x86_64-linux
+          - os: macos-15
+            platform: arm64-darwin
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          version: 2026.11.12
+          install_args: ruby
+          add_shims_to_path: false
+      - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
+      - run: bundle install
+      - run: bundle exec rake test:ruby
+      # The app's version is the one in lib/conveyance/version.rb, which the
+      # tag-version-file job has checked against the tag.
+      - run: bundle exec rake build build:check
+      # Fledge writes a .sha256 file beside each archive, and Cutter writes
+      # SHA256SUMS for the release, so only the archives go in the artifact.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-${{ matrix.platform }}
+          path: tmp/dist/Conveyance-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  # Cutter publishes one artifact, so the archives of every system go into
+  # one. Each archive's name holds its platform, so no two files share a name.
+  archives:
+    needs: app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          pattern: archive-*
+          delete-merged: true
+          retention-days: 7
+
+  # People install Conveyance from its git tag, with no build between the
+  # tag and Bundler, so the tagged tree has to say its version.
+  tag-version-file:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check that the version file says the tag's version
+        shell: bash
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          VERSION_FILE: lib/conveyance/version.rb
+        run: |
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "This run is for a $REF_TYPE, not a tag: nothing to compare."
+            exit 0
+          fi
+          expected="${REF_NAME#v}"
+          actual=$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$VERSION_FILE")
+          if [ "$actual" != "$expected" ]; then
+            echo "::error file=$VERSION_FILE::$VERSION_FILE says '$actual', and the tag $REF_NAME is for '$expected'"
+            exit 1
+          fi
+          echo "$VERSION_FILE says $actual, as the tag $REF_NAME has to."
+
+  # Cutter's release workflow runs once every other job but version-file has
+  # passed. A run for trunk shows in its summary the version the commit
+  # would release as. A run for a tag publishes the archives, and dates the
+  # changelog on trunk.
+  release:
+    needs: [gate, app, archives, tag-version-file]
+    uses: setdef/Cutter/.github/workflows/release.yml@2358c1e2ff846713041e8abdd1e851f5ff059ea9 # v0.1.7
+    permissions:
+      contents: write
+      actions: write
+    with:
+      artifact: release
+      title: Conveyance
+
+  # Needs release, so GitHub creates it only once release has finished, and
+  # it stays out of release's needs.
+  version-file:
+    needs: release
+    if: github.ref == 'refs/heads/trunk'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check that the version file says the version this commit releases as
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ needs.release.outputs.version }}
+          VERSION_FILE: lib/conveyance/version.rb
+        run: |
+          last_release=$(git tag --list 'v[0-9]*' --merged HEAD --sort=-version:refname | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/\1/p' | sed -n 1p)
+          expected="$RELEASE_VERSION"
+          if [ -z "$expected" ]; then
+            expected="$last_release"
+          fi
+          if [ -z "$expected" ]; then
+            echo "No release yet, and the changelog lists nothing new: nothing to compare."
+            exit 0
+          fi
+          actual=$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$VERSION_FILE")
+          if [ "$actual" = "1.0.0" ] && [ -n "$RELEASE_VERSION" ] && [[ "$last_release" == 0.* ]]; then
+            echo "$VERSION_FILE says 1.0.0, which Cutter releases after the $last_release release whatever the changelog calls for."
+            exit 0
+          fi
+          if [ "$actual" != "$expected" ]; then
+            echo "::error file=$VERSION_FILE::$VERSION_FILE says '$actual', and it has to say '$expected'"
+            exit 1
+          fi
+          echo "$VERSION_FILE says $actual, as it has to."
