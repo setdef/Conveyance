@@ -1,0 +1,24 @@
+module Conveyance
+  # What a command line asks for: the flags that conveyance takes besides
+  # `--help` and `--version`.
+  class Options < Data
+    # Whether `--check` was given: write nothing, and fail if a doc comment
+    # would move.
+    attr_reader check: bool
+
+    # Whether `--quiet` was given: print only what fails the run.
+    attr_reader quiet: bool
+
+    # The folder `--project` named, as written, or nil when the run starts
+    # in the current folder.
+    attr_reader project: String?
+
+    # Options with these fields.
+    def self.new: (check: bool, quiet: bool, project: String?) -> instance
+                | (bool check, bool quiet, String? project) -> instance
+
+    # Options with these fields.
+    def initialize: (check: bool, quiet: bool, project: String?) -> void
+                  | (bool check, bool quiet, String? project) -> void
+  end
+end

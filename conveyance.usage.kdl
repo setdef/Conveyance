@@ -1,0 +1,44 @@
+// The command-line interface of `conveyance`, as a usage spec (https://usage.jdx.dev).
+// Conveyance reads this file when it runs, and the usage CLI generates the command reference from it.
+
+min_usage_version "7.5.0"
+name "Conveyance"
+bin "conveyance"
+version "0.1.0"
+long_version "conveyance 0.1.0"
+author "setdef"
+license "MIT"
+
+about "Move each doc comment onto its declaration in the signature files, and keep it there"
+long_about #"""
+Conveyance moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. In a Ruby project, it moves each RDoc comment in lib/**/*.rb onto the matching declaration in sig/**/*.rbs, written as the Markdown that RDoc 8.1 reads there.
+
+Conveyance writes nothing until RDoc renders every entry the same from the moved comments as from the comments in the implementation. When it can't place a comment, it writes nothing and names each comment it can't place. A comment it can't place has no declaration to go on, or goes on a declaration that already has a different doc comment. Once every comment is on its declaration, a run finds nothing to move and changes nothing, so you can run Conveyance as often as you like.
+
+Conveyance works on one project: the nearest folder, at or above the current folder, that holds both lib/ and sig/. It looks no higher than the root of the Git repository that the current folder is in. With -C, Conveyance starts from another folder. To work on several projects, such as the gems of a monorepo, run Conveyance once for each.
+
+For each doc comment it moves, or would move with --check, Conveyance prints one line on standard output:
+
+    lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9
+
+The line gives the file and line the comment was on, the name it documents, and the file and line of the declaration, as the file stands when Conveyance finishes. The form of this line changes only in a major release. Everything else Conveyance prints goes to standard error: a summary, and a line for each comment it can't place, in the same form, with what stopped it.
+"""#
+
+unknown_flags "error"
+
+example "conveyance" header="Move every doc comment in the project onto its declaration"
+example "conveyance --check" header="Fail a CI job or a pre-commit hook when a doc comment would move" help="Writes nothing, lists each comment that would move, and exits with 1 if any would."
+example "conveyance -C gems/shop" header="Work on the project at or above another folder"
+
+exit_code 0 "Every doc comment is on its declaration: Conveyance moved each one, or found none to move."
+exit_code 1 "With --check: a doc comment would move, and conveyance without --check would move it."
+exit_code 2 "Conveyance couldn't finish: a comment it can't place, an entry RDoc would render differently after the move, no project at or above the folder, a file it can't read or write, or a mistake in the command line."
+exit_code 130 "You interrupted Conveyance with Ctrl-C."
+
+flag "--check" help="Write nothing, and exit with 1 if a doc comment would move" {
+  long_help "Writes nothing. Lists each doc comment that would move, on standard output, and exits with 1 if any would. Runs every check that a run without --check runs, RDoc's comparison of the rendered entries included, so exit status 1 means that conveyance without --check would succeed and move those comments, and exit status 2 means it would stop. Use it in CI and in a pre-commit hook, to keep each comment on its declaration once it is there."
+}
+flag "-C --project <dir>" help="Work on the project at or above this folder, in place of the current folder"
+flag "-q --quiet" help="Print only what fails the run: no summary, and no line for a comment Conveyance moved" {
+  long_help "Prints only what fails the run. With --check, that is a line for each comment that would move, and a line for each comment Conveyance can't place; without it, a line for each comment Conveyance can't place. Leaves out the summary, and the line for each comment Conveyance moved."
+}

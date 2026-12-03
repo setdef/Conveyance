@@ -1,0 +1,41 @@
+module Conveyance
+  # The folder Conveyance works on: a folder that holds both `lib/` and
+  # `sig/`.
+  class Project < Data
+    # Raised when no folder in the search holds both `lib/` and `sig/`, or
+    # when the folder the search starts from isn't a folder. Its message
+    # says where the search looked.
+    class NotFound < Error
+    end
+
+    # The path of the project's folder.
+    attr_reader root: String
+
+    # A project in the folder at `root`.
+    def self.new: (String root) -> instance
+                | (root: String) -> instance
+
+    # A project in the folder at `root`.
+    def initialize: (String root) -> void
+                  | (root: String) -> void
+
+    # Finds the nearest folder, at or above `start`, that holds both `lib/`
+    # and `sig/`, and answers it as a project. The search climbs from
+    # `start` to the root of the Git repository that `start` is in, which
+    # is the nearest folder with a `.git` file or folder, and to the
+    # filesystem's root where there is none. It looks no higher, because
+    # Conveyance writes files, and a `lib/` and `sig/` above the
+    # repository belong to another project.
+    #
+    # Raises NotFound when `start` isn't a folder, and when the search
+    # finds no project.
+    def self.find: (String start) -> Project
+
+    # Whether `folder` holds both `lib/` and `sig/`.
+    private def self.project?: (String folder) -> bool
+
+    # Whether the search stops at `folder`: it is the root of a Git
+    # repository or of the filesystem.
+    private def self.top?: (String folder) -> bool
+  end
+end

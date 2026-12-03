@@ -1,0 +1,30 @@
+module Conveyance
+  # What a command line calls to do the work of a run, once it has parsed
+  # the flags and found the project: it answers the exit status.
+  interface _Mover
+    # Does the run for `project` as `options` ask, and answers the exit
+    # status: 0, 1 with `--check` when a doc comment would move, or 2.
+    def call: (Project project, Options options) -> Integer
+  end
+
+  # A mover for the time before Conveyance can move a doc comment. It
+  # moves nothing, says so on standard error, and answers status 2, which
+  # is what a run that couldn't finish answers.
+  class UnbuiltMover
+    include _Mover
+
+    # A mover that writes its message to `err`.
+    def initialize: (err: _Writer err) -> void
+
+    # Says on standard error that moving doc comments isn't built yet, and
+    # answers 2, whatever `project` and `options` are.
+    def call: (Project project, Options options) -> Integer
+  end
+
+  # Where a program writes its output: standard output, standard error, or
+  # a StringIO.
+  interface _Writer
+    # Writes `text` and a line break.
+    def puts: (String text) -> void
+  end
+end

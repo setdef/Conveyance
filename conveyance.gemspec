@@ -14,8 +14,10 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 4.1.0.a"
 
-  spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
+  spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs", "exe/*", "conveyance.usage.kdl", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
   spec.bindir = "exe"
   spec.executables = ["conveyance"]
   spec.require_paths = ["lib"]
+
+  spec.add_dependency "ferro-usage_lib", "= 0.9.5"
 end

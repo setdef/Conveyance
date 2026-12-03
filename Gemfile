@@ -5,6 +5,11 @@ source "https://rubygems.org"
 # Conveyance's gems, from conveyance.gemspec.
 gemspec
 
+# ferro-usage_lib is not on RubyGems.org, so Bundler builds it from its
+# release tag, which compiles its Rust extension.
+gem "ferro-usage_lib", git: "https://github.com/setdef/Ferro", tag: "ferro-usage_lib/v0.9.5",
+  glob: "gems/usage_lib/*.gemspec"
+
 # For contributors only. The Fledge build leaves these groups out of the
 # app (Rakefile, build), so the app carries only what the gemspec lists.
 group :development do

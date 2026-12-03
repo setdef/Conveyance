@@ -1,0 +1,125 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/assets/stylesheets/application.css"
+        ],
+        "createdAt": "2026-12-03T03:32:07.343Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/lib/conveyance.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.483Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/lib/conveyance.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.529Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/lib/conveyance/version.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.573Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/lib/conveyance/version.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.618Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/simple_cov_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.662Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/simple_cov_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.712Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/smells_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.765Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/smells_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:07.815Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/code_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:08.091Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/code_index.html"
+        ],
+        "createdAt": "2026-12-03T03:32:08.134Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/overview.html"
+        ],
+        "createdAt": "2026-12-03T03:32:08.175Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "tmp/rubycritic/overview.html"
+        ],
+        "createdAt": "2026-12-03T03:32:08.227Z",
+        "reason": "orchestrator: RubyCritic's generated report under tmp/ (git-ignored), not Conveyance's interface"
+      }
+    ]
+  }
+}

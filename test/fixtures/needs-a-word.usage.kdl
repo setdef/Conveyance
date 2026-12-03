@@ -1,0 +1,4 @@
+bin "tool"
+version "1.0.0"
+about "A program that needs a word"
+arg "<word>" help="The word"
