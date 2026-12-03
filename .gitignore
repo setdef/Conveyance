@@ -1,0 +1,7 @@
+.idea/
+tmp/
+vendor/bundle/
+.bundle/
+*.gem
+*.rbc
+reports/

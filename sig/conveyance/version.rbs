@@ -1,0 +1,4 @@
+module Conveyance
+  # The gem's version.
+  VERSION: String
+end
