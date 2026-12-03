@@ -29,7 +29,7 @@ namespace :lint do
   end
 
   task docs: %w[safe_rdoc_coverage rubycritic reuse:lint]
-  task code: %w[rubocop rubycritic lint:rust]
+  task code: %w[rubocop rubycritic]
   task licenses: %w[reuse:lint]
   task all: %w[docs code licenses rbs]
 

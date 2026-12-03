@@ -13,7 +13,7 @@ ruby.compile = false
 # since Fledge refuses gems locked for another Ruby.
 ruby = "4.1.0-preview1"
 python = "3.14"
-pre-commit = "latest"
+pre-commit = "4.7.0"
+# Conveyance builds the ferro-usage_lib gem from its git tag, which needs
+# Rust 1.91 or newer.
 rust = "1.99.0"
-
-jq = "latest"

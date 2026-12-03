@@ -8,15 +8,8 @@ RDoc::Task.new do |rdoc|
   rdoc.rdoc_files.include("lib/**/*.rb", "sig/**/*.rbs", "README.md")
 end
 
-# Pure-Ruby project: no Rust extension. To add one later, re-scaffold with
-# `bin/scaffold --rust` (see ruby_quality) or vendor the RbSys block back
-# from the ruby_quality Rakefile template.
-
 # Import shared quality tasks (owned by ruby_quality) plus per-repo tasks.
 Dir.glob("tasks/**/*.rake").each { |r| import r }
 
 # Default runs gates only, never fixers.
-# NOTE: Ruby-only default. The shared `lint`/`test` tasks include Rust gates
-# (`lint:rust`, `test:rust`), which no-op without a Cargo.toml; the default
-# below runs the Rust-free subset explicitly instead.
 task default: %w[test:ruby mutation rubocop rubycritic steep reuse:lint]
