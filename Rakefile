@@ -12,4 +12,4 @@ end
 Dir.glob("tasks/**/*.rake").each { |r| import r }
 
 # Default runs gates only, never fixers.
-task default: %w[test:ruby mutation rubocop rubycritic steep reuse:lint]
+task default: %w[test:ruby mutation rubocop rubycritic steep rdoc:coverage reuse:lint]
