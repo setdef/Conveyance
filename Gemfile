@@ -17,6 +17,8 @@ end
 group :test do
   gem "minitest", "~> 6.0"
   gem "minitest-mock"
+  # Measures test coverage, and fails below 100% of lines and branches.
+  gem "simplecov", "~> 1.3"
 end
 
 # The checks that read the code and don't run it.

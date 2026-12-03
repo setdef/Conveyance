@@ -5,6 +5,7 @@ vendor/bundle/
 *.gem
 *.rbc
 reports/
+coverage/
 
 # The settings of the Fledge build's bundle.
 /build/.bundle/

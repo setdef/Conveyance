@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
-require_relative "lib/conveyance/version"
-
 Gem::Specification.new do |spec|
   spec.name = "conveyance"
-  spec.version = Conveyance::VERSION
+  # Bundler evaluates this file before the tests start SimpleCov, so it reads
+  # the version as text. Requiring lib/conveyance/version would run its lines
+  # before coverage measures them.
+  spec.version = File.read(File.expand_path("lib/conveyance/version.rb", __dir__))[/VERSION = "([^"]+)"/, 1]
   spec.authors = ["setdef"]
   spec.email = ["kerrick@setdef.com"]
   spec.summary = "Moves each doc comment onto the signature it documents, and keeps it there."
