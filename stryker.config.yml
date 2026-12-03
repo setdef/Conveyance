@@ -2,8 +2,8 @@
 mutate:
   - lib/**/*.rb
 testRunner: minitest
-# Every line of Ruby must stand up to mutation testing (AGENTS.md), so any
-# surviving mutant fails the build. Mark a true equivalent mutant with a
+# With thresholds.break at 100, Stryker fails the run when any mutant
+# survives. Mark a true equivalent mutant with a
 # "# Stryker disable next-line <Mutator>: <reason>" comment instead.
 thresholds:
   break: 100
