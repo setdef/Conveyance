@@ -4,7 +4,8 @@ format 1
 about #"""
     Bans switching a cop off in RuboCop's configuration with Enabled: false,
     in .rubocop.yml, in .rubocop_todo.yml, and in any other file whose name
-    starts with .rubocop and ends with .yml, in a folder or at the top.
+    starts with .rubocop and ends with .yml, in a folder or at the top, and in
+    the baseline that .rubocop.yml inherits from vendor/ruby_quality/.
 
     A cop reports a violation so that someone fixes the code. Enabled: false
     ends the report for every file the configuration covers, with a reason, if
@@ -15,7 +16,7 @@ about #"""
     A comment, and a setting with another name, such as EnabledByDefault, are
     left alone.
     """#
-files "**/.rubocop*.yml"
+files "{**/.rubocop*.yml,vendor/ruby_quality/**/*.yml}"
 pattern #"^[ \t]*Enabled[ \t]*:[ \t]*false\b"#
 
-seal "sha256:2d6344fe0458adb2355661a8ce9fffdbb5605106fd07d94f00b86c7c1292481a"
+seal "sha256:1a644d4d17d7b5813adcb3f264041e69d41513b8b3ef31fd951c518e2f6bc7b7"
