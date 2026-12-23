@@ -2,7 +2,7 @@ module Conveyance
   # New text for several files of a project, which goes in only if none of them
   # has changed since it was read.
   class Overwrite
-    @files: Hash[ProjectFile, [String, String]]
+    @changes: Array[Change]
 
     # Holds `texts`, the new text of each file under its path from `root`.
     # `read` has what each file said when it was read.

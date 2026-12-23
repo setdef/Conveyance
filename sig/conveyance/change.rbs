@@ -1,0 +1,21 @@
+module Conveyance
+  # The new text of one file of a project, on its way there.
+  class Change
+    @file: ProjectFile
+    @text: String
+    @since: String
+
+    # The change of `file` from `since`, which it said when it was read, to
+    # `text`.
+    def initialize: (file: ProjectFile, text: String, since: String) -> void
+
+    # The file's path from the project's root.
+    def path: () -> String
+
+    # Raises FileError when the file no longer says what it did.
+    def expect: () -> void
+
+    # Puts the new text in the file, as ProjectFile#replace does.
+    def make: () -> void
+  end
+end
