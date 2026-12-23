@@ -67,7 +67,7 @@ class MarkdownTest < Minitest::Test
   end
 
   def test_text_keeps_the_characters_markdown_reads_as_markup
-    ["2 * 3 and a*b* and *", "_x and x_ and a_b", "a `b c` d", "1 < 2 <div> </b> <!-- c -->", 'C:\\dir\\ and \\n', "see [^1] and [a](b) and [c]", "&lt; and &#169; and a & b"].each { |text| assert_same_reading text }
+    ["2 * 3 and a*b* and *", "_x and x_ and a_b", "__x__ and __x and x__ and a__b and \u00e9_a", "a `b c` d", "1 < 2 <div> </b> <!-- c -->", 'C:\\dir\\ and \\n', "see [^1] and [a](b) and [c]", "&lt; and &#169; and a & b"].each { |text| assert_same_reading text }
   end
 
   def test_text_that_markdown_reads_as_it_is_has_no_escapes

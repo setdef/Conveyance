@@ -7,7 +7,7 @@ module Conveyance
         \\                           # an escape
         | `                          # code
         | (?<=\S)\* | \*(?=\S)       # emphasis, unless spaces are around it
-        | (?<!\w)_ | _(?!\w)         # emphasis, unless it is inside a word
+        | (?<![[:alnum:]])_ | _(?![[:alnum:]]) # emphasis, unless it is inside a word
         | <(?=[a-z/!])               # HTML
         | \[(?=\^ | [^\]]*\]\()      # a footnote or a link
         | &(?=\#?\w+;)               # an entity
