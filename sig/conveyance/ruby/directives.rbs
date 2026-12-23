@@ -9,7 +9,12 @@ module Conveyance
       # Matches a directive of SimpleCov, without its reason.
       SIMPLECOV: Regexp
 
+      # Matches a directive that is all of its line, in the form its tool reads. A
+      # line that only starts like one may be documentation.
       PLAIN: Regexp
+
+      # Matches a directive that ends in a reason, in words, which can go on in the
+      # lines below.
       EXPLAINED: Regexp
 
       # Matches the first line of an annotation that RBS reads.
@@ -18,19 +23,35 @@ module Conveyance
       # Matches a directive up to the end of its line, without the `#` before it.
       EXACT: Regexp
 
+      # Matches a line indented more than the text of a comment.
       DEEPER: Regexp
+
+      # Matches a line that goes on with the type above it.
       MORE_TYPE: Regexp
+
+      # Matches a word that nearly every tool has in its directives. Nobody writes
+      # a list of all tools, so a line is told by its form.
       SWITCH: Regexp
+
+      # Matches the start of a link that has a colon in it, which text can start
+      # with.
       LINK: Regexp
+
+      # Matches the start of a line in a form that directives have and sentences
+      # don't.
       FORM: Regexp
+
+      # Matches what a tool finds after other text as well.
       ANYWHERE: Regexp
 
       # Matches a comment that another tool reads wherever it is, or a license
-      # notice, with every line it has. RDoc prints these.
+      # notice, with every line it has. RDoc prints these. A line indented more
+      # than the comment's text is an example to a reader, though a tool reads it,
+      # and doesn't match.
       TOOL: Regexp
 
       # Matches such a comment that ends in words, with text below that may be more of
-      # them. `name` is the start of it.
+      # them or documentation. `name` is the start of it.
       RUN_ON: Regexp
 
       # Matches the comments and blank lines above the code of a file, all at once.

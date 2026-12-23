@@ -7,8 +7,6 @@ module Conveyance
 
       SIMPLECOV = /simplecov\s*:\s*(?:disable|enable)(?:[ ,]+(?:line|branch|method))*/
 
-      # Each is all of its line, in the form its tool reads. A line that only
-      # starts like one may be documentation.
       PLAIN = /(?:
         #{RUBOCOP}
         | #{SIMPLECOV}
@@ -21,7 +19,6 @@ module Conveyance
         | shareable[_-]constant[_-]value:[ ]*(?:none|literal|experimental_everything|experimental_copy)
       )/x
 
-      # These end in a reason, in words, which can go on in the lines below.
       EXPLAINED = /(?:
         #{RUBOCOP}[ ]+--.*
         | (?:#{SIMPLECOV}|mutant:disable)[ ]+[^\w\s].*
@@ -32,13 +29,10 @@ module Conveyance
 
       EXACT = /(?:#{PLAIN}|#{EXPLAINED}|#{ANNOTATION})[ \t]*$/
 
-      # A line indented more than the text of a comment.
       DEEPER = /[ \t]*\#(?:[ ][ \t]|\t)[ \t]*\S.*\n/x
 
-      # A line that goes on with the type above it.
       MORE_TYPE = /(?:#{DEEPER}|(?:[ \t]*\#[ \t]*\n)*[ \t]*\#[ ]?\|.*\n)/x
 
-      # A line indented more is an example to a reader, though a tool reads it.
       TOOL = /^(?:
         (?<margin>[ \t]*\#[ \t]?)(?:
           #{EXPLAINED}\n #{DEEPER}*
@@ -49,11 +43,8 @@ module Conveyance
         | [ \t]*\#:(?:[ \t].*)?\n #{MORE_TYPE}+
       )/x
 
-      # A reason with text right below it that may be more of it, or documentation.
       RUN_ON = /^[ \t]*\#[ \t]?(?=#{EXPLAINED}\n)(?<name>[\w-]+(?:\s*:\s*[\w-]+)?).*\n #{DEEPER}* (?<![.!?]\n)(?!#{TOOL})[ \t]*\#[ \t]?[^\s#]/x
 
-      # The comments and blank lines above a file's code, the only place where
-      # Ruby reads a comment that MAGIC matches.
       TOP = /\A(?>[ \t]*(?:\#.*)?\n | =begin\b.*\n (?:.*\n)*? =end.*\n)*+/x
 
       MAGIC = /^[ \t]*\#[ \t]?(?:
@@ -65,14 +56,10 @@ module Conveyance
 
       EDITOR = /^[ \t]*\#[ \t]*(?:-\*-.*-\*-|vim?:.*(?:=|\bset?\b)|ex:[ \t]*set?\b|Local Variables:)/
 
-      # The words that nearly every tool has in its directives. Nobody writes a
-      # list of all tools, so a line is told by its form.
       SWITCH = /(?:ignore|disable|enable|skip|allow|suppress)/i
 
-      # Text can start with a link that has a colon in it.
       LINK = /(?:rdoc-ref|link|image|mailto|news|urn|data):/
 
-      # The start of a line in a form that directives have and sentences don't.
       FORM = %r{
         (?!#{LINK}|vim?:)@?[A-Za-z][\w-]*:[A-Za-z_\[]                 # brakeman:ignore, @formatter:off
         | @[\w-]*[_-]#{SWITCH}                                       # @sg-ignore, with a reason or without
@@ -90,7 +77,6 @@ module Conveyance
         | @(?:override|overridable|abstract|interface|final|sealed)(?:\(.*\))?[ \t]*$ # Sorbet reads these.
       }x
 
-      # What a tool finds after other text as well.
       ANYWHERE = /(?:REUSE-Ignore(?:Start|End)\b|(?<!\S)mutant:disable(?!\S)|@sg-ignore|\bnosem|:reek:\w)/i
 
       UNCLEAR = /^[ \t]*\#(?:
@@ -99,10 +85,8 @@ module Conveyance
         | .*(?=#{ANYWHERE})
       )(?<name>[:\[]?[\w@!-]+(?::[\w-]+)*)/x
 
-      # A copyright notice without an SPDX tag.
       COPYRIGHT = /^[ \t]*#*[^\w\n#©]*(?:©|\(c\) ?\d|(?i:copyright)\b[^\w\n]*(?:[A-Z\d©]|\(c\)))/
 
-      # Text with the start or the end of a snippet somewhere below it.
       SPLIT = /^[^\w\n]*(?!SPDX-)\w.*\n(?:.*\n)*?[^\w\n]*SPDX-Snippet(?:Begin|End)\b/
 
       INCLUDE = /^[ \t]*#*[ \t]*:include:.*\n/
