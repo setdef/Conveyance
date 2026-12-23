@@ -11,6 +11,10 @@ min_version = "2026.12.2"
 # together. The pattern leaves out the release's opt-in rubies and its other
 # files.
 "github:outfit-rb/builds" = { version = "0.4.2", matching_regex = '(macos|linux|musl|windows)\.tar\.gz$' }
+# Compiles ferro-usage_lib's extension, which Bundler and Fledge build from
+# source. mise.windows.toml lists the same version for Windows, so move both
+# together.
+rust = "1.100.1"
 # Builds the app (rake build). Fledge has no build for Intel Macs.
 "github:setdef/Fledge" = { version = "0.31.0", strip_components = 1, bin_path = ".", os = ["linux", "macos/arm64", "windows"] }
 # Checks the rules that span files (rake crosslint). CrossLint has no build
@@ -88,3 +92,27 @@ linux-arm64 = { asset_pattern = "pym-*-aarch64-linux.gem" }
 macos-arm64 = { asset_pattern = "pym-*-arm64-darwin.gem" }
 windows-x64 = { asset_pattern = "pym-*-x64-mingw-ucrt.gem" }
 windows-arm64 = { asset_pattern = "pym-*-aarch64-mingw-ucrt.gem" }
+
+# libclang, and the headers that clang ships with, for the bindings that the
+# extension's build generates from Ruby's headers. mise.linux.toml and
+# mise.windows.toml point that build at them. macOS has both with Xcode's
+# command line tools, which compiling there needs anyway. libclang is from
+# PyPI's libclang wheel, which holds the library alone, so the headers are
+# from LLVM's source release of the same version.
+[tools."http:libclang"]
+version = "18.1.1"
+os = ["linux", "windows"]
+format = "zip"
+
+[tools."http:libclang".platforms]
+linux-x64 = { url = "https://files.pythonhosted.org/packages/1d/fc/716c1e62e512ef1c160e7984a73a5fc7df45166f2ff3f254e71c58076f7c/libclang-18.1.1-py2.py3-none-manylinux2010_x86_64.whl", checksum = "sha256:c533091d8a3bbf7460a00cb6c1a71da93bffe148f172c7d03b1c31fbf8aa2a0b" }
+linux-arm64 = { url = "https://files.pythonhosted.org/packages/3c/3d/f0ac1150280d8d20d059608cf2d5ff61b7c3b7f7bcf9c0f425ab92df769a/libclang-18.1.1-py2.py3-none-manylinux2014_aarch64.whl", checksum = "sha256:54dda940a4a0491a9d1532bf071ea3ef26e6dbaf03b5000ed94dd7174e8f9592" }
+windows-x64 = { url = "https://files.pythonhosted.org/packages/0b/2d/3f480b1e1d31eb3d6de5e3ef641954e5c67430d5ac93b7fa7e07589576c7/libclang-18.1.1-py2.py3-none-win_amd64.whl", checksum = "sha256:4dd2d3b82fab35e2bf9ca717d7b63ac990a3519c7e312f19fa8e86dcc712f7fb" }
+windows-arm64 = { url = "https://files.pythonhosted.org/packages/71/cf/e01dc4cc79779cd82d77888a88ae2fa424d93b445ad4f6c02bfc18335b70/libclang-18.1.1-py2.py3-none-win_arm64.whl", checksum = "sha256:3f0e1f49f04d3cd198985fea0511576b0aee16f9ff0e0f0cad7f9c57ec3c20e8" }
+
+[tools."http:clang-headers"]
+version = "18.1.1"
+os = ["linux", "windows"]
+url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-18.1.1/clang-18.1.1.src.tar.xz"
+checksum = "sha256:412a482b81a969846b127552f8fa2251c7d57a82337f848fe7fea8e6ce614836"
+strip_components = 1

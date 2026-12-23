@@ -19,6 +19,7 @@ Gem::Specification.new do |spec|
   spec.executables = ["conveyance"]
   spec.require_paths = ["lib"]
 
+  spec.add_dependency "ferro-usage_lib", "~> 0.12"
   spec.add_dependency "rbs", "~> 4.4"
   # 8.2 documents the methods after a bare module_function as a reader calls
   # them, as singleton methods.

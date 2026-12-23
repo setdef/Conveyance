@@ -1,0 +1,29 @@
+# What compiling ferro-usage_lib's extension needs on Windows, besides the
+# tools in mise.toml. Ruby there is a MinGW build, so its extensions compile
+# with MSYS2's compiler and Rust's GNU toolchain, not Microsoft's.
+
+[tools]
+# mise.toml's Rust, for the GNU target. Move both together.
+rust = '1.100.1-{% if arch() == "arm64" %}aarch64-pc-windows-gnullvm{% else %}x86_64-pc-windows-gnu{% endif %}'
+
+# MSYS2 with its compiler and make: the build ruby/setup-msys2-gcc made on
+# 2026-11-12, by the SHA-256 GitHub records for each asset.
+[tools."http:msys2"]
+version = "20261112.002116"
+
+[tools."http:msys2".platforms]
+windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499" }
+windows-arm64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-clangarm64.7z", checksum = "sha256:8c95e197ce13c53c48a0a3b13c0e73bdd7e7989579e2231b400dd19b559d74e7" }
+
+# The paths have / between their parts, since bindgen reads \ in its
+# arguments as an escape.
+[env]
+# MSYS2's compiler, and its make and shell.
+_.path = [
+  { path = '{{ tools["http:msys2"].path }}/{% if arch() == "arm64" %}clangarm64{% else %}ucrt64{% endif %}/bin', tools = true },
+  { path = '{{ tools["http:msys2"].path }}/usr/bin', tools = true },
+]
+# The MSYS2 that fledge compiles gems with (rake build).
+MSYS2_PATH = { value = '{{ tools["http:msys2"].path }}', tools = true }
+LIBCLANG_PATH = { value = '{{ tools["http:libclang"].path }}/libclang-{{ tools["http:libclang"].version }}.data/platlib/clang/native', tools = true }
+BINDGEN_EXTRA_CLANG_ARGS = { value = '--target={% if arch() == "arm64" %}aarch64{% else %}x86_64{% endif %}-pc-windows-gnu --sysroot="{{ tools["http:msys2"].path | replace(from="\\", to="/") }}/{% if arch() == "arm64" %}clangarm64{% else %}ucrt64{% endif %}" -isystem "{{ tools["http:clang-headers"].path | replace(from="\\", to="/") }}/lib/Headers"', tools = true }

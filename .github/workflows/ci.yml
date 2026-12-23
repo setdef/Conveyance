@@ -49,7 +49,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
-          install_args: github:outfit-rb/builds python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/Cutter github:setdef/PokaYokeMutation github:setdef/RDoculous
+          install_args: github:outfit-rb/builds rust http:libclang http:clang-headers python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/Cutter github:setdef/PokaYokeMutation github:setdef/RDoculous
           add_shims_to_path: false
       # RuboCop and `reuse lint` read gems installed anywhere in the
       # repository, so the gems go in the runner's temporary folder.
@@ -66,6 +66,9 @@ jobs:
         include:
           - os: ubuntu-24.04
             platform: x86_64-linux
+            # mise.toml lists these for Linux and Windows alone, and mise
+            # fails when it's asked for one on macOS.
+            libclang: http:libclang http:clang-headers
           - os: macos-26
             platform: arm64-darwin
     runs-on: ${{ matrix.os }}
@@ -77,7 +80,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
-          install_args: github:outfit-rb/builds github:setdef/Fledge
+          install_args: github:outfit-rb/builds rust ${{ matrix.libclang }} github:setdef/Fledge
           add_shims_to_path: false
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install
