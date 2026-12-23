@@ -24,6 +24,14 @@ env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
 jobs:
+  # Cutter's version workflow records the version this run would release, and
+  # the release job releases nothing without that record. No build writes the
+  # version: Cutter commits it to the files .config/cutter.yml lists first.
+  version:
+    uses: setdef/Cutter/.github/workflows/version.yml@9063e7072823e9f2fa79b4eef13fb619a3df4899 # v0.10.19
+    permissions:
+      contents: read
+
   # The project's gate, `bundle exec rake`, on Linux. CI leaves
   # reports/pym-incremental.json out, so the mutants all run: a stored result
   # could come from a run nobody trusts.
@@ -74,8 +82,7 @@ jobs:
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install
       - run: bundle exec rake test
-      # The app's version is the one in lib/conveyance/version.rb, which the
-      # tag-version-file job has checked against the tag.
+      # The app's version is the one in lib/conveyance/version.rb.
       - run: bundle exec rake build build:check
       # Fledge writes a .sha256 file beside each archive, and Cutter writes
       # SHA256SUMS for the release, so only the archives go in the artifact.
@@ -100,82 +107,23 @@ jobs:
           delete-merged: true
           retention-days: 7
 
-  # People install Conveyance from its git tag, with no build between the
-  # tag and Bundler, so the tagged tree has to say its version.
-  tag-version-file:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check that the version file says the tag's version
-        shell: bash
-        env:
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
-          VERSION_FILE: lib/conveyance/version.rb
-        run: |
-          if [ "$REF_TYPE" != "tag" ]; then
-            echo "This run is for a $REF_TYPE, not a tag: nothing to compare."
-            exit 0
-          fi
-          expected="${REF_NAME#v}"
-          actual=$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$VERSION_FILE")
-          if [ "$actual" != "$expected" ]; then
-            echo "::error file=$VERSION_FILE::$VERSION_FILE says '$actual', and the tag $REF_NAME is for '$expected'"
-            exit 1
-          fi
-          echo "$VERSION_FILE says $actual, as the tag $REF_NAME has to."
-
-  # Cutter's release workflow runs once every other job but version-file has
-  # passed. A run for trunk shows in its summary the version the commit
-  # would release as. A run for a tag publishes the archives, and dates the
-  # changelog on trunk.
+  # Cutter's release workflow runs after every other job, and releases only
+  # when each of them passed. A run for trunk releases its commit when the
+  # changelog lists something new, and a run for a tag releases the tag. The
+  # App, whose key is in the release environment, serves a commit whose
+  # workflow files the run's token may not tag or push. That environment
+  # refuses the build cop's bisect/ branches, which release nothing.
   release:
-    needs: [gate, app, archives, tag-version-file]
-    uses: setdef/Cutter/.github/workflows/release.yml@2358c1e2ff846713041e8abdd1e851f5ff059ea9 # v0.1.7
+    needs: [version, gate, app, archives]
+    if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
+    uses: setdef/Cutter/.github/workflows/release.yml@9063e7072823e9f2fa79b4eef13fb619a3df4899 # v0.10.19
     permissions:
       contents: write
       actions: write
+      issues: write
     with:
       artifact: release
-      title: Conveyance
-
-  # Needs release, so GitHub creates it only once release has finished, and
-  # it stays out of release's needs.
-  version-file:
-    needs: release
-    if: github.ref == 'refs/heads/trunk'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Check that the version file says the version this commit releases as
-        shell: bash
-        env:
-          RELEASE_VERSION: ${{ needs.release.outputs.version }}
-          VERSION_FILE: lib/conveyance/version.rb
-        run: |
-          last_release=$(git tag --list 'v[0-9]*' --merged HEAD --sort=-version:refname | sed -n 's/^v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/\1/p' | sed -n 1p)
-          expected="$RELEASE_VERSION"
-          if [ -z "$expected" ]; then
-            expected="$last_release"
-          fi
-          if [ -z "$expected" ]; then
-            echo "No release yet, and the changelog lists nothing new: nothing to compare."
-            exit 0
-          fi
-          actual=$(sed -n 's/^ *VERSION = "\([^"]*\)".*/\1/p' "$VERSION_FILE")
-          if [ "$actual" = "1.0.0" ] && [ -n "$RELEASE_VERSION" ] && [[ "$last_release" == 0.* ]]; then
-            echo "$VERSION_FILE says 1.0.0, which Cutter releases after the $last_release release whatever the changelog calls for."
-            exit 0
-          fi
-          if [ "$actual" != "$expected" ]; then
-            echo "::error file=$VERSION_FILE::$VERSION_FILE says '$actual', and it has to say '$expected'"
-            exit 1
-          fi
-          echo "$VERSION_FILE says $actual, as it has to."
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      app-environment: release
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

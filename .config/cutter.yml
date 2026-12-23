@@ -1,0 +1,12 @@
+title: Conveyance
+
+# People install Conveyance from its git tag, with no build between the tag
+# and Bundler, so each tagged tree has to state its version. Cutter commits a
+# new version to these files before it releases it. Bundler refuses a frozen
+# install when Gemfile.lock and version.rb differ.
+version-files:
+  - path: lib/conveyance/version.rb
+    kind: version.rb
+  - path: Gemfile.lock
+    kind: Gemfile.lock
+    name: conveyance
