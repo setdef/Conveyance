@@ -30,18 +30,18 @@ module Conveyance
 
       def visit_member_method_definition(node) = declare_member(node, node.name)
 
-      def visit_member_attr_reader(node) = declare_member(node, node.name)
+      alias visit_member_attr_reader visit_member_method_definition
 
-      def visit_member_attr_accessor(node) = declare_member(node, node.name, "#{node.name}=")
+      def visit_member_attr_accessor(node)
+        name = node.name
+        declare_member(node, name, "#{name}=")
+      end
 
       alias visit_member_attr_writer visit_member_attr_accessor
 
       private def declare_member(node, *names) = declare(node, names.flat_map { |name| @scope.members(node.kind, name) })
 
-      private def declare(node, names)
-        found = SignatureNode.new(node)
-        @declarations << Declaration.new(place: found.place(@file), names:, margin: found.margin, comment: found.comment)
-      end
+      private def declare(node, names) = @declarations << SignatureNode.new(node).declaration(@file, names)
     end
   end
 end

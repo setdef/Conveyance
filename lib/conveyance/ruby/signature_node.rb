@@ -9,11 +9,9 @@ module Conveyance
         @start = [*node.annotations, node].filter_map(&:location).fetch(0)
       end
 
-      def place(file) = Place.new(file:, line: @start.start_line)
-
-      def margin = " " * @start.start_column
-
-      def comment = @node.comment&.string.to_s
+      def declaration(file, names)
+        Declaration.new(place: Place.new(file:, line: @start.start_line), names:, margin: " " * @start.start_column, comment: @node.comment&.string.to_s)
+      end
     end
   end
 end

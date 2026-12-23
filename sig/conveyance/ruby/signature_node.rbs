@@ -21,14 +21,9 @@ module Conveyance
       # Makes a signature node of RBS's `node`.
       def initialize: (rbs node) -> void
 
-      # Where the declaration starts in `file`, its annotations included.
-      def place: (String file) -> Place
-
-      # The spaces before it.
-      def margin: () -> String
-
-      # Its comment, with a newline after each line, or the empty string.
-      def comment: () -> String
+      # The declaration, which is in `file` and has `names`. It starts where its
+      # annotations do.
+      def declaration: (String file, Array[String] names) -> Declaration
     end
   end
 end

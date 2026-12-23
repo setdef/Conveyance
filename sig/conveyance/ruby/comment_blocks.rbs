@@ -14,6 +14,8 @@ module Conveyance
       # row that starts with a `#`, or a `=begin` with everything to its `=end`.
       # Raises `IndexError` for a line past the end.
       def at: (Integer line) -> CommentBlock
+
+      private def comment_from: (Integer start) -> String
     end
   end
 end

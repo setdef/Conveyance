@@ -28,10 +28,10 @@ module Conveyance
       def visit_member_alias: (RBS::AST::Members::Alias node) -> void
 
       # Finds a method.
-      def visit_member_method_definition: (RBS::AST::Members::MethodDefinition node) -> void
+      def visit_member_method_definition: (RBS::AST::Members::MethodDefinition | RBS::AST::Members::AttrReader node) -> void
 
       # Finds an attribute that is only read.
-      def visit_member_attr_reader: (RBS::AST::Members::AttrReader node) -> void
+      alias visit_member_attr_reader visit_member_method_definition
 
       # Finds an attribute that is read and written. The name of its writer, such
       # as `Till#limit=`, is one of its names.

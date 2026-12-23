@@ -13,11 +13,14 @@ module Conveyance
       end
 
       def at(line)
-        above = TextAbove.new(lines: @lines.take(line - 1))
-        parts = CommentParts.new(text: @lines.drop(line - 1).join[COMMENT].to_s, directives: above.directives)
-        below = line - 1 + parts.height
+        start = line - 1
+        above = TextAbove.new(lines: @lines.take(start))
+        parts = CommentParts.new(text: comment_from(start), directives: above.directives)
+        below = start + parts.height
         CommentBlock.new(above:, parts:, below: @lines[below].to_s, snippet: @snippets.fetch(below - 1))
       end
+
+      private def comment_from(start) = @lines.drop(start).join[COMMENT].to_s
     end
   end
 end
