@@ -12,6 +12,9 @@ task(:reuse) { sh "reuse lint" }
 desc "Fail on a switched-off check that has no alibi in .config/alibi/"
 task(:alibi) { sh "alibi" }
 
+desc "Check the rules that span files, listed in .config/crosslint/config.kdl"
+task(:crosslint) { sh "crosslint check" }
+
 # pym runs beside the bundle, not inside it: it sets up the project's bundle
 # for the processes that run the tests. Under bundle exec Ruby can't load a
 # gem the bundle doesn't list, so the task starts pym with Bundler's

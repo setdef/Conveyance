@@ -1,0 +1,6 @@
+// The rules that span files (rake crosslint): CrossLint's shared plugins, by
+// the full commit SHA of release v0.5.0, so that a moved tag can't change the
+// gate, and the debt file for violations that wait on an issue.
+plugin "debt"
+plugin "https://github.com/setdef/CrossLint" ref="5c32ac01516653f46933af2ae073d94d13d47c25" path="plugins/agents-md"
+plugin "https://github.com/setdef/CrossLint" ref="5c32ac01516653f46933af2ae073d94d13d47c25" path="plugins/markdown-links"

@@ -13,6 +13,9 @@ min_version = "2026.12.2"
 "github:outfit-rb/builds" = { version = "0.4.2", matching_regex = '(macos|linux|musl|windows)\.tar\.gz$' }
 # Builds the app (rake build). Fledge has no build for Intel Macs.
 "github:setdef/Fledge" = { version = "0.31.0", strip_components = 1, bin_path = ".", os = ["linux", "macos/arm64", "windows"] }
+# Checks the rules that span files (rake crosslint). CrossLint has no build
+# for Intel Macs, or for ARM64 Linux or Windows.
+"github:setdef/CrossLint" = { version = "0.5.0", strip_components = 1, bin_path = ".", os = ["linux/x64", "macos/arm64", "windows/x64"] }
 # pre-commit and the REUSE tool run on Python.
 python = "3.15"
 pre-commit = "4.7.0"
