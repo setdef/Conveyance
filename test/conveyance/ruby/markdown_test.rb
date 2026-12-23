@@ -93,6 +93,15 @@ class MarkdownTest < Minitest::Test
     assert_converts "    till.pay\n\nPays.", "  till.pay\n\nPays."
   end
 
+  def test_a_comment_that_ends_with_code_keeps_it
+    assert_converts "Pays:\n\n    till.pay", "Pays:\n  till.pay"
+    assert_converts "*   Pays:\n\n        till.pay", "* Pays:\n    till.pay"
+  end
+
+  def test_an_empty_comment_is_empty
+    assert_converts "", ""
+  end
+
   def test_lists
     assert_converts "1.  one\n2.  two\n\n    *   inner\n\n    more", "1. one\n2. two\n   * inner\n\n   more"
     assert_converts "rate\n:   The tax.\n\n`round`\n:   Whether to round.", "[rate] The tax.\n[+round+] Whether to round."
