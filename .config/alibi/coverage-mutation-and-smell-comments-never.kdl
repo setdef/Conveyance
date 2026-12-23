@@ -4,10 +4,11 @@ format 1
 about #"""
     Bans the comments that leave a line out of a check that Alibi's examples don't
     cover: Reek's, which RubyCritic runs; SimpleCov's, which hide code from
-    coverage; RDoc's :nodoc:, which hides it from the documentation check; and
-    pym's deviation permits, which hide a mutant.
+    coverage; RDoc's :nodoc:, :stopdoc:, and :enddoc:, which hide it from the
+    documentation check; and pym's deviation permits, which hide a mutant.
+    Reek reads :reek: anywhere in a comment, so this bans it there too.
     """#
 files "{{bin,exe}/*,{lib,sig,tasks,test}/**/*}"
-pattern #"(?:#[ \t]*(?::reek:|:nocov:|:nodoc:|simplecov:disable|pym[ \t]+permit))"#
+pattern #"(?:#[^\n]*:reek:|#[ \t]*(?::nocov:|:(?:nodoc|stopdoc|enddoc):|simplecov:disable|pym[ \t]+permit))"#
 
-seal "sha256:4f5a50c0d4f06f9a9d6ccf08d65d7dd642c4d7f8897a9ce9852685e780cd80e7"
+seal "sha256:1608ecf320e78155648f649b31151e707a3ee7edb7284c9127d54f0eaad757b1"
