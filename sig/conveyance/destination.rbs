@@ -20,7 +20,16 @@ module Conveyance
     # already, as it is after a run that stopped early.
     def additions: () -> Array[Edit]
 
-    private def accepted: () -> (Comment | _Declaration)
+    # The edits that take the comments out of the implementation.
+    def removals: () -> Array[Edit]
+
+    # The edits that take the declaration's comment off it, or none when it has
+    # no comment.
+    def copies: () -> Array[Edit]
+
+    private def text: () -> String
+    private def conflict: () -> String
     private def documented?: () -> bool
+    private def first_comment: () -> Comment
   end
 end

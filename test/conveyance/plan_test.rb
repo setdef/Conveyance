@@ -73,13 +73,13 @@ class PlanTest < Minitest::Test
   def test_a_declaration_with_a_different_comment_stops_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay: Charges.\n" }
 
-    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has another comment, from sig/a.txt:1"], problems(files)
+    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has a different comment"], problems(files)
   end
 
   def test_two_different_comments_for_one_declaration_stop_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/b.txt:1: pay: its declaration at sig/a.txt:1 has another comment, from lib/a.txt:1"], problems(files)
+    assert_equal ["lib/b.txt:1: pay: its declaration at sig/a.txt:1 also gets the comment at lib/a.txt:1, which is different"], problems(files)
   end
 
   def test_the_same_comment_in_two_places_moves_from_both
@@ -129,5 +129,22 @@ class PlanTest < Minitest::Test
     files = { "lib/a.txt" => "pay: Doubled.\n", "sig/a.txt" => "pay\n" }
 
     assert_equal ["sig/a.txt:1: pay again: its documentation would read differently after the move"], problems(files)
+  end
+
+  def test_revises_the_sources_once_for_each_side_of_the_comparison
+    sources = CountedSources.new("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n")
+    Conveyance::Plan.new(MadeUpLanguage.new, sources).changes
+
+    assert_equal 2, sources.revisions
+  end
+
+  # Sources that count how often they are revised.
+  class CountedSources < Conveyance::Sources
+    attr_reader :revisions
+
+    def revise(edits)
+      @revisions = @revisions.to_i + 1
+      super
+    end
   end
 end

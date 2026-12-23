@@ -1,28 +1,22 @@
 module Conveyance
-  # The files of a project before, during, and after some moves.
-  class Rewrite < Data
-    # The files as they are.
-    attr_reader sources: Sources
-
-    # Where the moves go.
-    attr_reader destinations: Array[Destination]
-
-    # Plans the edits. It doesn't write a file.
-    def self.new: (sources: Sources, destinations: Array[Destination]) -> instance
-    def initialize: (sources: Sources, destinations: Array[Destination]) -> void
-
-    # The files that differ after the moves, each with its text then. The
-    # signature files come first: written in this order, a comment is on its
-    # declaration before it leaves the implementation.
-    def changes: () -> Hash[String, String]
-
-    # The files with every move made.
-    def finished: () -> Sources
+  # The files of a project before and after some moves.
+  class Rewrite
+    @sources: Sources
+    @signatures: Array[String]
 
     # The files without the copies of comments that a stopped run left on
     # declarations.
-    def original: () -> Sources
+    attr_reader original: Sources
 
-    private def documented: () -> Sources
+    # The files with every move made.
+    attr_reader finished: Sources
+
+    # Makes every edit of `destinations` in `sources`. It doesn't write a file.
+    def initialize: (Sources sources, Array[Destination] destinations) -> void
+
+    # The files that differ after the moves, each with its text then. The files
+    # that get a comment come first: written in this order, a comment is on its
+    # declaration before it leaves the implementation.
+    def changes: () -> Hash[String, String]
   end
 end
