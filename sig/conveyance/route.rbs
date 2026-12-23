@@ -1,0 +1,17 @@
+module Conveyance
+  # The way from one folder to another.
+  class Route < Data
+    # The full path of the folder it starts in.
+    attr_reader from: String
+
+    # The full path of the folder it leads to.
+    attr_reader to: String
+
+    # Makes a route.
+    def self.new: (from: String, to: String) -> instance
+    def initialize: (from: String, to: String) -> void
+
+    # The relative path, or the full one when no relative path leads there.
+    def to_s: () -> String
+  end
+end

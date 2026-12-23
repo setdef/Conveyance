@@ -14,11 +14,6 @@ module Conveyance
 
     def enclosing_root = GitRepository.folders_above(path).map { |above| with(path: above) }.find(&:root?)
 
-    def path_from(current)
-      # Across two drives, Windows has no relative path.
-      Pathname(path).relative_path_from(current).to_s
-    rescue ArgumentError
-      path
-    end
+    def path_from(current) = Route.new(from: current, to: path).to_s
   end
 end
