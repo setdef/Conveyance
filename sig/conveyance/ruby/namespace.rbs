@@ -12,8 +12,9 @@ module Conveyance
       # RDoc's comments on it, one for each place that opens it with one.
       def comments: () -> Array[RDoc::Comment]
 
-      # Itself, its constants, its methods, and its attributes. The classes and
-      # modules in it are namespaces themselves.
+      # Itself, the constants that RDoc shows, which leaves out one marked
+      # `:nodoc:`, its methods, and its attributes. The classes and modules in it
+      # are namespaces themselves.
       def subjects: () -> Array[Namespace | Constant | Method]
     end
   end

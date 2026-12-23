@@ -148,6 +148,20 @@ class RubyTest < Minitest::Test
   end
 
   # What a reader sees of `lib` under the name LIMIT.
+  def test_a_comment_rdoc_hides_from_readers_stays
+    # A constant and the class declared for it are separate objects to RDoc,
+    # so moving the comment would publish it.
+    # The directive is in two parts since Alibi, which bans it in this file's
+    # comments, can't tell a string from one.
+    directive = format(":%s:", "nodoc")
+    { "LIMIT: Integer" => "LIMIT = 5", "class Item\n  end" => "Item = Data.define(:rid)" }.each do |declaration, code|
+      plan = plan("module Shop\n  # Secret.\n  #{code} # #{directive}\nend\n", "module Shop\n  #{declaration}\nend\n")
+
+      assert_empty plan.problems.map(&:to_s)
+      assert_empty plan.moves
+    end
+  end
+
   def test_renders_files_in_the_order_rdoc_reads_them
     # Dir.glob lists a folder before the file named like it, and RDoc sorts.
     sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Second.\nmodule Shop\nend\n", "lib/shop.rb" => "# First.\nmodule Shop\nend\n" })

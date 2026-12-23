@@ -49,6 +49,10 @@ module RDoc
 end
 
 module RDoc
+  class CodeObject
+    def display?: () -> boolish
+  end
+
   class Encoding
     def self.remove_magic_comment: (String string) -> String
   end
