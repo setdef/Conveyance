@@ -8,10 +8,10 @@
 # site), so a commit that would stop the build fails there.
 name: Docs site
 
-# A push that a person or an agent makes starts the first. A push made with a
-# run's token, such as Cutter's version commit, starts no workflow, and neither
-# does a tag that Cutter makes with it, so ci.yml starts this workflow by hand
-# for those.
+# A push that a person or an agent makes to trunk starts this workflow. A push
+# made with a run's token, such as Cutter's version commit, starts no workflow,
+# and neither does a tag that Cutter makes with it, so the docs job of ci.yml
+# starts this one for those.
 on:
   push:
     branches: [trunk]

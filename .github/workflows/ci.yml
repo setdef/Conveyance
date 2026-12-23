@@ -129,10 +129,10 @@ jobs:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   # Starts the documentation site's build (docs.yml) where no push does: after
-  # a release, whose tag starts no workflow, and in a run started by hand, as
-  # Cutter and the build cop start one for a commit they pushed with the run's
-  # token. Its failure leaves the run green, so that the build cop never
-  # reverts a commit over the site.
+  # a release, whose tag starts no workflow, and in a run started with
+  # workflow_dispatch, as Cutter and the build cop start one for a commit they
+  # pushed with the run's token. Its failure leaves the run green, so that the
+  # build cop never reverts a commit over the site.
   docs:
     needs: release
     if: ${{ !cancelled() && (needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/trunk') }}
