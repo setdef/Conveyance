@@ -43,15 +43,14 @@ macos-arm64 = { asset_pattern = "alibi-arm64-darwin.tar.gz" }
 windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
 
 # Poka-Yoke Mutation's pym, mutation testing (rake mutation). It is a gem that
-# no gem server holds, which the Ruby above installs from the release, so it
-# stays out of the Gemfile and Gemfile.lock. The postinstall is a line of Ruby
-# so that sh and Windows' cmd.exe both run it. After you change the Ruby, run
-# `mise install --force github:setdef/PokaYokeMutation`.
+# no gem server holds, so it stays out of the Gemfile and Gemfile.lock. mise
+# downloads it, and rake mutation installs it into the Ruby above. A mise
+# postinstall wouldn't: mise runs one once for each version of a tool, so a
+# Ruby that changes later, or another project's install, leaves this Ruby
+# without pym.
 [tools."github:setdef/PokaYokeMutation"]
 version = "0.2.8"
-depends = ["github:outfit-rb/builds"]
 rename_exe = "pym.gem"
-postinstall = '''ruby -e "system('gem', 'install', '--local', '--no-document', File.join(ENV.fetch('MISE_TOOL_INSTALL_PATH'), 'pym.gem'), exception: true)"'''
 
 [tools."github:setdef/PokaYokeMutation".platforms]
 linux-x64 = { asset_pattern = "pym-*-x86_64-linux.gem" }
