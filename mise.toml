@@ -55,6 +55,23 @@ linux-arm64 = { asset_pattern = "alibi-aarch64-linux.tar.gz" }
 macos-arm64 = { asset_pattern = "alibi-arm64-darwin.tar.gz" }
 windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
 
+# Builds the documentation site (rake site). Keep its version the release
+# .github/workflows/docs.yml pins, so that the gate checks what is published.
+# Its archive carries the Ruby it runs on, which bin_path keeps off the PATH.
+# RDoculous has no build for Intel Macs.
+[tools."github:setdef/RDoculous"]
+version = "0.9.1"
+strip_components = 1
+bin_path = "."
+os = ["linux", "macos/arm64", "windows"]
+
+[tools."github:setdef/RDoculous".platforms]
+linux-x64 = { asset_pattern = "rdoculous-x86_64-linux.tar.gz" }
+linux-arm64 = { asset_pattern = "rdoculous-aarch64-linux.tar.gz" }
+macos-arm64 = { asset_pattern = "rdoculous-arm64-darwin.tar.gz" }
+windows-x64 = { asset_pattern = "rdoculous-x64-mingw-ucrt.zip" }
+windows-arm64 = { asset_pattern = "rdoculous-aarch64-mingw-ucrt.zip" }
+
 # Poka-Yoke Mutation's pym, mutation testing (rake mutation). It is a gem that
 # no gem server holds, so it stays out of the Gemfile and Gemfile.lock. mise
 # downloads it, and rake mutation installs it into the Ruby above. A mise

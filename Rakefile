@@ -21,4 +21,4 @@ RuboCop::RakeTask.new
 Dir.glob("tasks/**/*.rake").each { |r| import r }
 
 # Default runs gates only, never fixers.
-task default: %w[bundle:frozen test mutation rubocop rubycritic steep rdoc:coverage reuse alibi crosslint cutter]
+task default: %w[bundle:frozen test mutation rubocop rubycritic steep rdoc:coverage reuse alibi crosslint cutter site]

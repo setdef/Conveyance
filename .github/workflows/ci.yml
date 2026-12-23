@@ -49,7 +49,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
-          install_args: github:outfit-rb/builds python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/Cutter github:setdef/PokaYokeMutation
+          install_args: github:outfit-rb/builds python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/Cutter github:setdef/PokaYokeMutation github:setdef/RDoculous
           add_shims_to_path: false
       # RuboCop and `reuse lint` read gems installed anywhere in the
       # repository, so the gems go in the runner's temporary folder.
@@ -127,3 +127,21 @@ jobs:
       app-environment: release
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  # Starts the documentation site's build (docs.yml) where no push does: after
+  # a release, whose tag starts no workflow, and in a run started by hand, as
+  # Cutter and the build cop start one for a commit they pushed with the run's
+  # token. Its failure leaves the run green, so that the build cop never
+  # reverts a commit over the site.
+  docs:
+    needs: release
+    if: ${{ !cancelled() && (needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/trunk') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    continue-on-error: true
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run docs.yml --ref trunk --repo "$GITHUB_REPOSITORY" || echo "::warning title=Docs site not started::Start docs.yml from the Actions tab."

@@ -1,0 +1,31 @@
+# Builds the documentation site with RDoculous, from trunk and from each
+# release, and publishes it to GitHub Pages. .config/rdoculous/config.kdl holds
+# the site's settings.
+#
+# The site has a workflow to itself. The build cop follows ci.yml alone, and
+# can revert a commit when a job of CI fails for a reason no commit caused, as
+# publishing to GitHub Pages can. The gate builds the site before a push (rake
+# site), so a commit that would stop the build fails there.
+name: Docs site
+
+# A push that a person or an agent makes starts the first. A push made with a
+# run's token, such as Cutter's version commit, starts no workflow, and neither
+# does a tag that Cutter makes with it, so ci.yml starts this workflow by hand
+# for those.
+on:
+  push:
+    branches: [trunk]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  docs:
+    # RDoculous's workflow builds the default branch and every release tag,
+    # whatever started the run. Keep this release the one mise.toml lists, so
+    # that the gate checks what is published.
+    uses: setdef/RDoculous/.github/workflows/github-pages.yml@bdb4d4921afd927d6d04ada0812328f70e70cff9 # v0.9.1
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

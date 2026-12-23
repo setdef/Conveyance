@@ -1,0 +1,13 @@
+// The settings of the documentation site, which .github/workflows/docs.yml
+// builds with RDoculous and publishes to GitHub Pages. rake site builds it
+// too, so that the gate fails a commit that stops the build.
+name "Conveyance"
+theme "folio"
+
+// AGENTS.md and CLAUDE.md are instructions for AI agents, not documentation.
+exclude "AGENTS.md" "CLAUDE.md"
+
+// SECURITY.md links to a README that isn't written yet (issue #13), and
+// RDoculous stops a build at a link that leads nowhere. Publish it again with
+// the README.
+exclude "SECURITY.md"
