@@ -55,6 +55,7 @@ module Conveyance
           | i18n-tasks-use\b
           | @(?:!|(?:type|implements|dynamic)\b)
         )
+        | .*(?=REUSE-Ignore(?:Start|End)\b) # The REUSE tool finds these anywhere in a line.
       )(?<name>[\w@!-]+(?::[\w-]+)*)/x
 
       INCLUDE = /^[ \t]*#*[ \t]*:include:.*\n/

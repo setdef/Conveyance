@@ -3,6 +3,7 @@
 require_relative "../../test_helper"
 require "conveyance/ruby"
 
+# The notices below are examples. REUSE-IgnoreStart
 class CommentBlockTest < Minitest::Test
   # What keeps `comment` from moving, when it is below some code.
   def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections
@@ -34,6 +35,10 @@ class CommentBlockTest < Minitest::Test
       "@implements" => "# @implements Till",
       "@dynamic" => "# @dynamic pay",
     }.each { |name, line| assert_asks_about name, line }
+  end
+
+  def test_asks_about_a_mark_for_reuse_anywhere_in_a_line
+    %w[Start End].each { |edge| assert_asks_about "REUSE-Ignore#{edge}", "#   Examples. REUSE-Ignore#{edge} now" }
   end
 
   def test_asks_about_a_directive_in_a_form_it_does_not_know
@@ -89,3 +94,4 @@ class CommentBlockTest < Minitest::Test
     ].each { |line| assert_moves line }
   end
 end
+# REUSE-IgnoreEnd
