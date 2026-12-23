@@ -5,15 +5,24 @@ module Conveyance
     class DocumentList < Data.define(:folder, :text)
       GLOB = File::FNM_PATHNAME | File::FNM_EXTGLOB
 
-      # Matches the end of a folder's path as well. After a pattern that ends in a
-      # slash it adds nothing, so that matches only folders.
-      FOLDER_TOO = "{,/}"
+      # Two stars go into folders only in front of a slash.
+      ONE_STAR = %r{\*\*(?!/)}
 
-      private_constant :GLOB, :FOLDER_TOO
+      private_constant :GLOB, :ONE_STAR
 
-      def select(paths) = paths.select { |path| patterns.any? { |pattern| File.fnmatch?(pattern + FOLDER_TOO, path, GLOB) } }
+      def select(paths)
+        globs = text.lines.flat_map { |line| line.partition("#").first.split }.flat_map { |pattern| globs_for(pattern) }
+        paths.select { |path| globs.any? { |glob| File.fnmatch?(glob, path, GLOB) } }
+      end
 
-      private def patterns = text.lines.flat_map { |line| line.partition("#").first.split }.map { |pattern| Pathname(folder).cleanpath.join(pattern).to_s }
+      private def globs_for(pattern)
+        # A pattern is about the list's folder even when it starts with a slash.
+        path = Pathname("./#{folder}#{pattern}").cleanpath.to_s
+        return ["#{path}/"] if pattern.end_with?("/")
+
+        path = path.gsub(ONE_STAR, "*")
+        [path, "#{path}/"]
+      end
     end
   end
 end

@@ -2,18 +2,27 @@
 
 module Conveyance
   class Ruby
-    class FileChoice < Data.define(:texts, :exclusion)
-      def include?(file) = reach?("", [*Pathname(file).dirname.descend.map { |folder| "#{folder}/" }, file])
-
-      private def reach?(folder, below)
-        below.empty? || steps(folder, below).any? { |step| reach?(step, (below - [step]).select { |path| path.start_with?(step) }) }
+    class FileChoice
+      def initialize(texts:, exclusion:)
+        @texts = texts
+        @exclusion = exclusion
+        @tree = FolderTree.new(texts.keys)
+        @reached = Set.new
+        go_into("")
       end
 
-      # RDoc goes from a folder to what its list has, which can be further down.
-      private def steps(folder, below) = list_in(folder).select(below).reject { |step| exclusion.cover?(step) }
+      def include?(file) = @reached.include?(file)
+
+      # A list can have what is outside its folder, such as the folder RDoc came from.
+      private def go_into(folder) = steps(folder).each { |path| go_into(path) if @reached.add?(path) }
+
+      private def steps(folder) = chosen_in(folder).reject { |path| @exclusion.cover?(path) }
 
       # RDoc reads all of a folder that has no list.
-      private def list_in(folder) = DocumentList.new(folder:, text: texts.fetch("#{folder}.document", "*"))
+      private def chosen_in(folder)
+        list = @texts["#{folder}.document"]
+        list ? DocumentList.new(folder:, text: list).select(@tree.paths) : @tree.inside(folder)
+      end
     end
   end
 end

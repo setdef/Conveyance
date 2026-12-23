@@ -9,7 +9,7 @@ class FileChoiceTest < Minitest::Test
 
   # What Conveyance takes RDoc to read, with `lists` in `.document` files.
   def chosen(lists, options)
-    choice = Conveyance::Ruby::FileChoice.new(texts: lists, exclusion: Conveyance::Ruby::Exclusion.new(pattern: options.exclude))
+    choice = Conveyance::Ruby::FileChoice.new(texts: FILES.to_h { |file| [file, ""] }.merge(lists), exclusion: Conveyance::Ruby::Exclusion.new(pattern: options.exclude))
     FILES.select { |file| choice.include?(file) }
   end
 
@@ -65,6 +65,38 @@ class FileChoiceTest < Minitest::Test
   def test_reads_the_list_of_every_folder_on_the_way
     assert_chooses ["lib/sub/deep/c.rb"], { ".document" => "lib/sub", "lib/.document" => "a.rb", "lib/sub/.document" => "deep" }
     assert_chooses ["lib/a.rb", "lib/sub/b.rb"], { ".document" => "lib", "lib/.document" => "a.rb sub/b.rb", "lib/sub/.document" => "deep" }
+  end
+
+  def test_takes_two_stars_that_end_a_pattern_for_one
+    rest = FILES - ["lib/sub/spec/d.rb", "lib/test/e.rb"]
+
+    assert_chooses rest.grep(/^lib/), { ".document" => "lib/**" }
+    assert_chooses rest, { "lib/.document" => "**" }
+    assert_chooses ["lib/sub/b.rb", "sig/a.rbs"], { ".document" => "**", "lib/.document" => "sub/*.rb", "sig/.document" => "a.rbs" }
+    assert_chooses rest - ["lib/sub/b.rb", "lib/sub/deep/c.rb"], { "lib/.document" => "{**.rb,v**}" }
+    assert_chooses ["lib/a.rb"], { ".document" => "{**.md,**}", "lib/.document" => "a.rb", "sig/.document" => "" }
+    assert_chooses ["lib/sub/b.rb", "sig/a.rbs", "sig/sub/b.rbs"], { "lib/.document" => "sub/**.rb" }
+  end
+
+  def test_takes_two_stars_and_a_slash_that_end_a_pattern_for_a_folder_and_those_in_it
+    assert_chooses ["lib/sub/b.rb", "lib/sub/deep/c.rb", "sig/a.rbs", "sig/sub/b.rbs"], { "lib/.document" => "sub/**/" }
+    assert_chooses ["lib/a.rb", "lib/sub/b.rb", "lib/vendor/f.rb"], { ".document" => "lib/**/", "lib/.document" => "a.rb", "lib/sub/.document" => "b.rb", "lib/sub/deep/.document" => "" }
+  end
+
+  def test_reads_what_a_list_has_by_a_path_that_is_not_the_shortest
+    assert_chooses ["lib/a.rb", "sig/a.rbs"], { ".document" => "/lib//a.rb /sig//./a.rbs" }
+    assert_chooses ["lib/sub/b.rb", "lib/sub/deep/c.rb"], { ".document" => "/lib", "lib/.document" => "//sub//" }
+    assert_chooses ["lib/a.rb", "lib/test.rb"], { ".document" => "lib/sub/../a.rb lib/sub", "lib/sub/.document" => "../../lib/test.rb" }
+    assert_chooses ["lib/a.rb", "sig/a.rbs", "sig/sub/b.rbs"], { ".document" => "lib", "lib/.document" => "../sig a.rb" }
+  end
+
+  def test_leaves_out_what_a_list_has_outside_the_project
+    assert_equal ["lib/a.rb"], chosen({ ".document" => "lib/a.rb ../lib/test.rb ../../sig" }, RDoc::Options.new)
+  end
+
+  # RDoc itself goes round here until its stack is full.
+  def test_reads_a_folder_that_a_list_below_it_has_once
+    assert_equal ["lib/a.rb", "sig/a.rbs"], chosen({ "lib/.document" => "a.rb ../sig .", "sig/.document" => "a.rbs ../lib .." }, RDoc::Options.new)
   end
 
   def test_reads_a_test_that_a_list_has_by_its_own_path

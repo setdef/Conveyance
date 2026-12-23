@@ -4,7 +4,7 @@ module Conveyance
     # folder.
     class DocumentList < Data
       GLOB: Integer
-      FOLDER_TOO: String
+      ONE_STAR: Regexp
 
       # The path of its folder from the project's root, with a `/` at its end. The
       # empty string for the root.
@@ -21,7 +21,7 @@ module Conveyance
       # `/`. None of what is in a folder matches because the folder does.
       def select: (Array[String] paths) -> Array[String]
 
-      private def patterns: () -> Array[String]
+      private def globs_for: (String pattern) -> Array[String]
     end
   end
 end

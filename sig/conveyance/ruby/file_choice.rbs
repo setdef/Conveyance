@@ -1,23 +1,23 @@
 module Conveyance
   class Ruby
     # RDoc's choice of the files it reads, when it is run on a whole project.
-    class FileChoice < Data
-      # The project's files by their paths, with the `.document` files among them.
-      attr_reader texts: Hash[String, String]
+    class FileChoice
+      @texts: Hash[String, String]
+      @exclusion: Exclusion
+      @tree: FolderTree
+      @reached: Set[String]
 
-      # What RDoc passes over.
-      attr_reader exclusion: Exclusion
-
-      # Makes a choice.
-      def self.new: (texts: Hash[String, String], exclusion: Exclusion) -> instance
+      # Makes a choice from the project's files, `texts`, which are under their paths
+      # with the `.document` files among them. RDoc passes over what `exclusion`
+      # covers.
       def initialize: (texts: Hash[String, String], exclusion: Exclusion) -> void
 
       # Whether RDoc gets to `file`, a path in a folder of the project.
       def include?: (String file) -> bool
 
-      private def reach?: (String folder, Array[String] below) -> bool
-      private def steps: (String folder, Array[String] below) -> Array[String]
-      private def list_in: (String folder) -> DocumentList
+      private def go_into: (String folder) -> void
+      private def steps: (String folder) -> Array[String]
+      private def chosen_in: (String folder) -> Array[String]
     end
   end
 end
