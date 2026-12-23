@@ -28,7 +28,7 @@ jobs:
   # the release job releases nothing without that record. No build writes the
   # version: Cutter commits it to the files .config/cutter.yml lists first.
   version:
-    uses: setdef/Cutter/.github/workflows/version.yml@9bf3e11ac3057429e1f598bd21a191cb52f077d2 # v0.10.20
+    uses: setdef/Cutter/.github/workflows/version.yml@7800a95b8165a196a0bde4c21ae0d5e76c99b605 # v0.10.21
     permissions:
       contents: read
 
@@ -119,7 +119,7 @@ jobs:
   release:
     needs: [version, gate, app, archives]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
-    uses: setdef/Cutter/.github/workflows/release.yml@9bf3e11ac3057429e1f598bd21a191cb52f077d2 # v0.10.20
+    uses: setdef/Cutter/.github/workflows/release.yml@7800a95b8165a196a0bde4c21ae0d5e76c99b605 # v0.10.21
     permissions:
       contents: write
       actions: write
