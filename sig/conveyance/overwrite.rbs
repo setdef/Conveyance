@@ -1,6 +1,6 @@
 module Conveyance
   # New text for several files of a project, which goes in only if none of them
-  # has changed since it was read.
+  # has changed since it was read, and each new text can be written.
   class Overwrite
     @changes: Array[Change]
 

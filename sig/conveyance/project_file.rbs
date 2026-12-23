@@ -12,10 +12,16 @@ module Conveyance
     # Raises FileError when the file no longer says `read`.
     def expect: (String read) -> void
 
-    # Puts `text` in the file, which exists, unless it no longer says `since`,
-    # which raises FileError. A run that is stopped leaves the file with either
-    # its old text or `text`.
-    def replace: (String text, since: String) -> void
+    # A draft for the file, which exists. It isn't written yet.
+    def draft: () -> Draft
+
+    # Writes `text` in the draft, without changing the file.
+    def fill: (Draft draft, String text) -> void
+
+    # Puts the draft in the file's place, unless the file no longer says
+    # `since`, which raises FileError. A run that is stopped leaves the file with
+    # either its old text or the draft's.
+    def replace: (Draft draft, since: String) -> void
 
     private def path: () -> String
   end

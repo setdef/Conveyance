@@ -7,13 +7,17 @@ module Conveyance
     end
 
     def call
-      # Every file is compared before the first is written, so that a change an
-      # editor saved meanwhile stops the whole move.
+      # Every file is compared and drafted before the first is replaced, so that
+      # a change an editor saved meanwhile, or a file that can't be written,
+      # stops the whole move.
       @changes.each(&:expect)
+      FileError.gather(@changes, &:prepare)
       @changes.each do |change|
         change.make
         yield change.path
       end
+    ensure
+      @changes.each(&:discard)
     end
   end
 end

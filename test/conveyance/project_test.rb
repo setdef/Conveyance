@@ -124,6 +124,7 @@ class ProjectTest < Minitest::Test
 
     assert_equal ["new", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
     assert_equal ["lib/a.rb"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal %w[lib/a.rb sig/a.rbs], files
   end
 
   def test_keeps_the_mode_of_a_file_it_writes
@@ -134,6 +135,35 @@ class ProjectTest < Minitest::Test
     write("lib/a.rb" => "new")
 
     assert_equal ["new", mode], [text_of("lib/a.rb"), File.stat(path).mode]
+  end
+
+  # Refuses a new file in the folders named `names`, as a folder without write
+  # permission does.
+  def refusing_drafts_in(*names, &)
+    make = Dir.method(:mktmpdir)
+    refusing = -> (prefix, folder) { names.include?(File.basename(folder)) ? raise(Errno::EACCES, folder) : make.call(prefix, folder) }
+    Dir.stub(:mktmpdir, refusing, &)
+  end
+
+  def test_a_file_it_cannot_write_stops_it_before_it_writes_any
+    keep("sig/a.rbs", "old")
+    keep("lib/a.rb", "old")
+
+    error = refusing_drafts_in("lib") { assert_raises(Conveyance::FileError) { write("sig/a.rbs" => "new", "lib/a.rb" => "new") } }
+
+    assert_equal "lib/a.rb: #{Errno::EACCES.new.message}. Fix that, then run conveyance again.", error.message
+    assert_equal %w[old old], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
+    assert_equal %w[lib/a.rb sig/a.rbs], files
+    assert_nil @written
+  end
+
+  def test_names_every_file_it_cannot_write
+    keep("sig/a.rbs", "old")
+    keep("lib/a.rb", "old")
+
+    error = refusing_drafts_in("lib", "sig") { assert_raises(Conveyance::FileError) { write("sig/a.rbs" => "new", "lib/a.rb" => "new") } }
+
+    assert_equal ["sig/a.rbs", "lib/a.rb"], error.problems.map { |problem| problem.path.to_s }
   end
 
   def test_writes_through_a_link_inside_the_project

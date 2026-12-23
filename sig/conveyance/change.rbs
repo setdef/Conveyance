@@ -4,6 +4,7 @@ module Conveyance
     @file: ProjectFile
     @text: String
     @since: String
+    @draft: Draft
 
     # The change of `file` from `since`, which it said when it was read, to
     # `text`.
@@ -15,7 +16,13 @@ module Conveyance
     # Raises FileError when the file no longer says what it did.
     def expect: () -> void
 
-    # Puts the new text in the file, as ProjectFile#replace does.
+    # Writes the new text beside the file, as ProjectFile#draft does.
+    def prepare: () -> void
+
+    # Puts the prepared text in the file, as ProjectFile#replace does.
     def make: () -> void
+
+    # Removes what preparing left beside the file.
+    def discard: () -> void
   end
 end

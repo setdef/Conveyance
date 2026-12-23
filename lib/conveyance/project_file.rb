@@ -17,10 +17,15 @@ module Conveyance
       raise FileError.about(file, "changed after Conveyance read it. Check the change") unless text == read
     end
 
-    # Compared again, since writing the files before this one took time.
-    def replace(text, since:)
+    def draft = Draft.new(path:)
+
+    def fill(draft, text) = explaining { draft.fill(text) }
+
+    def replace(draft, since:)
+      # Compared again, since writing the drafts and the files before this one
+      # took time.
       expect(since)
-      explaining { Draft.new(path:, text:).replace_original }
+      explaining { draft.replace_original }
     end
 
     private def path = confined("a file")

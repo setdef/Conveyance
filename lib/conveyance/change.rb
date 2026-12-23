@@ -12,6 +12,14 @@ module Conveyance
 
     def expect = @file.expect(@since)
 
-    def make = @file.replace(@text, since: @since)
+    def prepare
+      # Kept before it's filled, so that a failure can't lose it.
+      @draft = @file.draft
+      @file.fill(@draft, @text)
+    end
+
+    def make = @file.replace(@draft, since: @since)
+
+    def discard = @draft&.discard
   end
 end

@@ -15,9 +15,11 @@ module Conveyance
 
     # Writes each file of `texts` in turn, and yields its path once it is
     # written. `read` has what each file said when it was read; when one no
-    # longer says that, raises FileError before writing any. A run that is
-    # stopped leaves every file with either its old text or its new one. Raises
-    # FileError, naming the file, when one can't be written, or is a link to a
+    # longer says that, raises FileError before writing any. Each new text is on
+    # the disk before the first file changes, so a file that can't be written
+    # raises before then too, naming every such file. A run that is stopped
+    # leaves every file with either its old text or its new one. Raises
+    # FileError, naming the file, when one can't be replaced, or is a link to a
     # file outside the project.
     def write: (Hash[String, String] texts, Sources read) { (String file) -> void } -> void
 
