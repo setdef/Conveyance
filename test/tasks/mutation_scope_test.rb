@@ -94,10 +94,12 @@ class MutationScopeTest < Minitest::Test
     assert_equal %w[lib/price.rb], scope
   end
 
-  def test_any_other_change_needs_every_file
+  def test_any_other_change_needs_every_file_and_says_which
     write("test/test_helper.rb", "")
 
-    assert_nil scope
+    _out, err = capture_subprocess_io { assert_nil MutationScope.new(@root).files }
+
+    assert_equal "Verifying every file, because test/test_helper.rb changed.\n", err
   end
 
   def test_every_file_is_needed_when_a_test_of_the_base_no_longer_loads

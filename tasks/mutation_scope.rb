@@ -21,7 +21,7 @@ class MutationScope
   # Prints the files of lib/ that a file of tests runs.
   TRACER = File.expand_path("executed_files.rb", __dir__)
 
-  # Raised when the answer is every file.
+  # Raised when the answer is every file, with the reason to print.
   Unknown = Class.new(StandardError)
 
   # Git sets variables for a hook that point a git command at the hook's
@@ -37,7 +37,8 @@ class MutationScope
     base = git("merge-base", "HEAD", TRUNK).chomp
     counts = line_counts_since(base)
     changed = counts.keys | git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
-    return unless changed.all? { LIB.match?(it) || TEST.match?(it) || INERT.match?(it) }
+    reaching = changed.find { !(LIB.match?(it) || TEST.match?(it) || INERT.match?(it)) }
+    raise(Unknown, "Verifying every file, because #{reaching} changed.") if reaching
 
     (changed.grep(LIB) | run_by(weakened(counts), base)).select { File.file?(File.join(@root, it)) }.sort
   rescue Unknown => e
