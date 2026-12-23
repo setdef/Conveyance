@@ -171,6 +171,19 @@ class RubyTest < Minitest::Test
     assert_moves("# :markup: markdown\n\nLIMIT = 5\n", "# The `most` *ever*.\nLIMIT: Integer\n", "# :markup: markdown\n\n# The `most` *ever*.\nLIMIT = 5\n", "LIMIT: Integer\n")
   end
 
+  def test_reads_the_markup_named_below_the_comments_that_ruby_reads
+    [
+      "# frozen_string_literal: true\n\n",
+      "#!/usr/bin/env ruby\n# encoding: utf-8\n# frozen_string_literal: true\n\n",
+      "\uFEFF# frozen_string_literal: true\n\n",
+      "# frozen_string_literal: true\n",
+    ].each do |top|
+      lib = "#{top}# :markup: markdown\n\n# The [`most`](https://example.com) *ever*.\nLIMIT = 5\n"
+
+      assert_moves(lib.sub(/^# The.*\n/, ""), "# The [`most`](https://example.com) *ever*.\nLIMIT: Integer\n", lib, "LIMIT: Integer\n")
+    end
+  end
+
   def test_leaves_what_rdoc_does_not_publish
     lib = <<~RUBY
       # frozen_string_literal: true

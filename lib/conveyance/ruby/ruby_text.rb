@@ -7,15 +7,18 @@ module Conveyance
 
       COMMENT = /=begin(?:.*\n)*?=end.*\n?|(?:[ \t]*#.*\n?)+/
 
-      private_constant :COMMENT
+      # What some editors put in front of a file's text. RDoc drops it.
+      BYTE_ORDER_MARK = "\uFEFF"
+
+      private_constant :COMMENT, :BYTE_ORDER_MARK
 
       attr_reader :file
 
       def initialize(file, text)
         @file = file
-        @text = text
-        @lines = text.lines
-        @snippets = Snippets.new(text).by_line
+        @text = text.delete_prefix(BYTE_ORDER_MARK)
+        @lines = @text.lines
+        @snippets = Snippets.new(@text).by_line
       end
 
       def parser = ::RDoc::Parser::Ruby

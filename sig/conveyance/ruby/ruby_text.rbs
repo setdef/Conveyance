@@ -5,6 +5,7 @@ module Conveyance
       include RdocSource
 
       COMMENT: Regexp
+      BYTE_ORDER_MARK: String
 
       # The file's path from the project's root.
       attr_reader file: String
