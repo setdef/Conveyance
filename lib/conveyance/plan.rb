@@ -18,7 +18,13 @@ module Conveyance
       end
     end
 
-    def changes = problems.empty? ? revised.changes_since(@sources) : {}
+    def changes
+      return {} if problems.any?
+
+      revised.changes_since(@sources).sort_by { |file, _text| [implementation?(file) ? 1 : 0, file] }.to_h
+    end
+
+    private def implementation?(file) = moves.any? { |move| move.comment.place.file == file }
 
     private def revised = @revised ||= @sources.revise(moves.flat_map(&:edits))
 

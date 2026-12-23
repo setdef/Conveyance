@@ -9,9 +9,10 @@ module Conveyance
     end
 
     def rivalry(other)
-      return if other.comment.text == comment.text
+      first = other.comment
+      return if first.text == comment.text
 
-      message = "#{name}: the comment at #{other.comment.place} also belongs on its declaration at #{declaration.place}"
+      message = "#{name}: the comment at #{first.place} also belongs on its declaration at #{declaration.place}"
       Problem.new(place: comment.place, message:)
     end
 

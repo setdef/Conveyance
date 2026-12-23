@@ -19,15 +19,11 @@ module Conveyance
 
     # Sources with every edit made. Each edit gives its lines as they are
     # numbered here, whatever the other edits do, so edits of one file must not
-    # overlap, except that an edit given twice is made once. The lines an edit
-    # adds end with a carriage return and a newline when any line of the file
-    # does.
+    # overlap, except that an edit given twice is made once.
     def revise: (Array[Edit] edits) -> Sources
 
     # The files whose text isn't the same in `other`, which must have every
     # file these sources have, each with its text here.
     def changes_since: (Sources other) -> Hash[String, String]
-
-    private def rewrite: (String text, Array[Edit] edits) -> String
   end
 end

@@ -1,0 +1,23 @@
+module Conveyance
+  # The folder a project is in, and the only place Conveyance reads or writes.
+  class Project
+    @root: String
+
+    # A project whose root is the folder `root`.
+    def initialize: (String root) -> void
+
+    # The text of every file that matches a pattern, such as `lib/**/*.rb`, in
+    # the order of the patterns, and by path for each. Raises Error, naming the
+    # file, when one can't be read, isn't valid UTF-8, or is a link to a file
+    # outside the project.
+    def read: (*String patterns) -> Sources
+
+    # Writes each file of `texts` in turn, each of which exists. A run that is
+    # stopped leaves every file with either its old text or its new one. Raises
+    # Error, naming the file, when one can't be written, or is a link to a file
+    # outside the project.
+    def write: (Hash[String, String] texts) -> void
+
+    private def file_at: (String file) -> ProjectFile
+  end
+end

@@ -2,21 +2,19 @@
 
 module Conveyance
   class Pairing
-    attr_reader :moves, :problems
+    attr_reader :moves
 
     def initialize(reading)
-      declared = Hash.new { |_declared, _name| [] }
-      reading.declarations.each { |declaration| declaration.names.each { |name| declared[name] += [declaration] } }
-      claims = reading.comments.flat_map { |comment| comment.names.map { |name| Claim.new(comment:, name:, declarations: declared[name]) } }
-      refused, granted = claims.partition(&:objection)
+      declarations = Declarations.new(reading.declarations)
+      @refused, granted = reading.comments.flat_map { |comment| declarations.claims(comment) }.partition(&:objection)
       @moves = granted.map(&:move)
-      @problems = refused.map(&:problem) + rivalries
     end
 
+    def problems = @refused.map(&:problem) + rivalries
+
     private def rivalries
-      @moves.group_by(&:declaration).values.flat_map do |moves|
-        moves.filter_map { |move| move.rivalry(moves.fetch(0)) }
-      end
+      firsts = moves.group_by(&:declaration).transform_values(&:first)
+      moves.filter_map { |move| move.rivalry(firsts.fetch(move.declaration)) }
     end
   end
 end

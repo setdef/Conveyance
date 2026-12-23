@@ -1,0 +1,14 @@
+module Conveyance
+  # The declarations of a project, found by name.
+  class Declarations
+    @by_name: Hash[String, Array[_Declaration]]
+
+    # Holds `declarations`, in the order they are read.
+    def initialize: (Array[_Declaration] declarations) -> void
+
+    # A claim for each of the comment's names, on every declaration that has it.
+    def claims: (Comment comment) -> Array[Claim]
+
+    private def add: (_Declaration declaration) -> void
+  end
+end

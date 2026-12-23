@@ -18,6 +18,12 @@ class PlanTest < Minitest::Test
     assert_equal({ "lib/a.txt" => "", "sig/a.txt" => "pay\nrefund: Gives it back.\n" }, changes(files))
   end
 
+  def test_changes_the_signature_files_before_the_implementation
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/b.txt" => "refund\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal %w[sig/a.txt sig/b.txt lib/a.txt lib/b.txt], changes(files).keys
+  end
+
   def test_lists_each_move_by_where_the_comment_is_and_where_it_goes
     files = { "lib/a.txt" => "pay: Takes it.\nrefund: Gives it back.\n", "sig/a.txt" => "refund\npay\n" }
 

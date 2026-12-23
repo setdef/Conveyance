@@ -1,0 +1,21 @@
+module Conveyance
+  # The text of one file.
+  class SourceText < Data
+    # The text, with the line endings it has on disk.
+    attr_reader text: String
+
+    # Makes a file's text.
+    def self.new: (text: String) -> instance
+    def initialize: (text: String) -> void
+
+    # The text with every line ending written as a newline, so that a line has
+    # the same number in both.
+    def normalized: () -> String
+
+    # The text with every edit made. The lines an edit adds end with a carriage
+    # return and a newline when any line of the text does.
+    def revise: (Array[Edit] edits) -> String
+
+    private def ending: () -> String
+  end
+end

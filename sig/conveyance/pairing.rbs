@@ -5,9 +5,11 @@ module Conveyance
     # the comments are read.
     attr_reader moves: Array[Move]
 
+    @refused: Array[Claim]
+
     # A problem for each name that doesn't, and for each comment that says
     # something else than the first one on the same declaration.
-    attr_reader problems: Array[Problem]
+    def problems: () -> Array[Problem]
 
     # Pairs the comments and declarations of `reading`.
     def initialize: (Reading reading) -> void

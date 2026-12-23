@@ -22,6 +22,12 @@ module Conveyance
     # What its doc comment says, or the empty string when it has none.
     def text: () -> String
 
+    # The same for two declarations that are `eql?`.
+    def hash: () -> Integer
+
+    # Whether `other` is this declaration: the same lines of the same file.
+    def eql?: (top other) -> bool
+
     # The edits that put `comment` on the declaration, which has none.
     def document: (Comment comment) -> Array[Edit]
 

@@ -23,9 +23,12 @@ module Conveyance
     def problems: () -> Array[Problem]
 
     # The files the run changes, each with its text after the run. Empty when
-    # there is a problem, so that a project moves whole or not at all.
+    # there is a problem, so that a project moves whole or not at all. The
+    # signature files come first: written in this order, a comment is on its
+    # declaration before it leaves the implementation.
     def changes: () -> Hash[String, String]
 
+    private def implementation?: (String file) -> bool
     private def revised: () -> Sources
     private def original: () -> Sources
     private def differences: () -> Array[Problem]
