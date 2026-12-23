@@ -1,0 +1,21 @@
+module Conveyance
+  # The work of a run on one project. Any problem leaves every file as it is.
+  class Work
+    @root: ProjectFolder
+    @report: Report
+    @progress: Progress
+
+    # Makes the work on the project in `root`, which tells `report` how it ends
+    # and `progress` how far it has got.
+    def initialize: (root: ProjectFolder, report: Report, progress: Progress) -> void
+
+    # Reports the doc comments that would move, and that `command` moves them.
+    # Returns the exit status, and writes nothing.
+    def check: (_Language language, CommandText command) -> Integer
+
+    # Moves the doc comments, reports the moves, and returns the exit status.
+    def move: (_Language language) -> Integer
+
+    private def planned: (_Language language) { (Plan plan, Sources sources) -> Integer } -> Integer
+  end
+end
