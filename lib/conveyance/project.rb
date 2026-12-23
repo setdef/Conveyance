@@ -18,15 +18,9 @@ module Conveyance
     def write(texts, read)
       texts.each_key { |file| file_at(file).expect(read[file]) }
       texts.each do |file, text|
-        replace(file_at(file), text, read[file])
+        file_at(file).replace(text, since: read[file])
         yield file
       end
-    end
-
-    # Compared again, since writing the files before it took time.
-    private def replace(project_file, text, read)
-      project_file.expect(read)
-      project_file.replace(text)
     end
 
     private def file_at(file) = ProjectFile.new(root: @root, file:)

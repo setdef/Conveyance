@@ -20,7 +20,6 @@ module Conveyance
     # file outside the project.
     def write: (Hash[String, String] texts, Sources read) { (String file) -> void } -> void
 
-    private def replace: (ProjectFile project_file, String text, String read) -> void
     private def file_at: (String file) -> ProjectFile
   end
 end

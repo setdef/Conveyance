@@ -13,7 +13,11 @@ module Conveyance
       raise FileError.about(file, "changed after Conveyance read it. Check the change") unless text == read
     end
 
-    def replace(text) = explain_failure { Draft.new(path:, text:).replace_original }
+    # Compared again, since writing the files before this one took time.
+    def replace(text, since:)
+      expect(since)
+      explain_failure { Draft.new(path:, text:).replace_original }
+    end
 
     private def path
       path = File.realpath(file, root)
