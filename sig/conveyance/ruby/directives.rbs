@@ -3,13 +3,33 @@ module Conveyance
     # The lines in a Ruby comment that aren't documentation. Each pattern matches
     # whole lines, with their newlines.
     module Directives
+      # Matches a directive of RuboCop or Standard, without its reason.
+      RUBOCOP: Regexp
+
+      # Matches a directive of SimpleCov, without its reason.
+      SIMPLECOV: Regexp
+
+      PLAIN: Regexp
+      EXPLAINED: Regexp
+
+      # Matches the first line of an annotation that RBS reads.
+      ANNOTATION: Regexp
+
+      # Matches a directive up to the end of its line, without the `#` before it.
       EXACT: Regexp
+
+      DEEPER: Regexp
+      MORE_TYPE: Regexp
       SWITCH: Regexp
       LINK: Regexp
 
       # Matches a comment that another tool reads wherever it is, or a license
       # notice, with every line it has. RDoc prints these.
       TOOL: Regexp
+
+      # Matches such a comment that ends in words, with text below that may be more of
+      # them. `name` is the start of it.
+      RUN_ON: Regexp
 
       # Matches the comments and blank lines above the code of a file, all at once.
       TOP: Regexp
@@ -28,6 +48,12 @@ module Conveyance
       # in a form it doesn't, or can be documentation. `name` is the start of it.
       # Says nothing about lines that TOOL matches.
       UNCLEAR: Regexp
+
+      # Matches a copyright notice that has no SPDX tag.
+      COPYRIGHT: Regexp
+
+      # Matches text with the mark that starts or ends a snippet below it.
+      SPLIT: Regexp
 
       # Matches a line that makes RDoc print another file.
       INCLUDE: Regexp

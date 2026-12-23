@@ -3,11 +3,15 @@
 module Conveyance
   class Ruby
     module Directives
+      RUBOCOP = %r{(?:rubocop|standard)\s*:\s*(?:disable|enable|todo|push|pop|next)(?:-next)?(?:[ ,]+(?:all|[+-]?[A-Z][\w/]*))*}
+
+      SIMPLECOV = /simplecov\s*:\s*(?:disable|enable)(?:[ ,]+(?:line|branch|method))*/
+
       # Each is all of its line, in the form its tool reads. A line that only
       # starts like one may be documentation.
-      EXACT = %r{(?:
-        (?:rubocop|standard)\s*:\s*(?:disable|enable|todo|push|pop|next)(?:-next)?(?:[ ,]+(?:all|[+-]?[A-Z][\w/]*))*(?:[ ]+--.*)?
-        | simplecov\s*:\s*(?:disable|enable)(?:[ ,]+(?:line|branch|method))*(?:[ ]+[^\w\s].*)?
+      PLAIN = /(?:
+        #{RUBOCOP}
+        | #{SIMPLECOV}
         | steep:ignore(?::start|:end)?(?:[ ,]+[A-Z][\w:]*)*
         | mutant:disable
         | stree-ignore
@@ -15,14 +19,38 @@ module Conveyance
         | typed:[ ]*(?:ignore|false|true|strict|strong)
         | warn[_-]indent:[ ]*(?:true|false)
         | shareable[_-]constant[_-]value:[ ]*(?:none|literal|experimental_everything|experimental_copy)
-        | (?:@rbs|Stryker[ ](?:disable|restore)|pym[ ]permit|noinspection)\b.*
-      )[ \t]*$}x
+      )/x
+
+      # These end in a reason, in words, which can go on in the lines below.
+      EXPLAINED = /(?:
+        #{RUBOCOP}[ ]+--.*
+        | (?:#{SIMPLECOV}|mutant:disable)[ ]+[^\w\s].*
+        | (?:Stryker[ ](?:disable|restore)|pym[ ]permit|noinspection)\b.*
+      )/x
+
+      ANNOTATION = /@rbs\b.*/
+
+      EXACT = /(?:#{PLAIN}|#{EXPLAINED}|#{ANNOTATION})[ \t]*$/
+
+      # A line indented more than the text of a comment.
+      DEEPER = /[ \t]*\#(?:[ ][ \t]|\t)[ \t]*\S.*\n/x
+
+      # A line that goes on with the type above it.
+      MORE_TYPE = /(?:#{DEEPER}|(?:[ \t]*\#[ \t]*\n)*[ \t]*\#[ ]?\|.*\n)/x
 
       # A line indented more is an example to a reader, though a tool reads it.
-      TOOL = /^(?<margin>[ \t]*\#[ \t]?)(?:
-        #{EXACT}\n
-        | SPDX-(?:[\w-]+:|Snippet).*\n (?:\k<margin>[ \t]+\S.*\n)* # A notice goes on in lines indented more.
+      TOOL = /^(?:
+        (?<margin>[ \t]*\#[ \t]?)(?:
+          #{EXPLAINED}\n #{DEEPER}*
+          | #{ANNOTATION}\n (?:(?:[ \t]*\#[ \t]*\n)* #{DEEPER})*
+          | #{PLAIN}[ \t]*\n
+          | SPDX-(?:[\w-]+:|Snippet).*\n (?:\k<margin>[ \t]+\S.*\n)* # A notice goes on in lines indented more.
+        )
+        | [ \t]*\#:(?:[ \t].*)?\n #{MORE_TYPE}+
       )/x
+
+      # A reason with text right below it that may be more of it, or documentation.
+      RUN_ON = /^[ \t]*\#[ \t]?(?=#{EXPLAINED}\n)(?<name>[\w-]+(?:\s*:\s*[\w-]+)?).*\n #{DEEPER}* (?<![.!?]\n)(?!#{TOOL})[ \t]*\#[ \t]?[^\s#]/x
 
       # The comments and blank lines above a file's code, the only place where
       # Ruby reads a comment that MAGIC matches.
@@ -58,6 +86,12 @@ module Conveyance
         | .*(?=REUSE-Ignore(?:Start|End)\b) # The REUSE tool finds these anywhere in a line.
       )(?<name>[\w@!-]+(?::[\w-]+)*)/x
 
+      # A copyright notice without an SPDX tag.
+      COPYRIGHT = /^[ \t]*#*[^\w\n#©]*(?:©|\(c\) ?\d|(?i:copyright)\b[^\w\n]*(?:[A-Z\d©]|\(c\)))/
+
+      # Text with the start or the end of a snippet somewhere below it.
+      SPLIT = /^[^\w\n]*(?!SPDX-)\w.*\n(?:.*\n)*?[^\w\n]*SPDX-Snippet(?:Begin|End)\b/
+
       INCLUDE = /^[ \t]*#*[ \t]*:include:.*\n/
 
       PRIVATE = /^[ \t]*\#*-{2,}\n (?:.*\n)*? (?:[ \t]*\#*\+\+\n | \z)/x
@@ -66,7 +100,7 @@ module Conveyance
         #{PRIVATE}
         | ^(?<lead>[ \t]*\#*[ \t]*):?call-seq:.*\n (?:(?:[ \t]*\#*[ \t]*\n)* \k<lead>[ \t]+\S.*\n)*
         | ^[ \t]*\#*[ \t]*:[\w-]+:(?!:).*\n
-        | ^[ \t]*\#:[ \t].*\n
+        | ^[ \t]*\#:[ \t].*\n (?!#{MORE_TYPE}) # RDoc leaves out the line of a type, but no more than one.
       /x
     end
   end

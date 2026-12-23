@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # The types that RBS reads in a comment in a Ruby file, such as `#: () -> void`
+    # and `# @rbs skip`.
+    class InlineTypes < Data
+      NOWHERE: Pathname
+
+      # The comment's lines.
+      attr_reader comment: String
+
+      # Makes inline types.
+      def self.new: (comment: String) -> instance
+      def initialize: (comment: String) -> void
+
+      # Whether RBS reads the same types in both comments, whatever else is in them.
+      def same?: (InlineTypes other) -> bool
+
+      # The text of each type, in the order they have, with every line that RBS takes
+      # for a part of it. The text of a type that RBS can't parse is there too.
+      def to_a: () -> Array[String]
+
+      private def blocks: () -> Array[RBS::AST::Ruby::CommentBlock]
+      private def source: (RBS::Location[bot, bot] | RBS::AST::Ruby::Annotations::leading_annotation | RBS::AST::Ruby::CommentBlock::AnnotationSyntaxError paragraph) -> String?
+    end
+  end
+end

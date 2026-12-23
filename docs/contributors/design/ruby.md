@@ -23,11 +23,13 @@ That comparison is of RDoc's HTML, without differences that a reader can't see. 
 ## What stays in the Ruby file
 
 - **Directives that RDoc follows,** such as `:category:` and `:call-seq:`, and sections it hides, from `#--` to `#++`. They have no effect in an RBS file.
-- **Directives for other tools,** such as RuboCop's. RDoc prints these as documentation, so they stay below a `#--`, and Conveyance leaves them out of what RDoc reads. A line counts only when all of it is in the form that the tool reads: `# typed: true` stays, and `# typed: whether to cast` is documentation.
+- **Directives for other tools,** such as RuboCop's. RDoc prints these as documentation, so they stay below a `#--`, and Conveyance leaves them out of what RDoc reads. A line counts only when all of it is in the form that the tool reads: `# typed: true` stays, and `# typed: whether to cast` is documentation. The lines that a directive goes on in, indented more, stay with it.
 - **Magic comments.** Ruby reads `frozen_string_literal` only above a file's code, so below the code it is documentation. Ruby finds an encoding anywhere in the first line, even in a sentence, so Conveyance doesn't rely on the form of a line alone. It compares each file's code before and after the move, as Prism reads it, and stops when they differ.
 - **A `#--` alone, below another comment.** RDoc gives code the nearest comment above it, even across blank lines. When a class's comment leaves, a license header above it would become the documentation of the class. RDoc reads the `#--` as an empty comment, so the header stays a header. A bare `#` would do the same, but RuboCop's `Layout/EmptyComment` removes it.
 
-Conveyance stops at a line that may be a directive and may not, such as `# brakeman:ignore`, or `# rubocop:disable` with a sentence after it. Nobody can list every tool, so it goes by the form of the line. Asking is better than a guess, since the comparison can't show a wrong one. The directive of a tool stops working in an RBS file, and documentation that stays in `lib/` is missing from both sides of the comparison.
+Conveyance stops at a line that may be a directive and may not, such as `# brakeman:ignore`, or `# rubocop:disable` with a sentence after it. Nobody can list every tool, so it goes by the form of the line. Asking is better than a guess, since the comparison can't show a wrong one. The directive of a tool stops working in an RBS file, and documentation that stays in `lib/` is missing from both sides of the comparison. When the reason for a directive has text right below it that isn't indented, nothing shows whether that text is more of the reason, and Conveyance stops there too.
+
+For the types that RBS reads in comments, such as `# @rbs skip`, Conveyance doesn't rely on the form of the lines alone. It has RBS read the comment and then the lines that would stay, and stops when a type differs, because a type that loses its second line is often still a valid type.
 
 Conveyance refuses to move a comment with an `:include:` line. RDoc doesn't follow the line in an RBS file, and Conveyance keeps RDoc from opening the file, which can be outside the project.
 

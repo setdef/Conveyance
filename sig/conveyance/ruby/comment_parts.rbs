@@ -18,13 +18,14 @@ module Conveyance
       # What RDoc follows or hides, in the order it has.
       def hidden: () -> Array[String]
 
-      # What other tools read. RDoc would print these.
+      # Everything else, which RDoc prints.
+      def printed: () -> String
+
+      # What other tools read of that.
       def tools: () -> Array[String]
 
-      # The rest, which moves, or keeps the comment from moving.
+      # The rest of it, which moves, or keeps the comment from moving.
       def documentation: () -> String
-
-      private def printed: () -> String
     end
   end
 end

@@ -2,11 +2,6 @@ module Conveyance
   class Ruby
     # A comment as it stands in a Ruby file.
     class CommentBlock < Data
-      COPYRIGHT: Regexp
-      SPLIT: Regexp
-      OBJECTIONS: Array[Objection]
-      DOUBTS: Array[Objection]
-
       # What is above it.
       attr_reader above: TextAbove
 
@@ -30,13 +25,14 @@ module Conveyance
       # is below it.
       def header?: () -> bool
 
-      # What keeps the comment from moving, and what to do about each, as
-      # Comment#problem takes them. None for most comments.
+      # What keeps the comment from moving, as Objections has it.
       def objections: () -> Array[String]
 
       # The edit that takes the documentation out of the file, where the comment
       # starts at `place`, and leaves the lines of StayingLines there.
       def removal: (Place place) -> Edit
+
+      private def staying: () -> Array[String]
     end
   end
 end

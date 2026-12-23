@@ -7,11 +7,11 @@ module Conveyance
 
       def hidden = text.gsub(Directives::HIDDEN).to_a
 
+      def printed = text.gsub(Directives::HIDDEN, "")
+
       def tools = printed.gsub(directives).to_a
 
       def documentation = printed.gsub(directives, "")
-
-      private def printed = text.gsub(Directives::HIDDEN, "")
     end
   end
 end

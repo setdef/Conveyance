@@ -1,0 +1,25 @@
+module Conveyance
+  class Ruby
+    # What keeps a comment in a Ruby file from moving.
+    class Objections
+      TO_ANY_LINE: Array[Objection]
+      RUN_ON: Objection
+      TO_WHAT_WOULD_MOVE: Array[Objection]
+      TORN_TYPE: String
+
+      @parts: CommentParts
+      @staying: Array[String]
+
+      # Finds what keeps a comment with `parts` from moving, when the lines `staying`
+      # would stay in its place.
+      def initialize: (CommentParts parts, Array[String] staying) -> void
+
+      # What it is and what to do about it, as Comment#problem takes them. Empty for
+      # most comments.
+      def to_a: () -> Array[String]
+
+      private def to_lines: () -> Array[String]
+      private def to_types: () -> Array[String]
+    end
+  end
+end

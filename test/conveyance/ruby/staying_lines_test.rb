@@ -97,6 +97,8 @@ class StayingLinesTest < Minitest::Test
       "steep:ignore:start",
       "steep:ignore:end",
       "mutant:disable",
+      "mutant:disable - it is slow",
+      "mutant:disable \u2014 it is slow",
       "stree-ignore",
       "typed: true",
       "typed:ignore",
@@ -121,6 +123,35 @@ class StayingLinesTest < Minitest::Test
     ].each do |directive|
       assert_equal "a = 1\n  #--\n  # #{directive}\n", without("a = 1\n  # Pays.\n  # #{directive}\n", 2)
     end
+  end
+
+  def test_leaves_all_the_lines_of_a_directive
+    [
+      "# rubocop:disable Metrics/AbcSize --\n#   too long\n#\tto split\n",
+      "# rubocop:disable Metrics/AbcSize -- too long\n#   to split\n",
+      "# simplecov : disable line \u2014 on JRuby\n#   alone\n",
+      "# mutant:disable -- it is\n#  slow\n",
+      "# noinspection RubyArgCount,\n#   RubyResolve\n",
+      "# @rbs (Integer) -> Integer\n#    | (Float) -> Float\n",
+      "# @rbs return: Integer -- the sum\n#\n#\n#   in cents\n#\n#  of a dollar\n",
+      "# @rbs!\n#   type sum = Integer\n",
+      "#: (Integer) -> Integer\n#  | (Float) -> Float\n",
+      "#: (Integer) -> Integer\n#| (Float) -> Float\n# | (nil) -> nil\n",
+      "#:\n#| (\n#|   Integer\n#\n#| ) -> Float\n",
+    ].each do |directive|
+      assert_leaves "#--\n#{directive}", "# Pays.\n#{directive}"
+      assert_leaves "#--\n#{directive}", "#{directive}#\n# Pays.\n"
+    end
+  end
+
+  def test_leaves_a_type_with_more_than_one_line_in_the_order_of_the_types
+    assert_leaves "#: (Integer) -> Integer\n#--\n#: (Float)\n#| -> Float\n", "# Pays.\n#: (Integer) -> Integer\n#: (Float)\n#| -> Float\n"
+  end
+
+  def test_takes_the_text_below_all_the_lines_of_a_directive
+    assert_leaves "#--\n# @rbs return: Integer\n", "# @rbs return: Integer\n#\n# Pays.\n#\n#   till.pay\n"
+    assert_leaves "#--\n# standard:disable A -- b.\n", "# standard:disable A -- b.\n#\n#   till.pay\n"
+    assert_leaves "#: () -> Integer\n", "#: () -> Integer\n#\n#   till.pay\n"
   end
 
   def test_leaves_what_ruby_reads_above_the_code
