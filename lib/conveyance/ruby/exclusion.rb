@@ -11,7 +11,8 @@ module Conveyance
       def cover?(path)
         # RDoc compares the pattern with a path from the root of the disk when it is
         # run without arguments, and with one from the project's root otherwise.
-        path.match?(TESTS) || "/#{path}".chomp("/").then { |name| [name, name.delete_prefix("/")].any?(pattern) }
+        name = "/#{path}".chomp("/")
+        path.match?(TESTS) || [name, name.delete_prefix("/")].any?(pattern)
       end
     end
   end
