@@ -1,0 +1,18 @@
+module Conveyance
+  # A file, as a message mentions it.
+  class Path < Data
+    # The file's path, with a `/` between folders on every system.
+    attr_reader file: String
+
+    # Makes a path.
+    def self.new: (file: String) -> instance
+    def initialize: (file: String) -> void
+
+    # The path as it is shown from a folder that `folder` leads from to the
+    # project's root, such as `gems/shop` or `../..`. The same for `.`.
+    def from: (String folder) -> Path
+
+    # The path as messages show it.
+    def to_s: () -> String
+  end
+end

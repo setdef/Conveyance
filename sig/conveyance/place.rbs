@@ -17,6 +17,9 @@ module Conveyance
     # -1, 0, or 1, as this place sorts before, with, or after `other`.
     def <=>: (Place other) -> Integer?
 
+    # The same line, with the file's path as Path#from shows it from `folder`.
+    def from: (String folder) -> Place
+
     # The place as messages show it, such as `lib/shop/invoice.rb:12`.
     def to_s: () -> String
   end

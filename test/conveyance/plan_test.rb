@@ -106,6 +106,14 @@ class PlanTest < Minitest::Test
     assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1"], moves(files)
   end
 
+  def test_shows_every_path_of_a_move_and_a_problem_from_another_folder
+    moved = plan("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n")
+    unplaced = plan("lib/c.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n")
+
+    assert_equal ["x/lib/a.txt:1: pay -> x/sig/a.txt:1"], moved.moves.map { it.line_from("x") }
+    assert_equal ["x/lib/c.txt:1: pay: x/sig/a.txt:1 and x/sig/b.txt:1 declare it, and none of them is in x/sig/c.txt"], unplaced.problems.map { it.line_from("x") }
+  end
+
   def test_every_problem_is_listed_by_file_and_then_by_line
     files = { "lib/b.txt" => "!Unreadable.\n", "lib/a.txt" => "#{"!Skipped.\n" * 9}pay: Takes it.\n" }
 

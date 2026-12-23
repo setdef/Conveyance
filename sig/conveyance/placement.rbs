@@ -24,7 +24,7 @@ module Conveyance
 
     # Why the comment can't move: nothing has the name, several files do, or the
     # declaration says something else. Nil when it can.
-    def objection: () -> String?
+    def objection: () -> parts?
 
     private def nearest: () -> Array[_Declaration]
   end

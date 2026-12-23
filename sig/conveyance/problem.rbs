@@ -1,18 +1,28 @@
 module Conveyance
+  # What a problem says: text, or texts and the places and paths it mentions, in
+  # the order they read.
+  type message = String | parts
+
+  # A message in pieces: texts, and the places and paths it mentions.
+  type parts = Array[String | Place | Path]
+
   # A reason to leave the project as it is.
   class Problem < Data
     # Where the user can fix it.
     attr_reader place: Place
 
     # What is wrong there.
-    attr_reader message: String
+    attr_reader message: message
 
     # Makes a problem.
-    def self.new: (place: Place, message: String) -> instance
-    def initialize: (place: Place, message: String) -> void
+    def self.new: (place: Place, message: message) -> instance
+    def initialize: (place: Place, message: message) -> void
 
     # The problem as the user reads it, such as
     # `lib/shop/invoice.rb:12: Shop::Invoice#total: no signature file declares it`.
     def to_s: () -> String
+
+    # The same line, with each path as Path#from shows it from `folder`.
+    def line_from: (String folder) -> String
   end
 end

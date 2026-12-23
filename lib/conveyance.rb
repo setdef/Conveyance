@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "conveyance/version"
+require_relative "conveyance/path"
 require_relative "conveyance/place"
 require_relative "conveyance/edit"
 require_relative "conveyance/source_text"
