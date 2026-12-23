@@ -12,14 +12,13 @@ about #"""
     build to say so. Ban the comments everywhere, so that every call in the
     project is one Steep has checked.
 
-    The glob leaves out Ruby scripts with no extension, such as those in bin/
-    and exe/, since such a folder can hold programs that are not text. Add their
-    paths to the glob where every file in the folder is Ruby.
+    The glob takes in every file in bin/ and exe/, whose Ruby scripts have no
+    extension.
 
     A string that opens with the marker, such as "# steep:ignore", is left
     alone.
     """#
-files "{**/*.{rb,rake,gemspec,ru},**/{Gemfile,Rakefile,Steepfile}}"
+files "{**/*.{rb,rake,gemspec,ru},**/{Gemfile,Rakefile,Steepfile},{bin,exe}/**/*}"
 pattern #"(?<!["'])#\s*steep:ignore\b"#
 
-seal "sha256:b825cea459c8ffe506c44557df3af223c3bff97bd8b14beeda5e8b77bbaeb9ed"
+seal "sha256:d1691877d8294500f3f74ac5edb823cf91a9fe0f8d3cb243af36dc98ec26d258"
