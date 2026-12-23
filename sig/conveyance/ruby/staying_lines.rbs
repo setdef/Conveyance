@@ -3,11 +3,12 @@ module Conveyance
     # The lines that stand in a comment's place once its documentation has moved:
     # what RDoc follows or hides, and what another tool reads.
     class StayingLines
+      @parts: CommentParts
       @comment: String
       @above: TextAbove
 
-      # Finds the lines of `comment`, a comment's text, which is below `above`.
-      def initialize: (String comment, TextAbove above) -> void
+      # Finds the lines of the comment that has `parts`, which is below `above`.
+      def initialize: (CommentParts parts, TextAbove above) -> void
 
       # The lines, without their newlines. Those for other tools come last, below
       # a `#--` that hides them from RDoc, unless they are below one already. When

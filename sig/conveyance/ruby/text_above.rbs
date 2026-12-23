@@ -3,6 +3,7 @@ module Conveyance
     # Everything above a comment in a Ruby file.
     class TextAbove < Data
       SILENT: Regexp
+      ABOVE_THE_CODE: Regexp
 
       # The lines, up to the one before the comment, with their newlines.
       attr_reader lines: Array[String]
@@ -15,6 +16,9 @@ module Conveyance
       # nearest comment above some code for its documentation, blank lines or not,
       # so it would take this one if nothing stood between.
       def exposed?: () -> bool
+
+      # Matches a directive that another tool reads in a comment below these lines.
+      def directives: () -> Regexp
 
       private def nearest: () -> String
     end

@@ -83,10 +83,34 @@ class StayingLinesTest < Minitest::Test
   def test_hides_the_directives_of_other_tools_from_rdoc_where_they_stay
     [
       "rubocop:disable Metrics/AbcSize",
+      "rubocop : todo Metrics/AbcSize, Lint/Void -- too long",
+      "rubocop:push +Lint/Void -Style/Not",
+      "rubocop:pop",
+      "rubocop:enable-next Lint",
+      "rubocop:next",
       "standard:disable all",
+      "simplecov:disable",
+      "simplecov:enable line, branch",
+      "simplecov : disable method \u2014 for JRuby",
       "steep:ignore",
+      "steep:ignore NoMethod, Ruby::UnknownConstant",
+      "steep:ignore:start",
+      "steep:ignore:end",
+      "mutant:disable",
+      "stree-ignore",
       "typed: true",
+      "typed:ignore",
+      "typed: false",
+      "typed: strict",
+      "typed: strong ",
       "rbs_inline: enabled",
+      "rbs_inline: disabled",
+      "warn_indent: true",
+      "warn-indent: false",
+      "shareable_constant_value: none",
+      "shareable-constant-value: literal",
+      "shareable_constant_value: experimental_everything",
+      "shareable_constant_value: experimental_copy",
       "@rbs skip",
       "Stryker disable next-line Regex: equal",
       "noinspection RubyArgCount",
@@ -94,10 +118,39 @@ class StayingLinesTest < Minitest::Test
       "SPDX-SnippetBegin",
       "SPDX-SnippetEnd",
       "SPDX-SnippetComment: from till 1.0\n  #   src/till.rs:5",
-      "frozen_string_literal: true",
     ].each do |directive|
-      assert_leaves "  #--\n  # #{directive}\n", "  # Pays.\n  # #{directive}\n"
+      assert_equal "a = 1\n  #--\n  # #{directive}\n", without("a = 1\n  # Pays.\n  # #{directive}\n", 2)
     end
+  end
+
+  def test_leaves_what_ruby_reads_above_the_code
+    ["\n", "# typed: true\n\n", " \n=begin\nTills.\n\nMore.\n=end\n\n"].each do |top|
+      [
+        "frozen_string_literal: true",
+        "Frozen-String-Literal: \"false\"",
+        "-*- frozen_string_literal: true -*-",
+        "-*- mode: ruby; warn-indent: false -*-",
+        "-*- shareable_constant_value: literal; coding: utf-8 -*-",
+      ].each do |comment|
+        assert_equal "#{top}#--\n# #{comment}\n", without("#{top}# Pays.\n# #{comment}\n", top.lines.size + 1)
+      end
+    end
+  end
+
+  def test_takes_what_ruby_does_not_read_below_code
+    ["a = 1\n", "# typed: true\na = 1\n", "=begin\n=end\na = 1\n=begin\n=end\n"].each do |code|
+      assert_equal code, without("#{code}# Pays.\n# frozen_string_literal: true\n", code.lines.size + 1).delete_suffix("#--\n")
+    end
+  end
+
+  def test_takes_text_that_only_starts_like_a_directive
+    [
+      "typed: true to its name",
+      "rbs_inline: enabled by default",
+      "frozen_string_literal: true or false",
+      "warn_indent: true, unless told",
+      "-*- mode: ruby -*-",
+    ].each { |text| assert_leaves "", "# Pays.\n# #{text}\n" }
   end
 
   def test_puts_other_tools_directives_last_so_that_rdoc_reads_its_own
@@ -120,6 +173,12 @@ class StayingLinesTest < Minitest::Test
 
   def test_takes_prose_that_mentions_a_tool
     assert_leaves "", "  # The rubocop: a police robot. See rubocop:disable.\n"
+  end
+
+  def test_what_rdoc_reads_has_no_comment_that_ruby_reads_above_the_code
+    read = Conveyance::Ruby::RubyText.new("lib/a.rb", "# typed: true\n\n# frozen-string-literal: true\na = 1\n# frozen-string-literal: true\n").readable
+
+    assert_equal "#\n\n#\na = 1\n# frozen-string-literal: true\n", read
   end
 
   def test_what_rdoc_reads_has_no_directive_of_another_tool_and_as_many_lines

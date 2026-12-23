@@ -6,9 +6,13 @@ module Conveyance
       # What says nothing about the code below it.
       SILENT = /#{Directives::PRIVATE}|:markup:.*/
 
-      private_constant :SILENT
+      ABOVE_THE_CODE = /#{Directives::TOP}\z/
 
-      def exposed? = ::RDoc::Encoding.remove_magic_comment(nearest).gsub(SILENT, "").match?(/\w/)
+      private_constant :SILENT, :ABOVE_THE_CODE
+
+      def directives = lines.join.match?(ABOVE_THE_CODE) ? Directives::AT_THE_TOP : Directives::TOOL
+
+      def exposed? = nearest.gsub(SILENT, "").match?(/\w/)
 
       # Of a comment from `=begin` to `=end`, the last line is enough.
       private def nearest

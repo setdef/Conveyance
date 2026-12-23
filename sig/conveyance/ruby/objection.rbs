@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # Something in a comment that keeps it from moving.
+    class Objection < Data
+      # Matches it.
+      attr_reader pattern: Regexp
+
+      # What it is and what to do about it, as Comment#problem takes them. A
+      # reference such as `%<name>s` in it stands for what the group `name` matches.
+      attr_reader wording: String
+
+      # Makes an objection.
+      def self.new: (Regexp pattern, String wording) -> instance
+      def initialize: (pattern: Regexp, wording: String) -> void
+
+      # The wording for `text`, or nil when there is nothing in it to object to.
+      def to: (String text) -> String?
+    end
+  end
+end

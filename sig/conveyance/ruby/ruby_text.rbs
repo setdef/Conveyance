@@ -4,17 +4,15 @@ module Conveyance
     class RubyText
       include RdocSource
 
-      COMMENT: Regexp
       BYTE_ORDER_MARK: String
 
       # The file's path from the project's root.
       attr_reader file: String
 
       @text: String
-      @lines: Array[String]
-      @snippets: Array[Snippet]
+      @blocks: CommentBlocks
 
-      # Makes a file of its path and its text.
+      # Makes a file of its path and its text, as it is on disk.
       def initialize: (String file, String text) -> void
 
       # RDoc's parser of Ruby.
@@ -23,9 +21,7 @@ module Conveyance
       # The text as ReadableText has it.
       def readable: () -> String
 
-      # The comment that starts on `line`, as RDoc reads a comment: every line in a
-      # row that starts with a `#`, or a `=begin` with everything to its `=end`.
-      # Raises `IndexError` for a line past the end.
+      # The comment that starts on `line`, as CommentBlocks#at finds it.
       def block_at: (Integer line) -> CommentBlock
     end
   end

@@ -3,13 +3,14 @@
 module Conveyance
   class Ruby
     class StayingLines
-      def initialize(comment, above)
-        @comment = comment
+      def initialize(parts, above)
+        @parts = parts
+        @comment = parts.text
         @above = above
       end
 
       def to_a
-        staying = @comment.gsub(Directives::HIDDEN).to_a + tools
+        staying = @parts.hidden + tools
         return framed(staying.join).lines(chomp: true) if staying.any?
 
         @above.exposed? ? [mark] : []
@@ -19,7 +20,7 @@ module Conveyance
       private def framed(staying) = [@comment[/\A(?:\s*##|=begin.*)\n/], staying, @comment[/^=end.*/]].join
 
       private def tools
-        found = @comment.gsub(Directives::HIDDEN, "").gsub(Directives::TOOL).to_a
+        found = @parts.tools
         found.empty? ? found : ["#{mark}\n", *found]
       end
 

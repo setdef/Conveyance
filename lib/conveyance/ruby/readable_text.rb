@@ -8,10 +8,11 @@ module Conveyance
       private_constant :LEFT_OUT
 
       def to_s
-        # RDoc takes the markup of a file from its first comment, which is the one
-        # below the magic comments it drops. It has to find them as they are.
-        ::RDoc::Encoding.remove_magic_comment(text).gsub(LEFT_OUT) { |found| "#\n" * found.count("\n") }
+        top = text[Directives::TOP].to_s
+        empty(empty(top, Directives::MAGIC) + text.delete_prefix(top), LEFT_OUT)
       end
+
+      private def empty(lines, pattern) = lines.gsub(pattern) { |found| "#\n" * found.count("\n") }
     end
   end
 end

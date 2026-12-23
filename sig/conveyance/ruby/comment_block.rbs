@@ -4,13 +4,14 @@ module Conveyance
     class CommentBlock < Data
       COPYRIGHT: Regexp
       SPLIT: Regexp
-      OBJECTIONS: Hash[Regexp, String]
+      OBJECTIONS: Array[Objection]
+      DOUBTS: Array[Objection]
 
       # What is above it.
       attr_reader above: TextAbove
 
-      # Its lines.
-      attr_reader text: String
+      # Its lines, by who reads them.
+      attr_reader parts: CommentParts
 
       # The line below it, or the empty string at the end of the file.
       attr_reader below: String
@@ -19,8 +20,11 @@ module Conveyance
       attr_reader snippet: Snippet
 
       # Makes a comment block.
-      def self.new: (above: TextAbove, text: String, below: String, snippet: Snippet) -> instance
-      def initialize: (above: TextAbove, text: String, below: String, snippet: Snippet) -> void
+      def self.new: (above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> instance
+      def initialize: (above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> void
+
+      # Its lines.
+      def text: () -> String
 
       # Whether it is a copyright notice for the file: it has one, and a blank line
       # is below it.

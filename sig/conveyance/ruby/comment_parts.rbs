@@ -1,0 +1,30 @@
+module Conveyance
+  class Ruby
+    # The lines of a comment, by who reads them.
+    class CommentParts < Data
+      # The comment's lines, each with its newline.
+      attr_reader text: String
+
+      # Matches the directives of other tools that count where the comment is.
+      attr_reader directives: Regexp
+
+      # Makes the parts.
+      def self.new: (text: String, directives: Regexp) -> instance
+      def initialize: (text: String, directives: Regexp) -> void
+
+      # How many lines it has.
+      def height: () -> Integer
+
+      # What RDoc follows or hides, in the order it has.
+      def hidden: () -> Array[String]
+
+      # What other tools read. RDoc would print these.
+      def tools: () -> Array[String]
+
+      # The rest, which moves, or keeps the comment from moving.
+      def documentation: () -> String
+
+      private def printed: () -> String
+    end
+  end
+end

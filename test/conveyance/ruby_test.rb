@@ -213,6 +213,17 @@ class RubyTest < Minitest::Test
     assert_moves("#--\n# standard:disable A\ndef pay = 1\n", "class Object\n  # Takes it.\n  def pay: () -> Integer\nend\n", "# Takes it.\n# standard:disable A\ndef pay = 1\n", "class Object\n  def pay: () -> Integer\nend\n")
   end
 
+  def test_leaves_the_comments_that_ruby_reads_where_ruby_reads_them
+    ["# encoding: us-ascii\n", "#!/usr/bin/env ruby\n# encoding: us-ascii\n", "# frozen_string_literal: true\n"].each do |top|
+      assert_moves("#{top}class Till\nend\n", "# Pays.\nclass Till\nend\n", "#{top}# Pays.\nclass Till\nend\n", "class Till\nend\n")
+    end
+    assert_moves("#--\n# typed: true\n# frozen-string-literal: true\nclass Till\nend\n", "# Pays.\nclass Till\nend\n", "# typed: true\n# frozen-string-literal: true\n# Pays.\nclass Till\nend\n", "class Till\nend\n")
+  end
+
+  def test_names_the_comment_that_may_be_for_a_tool
+    assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or reword it if it is documentation, then run conveyance again."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
+  end
+
   def test_names_the_comment_it_cannot_place
     assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
   end
@@ -225,6 +236,25 @@ class RubyTest < Minitest::Test
 
   def test_names_the_comment_that_includes_a_file
     assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes, then run conveyance again."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
+  end
+
+  def test_moves_text_that_only_starts_like_a_directive
+    [
+      "encoding: the one to read it in",
+      "encoding: UTF-8",
+      "coding: is fun",
+      "frozen_string_literal: true",
+      "typed: whether to cast",
+      "standard: the one the bank has",
+      "steep: a hill",
+      "rubocop: a police robot",
+    ].each do |text|
+      assert_moves("x = 1\nLIMIT = 5\n", "# Most.\n#\n# #{text}\nLIMIT: Integer\n", "x = 1\n# Most.\n#\n# #{text}\nLIMIT = 5\n", "LIMIT: Integer\n")
+    end
+  end
+
+  def test_moves_code_that_looks_like_a_directive
+    assert_moves("LIMIT = 5\n", "# Reads:\n#\n#     CSV.foreach(\"a.csv\",\n#       encoding: \"UTF-8\",\n#       headers: true)\nLIMIT: Integer\n", "# Reads:\n#\n#   CSV.foreach(\"a.csv\",\n#     encoding: \"UTF-8\",\n#     headers: true)\nLIMIT = 5\n", "LIMIT: Integer\n")
   end
 
   def test_an_interface_is_not_a_place_for_a_comment
