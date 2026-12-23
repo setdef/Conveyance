@@ -35,10 +35,7 @@ module Conveyance
     end
 
     private def report(fault)
-      fault.backtrace.to_a.each { |line| @console.say(line) }
-      @console.say("conveyance: a fault in Conveyance: #{fault.class}: #{fault.message}")
-      VersionReport.new.lines.each { |line| @console.say(line) }
-      @console.say("conveyance: report it at https://forum.setdef.com/c/conveyance")
+      FaultReport.new(fault:).lines.each { |line| @console.say(line) }
       ExitStatus::PROBLEM
     end
   end

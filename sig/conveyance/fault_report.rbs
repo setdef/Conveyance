@@ -1,0 +1,14 @@
+module Conveyance
+  # What a fault in Conveyance prints, for a person to send with a report of it.
+  class FaultReport < Data
+    # What was raised.
+    attr_reader fault: Exception
+
+    # Holds `fault`.
+    def self.new: (fault: Exception) -> instance
+    def initialize: (fault: Exception) -> void
+
+    # The stack trace, what failed, the version, and where to report it.
+    def lines: () -> Array[String]
+  end
+end
