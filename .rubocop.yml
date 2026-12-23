@@ -1,9 +1,11 @@
-# URL pin. The baseline lives in ruby_quality's config/rubocop.yml and is
-# fetched at lint time, so rule changes propagate with no per-repo sync.
-# Works in CI and contributor clones (bundler already needs network).
+# vendor/ruby_quality/rubocop.yml is a copy of config/rubocop.yml from
+# https://github.com/Kerrick/ruby_quality at commit
+# 673ccbb3607f99d687d1edd8ddb70a8effa98ac1. To update it, copy the newer file
+# over it unchanged and change the commit here. Don't inherit from a URL,
+# because a change there would change the gate without a commit here.
 
 inherit_from:
-  - https://raw.githubusercontent.com/Kerrick/ruby_quality/main/config/rubocop.yml
+  - vendor/ruby_quality/rubocop.yml
 
 AllCops:
   TargetRubyVersion: "4.1"
