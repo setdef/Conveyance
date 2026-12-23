@@ -20,9 +20,10 @@ task(:alibi) { sh "alibi" }
 desc "Check the rules that span files, listed in .config/crosslint/config.kdl"
 task(:crosslint) { sh "crosslint check" }
 
-# CI verifies every file of lib/. Elsewhere pym verifies the files where the
-# change can make the tests miss a defect (tasks/mutation_scope.rb), since its
-# incremental mode doesn't reuse a result once a file in scope changes.
+# CI verifies every file of lib/. Elsewhere pym verifies only the files that
+# tasks/mutation_scope.rb selects, which can leave a defect for CI to find,
+# since pym's incremental mode doesn't reuse a result once a file in scope
+# changes.
 # pym runs beside the bundle, not inside it: it sets up the project's bundle
 # for the processes that run the tests. Under bundle exec Ruby can't load a
 # gem the bundle doesn't list, so the task runs gem and pym with Bundler's

@@ -4,8 +4,11 @@ require "open3"
 require "rbconfig"
 require "tmpdir"
 
-# The files of lib/ that rake mutation verifies before a push: those where the
-# change since trunk can make the tests miss a defect. CI verifies them all.
+# The files of lib/ that rake mutation verifies before a push: those that
+# changed since trunk, and those that a test ran at trunk before it lost lines.
+# The selection can leave out a file where the change lets a defect go
+# unnoticed, so this gate can pass a change that fails in CI, which verifies
+# every file.
 class MutationScope
   # Trunk passed the gate, so the change to check starts where HEAD left it.
   TRUNK = "origin/trunk"
@@ -56,8 +59,8 @@ class MutationScope
     records.map { it.split("\t", 3) }.to_h { |_added, deleted, path| [path, deleted] }
   end
 
-  # A test can stop rejecting a defect only when it loses a line: an added test
-  # or assertion rejects no less than before.
+  # An added line can weaken a test too, as skip does. Selecting on added lines
+  # would trace nearly every change to a test, so CI is left to catch those.
   private def weakened(counts) = counts.filter_map { |path, deleted| path if TEST.match?(path) && deleted != "0" }
 
   # What a weakened test guarded is what it ran at the base, so this runs it in
