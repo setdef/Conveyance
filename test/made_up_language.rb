@@ -7,7 +7,8 @@ require_relative "test_helper"
 # a line "!MESSAGE" for a problem. A file in sig/ has a line for each
 # declaration, "NAME", or "NAME: TEXT" when it is documented. A "~" in a text
 # is rendered as "!" once the text is on a declaration, a declaration whose text
-# is "Hidden." is left out, and one whose text is "Doubled." is there twice.
+# is "Hidden." is left out, and one whose text is "Doubled." is there twice. The
+# place of an entry is the last one that has its name.
 class MadeUpLanguage
   # A line of a file in sig/.
   class Declared < Data.define(:place, :names, :text)
@@ -24,7 +25,7 @@ class MadeUpLanguage
 
   def render(sources)
     commented = comments(sources).map { |comment| [comment.name, Conveyance::Entry.new(place: comment.place, text: comment.text)] }
-    declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| comment.with(text: comment.text + declaration.text) }
+    declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| declaration.with(text: comment.text + declaration.text) }
   end
 
   private def declared_entries(sources)

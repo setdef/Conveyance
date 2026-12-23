@@ -18,7 +18,7 @@ module Conveyance
     private def differences(language)
       return [] if moves.empty?
 
-      Proof.new(language.render(@rewrite.original), language.render(@rewrite.finished)).problems
+      Proof.new(language.render(@rewrite.original), language.render(@rewrite.finished), moves).problems
     end
   end
 end

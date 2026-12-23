@@ -3,12 +3,13 @@ module Conveyance
   class Proof
     @before: Hash[String, Entry]
     @after: Hash[String, Entry]
+    @places: Hash[String, Place]
 
-    # Compares the entries under each name.
-    def initialize: (Hash[String, Entry] before, Hash[String, Entry] after) -> void
+    # Compares the entries under each name, from before `moves` and after them.
+    def initialize: (Hash[String, Entry] before, Hash[String, Entry] after, Array[Move] moves) -> void
 
     # A problem for each name whose entry reads differently, or is only in one
-    # of the two. Empty when a reader can't tell them apart.
+    # of the two. It is at the comment that moves, if one with that name does. Empty when a reader can't tell them apart.
     def problems: () -> Array[Problem]
 
     private def same?: (String name) -> bool
