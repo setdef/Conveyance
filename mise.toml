@@ -24,6 +24,22 @@ pre-commit = "4.7.0"
 uv = "0.14.0"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 
+# Cutter's command line, which checks its settings and the changelog (rake
+# cutter). Keep its version the one the workflows in .github/workflows pin, so
+# that both check by the same rules. Cutter has no build for Intel Macs, or
+# for ARM64 Windows.
+[tools."github:setdef/Cutter"]
+version = "0.10.19"
+strip_components = 1
+bin_path = "."
+os = ["linux", "macos/arm64", "windows/x64"]
+
+[tools."github:setdef/Cutter".platforms]
+linux-x64 = { asset_pattern = "cutter-x86_64-linux.tar.gz" }
+linux-arm64 = { asset_pattern = "cutter-aarch64-linux.tar.gz" }
+macos-arm64 = { asset_pattern = "cutter-arm64-darwin.tar.gz" }
+windows-x64 = { asset_pattern = "cutter-x64-mingw-ucrt.zip" }
+
 # Fails on each switched-off check that has no alibi (rake alibi). Its
 # archive carries the Ruby it runs on, which bin_path keeps off the PATH.
 # Alibi has no build for Intel Macs.

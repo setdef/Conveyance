@@ -10,6 +10,9 @@ task(:steep) { sh "bundle exec steep check" }
 desc "Check every file's copyright and license against the REUSE Specification"
 task(:reuse) { sh "reuse lint" }
 
+desc "Check Cutter's settings and the changelog by the rules its workflows apply"
+task(:cutter) { sh "cutter lint" }
+
 desc "Fail on a switched-off check that has no alibi in .config/alibi/"
 task(:alibi) { sh "alibi" }
 

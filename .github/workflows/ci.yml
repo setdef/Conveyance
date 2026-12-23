@@ -49,7 +49,7 @@ jobs:
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
-          install_args: github:outfit-rb/builds python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/PokaYokeMutation
+          install_args: github:outfit-rb/builds python uv pipx:reuse github:setdef/Alibi github:setdef/CrossLint github:setdef/Cutter github:setdef/PokaYokeMutation
           add_shims_to_path: false
       # RuboCop and `reuse lint` read gems installed anywhere in the
       # repository, so the gems go in the runner's temporary folder.
