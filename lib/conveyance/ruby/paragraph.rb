@@ -3,7 +3,6 @@
 module Conveyance
   class Ruby
     class Paragraph < Data.define(:text, :width)
-      # Stands for a space that a line can't break at.
       UNBROKEN = "\0"
 
       # What stands before the character of a paragraph that would start a

@@ -8,8 +8,10 @@ module Conveyance
 
       private_constant :ALIKE
 
-      # A browser shows all white space but that in code as one space.
-      def to_s = html.gsub(%r{(<pre.*?</pre>)|\s+}m) { $1 || " " }.gsub(Regexp.union(ALIKE.keys), ALIKE).strip
+      def to_s
+        # A browser shows all white space but that in code as one space.
+        html.gsub(%r{(<pre.*?</pre>)|\s+}m) { $1 || " " }.gsub(Regexp.union(ALIKE.keys), ALIKE).strip
+      end
     end
   end
 end

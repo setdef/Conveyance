@@ -31,11 +31,15 @@ module Conveyance
 
       def handle_regexp_RDOCLINK(link) = link
 
-      # RDoc links a name in Markdown unless two backslashes are before it.
-      def handle_regexp_SUPPRESSED_CROSSREF(name) = "\\\\#{convert_string(name.delete_prefix('\\'))}"
+      def handle_regexp_SUPPRESSED_CROSSREF(name)
+        # RDoc links a name in Markdown unless two backslashes are before it.
+        "\\\\#{convert_string(name.delete_prefix('\\'))}"
+      end
 
-      # RDoc writes each line as it is, since none reaches its width.
-      def wrap(text) = Paragraph.new(text:, width: WIDTH - indent).lines.each { |line| super(line) }
+      def wrap(text)
+        # RDoc writes each line as it is, since none reaches its width.
+        Paragraph.new(text:, width: WIDTH - indent).lines.each { |line| super(line) }
+      end
     end
   end
 end

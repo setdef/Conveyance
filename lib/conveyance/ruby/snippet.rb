@@ -11,7 +11,6 @@ module Conveyance
 
       def cover(markdown) = notice.empty? ? markdown : markdown + STOP
 
-      # What is over the lines outside every snippet.
       NONE = new(notice: "")
     end
   end

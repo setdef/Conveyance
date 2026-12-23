@@ -17,9 +17,11 @@ module Conveyance
 
       private_constant :COPYRIGHT, :SPLIT, :OBJECTIONS
 
-      # RDoc takes the notice at the top of a file for the documentation of
-      # whatever comes first.
-      def header? = below.strip.empty? && text.match?(COPYRIGHT)
+      def header?
+        # RDoc takes the notice at the top of a file for the documentation of
+        # whatever comes first.
+        below.strip.empty? && text.match?(COPYRIGHT)
+      end
 
       def objections = OBJECTIONS.filter_map { |pattern, objection| objection if text.match?(pattern) }
 
