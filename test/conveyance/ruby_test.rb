@@ -224,6 +224,14 @@ class RubyTest < Minitest::Test
     assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or reword it if it is documentation, then run conveyance again."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
+  def test_names_the_comment_that_ruby_takes_a_setting_from
+    objection = "Till has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or reword it if it is documentation, then run conveyance again."
+
+    assert_problems ["lib/shop.rb:1: #{objection}"], "# Reads in encoding: us-ascii first.\nclass Till\nend\n", "class Till\nend\n"
+    assert_problems ["lib/shop.rb:2: #{objection}"], "#!/usr/bin/env ruby\n## coding: us-ascii\nclass Till\nend\n", "class Till\nend\n"
+    assert_problems ["lib/shop.rb:1: #{objection}"], "# Adds:\n#\n#   frozen_string_literal: true\nclass Till\n  NAME = \"a\"\nend\n", "class Till\nend\n"
+  end
+
   def test_names_the_comment_it_cannot_place
     assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
   end

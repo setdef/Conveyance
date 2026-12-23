@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # A Ruby file as Ruby would run it.
+    class Program < Data
+      # The file's text.
+      attr_reader text: String
+
+      # Makes a program.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # Whether Ruby reads the same code from `other`, in the same encoding and with
+      # the same settings from magic comments, on whichever lines. Doesn't run
+      # either. `warn_indent` doesn't count, since it changes only what Ruby warns
+      # about.
+      def same?: (Program other) -> boolish
+
+      # The code, as Prism reads it.
+      def parsed: () -> Prism::ParseResult
+    end
+  end
+end

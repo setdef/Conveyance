@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "prism"
 require "psych"
 require "rbs"
 require "rdoc"
@@ -15,8 +16,10 @@ module Conveyance
     def read(sources)
       files = Files.new(sources)
       declarations = files.declarations
-      comments = files.comments
-      Reading.new(comments: comments.map(&:to_comment), declarations:, problems: comments.flat_map(&:problems))
+      found = files.comments
+      comments = found.map(&:to_comment)
+      objections = found.flat_map(&:problems)
+      Reading.new(comments:, declarations:, problems: objections.empty? ? ProgramProof.new(sources, comments).problems : objections)
     end
 
     def render(sources) = Files.new(sources).documentation.entries
@@ -40,6 +43,8 @@ require_relative "ruby/comment_block"
 require_relative "ruby/comment_blocks"
 require_relative "ruby/rdoc_source"
 require_relative "ruby/ruby_text"
+require_relative "ruby/program"
+require_relative "ruby/program_proof"
 require_relative "ruby/scope"
 require_relative "ruby/rbs_comment"
 require_relative "ruby/declaration"

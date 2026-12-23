@@ -1,0 +1,23 @@
+module Conveyance
+  class Ruby
+    # The comparison of the code in each file before its comments leave with the
+    # code after. Documentation can't show a difference there.
+    class ProgramProof
+      READ_BY_RUBY: String
+
+      @before: Sources
+      @after: Sources
+      @firsts: Array[Comment]
+
+      # Makes a comparison of `sources` with themselves once `comments` are out of
+      # them.
+      def initialize: (Sources sources, Array[Comment] comments) -> void
+
+      # A problem for each file that Ruby would read differently, at the first of its
+      # comments.
+      def problems: () -> Array[Problem]
+
+      private def same?: (String file) -> boolish
+    end
+  end
+end
