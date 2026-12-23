@@ -89,6 +89,10 @@ class MarkdownTest < Minitest::Test
     assert_converts "a\n\n## b\n\nc", "a\n== b\nc"
   end
 
+  def test_a_comment_that_starts_with_code_keeps_its_indentation
+    assert_converts "    till.pay\n\nPays.", "  till.pay\n\nPays."
+  end
+
   def test_lists
     assert_converts "1.  one\n2.  two\n\n    *   inner\n\n    more", "1. one\n2. two\n   * inner\n\n   more"
     assert_converts "rate\n:   The tax.\n\n`round`\n:   Whether to round.", "[rate] The tax.\n[+round+] Whether to round."

@@ -8,7 +8,7 @@ module Conveyance
 
       private_constant :WIDTH
 
-      def self.from(document) = SpacedDocument.new(document:).to_document.accept(new).strip
+      def self.from(document) = SpacedDocument.new(document:).to_document.accept(new).rstrip
 
       def initialize
         super
