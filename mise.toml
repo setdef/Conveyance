@@ -2,7 +2,7 @@
 # mise, as `mise exec -- bundle exec rake`. mise checks each download from a
 # GitHub release against the checksum GitHub records for it.
 
-# The oldest mise that CI runs this file with.
+# An older mise refuses to run this file.
 min_version = "2026.12.2"
 
 [tools]
@@ -23,9 +23,6 @@ pre-commit = "4.7.0"
 # detects file encodings without libmagic, which Windows lacks.
 uv = "0.14.0"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
-# Conveyance's command line is built on ferro-usage_lib and ferro-kdl, which
-# compile Rust as Bundler installs them.
-rust = "1.100.1"
 
 # Fails on each switched-off check that has no alibi (rake alibi). Its
 # archive carries the Ruby it runs on, which bin_path keeps off the PATH.
