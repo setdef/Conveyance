@@ -12,3 +12,8 @@ AllCops:
   Exclude:
     - "tmp/**/*"
     - "vendor/**/*"
+
+# With the vendored style, native, RuboCop demands CRLF on Windows.
+# Git checks every file out with LF, as .gitattributes asks.
+Layout/EndOfLine:
+  EnforcedStyle: lf
