@@ -1,0 +1,20 @@
+module Conveyance
+  # A problem with a whole file, which keeps a run from reading or writing it.
+  class FileProblem < Data
+    # The file, from the project's root.
+    attr_reader path: Path
+
+    # What is wrong with it, and what to do about it.
+    attr_reader message: String
+
+    # Makes a problem.
+    def self.new: (path: Path, message: String) -> instance
+    def initialize: (path: Path, message: String) -> void
+
+    # The problem as the user reads it.
+    def to_s: () -> String
+
+    # The same line, with the path as Path#from shows it from `folder`.
+    def line_from: (String folder) -> String
+  end
+end

@@ -17,6 +17,7 @@ target :lib do
   library "uri"
   library "stringio"
   library "securerandom"
+  library "shellwords"
   library "tmpdir"
   library "erb"
   library "logger"

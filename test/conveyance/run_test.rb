@@ -1,0 +1,191 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require_relative "../made_up_language"
+require "stringio"
+require "tmpdir"
+require "minitest/mock"
+
+class RunTest < Minitest::Test
+  LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt])
+
+  def setup
+    @folder = File.realpath(Dir.mktmpdir)
+    @root = File.join(@folder, "shop")
+    keep("lib/a.txt", "pay: Takes it.\n")
+    keep("sig/a.txt", "pay\n")
+  end
+
+  def teardown = FileUtils.remove_entry(@folder)
+
+  def keep(file, text)
+    path = File.join(@root, file)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, text)
+  end
+
+  def texts = %w[lib/a.txt sig/a.txt].map { |file| File.binread(File.join(@root, file)) }
+
+  # The status and both streams of a run.
+  def run_in(current = @root, folder: ".", check: false, quiet: false, language: MadeUpLanguage.new)
+    out = StringIO.new
+    err = StringIO.new
+    console = Conveyance::Console.new(out:, err:)
+    session = Conveyance::Session.new(console:, language:, layout: LAYOUT, current:)
+    status = Conveyance::Run.new(folder:, check:, quiet:).answer(session)
+    [status, out.string, err.string]
+  end
+
+  def said(text) = "conveyance: #{text}\n"
+
+  def test_moves_each_comment_and_lists_the_moves
+    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("moved 1 doc comment")], run_in
+    assert_equal ["", "pay: Takes it.\n"], texts
+    assert_equal [0, "", said("every doc comment is on its declaration")], run_in
+  end
+
+  def test_a_check_lists_the_moves_and_writes_nothing
+    before = texts
+
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance")], run_in(check: true)
+    assert_equal before, texts
+  end
+
+  def test_a_check_of_a_moved_project_passes
+    run_in
+
+    assert_equal [0, "", said("every doc comment is on its declaration")], run_in(check: true)
+  end
+
+  def test_a_quiet_run_prints_nothing_and_a_quiet_check_lists_the_moves
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", ""], run_in(check: true, quiet: true)
+    assert_equal [0, "", ""], run_in(quiet: true)
+    assert_equal [0, "", ""], run_in(check: true, quiet: true)
+  end
+
+  def test_starts_each_path_and_the_command_from_the_current_folder
+    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance -C shop")], run_in(@folder, folder: "shop", check: true)
+  end
+
+  def test_lists_the_moves_by_the_comments_place
+    keep("lib/b.txt", "refund: Gives it back.\n")
+    keep("lib/a.txt", "other,pay: Takes it.\n")
+    keep("sig/a.txt", "refund\npay\nother\n")
+
+    _status, moves, summary = run_in(check: true)
+
+    assert_equal "lib/a.txt:1: other -> sig/a.txt:3\nlib/a.txt:1: pay -> sig/a.txt:2\nlib/b.txt:1: refund -> sig/a.txt:1\n", moves
+    assert_equal said("2 doc comments would move. To move them, run conveyance"), summary
+  end
+
+  def test_a_problem_lists_no_move_and_changes_no_file
+    keep("lib/a.txt", "pay: Takes it.\nrefund: Gives it back.\n")
+    before = texts
+    problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt, then run conveyance again.\n"
+
+    assert_equal [2, "", problem + said("changed no file: 1 problem")], run_in(@folder, folder: "shop", check: true)
+    assert_equal [2, "", problem], run_in(@folder, folder: "shop", quiet: true)
+    assert_equal before, texts
+  end
+
+  def test_names_every_file_it_cannot_read
+    keep("lib/a.txt", "na\xEFve")
+    keep("sig/a.txt", "na\xEFve")
+    wrong = ": not valid UTF-8. Save it as UTF-8, then run conveyance again.\n"
+
+    assert_equal [2, "", "lib/a.txt#{wrong}sig/a.txt#{wrong}#{said('changed no file: 2 problems')}"], run_in
+  end
+
+  def test_a_file_saved_during_the_run_stops_it_before_any_write
+    status, moves, error = run_in(language: Saving.new(File.join(@root, "lib/a.txt")))
+
+    assert_equal [2, ""], [status, moves]
+    assert_includes error, "lib/a.txt: changed after Conveyance read it."
+    assert_includes error, said("changed no file: 1 problem")
+    assert_equal ["saved\n", "pay\n"], texts
+  end
+
+  def test_a_run_that_stops_while_writing_lists_the_moves_it_made
+    two_files
+    full = DiskFull.new(@root)
+
+    Conveyance::Project.stub(:new, full) do
+      assert_equal [2, "lib/a.txt:1: pay -> sig/a.txt:1\n", "lib/b.txt: No space left on device.\n#{said('stopped with 1 doc comment moved. Running conveyance again finishes the move')}"], run_in
+    end
+  end
+
+  def test_a_quiet_run_that_stops_says_only_why
+    two_files
+    full = DiskFull.new(@root)
+
+    Conveyance::Project.stub(:new, full) do
+      assert_equal [2, "", "lib/b.txt: No space left on device.\n"], run_in(quiet: true)
+    end
+  end
+
+  def two_files
+    keep("lib/b.txt", "refund: Gives it back.\n")
+    keep("sig/a.txt", "pay\nrefund\n")
+  end
+
+  def test_refuses_a_folder_that_is_not_a_root_and_gives_the_command_for_the_root_above
+    FileUtils.mkdir(File.join(@root, ".git"))
+    inside = File.join(@root, "lib")
+
+    assert_equal [2, "", said("the current folder isn't a project's root, which has lib/ and sig/. To work on the project above it, run conveyance -C ..")], run_in(inside)
+    assert_equal [2, "", said("lib isn't a project's root, which has lib/ and sig/. To work on the project above it, run conveyance")], run_in(folder: "lib")
+  end
+
+  def test_looks_no_higher_than_the_git_repository
+    inside = File.join(@root, "lib", "deep")
+    FileUtils.mkdir_p(File.join(inside, ".git"))
+    refusal = said("the current folder isn't a project's root, which has lib/ and sig/. Choose one with -C")
+
+    assert_equal refusal, run_in(inside)[2]
+    FileUtils.remove_entry(File.join(inside, ".git"))
+    assert_equal refusal, run_in(inside)[2]
+  end
+
+  def test_a_folder_with_only_one_of_the_folders_is_not_a_root
+    FileUtils.remove_entry(File.join(@root, "sig"))
+
+    assert_equal said("the current folder isn't a project's root, which has lib/ and sig/. Choose one with -C"), run_in[2]
+  end
+
+  def test_refuses_a_folder_that_does_not_exist
+    assert_equal [2, "", said("there is no folder gone")], run_in(folder: "gone")
+  end
+
+  def test_quotes_a_folder_for_a_shell
+    FileUtils.mv(@root, File.join(@folder, "my shop"))
+
+    assert_includes run_in(@folder, folder: "my shop", check: true)[2], "run conveyance -C my\\ shop\n"
+  end
+
+  def test_gives_the_whole_path_when_none_leads_from_the_current_folder
+    folder = Conveyance::ProjectFolder.new(path: @root, layout: LAYOUT)
+
+    assert_equal @root, folder.path_from("elsewhere")
+  end
+
+  # A project whose disk fills before its last file is written.
+  class DiskFull < Conveyance::Project
+    def write(texts, read)
+      super(texts.except("lib/b.txt"), read) { |file| yield file }
+      raise Conveyance::FileError.new([Conveyance::FileProblem.new(path: Conveyance::Path.new(file: "lib/b.txt"), message: "No space left on device.")])
+    end
+  end
+
+  # A language during whose reading an editor saves a file.
+  class Saving < MadeUpLanguage
+    def initialize(path)
+      super()
+      @path = path
+    end
+
+    def render(sources)
+      File.binwrite(@path, "saved\n")
+      super
+    end
+  end
+end

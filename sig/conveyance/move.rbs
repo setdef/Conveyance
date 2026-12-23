@@ -11,6 +11,9 @@ module Conveyance
     def self.new: (comment: Comment, declaration: _Declaration) -> instance
     def initialize: (comment: Comment, declaration: _Declaration) -> void
 
+    # The files the move takes the comment from and puts it in.
+    def files: () -> Array[String]
+
     # The move on one line, such as
     # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
     def to_s: () -> String

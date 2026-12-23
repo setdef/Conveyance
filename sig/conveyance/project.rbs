@@ -7,17 +7,21 @@ module Conveyance
     def initialize: (String root) -> void
 
     # The text of every file that matches a pattern, such as `lib/**/*.rb`, in
-    # the order of the patterns, and by path for each. Raises Error, naming the
-    # file, when one can't be read, isn't valid UTF-8, or is a link to a file
+    # the order of the patterns, and by path for each. Raises FileError, naming
+    # every file that can't be read, isn't valid UTF-8, or is a link to a file
     # outside the project.
     def read: (*String patterns) -> Sources
 
-    # Writes each file of `texts` in turn, each of which exists. A run that is
+    # Writes each file of `texts` in turn, and yields its path once it is
+    # written. `read` has what each file said when it was read; when one no
+    # longer says that, raises FileError before writing any. A run that is
     # stopped leaves every file with either its old text or its new one. Raises
-    # Error, naming the file, when one can't be written, or is a link to a file
-    # outside the project.
-    def write: (Hash[String, String] texts) -> void
+    # FileError, naming the file, when one can't be written, or is a link to a
+    # file outside the project.
+    def write: (Hash[String, String] texts, Sources read) { (String file) -> void } -> void
 
+    private def text_or_error: (String file) -> (String | FileError)
+    private def replace: (ProjectFile project_file, String text, String read) -> void
     private def file_at: (String file) -> ProjectFile
   end
 end

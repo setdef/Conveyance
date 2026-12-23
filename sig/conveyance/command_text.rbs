@@ -1,0 +1,14 @@
+module Conveyance
+  # The command that runs Conveyance on a folder, for a person to copy.
+  class CommandText < Data
+    # The folder, as it goes from the current one, or `.`.
+    attr_reader folder: String
+
+    # Makes a command.
+    def self.new: (folder: String) -> instance
+    def initialize: (folder: String) -> void
+
+    # The command, with the folder quoted for a POSIX shell.
+    def to_s: () -> String
+  end
+end

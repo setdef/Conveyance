@@ -1,0 +1,18 @@
+module Conveyance
+  # Where a language's projects keep their files.
+  class Layout < Data
+    # The folders that every project has at its root, such as `lib` and `sig`.
+    attr_reader folders: Array[String]
+
+    # The patterns of the files a run reads, from the root, such as
+    # `lib/**/*.rb`.
+    attr_reader patterns: Array[String]
+
+    # Makes a layout.
+    def self.new: (folders: Array[String], patterns: Array[String]) -> instance
+    def initialize: (folders: Array[String], patterns: Array[String]) -> void
+
+    # The folders as messages list them, such as `lib/ and sig/`.
+    def to_s: () -> String
+  end
+end

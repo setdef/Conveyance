@@ -1,0 +1,21 @@
+module Conveyance
+  # The lines that are about a project's files, each path shown as Path#from
+  # shows it from `from`.
+  class Listing < Data
+    # Where the lines are printed.
+    attr_reader console: Console
+
+    # What leads from the current folder to the project's root.
+    attr_reader from: String
+
+    # Makes a listing.
+    def self.new: (console: Console, from: String) -> instance
+    def initialize: (console: Console, from: String) -> void
+
+    # A line on standard output for each move, sorted by the comment's place.
+    def moves: (Array[Move] moves) -> void
+
+    # A line on standard error for each problem, in the order given.
+    def problems: (Array[Problem | FileProblem] problems) -> void
+  end
+end

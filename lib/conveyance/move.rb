@@ -2,6 +2,8 @@
 
 module Conveyance
   class Move < Data.define(:comment, :declaration)
+    def files = [comment.place.file, declaration.place.file]
+
     def to_s = line_from(".")
 
     def line_from(folder) = "#{comment.place.from(folder)}: #{comment.name} -> #{declaration.place.from(folder)}"

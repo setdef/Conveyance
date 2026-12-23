@@ -1,0 +1,25 @@
+module Conveyance
+  # Where a run prints. Nothing it prints raises when the reader has stopped
+  # reading.
+  class Console
+    @out: IO | StringIO
+    @err: IO | StringIO
+
+    # Prints on `out`, standard output, and `err`, standard error, each written
+    # as soon as it is printed.
+    def initialize: (out: IO | StringIO, err: IO | StringIO) -> void
+
+    # Prints `text` as it is on standard output. Only for Conveyance's own text.
+    def page: (String text) -> void
+
+    # Prints one line on standard output, with each control character in `text`
+    # as an escape, such as `\n` or `\e`.
+    def line: (String text) -> void
+
+    # Prints one line on standard error, escaped the same way.
+    def say: (String text) -> void
+
+    private def escape: (String text) -> String
+    private def write: (IO | StringIO stream, String text) -> void
+  end
+end

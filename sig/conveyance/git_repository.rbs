@@ -1,0 +1,8 @@
+module Conveyance
+  # What Conveyance knows about Git: where a repository ends.
+  module GitRepository
+    # The folders above `folder`, the nearest first, up to the root of the Git
+    # repository it is in. Empty outside a repository.
+    def self.folders_above: (String folder) -> Array[String]
+  end
+end

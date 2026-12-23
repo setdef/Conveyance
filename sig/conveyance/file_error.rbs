@@ -1,0 +1,14 @@
+module Conveyance
+  # The files that can't be read or written, and why.
+  class FileError < Error
+    # A problem for each file, at its path from the project's root.
+    attr_reader problems: Array[FileProblem]
+
+    # The error for one file. `wrong` says what is wrong with it and what to do,
+    # up to the command that follows.
+    def self.about: (String file, String wrong) -> FileError
+
+    # Makes an error whose message has a line for each problem.
+    def initialize: (Array[FileProblem] problems) -> void
+  end
+end

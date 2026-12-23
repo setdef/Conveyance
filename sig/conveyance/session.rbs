@@ -1,0 +1,30 @@
+module Conveyance
+  # What a run works with, apart from what the command line says.
+  class Session < Data
+    # Where the run prints.
+    attr_reader console: Console
+
+    # What reads the project's files.
+    attr_reader language: _Language
+
+    # Where the language's projects keep their files.
+    attr_reader layout: Layout
+
+    # The current folder, which relative paths start from.
+    attr_reader current: String
+
+    # Makes a session.
+    def self.new: (console: Console, language: _Language, layout: Layout, current: String) -> instance
+    def initialize: (console: Console, language: _Language, layout: Layout, current: String) -> void
+
+    # The folder that `given` leads to from the current one.
+    def project_folder: (String given) -> ProjectFolder
+
+    # The report on the project in `folder`.
+    def report: (ProjectFolder folder, quiet: bool) -> Report
+
+    # Says why a run can't start in `folder`, which the command line gives as
+    # `given`, and returns ExitStatus::PROBLEM.
+    def misplaced: (ProjectFolder folder, String given) -> Integer
+  end
+end

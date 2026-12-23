@@ -1,0 +1,24 @@
+module Conveyance
+  # Why a run can't start in a folder, and what to do about it.
+  class Misplacement < Data
+    # The folder that isn't a project's root.
+    attr_reader folder: ProjectFolder
+
+    # The folder as the command line gives it.
+    attr_reader given: String
+
+    # The current folder.
+    attr_reader current: String
+
+    # Makes a misplacement.
+    def self.new: (folder: ProjectFolder, given: String, current: String) -> instance
+    def initialize: (folder: ProjectFolder, given: String, current: String) -> void
+
+    # The reason, with the command for the project's root above the folder when
+    # there is one.
+    def to_s: () -> String
+
+    private def name: () -> String
+    private def remedy: () -> String
+  end
+end

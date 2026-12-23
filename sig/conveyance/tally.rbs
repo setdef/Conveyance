@@ -1,0 +1,20 @@
+module Conveyance
+  # A number of things, as a summary says it, such as `2 doc comments`.
+  class Tally < Data
+    # How many there are.
+    attr_reader number: Integer
+
+    # What one of them is called.
+    attr_reader noun: String
+
+    # Makes a tally.
+    def self.new: (number: Integer, noun: String) -> instance
+    def initialize: (number: Integer, noun: String) -> void
+
+    # The doc comments that `moves` take from the implementation.
+    def self.comments: (Array[Move] moves) -> Tally
+
+    # The number and the noun, in the plural when the number isn't 1.
+    def to_s: () -> String
+  end
+end

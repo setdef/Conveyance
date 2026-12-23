@@ -1,0 +1,20 @@
+module Conveyance
+  # The writing of a plan into its project.
+  class Transfer
+    @project: Project
+    @sources: Sources
+    @moves: Array[Move]
+    @changes: Hash[String, String]
+    @written: Array[String]
+
+    # A plan without a problem, the project it is for, and the files as the
+    # plan was made from them.
+    def initialize: (project: Project, sources: Sources, plan: Plan) -> void
+
+    # Writes the changes and reports the moves made, or the problems that
+    # stopped the writing, and returns the exit status.
+    def report_to: (Report report) -> Integer
+
+    private def made: () -> Array[Move]
+  end
+end

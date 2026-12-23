@@ -21,6 +21,12 @@ class ProjectTest < Minitest::Test
 
   def text_of(file) = File.binread(File.join(@root, file))
 
+  # Writes `texts` over the files as they are now.
+  def write(texts)
+    read = Conveyance::Sources.new(texts.to_h { |file, _text| [file, (File.file?(File.join(@root, file)) ? text_of(file) : +"").force_encoding(Encoding::UTF_8)] })
+    @project.write(texts, read) { |file| (@written ||= []) << file }
+  end
+
   def files = Dir.glob("**/*", File::FNM_DOTMATCH, base: @root).reject { |file| File.directory?(File.join(@root, file)) }.sort
 
   def test_reads_the_files_each_pattern_matches_in_the_order_of_the_patterns
@@ -39,9 +45,9 @@ class ProjectTest < Minitest::Test
   def test_refuses_a_file_that_is_not_utf_8
     keep("lib/a.rb", "na\xEFve")
 
-    error = assert_raises(Conveyance::Error) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/a.rb: not valid UTF-8", error.message
+    assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8, then run conveyance again.", error.message
   end
 
   def test_refuses_a_link_to_a_file_outside_the_project
@@ -50,9 +56,9 @@ class ProjectTest < Minitest::Test
     File.write(outside, "secret")
     File.symlink(outside, File.join(@root, "lib", "b.rb"))
 
-    error = assert_raises(Conveyance::Error) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/b.rb: a link to a file outside the project", error.message
+    assert_equal "lib/b.rb: a link to a file outside the project. Remove the link, then run conveyance again.", error.message
   end
 
   def test_refuses_to_write_through_a_link_out_of_the_project
@@ -61,7 +67,7 @@ class ProjectTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@root, "lib"))
     File.symlink(outside, File.join(@root, "lib", "b.rb"))
 
-    assert_raises(Conveyance::Error) { @project.write("lib/b.rb" => "x") }
+    assert_raises(Conveyance::FileError) { write("lib/b.rb" => "x") }
     assert_equal "secret", File.read(outside)
   end
 
@@ -69,19 +75,54 @@ class ProjectTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@root, "lib"))
     File.symlink("gone.rb", File.join(@root, "lib", "a.rb"))
 
-    error = assert_raises(Conveyance::Error) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}", error.message
+    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that, then run conveyance again.", error.message
   end
 
   def test_writes_each_file_and_leaves_nothing_else_behind
     keep("lib/a.rb", "old")
     keep("sig/a.rbs", "old")
 
-    @project.write("sig/a.rbs" => "naïve\r\n", "lib/a.rb" => "new\n")
+    write("sig/a.rbs" => "naïve\r\n", "lib/a.rb" => "new\n")
 
     assert_equal ["new\n".b, "naïve\r\n".b], [text_of("lib/a.rb"), text_of("sig/a.rbs")]
     assert_equal %w[lib/a.rb sig/a.rbs], files
+  end
+
+  def test_names_every_file_it_cannot_read
+    keep("lib/a.rb", "na\xEFve")
+    keep("lib/b.rb", "na\xEFve")
+
+    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
+
+    assert_equal ["lib/a.rb", "lib/b.rb"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal error.problems.join("\n"), error.message
+  end
+
+  def test_writes_no_file_when_one_changed_after_it_was_read
+    keep("sig/a.rbs", "old")
+    keep("lib/a.rb", "old")
+    read = @project.read("sig/*.rbs", "lib/*.rb")
+    keep("lib/a.rb", "saved by an editor")
+
+    error = assert_raises(Conveyance::FileError) { @project.write({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read) }
+
+    assert_equal ["old", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
+    assert_equal "lib/a.rb: changed after Conveyance read it. Check the change, then run conveyance again.", error.message
+  end
+
+  def test_keeps_a_change_saved_while_it_wrote_the_files_before
+    keep("sig/a.rbs", "old")
+    keep("lib/a.rb", "old")
+    read = @project.read("sig/*.rbs", "lib/*.rb")
+
+    error = assert_raises(Conveyance::FileError) do
+      @project.write({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read) { keep("lib/a.rb", "saved by an editor") }
+    end
+
+    assert_equal ["new", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
+    assert_equal ["lib/a.rb"], error.problems.map { |problem| problem.path.to_s }
   end
 
   def test_keeps_the_mode_of_a_file_it_writes
@@ -89,7 +130,7 @@ class ProjectTest < Minitest::Test
     File.chmod(0o444, path)
     mode = File.stat(path).mode
 
-    @project.write("lib/a.rb" => "new")
+    write("lib/a.rb" => "new")
 
     assert_equal ["new", mode], [text_of("lib/a.rb"), File.stat(path).mode]
   end
@@ -98,7 +139,7 @@ class ProjectTest < Minitest::Test
     keep("lib/a.rb", "old")
     File.symlink("a.rb", File.join(@root, "lib", "b.rb"))
 
-    @project.write("lib/b.rb" => "new")
+    write("lib/b.rb" => "new")
 
     assert_equal "new", text_of("lib/a.rb")
     assert File.symlink?(File.join(@root, "lib", "b.rb"))
@@ -108,22 +149,22 @@ class ProjectTest < Minitest::Test
     keep("sig/a.rbs", "old")
     keep("lib/a.rb", "old")
 
-    assert_raises(Interrupt) { @project.write("sig/a.rbs" => Interrupted.new, "lib/a.rb" => "new") }
+    assert_raises(Interrupt) { write("sig/a.rbs" => Interrupted.new, "lib/a.rb" => "new") }
     assert_equal %w[old old], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
     assert_equal %w[lib/a.rb sig/a.rbs], files
   end
 
   def test_says_why_it_cannot_write_a_file
-    error = assert_raises(Conveyance::Error) { @project.write("lib/a.rb" => "new") }
+    error = assert_raises(Conveyance::FileError) { write("lib/a.rb" => "new") }
 
-    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}", error.message
+    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that, then run conveyance again.", error.message
   end
 
   def test_a_killed_run_leaves_no_file_a_pattern_matches
     path = keep("lib/a.rb", "old")
     beside = Beside.new(File.dirname(path))
 
-    @project.write("lib/a.rb" => beside)
+    write("lib/a.rb" => beside)
 
     assert_equal 1, beside.found.size
     assert_match(/\A\./, beside.found.first)

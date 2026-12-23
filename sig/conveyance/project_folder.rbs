@@ -1,0 +1,34 @@
+module Conveyance
+  # A folder that a run is asked to work in.
+  class ProjectFolder < Data
+    # The folder's absolute path.
+    attr_reader path: String
+
+    # What makes a folder a project's root.
+    attr_reader layout: Layout
+
+    # Makes a folder. It needn't exist.
+    def self.new: (path: String, layout: Layout) -> instance
+    def initialize: (path: String, layout: Layout) -> void
+
+    # The project whose files are under the folder.
+    def project: () -> Project
+
+    # The files that the layout finds in the folder, as Project#read gives them.
+    def read: () -> Sources
+
+    # Whether there is a folder at the path.
+    def exist?: () -> bool
+
+    # Whether the folder is a project's root.
+    def root?: () -> bool
+
+    # The nearest project's root above this folder, no higher than the root of
+    # the Git repository it is in. Nil when there is none, or no repository.
+    def enclosing_root: () -> ProjectFolder?
+
+    # The path as it goes from the folder `current`, or the absolute path when
+    # none does.
+    def path_from: (String current) -> String
+  end
+end

@@ -1,0 +1,13 @@
+module Conveyance
+  # What `conveyance` exits with.
+  module ExitStatus
+    # It did what the command line says.
+    DONE: Integer
+
+    # With `--check`: a doc comment would move, and there is no problem.
+    WOULD_MOVE: Integer
+
+    # There is a problem, and standard error says what it is.
+    PROBLEM: Integer
+  end
+end

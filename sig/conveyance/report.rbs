@@ -1,0 +1,30 @@
+module Conveyance
+  # What a run prints about a project, and the status it exits with. Each move
+  # is one line on standard output; everything else goes to standard error.
+  class Report
+    ALL_MOVED: String
+
+    @listing: Listing
+    @quiet: bool
+
+    # Reports with `listing`, and leaves out what `-q` leaves out when `quiet`.
+    def initialize: (listing: Listing, quiet: bool) -> void
+
+    # The moves a run made. ExitStatus::DONE.
+    def moved: (Array[Move] moves) -> Integer
+
+    # The moves that `command` would make. ExitStatus::WOULD_MOVE, or
+    # ExitStatus::DONE when there are none.
+    def would_move: (Array[Move] moves, CommandText command) -> Integer
+
+    # The problems that kept a run from changing a file. ExitStatus::PROBLEM.
+    def refused: (Array[Problem | FileProblem] problems) -> Integer
+
+    # The moves a run made before the problems that stopped its writing.
+    # ExitStatus::PROBLEM.
+    def stopped: (Array[Move] made, Array[Problem | FileProblem] problems) -> Integer
+
+    private def detail: (Array[Move] moves) -> void
+    private def summarize: (String text) -> void
+  end
+end
