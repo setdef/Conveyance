@@ -17,3 +17,21 @@ pre-commit = "4.7.0"
 # Conveyance builds the ferro-usage_lib gem from its git tag, which needs
 # Rust 1.91 or newer.
 rust = "1.99.0"
+
+# Poka-Yoke Mutation's pym, mutation testing (rake mutation). It is a gem that
+# no gem server holds, which the Ruby above installs from the release, so it
+# stays out of the Gemfile and Gemfile.lock. The postinstall is a line of Ruby
+# so that sh and Windows' cmd.exe both run it. After you change `ruby`, run
+# `mise install --force github:setdef/PokaYokeMutation`.
+[tools."github:setdef/PokaYokeMutation"]
+version = "0.2.8"
+depends = ["ruby"]
+rename_exe = "pym.gem"
+postinstall = '''ruby -e "system('gem', 'install', '--local', '--no-document', File.join(ENV.fetch('MISE_TOOL_INSTALL_PATH'), 'pym.gem'), exception: true)"'''
+
+[tools."github:setdef/PokaYokeMutation".platforms]
+linux-x64 = { asset_pattern = "pym-*-x86_64-linux.gem" }
+linux-arm64 = { asset_pattern = "pym-*-aarch64-linux.gem" }
+macos-arm64 = { asset_pattern = "pym-*-arm64-darwin.gem" }
+windows-x64 = { asset_pattern = "pym-*-x64-mingw-ucrt.gem" }
+windows-arm64 = { asset_pattern = "pym-*-aarch64-mingw-ucrt.gem" }

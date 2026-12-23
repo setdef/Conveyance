@@ -1,19 +1,14 @@
 # frozen_string_literal: true
 
-# Stryker (for Ruby) is published only as GitHub releases, not on
-# RubyGems.org, so bin/setup installs it beside the bundle rather than the
-# Gemfile listing it. Under bundle exec Ruby can't load a gem the bundle
-# doesn't list, so the task starts stryker with Bundler's environment
-# cleared; stryker run sets up the project's bundle for the tests itself.
-# Clearing it drops every BUNDLE_ variable, BUNDLE_PATH too, and without that
-# stryker run finds none of the installed gems, so the task passes it back.
-desc "Run mutation testing with Stryker (for Ruby); stryker.config.yml holds the options"
+# pym runs beside the bundle, not inside it: it sets up the project's bundle
+# for the processes that run the tests. Under bundle exec Ruby can't load a
+# gem the bundle doesn't list, so the task starts pym with Bundler's
+# environment cleared. Clearing it drops BUNDLE_PATH too, and without that pym
+# finds none of the installed gems, so the task passes it back.
+desc "Run mutation testing with pym; .config/pym/config.kdl holds the options"
 task :mutation do
   bundle_path = ENV.fetch("BUNDLE_PATH", nil)
   Bundler.with_unbundled_env do
-    unless system("stryker", "--version", out: File::NULL, err: File::NULL)
-      abort "stryker isn't installed. Run bin/setup, which installs the latest Stryker (for Ruby) release."
-    end
-    sh({ "BUNDLE_PATH" => bundle_path }, "stryker run")
+    sh({ "BUNDLE_PATH" => bundle_path }, "pym verify")
   end
 end

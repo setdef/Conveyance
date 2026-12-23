@@ -1,0 +1,8 @@
+// Options for pym, Poka-Yoke Mutation (rake mutation):
+// https://github.com/setdef/PokaYokeMutation
+// pym fails the run when the tests miss any defect. Accept a true equivalent
+// defect with a "# pym permit next-line <construct>: <reason>" comment.
+andon 0
+// Reuses the stored results that still hold, from
+// reports/pym-incremental.json.
+incremental #true
