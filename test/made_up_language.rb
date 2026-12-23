@@ -23,7 +23,7 @@ class MadeUpLanguage
   end
 
   def render(sources)
-    commented = comments(sources).flat_map { |comment| comment.names.map { |name| [name, Conveyance::Entry.new(place: comment.place, text: comment.text)] } }
+    commented = comments(sources).map { |comment| [comment.name, Conveyance::Entry.new(place: comment.place, text: comment.text)] }
     declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| comment.with(text: comment.text + declaration.text) }
   end
 
@@ -36,10 +36,10 @@ class MadeUpLanguage
   end
 
   private def comments(sources)
-    lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.map do |place, line|
+    lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(file: place.file, line: place.line, count: 1, lines: [])
-      Conveyance::Comment.new(place:, names: names.split(","), text:, home: place.file.sub("lib/", "sig/"), removal:)
+      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, text:, home: place.file.sub("lib/", "sig/"), removal:) }
     end
   end
 

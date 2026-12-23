@@ -1,7 +1,7 @@
 module Conveyance
   # Finds the declaration each comment moves onto.
   class Pairing
-    # A move for each name of each comment that has a place to go, in the order
+    # A move for each comment that has a place to go, in the order
     # the comments are read.
     attr_reader moves: Array[Move]
 
@@ -13,7 +13,7 @@ module Conveyance
     # The declarations that comments move onto, each with its moves.
     def destinations: () -> Array[Destination]
 
-    # A problem for each name without a place to go, and for each comment whose
+    # A problem for each comment without a place to go, and for each one whose
     # declaration takes another text.
     def problems: () -> Array[Problem]
   end

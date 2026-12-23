@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Comment < Data.define(:place, :names, :text, :home, :removal)
-    def problem(message) = Problem.new(place:, message:)
+  class Comment < Data.define(:place, :name, :text, :home, :removal)
+    def problem(parts) = Problem.new(place:, message: ["#{name} ", *parts, ", then run conveyance again."])
   end
 end

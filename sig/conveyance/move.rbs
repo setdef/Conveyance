@@ -4,15 +4,12 @@ module Conveyance
     # The comment.
     attr_reader comment: Comment
 
-    # The one of the comment's names that the declaration has.
-    attr_reader name: String
-
     # The declaration.
     attr_reader declaration: _Declaration
 
     # Makes a move.
-    def self.new: (comment: Comment, name: String, declaration: _Declaration) -> instance
-    def initialize: (comment: Comment, name: String, declaration: _Declaration) -> void
+    def self.new: (comment: Comment, declaration: _Declaration) -> instance
+    def initialize: (comment: Comment, declaration: _Declaration) -> void
 
     # The move on one line, such as
     # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
@@ -28,8 +25,5 @@ module Conveyance
     # The problem with `rival`, a move onto the same declaration, when this move
     # is made. Nil when both comments say the same.
     def refusal: (Move rival) -> Problem?
-
-    # A problem with this move, at the comment.
-    def problem: (message message) -> Problem
   end
 end

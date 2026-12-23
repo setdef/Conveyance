@@ -1,19 +1,16 @@
 module Conveyance
-  # One of a comment's names, and where it could go: a name that several files
-  # declare goes to the one that is the comment's home.
+  # A comment, and where it could go: when several files declare its name, to the
+  # one that is its home.
   class Placement < Data
     # The comment.
     attr_reader comment: Comment
 
-    # The name.
-    attr_reader name: String
-
-    # Every declaration with that name, in the order they are read.
+    # Every declaration with the comment's name, in the order they are read.
     attr_reader declarations: Array[_Declaration]
 
     # Makes a placement.
-    def self.new: (comment: Comment, name: String, declarations: Array[_Declaration]) -> instance
-    def initialize: (comment: Comment, name: String, declarations: Array[_Declaration]) -> void
+    def self.new: (comment: Comment, declarations: Array[_Declaration]) -> instance
+    def initialize: (comment: Comment, declarations: Array[_Declaration]) -> void
 
     # The move onto the first declaration in the comment's home, or in the only
     # file that has any. Raises `IndexError` when there is no such file.

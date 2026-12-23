@@ -2,7 +2,8 @@ module Conveyance
   # Reads and renders a project's files as one language's tools do, so that
   # Plan decides what moves without reading any language.
   interface _Language
-    # The doc comments and declarations in `sources`.
+    # The doc comments and declarations in `sources`. A comment that documents
+    # several names is there once for each.
     def read: (Sources sources) -> Reading
 
     # The documentation of `sources`, as an entry under each documented name.
@@ -16,7 +17,7 @@ module Conveyance
     # Where the declaration starts.
     def place: () -> Place
 
-    # The names a comment may use for what is declared.
+    # The names a comment may have for what is declared.
     def names: () -> Array[String]
 
     # What its doc comment says, or the empty string when it has none.

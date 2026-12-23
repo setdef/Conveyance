@@ -8,8 +8,8 @@ module Conveyance
     # move to make and nothing else stops it, renders the documentation twice.
     def initialize: (_Language language, Sources sources) -> void
 
-    # Every comment that has a declaration to move onto, once for each of its
-    # names, in the order they are read. Empty when each comment is already on
+    # Every comment that has a declaration to move onto, in the order they are
+    # read. Empty when each comment is already on
     # its declaration.
     attr_reader moves: Array[Move]
 

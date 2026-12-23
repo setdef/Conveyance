@@ -6,7 +6,7 @@ module Conveyance
 
     def initialize(reading)
       declarations = Declarations.new(reading.declarations)
-      @refused, accepted = reading.comments.flat_map { |comment| declarations.placements(comment) }.partition(&:objection)
+      @refused, accepted = reading.comments.map { |comment| declarations.placement(comment) }.partition(&:objection)
       @moves = accepted.map(&:move)
     end
 

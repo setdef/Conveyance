@@ -1,12 +1,13 @@
 module Conveyance
-  # A doc comment in the implementation.
+  # A doc comment in the implementation, as the documentation of one name. Code
+  # that defines several things together has a comment for each of them, all with
+  # the same removal.
   class Comment < Data
     # Where the comment starts.
     attr_reader place: Place
 
-    # The names of what the comment documents, such as `Shop::Invoice#total`.
-    # One comment documents several when the code defines them together.
-    attr_reader names: Array[String]
+    # The name of what the comment documents, such as `Shop::Invoice#total`.
+    attr_reader name: String
 
     # What the comment says, as a signature file has to say it.
     attr_reader text: String
@@ -19,10 +20,11 @@ module Conveyance
     attr_reader removal: Edit
 
     # Makes a comment.
-    def self.new: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> instance
-    def initialize: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> void
+    def self.new: (place: Place, name: String, text: String, home: String, removal: Edit) -> instance
+    def initialize: (place: Place, name: String, text: String, home: String, removal: Edit) -> void
 
-    # A problem with the comment, where it starts.
-    def problem: (message message) -> Problem
+    # A problem where the comment starts. Its message has the name, then `parts`,
+    # which say what is wrong and what to do about it, and then what to do next.
+    def problem: (parts parts) -> Problem
   end
 end

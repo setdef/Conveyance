@@ -7,9 +7,7 @@ module Conveyance
       declarations.each { |declaration| add(declaration) }
     end
 
-    def placements(comment)
-      comment.names.map { |name| Placement.new(comment:, name:, declarations: @by_name.fetch(name, [])) }
-    end
+    def placement(comment) = Placement.new(comment:, declarations: @by_name.fetch(comment.name, []))
 
     private def add(declaration)
       declaration.names.each { |name| (@by_name[name] ||= []) << declaration }

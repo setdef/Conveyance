@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Placement < Data.define(:comment, :name, :declarations)
-    def move = Move.new(comment:, name:, declaration: nearest.fetch(0))
+  class Placement < Data.define(:comment, :declarations)
+    def move = Move.new(comment:, declaration: nearest.fetch(0))
 
-    def problem = comment.problem(["#{name} ", *objection.to_a, ", then run conveyance again."])
+    def problem = comment.problem(objection.to_a)
 
     def objection
       return ["has no declaration. Declare it in ", home] if declarations.empty?
