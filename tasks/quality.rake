@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# The floor is the score the code has. Raise it when the score rises.
 desc "Rate the code with RubyCritic, and fail on a score below the floor"
 task(:rubycritic) { sh "bundle exec rubycritic --no-browser --minimum-score 95.42 exe lib sig" }
 
