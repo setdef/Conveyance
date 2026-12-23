@@ -24,6 +24,9 @@ module Conveyance
     # The report on the project in `folder`.
     def report: (ProjectFolder folder, quiet: bool) -> Report
 
+    # What says how far a run has got, after a second, and never when `quiet`.
+    def progress: (quiet: bool) -> Progress
+
     # Says why a run can't start in `folder`, which the command line gives as
     # `given`, and returns ExitStatus::PROBLEM.
     def misplaced: (ProjectFolder folder, String given) -> Integer

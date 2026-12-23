@@ -1,0 +1,25 @@
+module Conveyance
+  # What a run says it is doing, once it has taken long enough for a person to
+  # wonder. It prints on standard error, and only to a terminal.
+  class Progress
+    @console: Console
+    @delay: Delay
+    @shown: bool
+    @step: String
+    @late: bool
+
+    # Prints on `console` after `delay`, or never unless `shown`.
+    def initialize: (console: Console, delay: Delay, shown: bool) -> void
+
+    # Gives what the block gives, having yielded this progress. When the block
+    # takes longer than the delay, says which step it is at.
+    def watch: [T] () { (Progress) -> T } -> T
+
+    # Takes `step` as what the run is doing, such as `writing the files`, and
+    # says so when the delay is over.
+    def doing: (String step) -> void
+
+    private def announce: () -> void
+    private def say: () -> void
+  end
+end

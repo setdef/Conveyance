@@ -1,0 +1,15 @@
+module Conveyance
+  # A time after which something is to happen, unless the work is over by then.
+  class Delay < Data
+    # How long the time is.
+    attr_reader seconds: Integer
+
+    # Holds `seconds`. No time passes yet.
+    def self.new: (seconds: Integer) -> instance
+    def initialize: (seconds: Integer) -> void
+
+    # Gives what the block gives. When it is still running after the time,
+    # calls `late` on another thread. Never calls it once this has returned.
+    def run: [T] (^() -> void late) { () -> T } -> T
+  end
+end

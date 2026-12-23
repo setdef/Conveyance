@@ -19,6 +19,9 @@ module Conveyance
     # Prints one line on standard error, escaped the same way.
     def say: (String text) -> void
 
+    # Prints one line on standard error when it is a terminal.
+    def note: (String text) -> void
+
     private def escape: (String text) -> String
     private def write: (IO | StringIO stream, String text) -> void
   end

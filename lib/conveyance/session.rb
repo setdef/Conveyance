@@ -6,6 +6,8 @@ module Conveyance
 
     def report(folder, quiet:) = Report.new(listing: Listing.new(console:, from: folder.path_from(current)), quiet:)
 
+    def progress(quiet:) = Progress.new(console:, delay: Delay.new(seconds: 1), shown: !quiet)
+
     def misplaced(folder, given)
       console.say("conveyance: #{Misplacement.new(folder:, given:, current:)}")
       ExitStatus::PROBLEM

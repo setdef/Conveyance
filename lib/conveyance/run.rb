@@ -13,21 +13,24 @@ module Conveyance
       root = session.project_folder(folder)
       return session.misplaced(root, folder) unless root.root?
 
-      work_in(root, session.language, session.report(root, quiet:))
+      report = session.report(root, quiet:)
+      session.progress(quiet:).watch { |progress| work_in(root, session.language, report, progress) }
     end
 
-    private def work_in(root, language, report)
+    private def work_in(root, language, report, progress)
       sources = root.read
-      planned(root.project, sources, Plan.new(language, sources), report)
+      progress.doing("working out the moves")
+      planned(root.project, sources, Plan.new(language, sources), report, progress)
     rescue FileError => error
       report.refused(error.problems)
     end
 
-    private def planned(project, sources, plan, report)
+    private def planned(project, sources, plan, report, progress)
       problems = plan.problems
       return report.refused(problems, plan.shortfall) if problems.any?
       return report.would_move(plan.moves, CommandText.new(folder:)) if check
 
+      progress.doing("writing the files")
       Transfer.new(project:, sources:, plan:).report_to(report)
     end
   end

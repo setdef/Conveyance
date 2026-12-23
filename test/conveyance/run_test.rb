@@ -44,6 +44,31 @@ class RunTest < Minitest::Test
     assert_equal [0, "", said("every doc comment is on its declaration")], run_in
   end
 
+  # A delay that is over before the work starts.
+  class Over
+    def run(late)
+      late.call
+      yield
+    end
+  end
+
+  def test_says_each_step_of_a_long_run_on_a_terminal
+    err = StringIO.new
+    err.define_singleton_method(:tty?) { true }
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), language: MadeUpLanguage.new, layout: LAYOUT, current: @root)
+
+    asked = []
+    over = -> (seconds:) do
+      asked << seconds
+      Over.new
+    end
+    Conveyance::Delay.stub(:new, over) { Conveyance::Run.new(folder: ".", check: false, quiet: false).answer(session) }
+
+    assert_equal [1], asked
+
+    assert_equal [said("reading the project"), said("working out the moves"), said("writing the files"), said("moved 1 doc comment")].join, err.string
+  end
+
   def test_a_check_lists_the_moves_and_writes_nothing
     before = texts
 

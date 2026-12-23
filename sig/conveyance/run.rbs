@@ -23,7 +23,7 @@ module Conveyance
     # root, and any problem, leaves every file as it is.
     def answer: (Session session) -> Integer
 
-    private def work_in: (ProjectFolder root, _Language language, Report report) -> Integer
-    private def planned: (Project project, Sources sources, Plan plan, Report report) -> Integer
+    private def work_in: (ProjectFolder root, _Language language, Report report, Progress progress) -> Integer
+    private def planned: (Project project, Sources sources, Plan plan, Report report, Progress progress) -> Integer
   end
 end
