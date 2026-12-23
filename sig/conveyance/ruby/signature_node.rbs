@@ -1,0 +1,34 @@
+module Conveyance
+  class Ruby
+    # What RBS parsed one declaration into.
+    class SignatureNode
+      type member = RBS::AST::Members::MethodDefinition | RBS::AST::Members::Alias
+                  | RBS::AST::Members::AttrReader | RBS::AST::Members::AttrWriter | RBS::AST::Members::AttrAccessor
+      type rbs = RBS::AST::Declarations::Class | RBS::AST::Declarations::Module | RBS::AST::Declarations::Constant | member
+
+      # A stretch of the file.
+      interface _Location
+        # Its first line, counting from 1.
+        def start_line: () -> Integer
+
+        # How many characters are before it on that line.
+        def start_column: () -> Integer
+      end
+
+      @node: rbs
+      @start: _Location
+
+      # Makes a signature node of RBS's `node`.
+      def initialize: (rbs node) -> void
+
+      # Where the declaration starts in `file`, its annotations included.
+      def place: (String file) -> Place
+
+      # The spaces before it.
+      def margin: () -> String
+
+      # Its comment, with a newline after each line, or the empty string.
+      def comment: () -> String
+    end
+  end
+end

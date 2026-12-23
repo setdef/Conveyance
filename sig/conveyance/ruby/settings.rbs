@@ -1,0 +1,17 @@
+module Conveyance
+  class Ruby
+    # What a project's `.rdoc_options` file says.
+    class Settings < Data
+      # The file's text, or the empty string when the project has no such file.
+      attr_reader yaml: String
+
+      # Makes settings.
+      def self.new: (yaml: String) -> instance
+      def initialize: (yaml: String) -> void
+
+      # The options RDoc takes from the file. Raises FileError when it isn't YAML,
+      # or isn't settings.
+      def to_options: () -> RDoc::Options
+    end
+  end
+end

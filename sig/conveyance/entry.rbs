@@ -1,7 +1,7 @@
 module Conveyance
   # What the rendered documentation says about one name.
   class Entry < Data
-    # Where the name is defined, or declared when only a signature has it.
+    # A place that defines or declares the name.
     attr_reader place: Place
 
     # The rendered documentation. Two entries read the same when their texts
@@ -11,5 +11,9 @@ module Conveyance
     # Makes an entry.
     def self.new: (place: Place, text: String) -> instance
     def initialize: (place: Place, text: String) -> void
+
+    # An entry at the same place that says what this one says and then, on
+    # another line, what `other` does. An empty text adds no line.
+    def +: (Entry other) -> Entry
   end
 end

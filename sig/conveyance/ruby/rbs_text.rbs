@@ -1,0 +1,30 @@
+module Conveyance
+  class Ruby
+    # An RBS file.
+    class RbsText < Data
+      include RdocSource
+
+      # The file's path from the project's root.
+      attr_reader file: String
+
+      # The text, with newlines alone.
+      attr_reader text: String
+
+      # Makes a file.
+      def self.new: (file: String, text: String) -> instance
+      def initialize: (file: String, text: String) -> void
+
+      # RDoc's parser of RBS.
+      def parser: () -> singleton(RDoc::Parser)
+
+      # The text.
+      def readable: () -> String
+
+      # Every declaration that a comment can move onto, from the top. Raises
+      # FileError, with the line, when RBS can't parse the text.
+      def declarations: () -> Array[Declaration]
+
+      private def nodes: () -> Array[RBS::AST::Declarations::t]
+    end
+  end
+end

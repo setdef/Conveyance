@@ -1,0 +1,24 @@
+module Conveyance
+  class Ruby
+    # A part of a file with a license and a copyright of its own, between two SPDX
+    # marks.
+    class Snippet < Data
+      STOP: String
+
+      # What covers the lines outside every snippet, which has no notice.
+      NONE: Snippet
+
+      # The mark that starts it and the notice below that, without the `#` of a
+      # comment, one to a line.
+      attr_reader notice: String
+
+      # Makes a snippet.
+      def self.new: (notice: String) -> instance
+      def initialize: (notice: String) -> void
+
+      # `markdown`, with the mark that ends the snippet after it, which RDoc doesn't
+      # print. The same `markdown` for NONE.
+      def cover: (String markdown) -> String
+    end
+  end
+end

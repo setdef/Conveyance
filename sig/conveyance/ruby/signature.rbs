@@ -1,0 +1,47 @@
+module Conveyance
+  class Ruby
+    # Finds the declarations in RBS that a comment can move onto.
+    class Signature < RBS::AST::Visitor
+      # The declarations found so far, in the order they were visited.
+      attr_reader declarations: Array[Declaration]
+
+      @file: String
+      @scope: Scope
+
+      # Makes a visitor of what is in `scope` in `file`, which is the whole file
+      # unless a scope is given. It adds what it finds to `declarations`.
+      def initialize: (String file, ?Scope scope, ?Array[Declaration] declarations) -> void
+
+      # Finds a class, and what is in it.
+      def visit_declaration_class: (RBS::AST::Declarations::Class | RBS::AST::Declarations::Module node) -> void
+
+      # Finds a module, and what is in it.
+      alias visit_declaration_module visit_declaration_class
+
+      # Passes over an interface and everything in it.
+      def visit_declaration_interface: (RBS::AST::Declarations::Interface node) -> void
+
+      # Finds a constant.
+      def visit_declaration_constant: (RBS::AST::Declarations::Constant node) -> void
+
+      # Finds an alias of a method.
+      def visit_member_alias: (RBS::AST::Members::Alias node) -> void
+
+      # Finds a method.
+      def visit_member_method_definition: (RBS::AST::Members::MethodDefinition node) -> void
+
+      # Finds an attribute that is only read.
+      def visit_member_attr_reader: (RBS::AST::Members::AttrReader node) -> void
+
+      # Finds an attribute that is read and written. The name of its writer, such
+      # as `Till#limit=`, is one of its names.
+      def visit_member_attr_accessor: (RBS::AST::Members::AttrAccessor | RBS::AST::Members::AttrWriter node) -> void
+
+      # Finds an attribute that is only written. It has the names an accessor has.
+      alias visit_member_attr_writer visit_member_attr_accessor
+
+      private def declare_member: (SignatureNode::member node, *Symbol | String names) -> void
+      private def declare: (SignatureNode::rbs node, Array[String] names) -> void
+    end
+  end
+end

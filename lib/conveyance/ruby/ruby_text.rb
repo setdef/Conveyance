@@ -2,12 +2,31 @@
 
 module Conveyance
   class Ruby
-    class RubyText < Data.define(:text)
-      def comment_at(line)
-        following = text.lines.drop(line - 1)
-        return following.take_while { |below| below.lstrip.start_with?("#") } unless following.fetch(0).start_with?("=begin")
+    class RubyText
+      include RdocSource
 
-        following.slice_after { |below| below.start_with?("=end") }.to_a.fetch(0)
+      COMMENT = /=begin(?:.*\n)*?=end.*\n?|(?:[ \t]*#.*\n?)+/
+
+      private_constant :COMMENT
+
+      attr_reader :file
+
+      def initialize(file, text)
+        @file = file
+        @text = text
+        @lines = text.lines
+        @snippets = Snippets.new(text).by_line
+      end
+
+      def parser = ::RDoc::Parser::Ruby
+
+      def readable = ReadableText.new(text: @text).to_s
+
+      def block_at(line)
+        start = line - 1
+        text = @lines.drop(start).join[COMMENT].to_s
+        below = start + text.lines.size
+        CommentBlock.new(above: TextAbove.new(lines: @lines.take(start)), text:, below: @lines[below].to_s, snippet: @snippets.fetch(below - 1))
       end
     end
   end

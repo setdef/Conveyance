@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # A class or a module.
+    class Namespace < Subject[RDoc::ClassModule]
+      # Its full name, such as `Shop::Till`.
+      def name: () -> String
+
+      # The last file that opens it, or the empty string for one that no file
+      # opens, such as the `Shop` of a `class Shop::Till`.
+      def file: () -> String
+
+      # RDoc's comments on it, one for each place that opens it with one.
+      def comments: () -> Array[RDoc::Comment]
+
+      # Itself, its constants, its methods, and its attributes. The classes and
+      # modules in it are namespaces themselves.
+      def subjects: () -> Array[Namespace | Constant | Method]
+    end
+  end
+end

@@ -1,5 +1,18 @@
 module Conveyance
-  # Ruby with RDoc comments, and RBS signatures.
+  # Ruby with RDoc comments, and RBS signatures. It is a language that Plan can
+  # read a project with.
   class Ruby
+    OPTIONS: String
+
+    # Where a Ruby project keeps the files that Ruby reads.
+    LAYOUT: Layout
+
+    # The doc comments and declarations in `sources`, which have the files that
+    # LAYOUT finds. Raises FileError when RBS can't parse one, or RDoc can't read
+    # the project's settings.
+    def read: (Sources sources) -> Reading
+
+    # The documentation RDoc makes of `sources`, as an entry under each name.
+    def render: (Sources sources) -> Hash[String, Entry]
   end
 end

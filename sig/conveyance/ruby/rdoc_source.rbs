@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # A file that RDoc documents.
+    module RdocSource : _Readable
+      # What a file knows about how RDoc reads it.
+      interface _Readable
+        # The file's path from the project's root.
+        def file: () -> String
+
+        # RDoc's parser for it.
+        def parser: () -> singleton(RDoc::Parser)
+
+        # The text that RDoc reads.
+        def readable: () -> String
+      end
+
+      # Adds what the file documents to `store`, by the options of the store. RDoc
+      # parses the file and never runs it.
+      def document_in: (RDoc::Store store) -> void
+    end
+  end
+end

@@ -9,7 +9,7 @@ class ListingTest < Minitest::Test
 
   def move(name, line)
     place = Conveyance::Place.new(file: "lib/a.rb", line:)
-    comment = Conveyance::Comment.new(place:, name:, text: "", home: "", removal: Conveyance::Edit.new(place:, count: 1, lines: []))
+    comment = Conveyance::Comment.new(place:, name:, notice: "", text: "", home: "", removal: Conveyance::Edit.new(place:, count: 1, lines: []))
     Conveyance::Move.new(comment:, declaration: Declared.new(place: Conveyance::Place.new(file: "sig/a.rbs", line: 1)))
   end
 

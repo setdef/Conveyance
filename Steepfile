@@ -23,6 +23,7 @@ target :lib do
   library "logger"
   library "optparse"
   library "prism"
+  library "psych"
   library "rbs"
   library "rdoc"
   library "tsort"

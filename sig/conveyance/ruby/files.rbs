@@ -1,0 +1,24 @@
+module Conveyance
+  class Ruby
+    # The files of a Ruby project that say something about its documentation.
+    class Files
+      @options: RDoc::Options
+      @implementation: Hash[String, RubyText]
+      @signatures: Array[RbsText]
+
+      # Sorts `sources`, which have the files that Ruby::LAYOUT finds. Raises
+      # FileError when RDoc can't read the project's settings.
+      def initialize: (Sources sources) -> void
+
+      # Every declaration that a comment can move onto. Raises one FileError for all
+      # the files that RBS can't parse.
+      def declarations: () -> Array[Declaration]
+
+      # The doc comments in the Ruby files, once for each name one documents.
+      def comments: () -> Array[DocComment]
+
+      # The documentation of all the files.
+      def documentation: () -> Documentation
+    end
+  end
+end

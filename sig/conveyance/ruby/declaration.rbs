@@ -1,0 +1,32 @@
+module Conveyance
+  class Ruby
+    # A declaration in an RBS file.
+    class Declaration < Data
+      # Where it starts, its annotations included.
+      attr_reader place: Place
+
+      # The names RDoc may have for what it declares.
+      attr_reader names: Array[String]
+
+      # The spaces before it.
+      attr_reader margin: String
+
+      # Its comment, with a newline after each line, or the empty string.
+      attr_reader comment: String
+
+      # Makes a declaration.
+      def self.new: (place: Place, names: Array[String], margin: String, comment: String) -> instance
+      def initialize: (place: Place, names: Array[String], margin: String, comment: String) -> void
+
+      # What its comment says, or the empty string.
+      def text: () -> String
+
+      # The edit that writes `comment` right above the declaration. Its notice, if
+      # it has one, goes above that, with a blank line between them.
+      def document: (Comment comment) -> Array[Edit]
+
+      # The edit that removes the comment above the declaration.
+      def undocument: () -> Array[Edit]
+    end
+  end
+end

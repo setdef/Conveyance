@@ -40,7 +40,7 @@ class MadeUpLanguage
     lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(place:, count: 1, lines: [])
-      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, text:, home: place.file.sub("lib/", "sig/"), removal:) }
+      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, notice: "", text:, home: place.file.sub("lib/", "sig/"), removal:) }
     end
   end
 

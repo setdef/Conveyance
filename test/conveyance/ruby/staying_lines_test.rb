@@ -6,8 +6,7 @@ require "conveyance/ruby"
 class StayingLinesTest < Minitest::Test
   # The text once the comment that starts on `line` is out of it.
   def without(text, line)
-    comment = Conveyance::Ruby::RubyText.new(text:).comment_at(line)
-    edit = Conveyance::Edit.new(place: Conveyance::Place.new(file: "lib/a.rb", line:), count: comment.size, lines: Conveyance::Ruby::StayingLines.new(comment).to_a)
+    edit = Conveyance::Ruby::RubyText.new("lib/a.rb", text).block_at(line).removal(Conveyance::Place.new(file: "lib/a.rb", line:))
     Conveyance::Sources.new("lib/a.rb" => text).revise([edit])["lib/a.rb"]
   end
 
@@ -37,7 +36,7 @@ class StayingLinesTest < Minitest::Test
 
   def test_takes_out_a_block_comment
     assert_leaves "", "=begin rdoc\nTakes the money.\n\n# Not a heading.\n=end\n"
-    assert_equal "=begin\nOther.\n=end\ndef pay = 1\n", without("=begin\nOther.\n=end\n=begin\nPays.\n=end\ndef pay = 1\n", 4)
+    assert_equal "=begin\nOther.\n=end\n#--\ndef pay = 1\n", without("=begin\nOther.\n=end\n=begin\nPays.\n=end\ndef pay = 1\n", 4)
   end
 
   def test_leaves_the_blank_lines_around_a_comment
@@ -48,6 +47,14 @@ class StayingLinesTest < Minitest::Test
     assert_leaves "  ##\n  # :method: pay\n", "  ##\n  # :method: pay\n  # Pays.\n"
     assert_leaves "  # :category: Money\n", "  # Pays.\n  #\n  # :category: Money\n"
     assert_leaves "=begin\n:category: Money\n=end\n", "=begin\nPays.\n:category: Money\n=end\n"
+  end
+
+  def test_leaves_no_mark_that_is_not_at_an_end
+    assert_leaves "  # :category: Money\n", "  # Pays.\n  ##\n  # :category: Money\n  # to the =end\n"
+  end
+
+  def test_leaves_the_end_of_a_block_comment_at_the_end_of_the_file
+    assert_equal "=begin\n:category: Money\n=end\n", without("=begin\nPays.\n:category: Money\n=end", 1)
   end
 
   def test_leaves_a_call_sequence_with_the_lines_it_has
@@ -65,6 +72,10 @@ class StayingLinesTest < Minitest::Test
     assert_leaves "", "  # Pays.\n  # --\n  # Not hidden.\n"
   end
 
+  def test_leaves_what_a_block_comment_hides_from_readers
+    assert_leaves "=begin\n--\nRounds twice.\n++\n=end\n", "=begin\nPays.\n--\nRounds twice.\n++\nAnd counts.\n=end\n"
+  end
+
   def test_leaves_an_inline_type
     assert_leaves "  #: () -> Integer\n", "  # Pays.\n  #: () -> Integer\n"
   end
@@ -80,6 +91,9 @@ class StayingLinesTest < Minitest::Test
       "Stryker disable next-line Regex: equal",
       "noinspection RubyArgCount",
       "SPDX-FileType: SOURCE",
+      "SPDX-SnippetBegin",
+      "SPDX-SnippetEnd",
+      "SPDX-SnippetComment: from till 1.0\n  #   src/till.rs:5",
       "frozen_string_literal: true",
     ].each do |directive|
       assert_leaves "  #--\n  # #{directive}\n", "  # Pays.\n  # #{directive}\n"
@@ -88,6 +102,20 @@ class StayingLinesTest < Minitest::Test
 
   def test_puts_other_tools_directives_last_so_that_rdoc_reads_its_own
     assert_leaves "  # :category: Money\n  #--\n  # standard:disable A\n  # standard:disable B\n", "  # standard:disable A\n  # Pays.\n  # standard:disable B\n  # :category: Money\n"
+  end
+
+  def test_leaves_what_is_hidden_from_rdoc_in_its_place
+    hidden = "  #--\n  # SPDX-SnippetEnd\n  #++\n  #--\n  # SPDX-SnippetBegin\n  #++\n"
+
+    assert_leaves "#{hidden}  #--\n  # standard:disable A\n", "#{hidden}  # standard:disable A\n  # Pays.\n"
+  end
+
+  def test_takes_code_below_a_directive_that_is_one_line
+    assert_leaves "  #--\n  # standard:disable A\n", "  # standard:disable A\n  #   till.pay\n"
+  end
+
+  def test_takes_text_below_a_notice_that_is_not_indented_more
+    assert_leaves "  #--\n  # SPDX-SnippetComment: A\n", "  # SPDX-SnippetComment: A\n  # Pays.\n  #\n  #   till.pay\n"
   end
 
   def test_takes_prose_that_mentions_a_tool
@@ -99,6 +127,7 @@ class StayingLinesTest < Minitest::Test
       # standard:disable A
       # Pays.
         # SPDX-FileType: SOURCE
+        #   more
         ##:include: ../secret
       def pay = 1 # standard:disable B
       # See :include: here.
@@ -107,9 +136,10 @@ class StayingLinesTest < Minitest::Test
       =end
     RUBY
 
-    assert_equal <<~RUBY, Conveyance::Ruby::StayingLines.hide(text)
+    assert_equal <<~RUBY, Conveyance::Ruby::RubyText.new("lib/a.rb", text).readable
       #
       # Pays.
+      #
       #
       #
       def pay = 1 # standard:disable B

@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # What a reader sees of some documentation.
+    class SeenText < Data
+      ALIKE: Hash[String, String]
+
+      # The documentation, as RDoc's HTML.
+      attr_reader html: String
+
+      # Makes the text.
+      def self.new: (html: String) -> instance
+      def initialize: (html: String) -> void
+
+      # The HTML, but the same for two comments that read the same: without the
+      # differences that a browser hides, or that only tell one way of writing a
+      # comment from another. The white space in a block of code stays.
+      def to_s: () -> String
+    end
+  end
+end

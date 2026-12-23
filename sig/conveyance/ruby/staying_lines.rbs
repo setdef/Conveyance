@@ -1,33 +1,23 @@
 module Conveyance
   class Ruby
-    # The lines of a comment that aren't documentation: what RDoc follows or
-    # hides, and what another tool reads. Those stay when the comment moves.
+    # The lines that stand in a comment's place once its documentation has moved:
+    # what RDoc follows or hides, and what another tool reads.
     class StayingLines
-      # Matches a line that makes RDoc print another file.
-      INCLUDE: Regexp
+      @comment: String
+      @above: TextAbove
 
-      TOOL: Regexp
-      HIDDEN: Regexp
-
-      @lines: Array[String]
-
-      # A Ruby file's text as RDoc has to read it, in as many lines: without the
-      # comments that are for other tools, which RDoc prints, and without the
-      # `:include:` lines, which make it read other files.
-      def self.hide: (String text) -> String
-
-      # Finds the staying lines among `lines`, a comment's lines with their
-      # newlines.
-      def initialize: (Array[String] lines) -> void
+      # Finds the lines of `comment`, a comment's text, which is below `above`.
+      def initialize: (String comment, TextAbove above) -> void
 
       # The lines, without their newlines. Those for other tools come last, below
-      # a `#--` that hides them from RDoc. Empty when all of the comment is
-      # documentation.
+      # a `#--` that hides them from RDoc, unless they are below one already. When
+      # all of the comment is documentation, a `#--` alone if RDoc would take the
+      # comment above for what this one documents, and otherwise none.
       def to_a: () -> Array[String]
 
-      private def frame: (Array[String] ends) -> Array[String]
-      private def hidden: () -> Array[String]
+      private def framed: (String staying) -> String
       private def tools: () -> Array[String]
+      private def mark: () -> String
     end
   end
 end

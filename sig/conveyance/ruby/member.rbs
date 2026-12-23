@@ -1,0 +1,14 @@
+module Conveyance
+  class Ruby
+    # Something in a class or a module, or outside all of them.
+    class Member[T < RDoc::Constant | RDoc::MethodAttr] < Subject[T]
+      # The last file that defines it.
+      def file: () -> String
+
+      # RDoc's comment on it, if there is one.
+      def comments: () -> Array[RDoc::Comment]
+
+      private def scope: () -> String
+    end
+  end
+end

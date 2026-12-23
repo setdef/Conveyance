@@ -1,0 +1,18 @@
+module Conveyance
+  class Ruby
+    # The documentation RDoc makes of some files.
+    class Documentation
+      # Everything documented, each once: a class that has another name isn't there
+      # again under that.
+      attr_reader subjects: Array[Namespace | Constant | Method]
+
+      # Documents `texts` in their order. Raises `RBS::ParsingError` for RBS that
+      # can't be parsed.
+      def initialize: (RDoc::Options options, Array[RubyText | RbsText] texts) -> void
+
+      # What a reader sees under each name. A class that is also a constant, as
+      # `Coin = Data.define(:size)` can be in a signature file, is one entry.
+      def entries: () -> Hash[String, Entry]
+    end
+  end
+end

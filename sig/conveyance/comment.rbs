@@ -9,6 +9,10 @@ module Conveyance
     # The name of what the comment documents, such as `Shop::Invoice#total`.
     attr_reader name: String
 
+    # The license notice to put above the comment, one line to a line, or the empty
+    # string. It isn't part of what the comment says.
+    attr_reader notice: String
+
     # What the comment says, as a signature file has to say it.
     attr_reader text: String
 
@@ -20,8 +24,8 @@ module Conveyance
     attr_reader removal: Edit
 
     # Makes a comment.
-    def self.new: (place: Place, name: String, text: String, home: String, removal: Edit) -> instance
-    def initialize: (place: Place, name: String, text: String, home: String, removal: Edit) -> void
+    def self.new: (place: Place, name: String, notice: String, text: String, home: String, removal: Edit) -> instance
+    def initialize: (place: Place, name: String, notice: String, text: String, home: String, removal: Edit) -> void
 
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, and then what to do next.

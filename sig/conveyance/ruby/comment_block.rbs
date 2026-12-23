@@ -1,0 +1,38 @@
+module Conveyance
+  class Ruby
+    # A comment as it stands in a Ruby file.
+    class CommentBlock < Data
+      COPYRIGHT: Regexp
+      SPLIT: Regexp
+      OBJECTIONS: Hash[Regexp, String]
+
+      # What is above it.
+      attr_reader above: TextAbove
+
+      # Its lines.
+      attr_reader text: String
+
+      # The line below it, or the empty string at the end of the file.
+      attr_reader below: String
+
+      # The snippet its last line is in.
+      attr_reader snippet: Snippet
+
+      # Makes a comment block.
+      def self.new: (above: TextAbove, text: String, below: String, snippet: Snippet) -> instance
+      def initialize: (above: TextAbove, text: String, below: String, snippet: Snippet) -> void
+
+      # Whether it is a copyright notice for the file: it has one, and a blank line
+      # is below it.
+      def header?: () -> bool
+
+      # What keeps the comment from moving, and what to do about each, as
+      # Comment#problem takes them. None for most comments.
+      def objections: () -> Array[String]
+
+      # The edit that takes the documentation out of the file, where the comment
+      # starts at `place`, and leaves the lines of StayingLines there.
+      def removal: (Place place) -> Edit
+    end
+  end
+end

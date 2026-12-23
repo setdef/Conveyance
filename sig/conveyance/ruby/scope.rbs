@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # A class or module in an RBS file, or the file outside all of them. It gives
+    # what is declared there the name RDoc has for it.
+    class Scope < Data
+      MARKS: Hash[Symbol, Array[String]]
+      CALLED: Hash[String, String]
+
+      # Its full name, or the empty string outside every class and module.
+      attr_reader name: String
+
+      # Makes a scope.
+      def self.new: (name: String) -> instance
+      def initialize: (name: String) -> void
+
+      # The full name of a constant, class, or module declared here, such as
+      # `Shop::Till`.
+      def constant: (RBS::TypeName type_name) -> String
+
+      # The full names of a method or attribute declared here, such as
+      # `Shop::Till#pay`. A `self?` method has two, and an `initialize` is `new`.
+      # `kind` is `:instance`, `:singleton`, or `:singleton_instance`.
+      def members: (Symbol kind, Symbol | String member_name) -> Array[String]
+    end
+  end
+end

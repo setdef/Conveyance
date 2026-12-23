@@ -1,0 +1,282 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require "conveyance/ruby"
+
+class RubyTest < Minitest::Test
+  def plan(lib, sig, **others)
+    files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
+    Conveyance::Plan.new(Conveyance::Ruby.new, Conveyance::Sources.new(files))
+  end
+
+  def assert_moves(expected_lib, expected_sig, lib, sig, **others)
+    plan = plan(lib, sig, **others)
+
+    assert_empty plan.problems.map(&:to_s)
+    assert_equal [expected_lib, expected_sig], plan.changes.values_at("lib/shop.rb", "sig/shop.rbs")
+    assert_empty plan(expected_lib, expected_sig, **others).moves
+  end
+
+  # Moves the comment on `code`, alone in a class, onto `signature`.
+  def assert_moves_member(code, signature)
+    assert_moves(
+      "class Till\n#{code.gsub(/^(?=.)/, '  ')}end\n",
+      "class Till\n  # Takes `it`.\n  #{signature}\nend\n",
+      "class Till\n  # Takes +it+.\n#{code.gsub(/^(?=.)/, '  ')}end\n",
+      "class Till\n  #{signature}\nend\n"
+    )
+  end
+
+  def assert_problems(expected, lib, sig, **others) = assert_equal(expected, plan(lib, sig, **others).problems.map(&:to_s))
+
+  def test_moves_each_comment_as_markdown
+    lib = <<~RUBY
+      # Sells things.
+      module Shop
+        # The most it holds.
+        LIMIT = 5
+
+        ##
+        # Takes the money:
+        #
+        #   till.pay
+        class Till
+          # Counts +it+.
+          def count
+            # The drawer is open.
+            1
+          end
+        end
+      end
+    RUBY
+    sig = <<~RBS
+      module Shop
+        LIMIT: Integer
+
+        class Till
+          def count: () -> Integer
+        end
+      end
+    RBS
+
+    assert_moves(<<~RUBY, <<~RBS, lib, sig)
+      module Shop
+        LIMIT = 5
+
+        class Till
+          def count
+            # The drawer is open.
+            1
+          end
+        end
+      end
+    RUBY
+      # Sells things.
+      module Shop
+        # The most it holds.
+        LIMIT: Integer
+
+        # Takes the money:
+        #
+        #     till.pay
+        class Till
+          # Counts `it`.
+          def count: () -> Integer
+        end
+      end
+    RBS
+  end
+
+  def test_moves_a_methods_comment
+    assert_moves_member "def pay = 1\n", "def pay: () -> Integer"
+    assert_moves_member "def self.pay = 1\n", "def self.pay: () -> Integer"
+    assert_moves_member "def initialize = nil\n", "def initialize: () -> void"
+    assert_moves_member "def initialize = nil\n", "def self.new: () -> instance"
+    assert_moves_member "protected def pay = 1\n", "def pay: () -> Integer"
+    assert_moves_member "alias pay take\ndef take = 1\n", "alias pay take\n  def take: () -> Integer"
+    assert_moves_member "def pay=(sum)\nend\n", "attr_writer pay: Integer"
+    assert_moves_member "def pay = 1\n", "attr_accessor pay: Integer"
+    assert_moves_member "def self.pay = 1\n", "attr_reader self.pay: Integer"
+    assert_moves_member "alias_method :pay, :take\ndef take = 1\n", "def pay: () -> Integer\n  def take: () -> Integer"
+  end
+
+  def test_moves_a_singleton_alias
+    lib = "class Till\n  class << self\n    def pay = 1\n    # Takes it.\n    alias take pay\n  end\nend\n"
+
+    assert_moves(lib.sub("    # Takes it.\n", ""), "class Till\n  def self.pay: () -> Integer\n  # Takes it.\n  alias self.take self.pay\nend\n", lib, "class Till\n  def self.pay: () -> Integer\n  alias self.take self.pay\nend\n")
+  end
+
+  def test_moves_an_attributes_comment
+    assert_moves_member "attr_reader :sum\n", "attr_reader sum: Integer"
+    assert_moves_member "attr_writer :sum\n", "attr_writer sum: Integer"
+    assert_moves_member "attr_accessor :sum\n", "def sum: () -> Integer"
+  end
+
+  def test_moves_a_module_functions_comment
+    lib = "module Till\n  module_function\n\n  # Takes it.\n  def pay = 1\nend\n"
+
+    assert_moves(lib.sub("  # Takes it.\n", ""), "module Till\n  # Takes it.\n  def self?.pay: () -> Integer\nend\n", lib, "module Till\n  def self?.pay: () -> Integer\nend\n")
+  end
+
+  def test_moves_a_comment_on_two_attributes_onto_both
+    lib = "class Till\n  # A sum.\n  attr_reader :cash, :card\nend\n"
+
+    assert_moves(lib.sub("  # A sum.\n", ""), "class Till\n  # A sum.\n  attr_reader cash: Integer\n  # A sum.\n  attr_reader card: Integer\nend\n", lib, "class Till\n  attr_reader cash: Integer\n  attr_reader card: Integer\nend\n")
+  end
+
+  def test_moves_the_comment_of_a_constant_that_a_signature_declares_as_a_class
+    assert_moves("Coin = Data.define(:size)\n", "# Money.\nclass Coin < Data\nend\n", "# Money.\nCoin = Data.define(:size)\n", "class Coin < Data\nend\n")
+    assert_moves("module Shop\n  Coin = Data.define(:size)\nend\n", "module Shop\n  # Money.\n  class Coin < Data\n  end\nend\n", "module Shop\n  # Money.\n  Coin = Data.define(:size)\nend\n", "module Shop\n  class Coin < Data\n  end\nend\n")
+  end
+
+  def test_moves_a_comment_onto_a_name_written_with_its_namespace
+    lib = "module Shop\n  # Pays.\n  class Till\n  end\nend\n# Lends.\nclass Bank\nend\n"
+    sig = "class Shop::Till\nend\nmodule Shop\n  class ::Bank\n  end\nend\n"
+
+    assert_moves(lib.gsub(/^ *#.*\n/, ""), "# Pays.\nclass Shop::Till\nend\nmodule Shop\n  # Lends.\n  class ::Bank\n  end\nend\n", lib, sig)
+  end
+
+  def test_moves_a_comment_in_a_namespace_that_nothing_opens
+    assert_moves("class Shop::Till\nend\n", "# Pays.\nclass Shop::Till\nend\n", "# Pays.\nclass Shop::Till\nend\n", "class Shop::Till\nend\n")
+  end
+
+  def test_a_class_with_an_alias_keeps_its_comments_under_its_first_name
+    lib = "# Pays.\nclass Till\n  # Takes it.\n  def pay = 1\nend\n# Old name.\nRegister = Till\n"
+    sig = "class Till\n  def pay: () -> Integer\nend\nRegister: singleton(Till)\n"
+
+    assert_moves("class Till\n  def pay = 1\nend\nRegister = Till\n", "# Pays.\nclass Till\n  # Takes it.\n  def pay: () -> Integer\nend\n# Old name.\nRegister: singleton(Till)\n", lib, sig)
+  end
+
+  # What a reader sees of `lib` under the name LIMIT.
+  def entry(lib, **others) = Conveyance::Ruby.new.render(Conveyance::Sources.new({ "lib/shop.rb" => lib }.merge(others.transform_keys(&:to_s)))).fetch("LIMIT")
+
+  def test_two_comments_that_read_the_same_have_equal_entries
+    label = entry("# [a ] b\n# [c ] d\nLIMIT = 5\n").text
+
+    assert_equal label, entry("# :markup: markdown\n\n# a\n# :   b\n#\n# c\n# :   d\nLIMIT = 5\n").text
+    assert_equal entry("# It's \"a\" b 'c'<br>d<br>e\nLIMIT = 5\n").text, entry("# :markup: markdown\n\n# It\u2019s \u201ca\u201d b \u2018c\u2019  \n# d  \n# e\nLIMIT = 5\n").text
+  end
+
+  def test_puts_the_comment_above_the_declarations_annotations
+    assert_moves("def pay = 1\n", "class Object\n  # Takes it.\n  %a{pure}\n  %a{memoized}\n  def pay: () -> Integer\nend\n", "# Takes it.\ndef pay = 1\n", "class Object\n  %a{pure}\n  %a{memoized}\n  def pay: () -> Integer\nend\n")
+  end
+
+  def test_a_comment_that_starts_with_code_keeps_its_indentation
+    assert_moves("LIMIT = 5\n", "#     a\n#\n# c\nLIMIT: Integer\n", "#   a\n#\n# c\nLIMIT = 5\n", "LIMIT: Integer\n")
+  end
+
+  def test_reads_the_comments_of_a_project_that_writes_markdown_as_they_are
+    assert_moves("LIMIT = 5\n", "# - The `most`\nLIMIT: Integer\n", "# - The `most`\nLIMIT = 5\n", "LIMIT: Integer\n", ".rdoc_options": "---\nmarkup: markdown\n")
+    assert_moves("LIMIT = 5\n", "# `Most`\nLIMIT: Integer\n", "# +Most+\nLIMIT = 5\n", "LIMIT: Integer\n", ".rdoc_options": "---\nold_markup: markdown\n")
+    assert_moves("# :markup: markdown\n\nLIMIT = 5\n", "# The `most` *ever*.\nLIMIT: Integer\n", "# :markup: markdown\n\n# The `most` *ever*.\nLIMIT = 5\n", "LIMIT: Integer\n")
+  end
+
+  def test_leaves_what_rdoc_does_not_publish
+    lib = <<~RUBY
+      # frozen_string_literal: true
+
+      # standard:disable Style/Documentation
+      class Till
+        # Rounds twice.
+        private def round = 1
+
+      =begin
+      :nodoc:
+      =end
+        def count = 1
+
+        # Counts coins.
+        include Comparable
+
+        # Not documented.
+        define_method(:sort) { 1 }
+      end
+    RUBY
+
+    assert_empty plan(lib, "class Till\n  def count: () -> Integer\n  private def round: () -> Integer\nend\n").moves
+  end
+
+  def test_a_comment_with_a_tools_directive_leaves_only_that
+    assert_moves("#--\n# standard:disable A\ndef pay = 1\n", "class Object\n  # Takes it.\n  def pay: () -> Integer\nend\n", "# Takes it.\n# standard:disable A\ndef pay = 1\n", "class Object\n  def pay: () -> Integer\nend\n")
+  end
+
+  def test_names_the_comment_it_cannot_place
+    assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
+  end
+
+  def test_names_the_comment_that_markdown_cannot_say
+    lib = "# Takes:\n#\n# [a b] c\n#\n#       d\nLIMIT = 5\n"
+
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], lib, "LIMIT: Integer\n"
+  end
+
+  def test_names_the_comment_that_includes_a_file
+    assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes, then run conveyance again."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
+  end
+
+  def test_an_interface_is_not_a_place_for_a_comment
+    assert_problems ["lib/shop.rb:1: Object#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "# Takes it.\ndef pay = 1\n", "interface _Till\n  def pay: () -> Integer\nend\n"
+  end
+
+  def test_finishes_an_interrupted_move
+    lib = "# Takes +it+.\ndef pay = 1\n"
+    sig = "class Object\n  # Takes `it`.\n  def pay: () -> Integer\nend\n"
+
+    assert_equal({ "lib/shop.rb" => "def pay = 1\n" }, plan(lib, sig).changes)
+  end
+
+  def test_looks_first_in_the_signature_file_of_the_same_name
+    lib = "# Sells.\nmodule Shop\nend\n"
+    plan = plan(lib, "module Shop\nend\n", "sig/a.rbs": "module Shop\nend\n")
+
+    assert_equal ["lib/shop.rb:1: Shop -> sig/shop.rbs:1"], plan.moves.map(&:to_s)
+  end
+
+  def test_moves_the_comments_of_a_class_that_two_files_open_onto_the_signature_of_each
+    changes = plan("# Pays `it`.\nclass Till\nend\n", "class Till\nend\n", "lib/z.rb": "# Counts `it`.\nclass Till\nend\n", "sig/z.rbs": "class Till\nend\n").changes
+
+    assert_equal ["# Pays `it`.\nclass Till\nend\n", "# Counts `it`.\nclass Till\nend\n"], changes.values_at("sig/shop.rbs", "sig/z.rbs")
+  end
+
+  def test_moves_a_comment_in_tomdoc
+    lib = "class Till\n  # Public: Takes it.\n  #\n  # sum - The Integer.\n  def pay(sum) = 1\nend\n"
+
+    assert_moves("class Till\n  def pay(sum) = 1\nend\n", "class Till\n  # Takes it.\n  #\n  # sum\n  # :   The Integer.\n  def pay: (Integer) -> Integer\nend\n", lib, "class Till\n  def pay: (Integer) -> Integer\nend\n", ".rdoc_options": "markup: tomdoc\n")
+  end
+
+  def test_names_a_tomdoc_comment_that_stands_for_a_method
+    lib = "class Till\n  # Public: Takes it.\n  #\n  # Signature\n  #\n  #   pay_<kind>(sum)\n\n  # Internal: Most.\n  LIMIT = 5\nend\n"
+
+    assert_problems ["lib/shop.rb:2: Till#pay_<kind> has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], lib, "class Till\n  LIMIT: Integer\nend\n", ".rdoc_options": "markup: tomdoc\n"
+  end
+
+  def test_moves_what_the_projects_settings_publish
+    lib = "class Till\n  # Takes it.\n  private def pay = 1\nend\n"
+    sig = "class Till\n  private def pay: () -> Integer\nend\n"
+
+    assert_empty plan(lib, sig).moves
+    assert_equal 1, plan(lib, sig, ".rdoc_options": "--- !ruby/object:RDoc::Options\nvisibility: :private\nmarkup: rdoc\ntab_width: 8\nrdoc_include: []\nstatic_path: []\n").moves.size
+  end
+
+  def test_names_settings_it_cannot_read
+    ["markup: [", "--- !ruby/object:Object {}\n", "markdown"].each do |settings|
+      error = assert_raises(Conveyance::FileError) { plan("", "", ".rdoc_options": settings) }
+
+      assert_match(/\A\.rdoc_options: not settings that RDoc can read: .+\. Fix that, then run conveyance again\.\z/, error.message)
+    end
+  end
+
+  def test_names_every_signature_file_that_rbs_cannot_parse
+    error = assert_raises(Conveyance::FileError) { plan("", "class Till\n  def x: (\nend\n", "sig/z.rbs": "end\n") }
+
+    assert_equal ["sig/shop.rbs:3", "sig/z.rbs:1"], error.problems.map { |problem| problem.path.to_s }
+  end
+
+  def test_does_not_name_a_comment_that_may_be_declared_in_a_file_that_rbs_cannot_parse
+    assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\nend\n", "class Till\n") }
+  end
+
+  def test_finds_its_files_in_lib_and_sig
+    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options"]], [Conveyance::Ruby::LAYOUT.to_s, Conveyance::Ruby::LAYOUT.patterns]
+  end
+end

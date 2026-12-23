@@ -1,0 +1,27 @@
+module Conveyance
+  class Ruby
+    # A comment that RDoc prints, as the documentation of one name.
+    class DocComment
+      @name: String
+      @comment: RDoc::Comment
+      @place: Place
+      @block: CommentBlock
+
+      # Makes a doc comment on `name`. `texts` has its file, by its path.
+      def initialize: (String name, RDoc::Comment comment, Hash[String, RubyText] texts) -> void
+
+      # Whether it is a copyright notice for the file, which RDoc prints all the
+      # same.
+      def header?: () -> bool
+
+      # What keeps it from moving, as far as its lines show.
+      def problems: () -> Array[Problem]
+
+      # The comment to move. Its text is the Markdown that RDoc prints the same way
+      # from an RBS file. A comment that is in Markdown keeps its text.
+      def to_comment: () -> Comment
+
+      private def markdown: () -> String
+    end
+  end
+end

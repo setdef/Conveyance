@@ -1,0 +1,17 @@
+module Conveyance
+  class Ruby
+    # Text as a comment in an RBS file.
+    class RbsComment < Data
+      # The text.
+      attr_reader text: String
+
+      # Makes a comment.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # A line for each line of the text, without its newline, with `margin` before
+      # the `#`. None for the empty string.
+      def lines: (String margin) -> Array[String]
+    end
+  end
+end

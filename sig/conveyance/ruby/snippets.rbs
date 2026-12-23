@@ -1,0 +1,19 @@
+module Conveyance
+  class Ruby
+    # The SPDX snippets in a file.
+    class Snippets
+      START: Regexp
+      STOP: Regexp
+
+      # The innermost snippet that each line of the file is in, or Snippet::NONE.
+      attr_reader by_line: Array[Snippet]
+
+      @open: Array[Snippet]
+
+      # Finds the snippets in `text`, a Ruby file's.
+      def initialize: (String text) -> void
+
+      private def after: (String piece) -> Snippet
+    end
+  end
+end

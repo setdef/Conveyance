@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # The lines in a Ruby comment that aren't documentation. Each pattern matches
+    # whole lines, with their newlines.
+    module Directives
+      # Matches a comment for another tool, or a license notice, with every line it
+      # has. RDoc prints these.
+      TOOL: Regexp
+
+      # Matches a line that makes RDoc print another file.
+      INCLUDE: Regexp
+
+      # Matches a section that RDoc doesn't print, from its `#--` to its `#++` or to
+      # the end of the comment.
+      PRIVATE: Regexp
+
+      # Matches such a section, or a directive that RDoc follows, such as
+      # `:category:`, with every line it has.
+      HIDDEN: Regexp
+    end
+  end
+end

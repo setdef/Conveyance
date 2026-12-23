@@ -1,0 +1,9 @@
+module Conveyance
+  class Ruby
+    # A constant.
+    class Constant < Member[RDoc::Constant]
+      # Its full name, such as `Shop::LIMIT`, or `LIMIT` outside every class.
+      def name: () -> String
+    end
+  end
+end

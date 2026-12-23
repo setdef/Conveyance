@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # Something that RDoc documents.
+    class Subject[T < RDoc::CodeObject]
+      @object: T
+
+      # Makes a subject of RDoc's object for it.
+      def initialize: (T object) -> void
+
+      # Its full name, as RDoc would have a reader call it.
+      def name: () -> String
+
+      # The last file that defines it, or the empty string when none does.
+      def file: () -> String
+
+      # RDoc's comments on it, of which some may be empty.
+      def comments: () -> Array[RDoc::Comment]
+
+      # The comments that say something. `texts` has the file of each, by its path.
+      def doc_comments: (Hash[String, RubyText] texts) -> Array[DocComment]
+
+      # What a reader sees of it.
+      def entry: () -> Entry
+    end
+  end
+end

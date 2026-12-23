@@ -47,3 +47,59 @@ module RDoc
     end
   end
 end
+
+module RDoc
+  class Encoding
+    def self.remove_magic_comment: (String string) -> String
+  end
+
+  class Options
+    attr_reader visibility: Symbol
+  end
+
+  class Store
+    def initialize: (Options options) -> void
+                  | ...
+    def add_file: (String absolute_name) -> TopLevel
+    def all_files: () -> Array[TopLevel]
+    def all_classes_and_modules: () -> Array[ClassModule]
+    def complete: (Symbol min_visibility) -> void
+    def options: () -> Options
+  end
+
+  class Stats
+    def initialize: (Store store, Integer num_files) -> void
+  end
+
+  class Parser
+    def initialize: (TopLevel top_level, String content, Options options, Stats stats) -> void
+                  | ...
+
+    class Ruby < Parser
+    end
+
+    class RBS < Parser
+    end
+  end
+
+  class CodeObject
+    def description: () -> String
+    def file: () -> TopLevel
+    def line: () -> Integer?
+    def parent: () -> ClassModule
+  end
+
+  class ClassModule
+    attr_reader comment_location: Hash[TopLevel, Array[Comment]]
+    attr_reader in_files: Array[TopLevel]
+    attr_reader is_alias_for: ClassModule?
+  end
+
+  class Comment
+    attr_accessor line: Integer
+    def location: () -> TopLevel
+                | ...
+    attr_reader text: String
+    def empty?: () -> bool
+  end
+end

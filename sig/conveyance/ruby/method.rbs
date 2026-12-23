@@ -1,0 +1,10 @@
+module Conveyance
+  class Ruby
+    # A method or an attribute.
+    class Method < Member[RDoc::MethodAttr]
+      # Its full name, such as `Shop::Till#pay` or `Shop::Till.open`. One outside
+      # every class is in `Object`.
+      def name: () -> String
+    end
+  end
+end

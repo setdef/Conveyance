@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # Everything above a comment in a Ruby file.
+    class TextAbove < Data
+      SILENT: Regexp
+
+      # The lines, up to the one before the comment, with their newlines.
+      attr_reader lines: Array[String]
+
+      # Makes a text.
+      def self.new: (lines: Array[String]) -> instance
+      def initialize: (lines: Array[String]) -> void
+
+      # Whether it ends in another comment that says something. RDoc takes the
+      # nearest comment above some code for its documentation, blank lines or not,
+      # so it would take this one if nothing stood between.
+      def exposed?: () -> bool
+
+      private def nearest: () -> String
+    end
+  end
+end
