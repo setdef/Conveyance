@@ -2,6 +2,8 @@ module Conveyance
   class Ruby
     # Code inside a paragraph.
     class Code < Data
+      DROPPED: Regexp
+
       # The code a reader sees.
       attr_reader text: String
 

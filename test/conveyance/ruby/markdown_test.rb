@@ -34,6 +34,10 @@ class MarkdownTest < Minitest::Test
     assert_converts "`2**63 - 1`, `__init__`, `-> (*) { }`, `<br>`, and `\\|`", "<tt>2**63 - 1</tt>, <tt>__init__</tt>, <tt>-> (*) { }</tt>, <tt>\\<br></tt>, and <tt>\\\\|</tt>"
   end
 
+  def test_code_keeps_its_backslashes
+    ["\\\\\\\\", "a\\\\\\\\b", "\\\\n", "\\\\\\*", "a\\\\\\\\\\\\\\\\b"].each { |code| assert_same_reading "Type <tt>#{code}</tt> now" }
+  end
+
   def test_code_with_backticks_in_it_has_longer_ones_around_it
     assert_converts "Run ```a `b` ``c`` d```", "Run <tt>a `b` ``c`` d</tt>"
     assert_converts "`` `a` b ``", "<tt>`a` b</tt>"
