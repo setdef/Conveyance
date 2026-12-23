@@ -1,0 +1,45 @@
+module Conveyance
+  class Ruby
+    # Writes a comment as the Markdown that RDoc prints the same way. RDoc's
+    # converter, which this one builds on, leaves characters unescaped that
+    # Markdown reads as markup, writes code as HTML, and breaks lines inside a
+    # link and in front of a `#`.
+    class Markdown < RDoc::Markup::ToMarkdown
+      WIDTH: Integer
+
+      # The Markdown for `document`, in lines of at most 74 characters. Some
+      # documents have none that prints the same way, such as a labeled list
+      # whose items have several paragraphs, so compare the two readings.
+      def self.from: (RDoc::Markup::Document document) -> String
+
+      # Makes a formatter for `RDoc::Markup::Document#accept`.
+      def initialize: () -> void
+
+      # Text as Markdown that prints it.
+      def convert_string: (String text) -> String
+
+      # Adds text.
+      def handle_PLAIN_TEXT: (String text) -> void
+
+      # Adds code.
+      def handle_TT: (String text) -> void
+
+      # Adds one word with `mark` on both sides.
+      def add_tag: (String tag, String mark, String content) -> void
+
+      # Adds inline markup with `mark` on both sides.
+      def handle_tag: (Array[RDoc::Markup::inline_node] nodes, String mark, String tag) -> void
+
+      # Keeps an `rdoc-ref:` link in text as it is.
+      def handle_regexp_RDOCLINK: (String link) -> String
+
+      # Keeps a name that a backslash stops from being a link as plain text.
+      def handle_regexp_SUPPRESSED_CROSSREF: (String name) -> String
+
+      # Adds a paragraph.
+      def wrap: (String text) -> void
+
+      private def set_apart: () -> void
+    end
+  end
+end

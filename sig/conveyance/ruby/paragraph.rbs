@@ -1,0 +1,30 @@
+module Conveyance
+  class Ruby
+    # A paragraph of Markdown.
+    class Paragraph < Data
+      # Stands in the text for a space that has to stay inside a line.
+      UNBROKEN: String
+
+      START: Regexp
+      BREAK: Regexp
+
+      # The paragraph's Markdown. A newline in it stays, after the two spaces
+      # that make it a break in what a reader sees.
+      attr_reader text: String
+
+      # The most characters a line has. A line is longer where a break would
+      # change what RDoc reads, or where a word is longer.
+      attr_reader width: Integer
+
+      # Makes a paragraph.
+      def self.new: (text: String, width: Integer) -> instance
+      def initialize: (text: String, width: Integer) -> void
+
+      # The lines, without their newlines, none of which starts like a block of
+      # another kind. None at all for the empty string.
+      def lines: () -> Array[String]
+
+      private def opened: () -> String
+    end
+  end
+end

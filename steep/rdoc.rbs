@@ -1,0 +1,26 @@
+# The parts of RDoc that Conveyance uses and the RBS gem's signatures of RDoc
+# leave out, read from RDoc 8.2.0.
+module RDoc
+  class Markup
+    class Formatter
+      def traverse_inline_nodes: (Array[inline_node] nodes) -> void
+    end
+
+    type inline_node = String | Hash[Symbol, inline_node | Array[inline_node]]
+
+    class ToRdoc < Formatter
+      attr_accessor indent: Integer
+      attr_accessor width: Integer
+
+      @prefix: String?
+      @res: Array[String]
+
+      def initialize: () -> void
+      def emit_inline: (String text) -> void
+      def use_prefix: () -> String?
+    end
+
+    class ToMarkdown < ToRdoc
+    end
+  end
+end

@@ -1,0 +1,5 @@
+module Conveyance
+  # Ruby with RDoc comments, and RBS signatures.
+  class Ruby
+  end
+end

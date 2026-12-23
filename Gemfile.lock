@@ -2,6 +2,8 @@ PATH
   remote: .
   specs:
     conveyance (0.1.0)
+      rbs (~> 4.4)
+      rdoc (~> 8.2)
 
 GEM
   remote: https://rubygems.org/
@@ -222,7 +224,6 @@ DEPENDENCIES
   minitest (~> 6.0)
   minitest-mock
   rake (~> 13.0)
-  rdoc (~> 8.0)
   rubocop (~> 1.21)
   rubycritic (~> 5.0)
   simplecov (~> 1.3)

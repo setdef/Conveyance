@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # Text without markup.
+    class Prose < Data
+      MARKUP: Regexp
+      ESCAPES: Hash[String, String]
+
+      # The text a reader sees.
+      attr_reader text: String
+
+      # Makes prose.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # The Markdown that RDoc prints as the text. Only the characters it would
+      # read as markup where they stand are escaped.
+      def to_s: () -> String
+    end
+  end
+end

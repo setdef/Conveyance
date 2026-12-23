@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # Code inside a paragraph.
+    class Code < Data
+      # The code a reader sees.
+      attr_reader text: String
+
+      # Makes code.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # The Markdown for the code: the code between more backticks than it has in
+      # a row, with a Paragraph::UNBROKEN for each space.
+      def to_s: () -> String
+
+      private def fence: () -> String
+      private def padding: () -> String?
+    end
+  end
+end
