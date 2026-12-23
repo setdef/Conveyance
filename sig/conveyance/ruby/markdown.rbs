@@ -15,24 +15,6 @@ module Conveyance
       # Makes a formatter for `RDoc::Markup::Document#accept`.
       def initialize: () -> void
 
-      # Adds a quotation, below a blank line.
-      def accept_block_quote: (RDoc::Markup::BlockQuote quote) -> void
-
-      # Adds a heading, below a blank line.
-      def accept_heading: (RDoc::Markup::Heading heading) -> void
-
-      # Adds the start of a list, below a blank line.
-      def accept_list_start: (RDoc::Markup::List list) -> void
-
-      # Adds a paragraph, below a blank line.
-      def accept_paragraph: (RDoc::Markup::Paragraph paragraph) -> void
-
-      # Adds a horizontal rule, below a blank line.
-      def accept_rule: (RDoc::Markup::Rule rule) -> void
-
-      # Adds a block of code, below a blank line.
-      def accept_verbatim: (RDoc::Markup::Verbatim verbatim) -> void
-
       # Text as Markdown that prints it.
       def convert_string: (String text) -> String
 
@@ -56,8 +38,6 @@ module Conveyance
 
       # Adds a paragraph.
       def wrap: (String text) -> void
-
-      private def set_apart: () { () -> void } -> void
     end
   end
 end

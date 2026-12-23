@@ -8,24 +8,12 @@ module Conveyance
 
       private_constant :WIDTH
 
-      def self.from(document) = document.accept(new).strip
+      def self.from(document) = SpacedDocument.new(document:).to_document.accept(new).strip
 
       def initialize
         super
-        self.width = WIDTH
+        self.width = 10_000
       end
-
-      def accept_block_quote(quote) = set_apart { super }
-
-      def accept_heading(heading) = set_apart { super }
-
-      def accept_list_start(list) = set_apart { super }
-
-      def accept_paragraph(paragraph) = set_apart { super }
-
-      def accept_rule(rule) = set_apart { super }
-
-      def accept_verbatim(verbatim) = set_apart { super }
 
       def convert_string(text) = Prose.new(text:).to_s
 
@@ -46,17 +34,8 @@ module Conveyance
       # RDoc links a name in Markdown unless two backslashes are before it.
       def handle_regexp_SUPPRESSED_CROSSREF(name) = "\\\\#{convert_string(name.delete_prefix('\\'))}"
 
-      def wrap(text)
-        Paragraph.new(text:, width: width - indent).lines.each do |line|
-          use_prefix or @res << (" " * indent)
-          @res << line << "\n"
-        end
-      end
-
-      private def set_apart
-        @res << "\n" unless @prefix || @res.last(2).join.end_with?("\n\n")
-        yield
-      end
+      # RDoc writes each line as it is, since none reaches its width.
+      def wrap(text) = Paragraph.new(text:, width: WIDTH - indent).lines.each { |line| super(line) }
     end
   end
 end

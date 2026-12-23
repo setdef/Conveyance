@@ -2,22 +2,30 @@
 # leave out, read from RDoc 8.2.0.
 module RDoc
   class Markup
-    class BlockQuote
+    class Document
+      def initialize: (*Element parts) -> void
+      def parts: () -> Array[Element]
     end
 
-    class Heading
+    class Element
     end
 
-    class List
+    class BlankLine < Element
     end
 
-    class Paragraph
+    class Verbatim < Element
     end
 
-    class Rule
+    class List < Element
+      attr_reader type: Symbol
+      attr_reader items: Array[ListItem]
+      def initialize: (Symbol type, *ListItem items) -> void
     end
 
-    class Verbatim
+    class ListItem < Element
+      attr_reader label: String | Array[String] | nil
+      attr_reader parts: Array[Element]
+      def initialize: (String | Array[String] | nil label, *Element parts) -> void
     end
 
     class Formatter
@@ -30,18 +38,9 @@ module RDoc
       attr_accessor indent: Integer
       attr_accessor width: Integer
 
-      @prefix: String?
-      @res: Array[String]
-
       def initialize: () -> void
       def emit_inline: (String text) -> void
-      def use_prefix: () -> String?
-      def accept_block_quote: (BlockQuote quote) -> void
-      def accept_heading: (Heading heading) -> void
-      def accept_list_start: (List list) -> void
-      def accept_paragraph: (Paragraph paragraph) -> void
-      def accept_rule: (Rule rule) -> void
-      def accept_verbatim: (Verbatim verbatim) -> void
+      def wrap: (String text) -> void
     end
 
     class ToMarkdown < ToRdoc

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 desc "Rate the code with RubyCritic, and fail on a score below the floor"
-task(:rubycritic) { sh "bundle exec rubycritic --no-browser --minimum-score 95.67 exe lib sig" }
+task(:rubycritic) { sh "bundle exec rubycritic --no-browser --minimum-score 95.74 exe lib sig" }
 
 desc "Type-check lib/ against sig/ with Steep"
 task(:steep) { sh "bundle exec steep check" }
