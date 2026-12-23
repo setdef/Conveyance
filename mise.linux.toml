@@ -2,4 +2,8 @@
 # in mise.toml and the system's C compiler and make.
 [env]
 LIBCLANG_PATH = { value = '{{ tools["http:libclang"].path }}/libclang-{{ tools["http:libclang"].version }}.data/platlib/clang/native', tools = true }
-BINDGEN_EXTRA_CLANG_ARGS = { value = '-isystem "{{ tools["http:clang-headers"].path }}/lib/Headers"', tools = true }
+# -idirafter, not -isystem: where clang is installed, the bindings are also
+# generated with its headers, and each of two sets of clang's headers takes the
+# other's stdint.h for its own, so intmax_t is never declared. Searched last,
+# these headers count only where the system has none.
+BINDGEN_EXTRA_CLANG_ARGS = { value = '-idirafter "{{ tools["http:clang-headers"].path }}/lib/Headers"', tools = true }
