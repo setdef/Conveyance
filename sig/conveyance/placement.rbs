@@ -26,6 +26,7 @@ module Conveyance
     # declaration says something else. Nil when it can.
     def objection: () -> parts?
 
+    private def home: () -> Path
     private def nearest: () -> Array[_Declaration]
   end
 end

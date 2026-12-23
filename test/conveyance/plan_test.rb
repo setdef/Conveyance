@@ -66,20 +66,20 @@ class PlanTest < Minitest::Test
   def test_a_comment_with_no_declaration_stops_every_move
     files = { "lib/a.txt" => "pay: Takes it.\nrefund: Gives it back.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/a.txt:2: refund: no signature file declares it"], problems(files)
+    assert_equal ["lib/a.txt:2: refund has no declaration. Declare it in sig/a.txt, then run conveyance again."], problems(files)
     assert_equal({}, changes(files))
   end
 
   def test_a_declaration_with_a_different_comment_stops_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay: Charges.\n" }
 
-    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has a different comment"], problems(files)
+    assert_equal ["lib/a.txt:1: pay has a different comment on its declaration, sig/a.txt:1. Keep one of the two, then run conveyance again."], problems(files)
   end
 
   def test_two_different_comments_for_one_declaration_stop_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/b.txt:1: pay: its declaration at sig/a.txt:1 also gets the comment at lib/a.txt:1, which is different"], problems(files)
+    assert_equal ["lib/b.txt:1: pay gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same, then run conveyance again."], problems(files)
   end
 
   def test_the_same_comment_in_two_places_moves_from_both
@@ -97,7 +97,7 @@ class PlanTest < Minitest::Test
   def test_a_name_declared_in_two_other_files_has_no_one_place_to_go
     files = { "lib/c.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n" }
 
-    assert_equal ["lib/c.txt:1: pay: sig/a.txt:1 and sig/b.txt:1 declare it, and none of them is in sig/c.txt"], problems(files)
+    assert_equal ["lib/c.txt:1: pay is declared at sig/a.txt:1 and sig/b.txt:1. Keep one of them, or move it to sig/c.txt, then run conveyance again."], problems(files)
   end
 
   def test_a_name_declared_twice_in_one_file_goes_to_the_first
@@ -111,32 +111,32 @@ class PlanTest < Minitest::Test
     unplaced = plan("lib/c.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n")
 
     assert_equal ["x/lib/a.txt:1: pay -> x/sig/a.txt:1"], moved.moves.map { it.line_from("x") }
-    assert_equal ["x/lib/c.txt:1: pay: x/sig/a.txt:1 and x/sig/b.txt:1 declare it, and none of them is in x/sig/c.txt"], unplaced.problems.map { it.line_from("x") }
+    assert_equal ["x/lib/c.txt:1: pay is declared at x/sig/a.txt:1 and x/sig/b.txt:1. Keep one of them, or move it to x/sig/c.txt, then run conveyance again."], unplaced.problems.map { it.line_from("x") }
   end
 
   def test_every_problem_is_listed_by_file_and_then_by_line
     files = { "lib/b.txt" => "!Unreadable.\n", "lib/a.txt" => "#{"!Skipped.\n" * 9}pay: Takes it.\n" }
 
-    assert_equal [*1..9].map { "lib/a.txt:#{it}: Skipped." } + ["lib/a.txt:10: pay: no signature file declares it", "lib/b.txt:1: Unreadable."], problems(files)
+    assert_equal [*1..9].map { "lib/a.txt:#{it}: Skipped." } + ["lib/a.txt:10: pay has no declaration. Declare it in sig/a.txt, then run conveyance again.", "lib/b.txt:1: Unreadable."], problems(files)
   end
 
   def test_documentation_that_would_read_differently_stops_every_move
     files = { "lib/a.txt" => "pay: Takes ~5.\nrefund: Gives it back.\n", "sig/a.txt" => "pay\nrefund\n" }
 
-    assert_equal ["lib/a.txt:1: pay: its documentation would read differently after the move"], problems(files)
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], problems(files)
     assert_equal({}, changes(files))
   end
 
   def test_an_entry_that_would_leave_the_documentation_stops_every_move
     files = { "lib/a.txt" => "pay: Hidden.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/a.txt:1: pay: its documentation would read differently after the move"], problems(files)
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], problems(files)
   end
 
   def test_an_entry_that_would_join_the_documentation_stops_every_move
     files = { "lib/a.txt" => "pay: Doubled.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["sig/a.txt:1: pay again: its documentation would read differently after the move"], problems(files)
+    assert_equal ["sig/a.txt:1: pay again would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], problems(files)
   end
 
   def test_revises_the_sources_once_for_each_side_of_the_comparison
