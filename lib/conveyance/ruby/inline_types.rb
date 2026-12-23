@@ -14,8 +14,10 @@ module Conveyance
 
       private def blocks = ::RBS::AST::Ruby::CommentBlock.build(::RBS::Buffer.new(name: NOWHERE, content: comment), ::Prism.parse_comments(comment))
 
-      # A paragraph that isn't an annotation is a location alone.
-      private def source(paragraph) = paragraph.is_a?(::RBS::Location) ? nil : paragraph.location.source
+      private def source(paragraph)
+        # A paragraph that isn't an annotation is a location alone.
+        paragraph.is_a?(::RBS::Location) ? nil : paragraph.location.source
+      end
     end
   end
 end
