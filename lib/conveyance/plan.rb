@@ -2,41 +2,23 @@
 
 module Conveyance
   class Plan
+    attr_reader :moves, :problems
+
     def initialize(language, sources)
-      @language = language
-      @sources = sources
-      @reading = language.read(sources)
-      @pairing = Pairing.new(@reading)
+      reading = language.read(sources)
+      pairing = Pairing.new(reading)
+      @moves = pairing.moves
+      @rewrite = Rewrite.new(sources:, destinations: pairing.destinations)
+      objections = reading.problems + pairing.problems
+      @problems = (objections.empty? ? differences(language) : objections).sort_by(&:place)
     end
 
-    def moves = @pairing.moves
+    def changes = problems.empty? ? @rewrite.changes : {}
 
-    def problems
-      @problems ||= begin
-        found = @reading.problems + @pairing.problems
-        (found.empty? ? differences : found).sort_by(&:place)
-      end
-    end
-
-    def changes
-      return {} if problems.any?
-
-      revised.changes_since(@sources).sort_by { |file, _text| [implementation?(file) ? 1 : 0, file] }.to_h
-    end
-
-    private def implementation?(file) = moves.any? { |move| move.comment.place.file == file }
-
-    private def revised = @revised ||= @sources.revise(moves.flat_map(&:edits))
-
-    # A stopped run leaves a comment both in the implementation and on its
-    # declaration, where a documentation tool prints it twice. The documentation
-    # to match is the one without the copy.
-    private def original = @sources.revise(moves.flat_map { |move| move.declaration.undocument })
-
-    private def differences
+    private def differences(language)
       return [] if moves.empty?
 
-      Proof.new(@language.render(original), @language.render(revised)).problems
+      Proof.new(language.render(@rewrite.original), language.render(@rewrite.finished)).problems
     end
   end
 end

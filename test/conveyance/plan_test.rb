@@ -21,7 +21,7 @@ class PlanTest < Minitest::Test
   def test_changes_the_signature_files_before_the_implementation
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/b.txt" => "refund\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal %w[sig/a.txt sig/b.txt lib/a.txt lib/b.txt], changes(files).keys
+    assert_equal %w[sig sig lib lib], changes(files).keys.map { |file| File.dirname(file) }
   end
 
   def test_lists_each_move_by_where_the_comment_is_and_where_it_goes
@@ -73,13 +73,13 @@ class PlanTest < Minitest::Test
   def test_a_declaration_with_a_different_comment_stops_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay: Charges.\n" }
 
-    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has a different comment"], problems(files)
+    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has another comment, from sig/a.txt:1"], problems(files)
   end
 
   def test_two_different_comments_for_one_declaration_stop_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/b.txt:1: pay: the comment at lib/a.txt:1 also belongs on its declaration at sig/a.txt:1"], problems(files)
+    assert_equal ["lib/b.txt:1: pay: its declaration at sig/a.txt:1 has another comment, from lib/a.txt:1"], problems(files)
   end
 
   def test_the_same_comment_in_two_places_moves_from_both

@@ -6,8 +6,8 @@ module Conveyance
     # Holds `declarations`, in the order they are read.
     def initialize: (Array[_Declaration] declarations) -> void
 
-    # A claim for each of the comment's names, on every declaration that has it.
-    def claims: (Comment comment) -> Array[Claim]
+    # A placement for each of the comment's names.
+    def placements: (Comment comment) -> Array[Placement]
 
     private def add: (_Declaration declaration) -> void
   end

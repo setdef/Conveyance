@@ -2,35 +2,26 @@ module Conveyance
   # What a run changes in a project, or everything that stops it. Making a plan
   # doesn't change a file.
   class Plan
-    @language: _Language
-    @sources: Sources
-    @reading: Reading
-    @pairing: Pairing
-    @problems: Array[Problem]?
-    @revised: Sources?
+    @rewrite: Rewrite
 
-    # Plans the moves in `sources`, read as `language` reads them.
+    # Plans the moves in `sources`, read as `language` reads them. When there is a
+    # move to make and nothing else stops it, renders the documentation twice.
     def initialize: (_Language language, Sources sources) -> void
 
     # Every comment that has a declaration to move onto, once for each of its
     # names, in the order they are read. Empty when each comment is already on
     # its declaration.
-    def moves: () -> Array[Move]
+    attr_reader moves: Array[Move]
 
     # Everything that stops the run, sorted by place: what couldn't be read,
     # each comment without one place to go, and, when neither happens, each
     # name whose documentation would read differently after the move.
-    def problems: () -> Array[Problem]
+    attr_reader problems: Array[Problem]
 
-    # The files the run changes, each with its text after the run. Empty when
-    # there is a problem, so that a project moves whole or not at all. The
-    # signature files come first: written in this order, a comment is on its
-    # declaration before it leaves the implementation.
+    # The files the run changes, as Rewrite#changes has them. Empty when there is
+    # a problem, so that a project moves whole or not at all.
     def changes: () -> Hash[String, String]
 
-    private def implementation?: (String file) -> bool
-    private def revised: () -> Sources
-    private def original: () -> Sources
-    private def differences: () -> Array[Problem]
+    private def differences: (_Language language) -> Array[Problem]
   end
 end

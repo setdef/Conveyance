@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Claim < Data.define(:comment, :name, :declarations)
+  class Placement < Data.define(:comment, :name, :declarations)
     def move = Move.new(comment:, name:, declaration: nearest.fetch(0))
 
     def problem = Problem.new(place: comment.place, message: "#{name}: #{objection}")
 
     def objection
       return "no signature file declares it" if declarations.empty?
-      return "#{places.join(' and ')} declare it, and none of them is in #{comment.home}" if places.map(&:file).uniq.size > 1
 
-      move.objection
+      "#{places.join(' and ')} declare it, and none of them is in #{comment.home}" if places.map(&:file).uniq.size > 1
     end
 
     private def places = nearest.map(&:place)

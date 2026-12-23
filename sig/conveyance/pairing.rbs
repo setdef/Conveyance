@@ -5,15 +5,16 @@ module Conveyance
     # the comments are read.
     attr_reader moves: Array[Move]
 
-    @refused: Array[Claim]
-
-    # A problem for each name that doesn't, and for each comment that says
-    # something else than the first one on the same declaration.
-    def problems: () -> Array[Problem]
+    @refused: Array[Placement]
 
     # Pairs the comments and declarations of `reading`.
     def initialize: (Reading reading) -> void
 
-    private def rivalries: () -> Array[Problem]
+    # The declarations that comments move onto, each with its moves.
+    def destinations: () -> Array[Destination]
+
+    # A problem for each name without a place to go, and for each comment whose
+    # declaration takes another text.
+    def problems: () -> Array[Problem]
   end
 end

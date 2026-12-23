@@ -6,15 +6,12 @@ module Conveyance
 
     def initialize(reading)
       declarations = Declarations.new(reading.declarations)
-      @refused, granted = reading.comments.flat_map { |comment| declarations.claims(comment) }.partition(&:objection)
-      @moves = granted.map(&:move)
+      @refused, accepted = reading.comments.flat_map { |comment| declarations.placements(comment) }.partition(&:objection)
+      @moves = accepted.map(&:move)
     end
 
-    def problems = @refused.map(&:problem) + rivalries
+    def destinations = moves.group_by(&:declaration).map { |declaration, moves| Destination.new(declaration:, moves:) }
 
-    private def rivalries
-      firsts = moves.group_by(&:declaration).transform_values(&:first)
-      moves.filter_map { |move| move.rivalry(firsts.fetch(move.declaration)) }
-    end
+    def problems = @refused.map(&:problem) + destinations.flat_map(&:problems)
   end
 end

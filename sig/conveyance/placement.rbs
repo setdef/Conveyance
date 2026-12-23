@@ -1,7 +1,7 @@
 module Conveyance
-  # One of a comment's names, and the declarations that have it. A name that
-  # several files declare goes to the one that is the comment's home.
-  class Claim < Data
+  # One of a comment's names, and where it could go: a name that several files
+  # declare goes to the one that is the comment's home.
+  class Placement < Data
     # The comment.
     attr_reader comment: Comment
 
@@ -11,19 +11,18 @@ module Conveyance
     # Every declaration with that name, in the order they are read.
     attr_reader declarations: Array[_Declaration]
 
-    # Makes a claim.
+    # Makes a placement.
     def self.new: (comment: Comment, name: String, declarations: Array[_Declaration]) -> instance
     def initialize: (comment: Comment, name: String, declarations: Array[_Declaration]) -> void
 
-    # The move onto the first of the nearest declarations. Raises `IndexError`
-    # when nothing has the name.
+    # The move onto the first declaration at home, or the first of all when home
+    # has none. Raises `IndexError` when nothing has the name.
     def move: () -> Move
 
     # The objection, at the comment.
     def problem: () -> Problem
 
-    # Why there isn't one declaration to move the comment onto, or nil when
-    # there is.
+    # Why there isn't one file to move the comment into, or nil when there is.
     def objection: () -> String?
 
     private def places: () -> Array[Place]

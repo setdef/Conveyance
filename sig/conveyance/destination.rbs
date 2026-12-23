@@ -1,0 +1,26 @@
+module Conveyance
+  # A declaration, and every move onto it. A declaration takes one text: the one
+  # it has, or that of the first comment to come.
+  class Destination < Data
+    # The declaration.
+    attr_reader declaration: _Declaration
+
+    # The moves onto it, at least one.
+    attr_reader moves: Array[Move]
+
+    # Makes a destination.
+    def self.new: (declaration: _Declaration, moves: Array[Move]) -> instance
+    def initialize: (declaration: _Declaration, moves: Array[Move]) -> void
+
+    # A problem for each comment that says something else than the text the
+    # declaration takes.
+    def problems: () -> Array[Problem]
+
+    # The edits that put the text on the declaration. None when it is there
+    # already, as it is after a run that stopped early.
+    def additions: () -> Array[Edit]
+
+    private def accepted: () -> (Comment | _Declaration)
+    private def documented?: () -> bool
+  end
+end

@@ -18,17 +18,7 @@ module Conveyance
     # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
     def to_s: () -> String
 
-    # Why the declaration can't take the comment, or nil when it can.
-    def objection: () -> String?
-
-    # The problem with moving this comment and `other`'s, onto the same
-    # declaration, or nil when both say the same.
-    def rivalry: (Move other) -> Problem?
-
-    # The edits that make the move. A declaration that already says what the
-    # comment says, as one does after a run that stopped early, isn't edited.
-    def edits: () -> Array[Edit]
-
-    private def started?: () -> bool
+    # A problem with this move, at the comment.
+    def problem: (String message) -> Problem
   end
 end
