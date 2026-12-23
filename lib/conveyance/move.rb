@@ -11,9 +11,5 @@ module Conveyance
     def objection
       ["has a different comment on its declaration, ", declaration.place, ". Keep one of the two"] unless ["", comment.text].include?(declaration.text)
     end
-
-    def refusal(rival)
-      rival.comment.problem(["gets a different comment at ", comment.place, " for the same declaration, ", declaration.place, ". Make the two the same"]) unless rival.comment.text == comment.text
-    end
   end
 end

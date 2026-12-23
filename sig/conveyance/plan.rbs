@@ -5,7 +5,8 @@ module Conveyance
     @rewrite: Rewrite
 
     # Plans the moves in `sources`, read as `language` reads them. When there is a
-    # move to make and nothing else stops it, renders the documentation twice.
+    # move to make and nothing else stops it, renders the documentation twice. When
+    # that reads differently, reads the files again as they would be.
     def initialize: (_Language language, Sources sources) -> void
 
     # Every comment that has a declaration to move onto, in the order they are

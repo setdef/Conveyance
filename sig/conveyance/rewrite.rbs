@@ -3,6 +3,7 @@ module Conveyance
   class Rewrite
     @sources: Sources
     @signatures: Array[String]
+    @edits: Edits
 
     # The files without the copies of comments that a stopped run left on
     # declarations.
@@ -13,6 +14,10 @@ module Conveyance
 
     # Makes every edit of `destinations` in `sources`. It doesn't write a file.
     def initialize: (Sources sources, Array[Destination] destinations) -> void
+
+    # The `comments` of `finished`, each with the place that it had before the moves.
+    # Everything else about them is as it was.
+    def restore: (Array[Comment] comments) -> Array[Comment]
 
     # The files that differ after the moves, each with its text then. The files
     # that get a comment come first: written in this order, a comment is on its

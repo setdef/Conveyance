@@ -1,16 +1,21 @@
 module Conveyance
-  # Compares the documentation before a move with the documentation after it.
-  class Proof
-    @before: Hash[String, Entry]
-    @after: Hash[String, Entry]
-    @places: Hash[String, Place]
+  # The comparison of some documentation before a move with the documentation after
+  # it.
+  class Proof < Data
+    # The entries before, by their names.
+    attr_reader before: Hash[String, Entry]
 
-    # Compares the entries under each name, from before `moves` and after them.
-    def initialize: (Hash[String, Entry] before, Hash[String, Entry] after, Array[Move] moves) -> void
+    # The entries after.
+    attr_reader after: Hash[String, Entry]
 
-    # A problem for each name whose entry reads differently, or is only in one
-    # of the two. It is at the comment that moves, if one with that name does. Empty when a reader can't tell them apart.
-    def problems: () -> Array[Problem]
+    # Makes a comparison.
+    def self.new: (before: Hash[String, Entry], after: Hash[String, Entry]) -> instance
+    def initialize: (before: Hash[String, Entry], after: Hash[String, Entry]) -> void
+
+    # Each entry that reads differently, or is only in one of the two, by its name.
+    # One that is in both is as it was before. Empty when a reader can't tell the two
+    # apart.
+    def differences: () -> Hash[String, Entry]
 
     private def same?: (String name) -> bool
   end

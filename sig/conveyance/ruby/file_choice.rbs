@@ -16,6 +16,7 @@ module Conveyance
       def include?: (String file) -> bool
 
       private def reach?: (String folder, Array[String] below) -> bool
+      private def steps: (String folder, Array[String] below) -> Array[String]
       private def list_in: (String folder) -> DocumentList
     end
   end

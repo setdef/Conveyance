@@ -11,9 +11,12 @@ module Conveyance
       # A stopped run leaves a comment both in the implementation and on its
       # declaration, where a documentation tool prints it twice. The
       # documentation to match is the one without the copy.
-      @original = sources.revise(destinations.flat_map(&:copies))
-      @finished = sources.revise(additions + destinations.flat_map(&:removals))
+      @original = sources.revise(Edits.new(destinations.flat_map(&:copies)))
+      @edits = Edits.new(additions + destinations.flat_map(&:removals))
+      @finished = sources.revise(@edits)
     end
+
+    def restore(comments) = comments.map { |comment| comment.with(place: @edits.place_before(comment.place)) }
 
     def changes
       changed = finished.changes_since(@sources)

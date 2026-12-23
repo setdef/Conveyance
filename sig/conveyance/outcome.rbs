@@ -1,0 +1,21 @@
+module Conveyance
+  # What some moves would do to the documentation.
+  class Outcome < Data
+    # The language that renders it.
+    attr_reader language: _Language
+
+    # The files before the moves and after.
+    attr_reader rewrite: Rewrite
+
+    # Makes an outcome. Doesn't render anything.
+    def self.new: (language: _Language, rewrite: Rewrite) -> instance
+    def initialize: (language: _Language, rewrite: Rewrite) -> void
+
+    # A problem for each name that would read differently once the comments in `moved`
+    # have, as the rewrite moves them. Empty when a reader couldn't tell. Renders the
+    # documentation twice, and when it differs, reads the files after the moves too.
+    def problems: (Array[Comment] moved) -> Array[Problem]
+
+    private def uncovered: () -> Array[Comment]
+  end
+end

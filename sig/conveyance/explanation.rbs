@@ -1,0 +1,18 @@
+module Conveyance
+  # Why documentation would read differently after some moves, and what to do.
+  class Explanation
+    @moved: Hash[String, Comment]
+    @rivalries: Hash[String, Array[Problem]]
+
+    # Explains what happens when the comments in `moved` do. `uncovered` has the
+    # comments that would be documentation then and aren't yet, each where it is now.
+    def initialize: (Array[Comment] moved, Array[Comment] uncovered) -> void
+
+    # The problems with `differences`, which are entries by their names: one at each
+    # uncovered comment on the name, or when there is none, one at the comment that
+    # moves, or at the entry when none does.
+    def problems: (Hash[String, Entry] differences) -> Array[Problem]
+
+    private def difference: (String name, Entry entry) -> Problem
+  end
+end

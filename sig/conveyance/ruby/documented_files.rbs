@@ -7,8 +7,10 @@ module Conveyance
 
       @texts: Hash[String, String]
 
-      # Picks the files in `choice` from `texts`, which has each under its path.
-      def initialize: (Hash[String, String] texts, FileChoice choice) -> void
+      # Picks the files from `texts`, which has all of the project's under their paths,
+      # the `.document` files included. `exclude` matches the paths that the settings
+      # exclude, or is nil for none.
+      def initialize: (Hash[String, String] texts, Regexp? exclude) -> void
 
       # The files with a path that ends in `ending`, each with its text.
       def ending_in: (String ending) -> Hash[String, String]

@@ -1,0 +1,21 @@
+module Conveyance
+  # Two or more comments on one name, when a declaration can have only one of them.
+  class Namesakes < Data
+    # The one that moves.
+    attr_reader first: Comment
+
+    # The rest.
+    attr_reader others: Array[Comment]
+
+    # The namesakes in `comments`, by the name they have. A name with one comment
+    # isn't there, and a comment that is there twice counts once.
+    def self.among: (Array[Comment] comments) -> Hash[String, Namesakes]
+
+    # Makes namesakes.
+    def self.new: (first: Comment, others: Array[Comment]) -> instance
+    def initialize: (first: Comment, others: Array[Comment]) -> void
+
+    # A problem for each of the others, whatever it says.
+    def problems: () -> Array[Problem]
+  end
+end

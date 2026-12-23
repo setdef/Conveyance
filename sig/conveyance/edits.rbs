@@ -1,0 +1,15 @@
+module Conveyance
+  # Changes to some files that are made together. Each gives its lines as they are
+  # numbered before any of the others is made.
+  class Edits
+    # The edits of each file, sorted by place.
+    attr_reader by_file: Hash[String, Array[Edit]]
+
+    # Makes edits, with one that is there twice only once. Those of one file must not
+    # overlap.
+    def initialize: (Array[Edit] edits) -> void
+
+    # Where a line was before the edits, from its place after them.
+    def place_before: (Place place) -> Place
+  end
+end

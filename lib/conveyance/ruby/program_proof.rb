@@ -10,7 +10,7 @@ module Conveyance
 
       def initialize(sources, comments)
         @before = sources
-        @after = sources.revise(comments.map(&:removal))
+        @after = sources.revise(Edits.new(comments.map(&:removal)))
         # Such a line is above a file's code, so the file's first comment has it.
         @firsts = comments.sort_by(&:place).uniq { |comment| comment.place.file }
       end

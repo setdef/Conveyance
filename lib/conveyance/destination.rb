@@ -1,15 +1,13 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Destination < Data.define(:declaration, :moves)
-    def problems = moves.filter_map { |move| chosen.refusal(move) }
+  class Destination < Data.define(:declaration, :comments)
+    def problems = Claims.new(declaration:, comments:).problems
 
-    def additions = declaration.text.empty? ? declaration.document(chosen.comment) : []
+    def additions = declaration.text.empty? ? declaration.document(comments.fetch(0)) : []
 
-    def removals = moves.map { |move| move.comment.removal }
+    def removals = comments.map(&:removal)
 
     def copies = declaration.undocument
-
-    private def chosen = moves.fetch(0)
   end
 end

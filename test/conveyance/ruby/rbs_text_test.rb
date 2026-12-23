@@ -21,7 +21,7 @@ class RbsTextTest < Minitest::Test
   # The text once the edits that the block makes with its last declaration are in it.
   def revise(text)
     edits = yield declarations(text).last
-    Conveyance::Sources.new("sig/shop.rbs" => text).revise(edits)["sig/shop.rbs"]
+    Conveyance::Sources.new("sig/shop.rbs" => text).revise(Conveyance::Edits.new(edits))["sig/shop.rbs"]
   end
 
   def assert_documents(expected, signature, text) = assert_equal(expected, revise(signature) { |declaration| declaration.document(comment(text)) })

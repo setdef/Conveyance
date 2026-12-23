@@ -5,7 +5,7 @@ require_relative "../test_helper"
 class SourcesTest < Minitest::Test
   def edit(line:, **) = Conveyance::Edit.new(place: Conveyance::Place.new(file: "lib/shop.rb", line:), **)
 
-  def revise(text, *edits) = Conveyance::Sources.new("lib/shop.rb" => text).revise(edits)["lib/shop.rb"]
+  def revise(text, *edits) = Conveyance::Sources.new("lib/shop.rb" => text).revise(Conveyance::Edits.new(edits))["lib/shop.rb"]
 
   def test_an_edit_replaces_lines
     assert_equal "a\nx\ny\nd\n", revise("a\nb\nc\nd\n", edit(line: 2, count: 2, lines: %w[x y]))
@@ -35,7 +35,7 @@ class SourcesTest < Minitest::Test
 
   def test_an_edit_leaves_the_other_files_and_the_original_alone
     sources = Conveyance::Sources.new("lib/shop.rb" => "a\n", "lib/till.rb" => "b\n")
-    revised = sources.revise([edit(line: 1, count: 1, lines: [])])
+    revised = sources.revise(Conveyance::Edits.new([edit(line: 1, count: 1, lines: [])]))
 
     assert_equal ["", "b\n"], [revised["lib/shop.rb"], revised["lib/till.rb"]]
     assert_equal "a\n", sources["lib/shop.rb"]
@@ -43,7 +43,7 @@ class SourcesTest < Minitest::Test
 
   def test_the_changes_since_other_sources_are_the_files_whose_text_differs
     sources = Conveyance::Sources.new("lib/shop.rb" => "a\n", "lib/till.rb" => "b\n")
-    revised = sources.revise([edit(line: 1, count: 1, lines: %w[c])])
+    revised = sources.revise(Conveyance::Edits.new([edit(line: 1, count: 1, lines: %w[c])]))
 
     assert_equal({ "lib/shop.rb" => "c\n" }, revised.changes_since(sources))
   end

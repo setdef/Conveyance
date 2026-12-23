@@ -18,5 +18,9 @@ module Conveyance
     # Makes the edit in `text_lines`, the file's lines with their line endings,
     # ending each line it adds with `ending`.
     def make_in: (Array[String] text_lines, String ending) -> void
+
+    # The number that a line had before the edit, from `line`, its number after. A
+    # line that the edit put there keeps its number.
+    def line_before: (Integer line) -> Integer
   end
 end

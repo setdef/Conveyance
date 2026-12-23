@@ -1,25 +1,23 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Placement < Data.define(:comment, :declarations)
-    def move = Move.new(comment:, declaration: nearest.fetch(0))
+  class Placement < Data.define(:comment, :candidates)
+    def move
+      declaration = candidates.nearest
+      Move.new(comment:, declaration:) if declaration
+    end
 
     def problem = comment.problem(objection.to_a)
 
     def objection
-      return ["has no declaration. Declare it in ", home] if declarations.empty?
-      return move.objection if nearest.any?
-
-      listed = declarations.flat_map { |declaration| [" and ", declaration.place] }.drop(1)
-      ["is declared at ", *listed, ". Keep one of them, or move it to ", home]
+      move = self.move
+      move ? move.objection : homeless
     end
 
-    private def home = Path.new(file: comment.home)
-
-    # The declarations in the comment's home, or in the only file that has any.
-    private def nearest
-      by_file = declarations.group_by { |declaration| declaration.place.file }
-      by_file.fetch(comment.home) { by_file.one? ? declarations : [] }
+    private def homeless
+      home = Path.new(file: comment.home)
+      places = candidates.places.flat_map { |place| [" and ", place] }.drop(1)
+      places.empty? ? ["has no declaration. Declare it in ", home] : ["is declared at ", *places, ". Keep one of them, or move it to ", home]
     end
   end
 end

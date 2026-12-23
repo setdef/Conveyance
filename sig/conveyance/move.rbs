@@ -24,9 +24,5 @@ module Conveyance
     # Why the declaration can't take the comment, which is that it has another
     # one. Nil when it can.
     def objection: () -> parts?
-
-    # The problem with `rival`, a move onto the same declaration, when this move
-    # is made. Nil when both comments say the same.
-    def refusal: (Move rival) -> Problem?
   end
 end

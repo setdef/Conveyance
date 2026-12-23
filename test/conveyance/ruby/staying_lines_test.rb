@@ -7,7 +7,7 @@ class StayingLinesTest < Minitest::Test
   # The text once the comment that starts on `line` is out of it.
   def without(text, line)
     edit = Conveyance::Ruby::RubyText.new("lib/a.rb", text).block_at(line).removal(Conveyance::Place.new(file: "lib/a.rb", line:))
-    Conveyance::Sources.new("lib/a.rb" => text).revise([edit])["lib/a.rb"]
+    Conveyance::Sources.new("lib/a.rb" => text).revise(Conveyance::Edits.new([edit]))["lib/a.rb"]
   end
 
   def assert_leaves(left, comment)

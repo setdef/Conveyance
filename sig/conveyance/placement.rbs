@@ -5,16 +5,15 @@ module Conveyance
     # The comment.
     attr_reader comment: Comment
 
-    # Every declaration with the comment's name, in the order they are read.
-    attr_reader declarations: Array[_Declaration]
+    # The declarations it could go onto.
+    attr_reader candidates: Candidates
 
     # Makes a placement.
-    def self.new: (comment: Comment, declarations: Array[_Declaration]) -> instance
-    def initialize: (comment: Comment, declarations: Array[_Declaration]) -> void
+    def self.new: (comment: Comment, candidates: Candidates) -> instance
+    def initialize: (comment: Comment, candidates: Candidates) -> void
 
-    # The move onto the first declaration in the comment's home, or in the only
-    # file that has any. Raises `IndexError` when there is no such file.
-    def move: () -> Move
+    # The move onto the nearest declaration. Nil when no declaration is nearest.
+    def move: () -> Move?
 
     # The objection, at the comment.
     def problem: () -> Problem
@@ -23,7 +22,6 @@ module Conveyance
     # declaration says something else. Nil when it can.
     def objection: () -> parts?
 
-    private def home: () -> Path
-    private def nearest: () -> Array[_Declaration]
+    private def homeless: () -> parts
   end
 end

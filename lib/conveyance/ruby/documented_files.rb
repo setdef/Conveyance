@@ -5,7 +5,8 @@ module Conveyance
     class DocumentedFiles
       attr_reader :left_out
 
-      def initialize(texts, choice)
+      def initialize(texts, exclude)
+        choice = FileChoice.new(texts:, exclusion: Exclusion.new(pattern: exclude))
         @left_out = texts.keys.reject { |file| choice.include?(file) }
         @texts = texts.except(*left_out)
       end

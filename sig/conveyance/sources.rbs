@@ -17,10 +17,8 @@ module Conveyance
     # newline, so that a line has the same number in both.
     def each: () { ([ String, String ]) -> void } -> void
 
-    # Sources with every edit made. Each edit gives its lines as they are
-    # numbered here, whatever the other edits do, so edits of one file must not
-    # overlap, except that an edit given twice is made once.
-    def revise: (Array[Edit] edits) -> Sources
+    # Sources with every edit made.
+    def revise: (Edits edits) -> Sources
 
     # The files whose text isn't the same in `other`, which must have every
     # file these sources have, each with its text here.

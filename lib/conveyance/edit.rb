@@ -7,5 +7,10 @@ module Conveyance
       text_lines.slice!(index, count)
       text_lines.insert(index, *lines.map { |line| line + ending })
     end
+
+    def line_before(line)
+      height = lines.size
+      (line < place.line + height) ? line : line + count - height
+    end
   end
 end

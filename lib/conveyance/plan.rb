@@ -15,10 +15,6 @@ module Conveyance
 
     def changes = problems.empty? ? @rewrite.changes : {}
 
-    private def differences(language)
-      return [] if moves.empty?
-
-      Proof.new(language.render(@rewrite.original), language.render(@rewrite.finished), moves).problems
-    end
+    private def differences(language) = moves.empty? ? [] : Outcome.new(language:, rewrite: @rewrite).problems(moves.map(&:comment))
   end
 end

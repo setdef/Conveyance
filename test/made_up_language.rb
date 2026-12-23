@@ -5,16 +5,17 @@ require_relative "test_helper"
 # A language small enough to read at a glance, for the tests of Plan. A file
 # in lib/ has a line for each comment, "NAME: TEXT" or "NAME,NAME: TEXT", and
 # a line "!MESSAGE" for a problem. A file in sig/ has a line for each
-# declaration, "NAME", or "NAME: TEXT" when it is documented. A "~" in a text
-# is rendered as "!" once the text is on a declaration, a declaration whose text
-# is "Hidden." is left out, and one whose text is "Doubled." is there twice. The
-# place of an entry is the last one that has its name.
+# declaration, "NAME" or "NAME,NAME", with ": TEXT" when it is documented. A "~"
+# in a text is rendered as "!" once the text is on a declaration, a declaration
+# whose text is "Hidden." is left out, and one whose text is "Doubled." is there
+# twice. The place of an entry is the last one that has its name. A comment whose
+# text ends in "?" is documentation only when it is the first on its name.
 class MadeUpLanguage
   # A line of a file in sig/.
   class Declared < Data.define(:place, :names, :text)
-    def document(comment) = [rewrite("#{names.first}: #{text}#{comment.text}")]
+    def document(comment) = [rewrite("#{names.join(',')}: #{text}#{comment.text}")]
 
-    def undocument = [rewrite(names.first)]
+    def undocument = [rewrite(names.join(","))]
 
     private def rewrite(line) = Conveyance::Edit.new(place:, count: 1, lines: [line])
   end
@@ -30,13 +31,18 @@ class MadeUpLanguage
 
   private def declared_entries(sources)
     declarations(sources).reject { |declaration| declaration.text == "Hidden." }.each_with_object({}) do |declaration, entries|
-      name = declaration.names.first
-      entries[name] = Conveyance::Entry.new(place: declaration.place, text: declaration.text.tr("~", "!"))
-      entries["#{name} again"] = entries[name] if declaration.text == "Doubled."
+      entry = Conveyance::Entry.new(place: declaration.place, text: declaration.text.tr("~", "!"))
+      declaration.names.each { |name| entries[name] = entry }
+      entries["#{declaration.names.first} again"] = entry if declaration.text == "Doubled."
     end
   end
 
   private def comments(sources)
+    all = every_comment(sources)
+    all.reject { |comment| comment.text.end_with?("?") && all.find { |other| other.name == comment.name } != comment }
+  end
+
+  private def every_comment(sources)
     lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(place:, count: 1, lines: [])
@@ -47,7 +53,7 @@ class MadeUpLanguage
   private def declarations(sources)
     lines(sources, "sig/").map do |place, line|
       name, text = line.split(": ", 2)
-      Declared.new(place:, names: [name], text: text.to_s)
+      Declared.new(place:, names: name.split(","), text: text.to_s)
     end
   end
 

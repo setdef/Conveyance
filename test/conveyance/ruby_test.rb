@@ -316,6 +316,16 @@ class RubyTest < Minitest::Test
     assert_moves(lib.sub("# Pays.\n", "").sub("  # Takes it.\n", ""), "# Pays.\n#{sig.sub('  def pay', "  # Takes it.\n  def pay")}", lib, sig)
   end
 
+  def test_names_two_comments_on_one_name
+    sig = "class Till\n  def self.new: () -> instance\n  def initialize: () -> void\n  def pay: () -> Integer\nend\n"
+    {
+      "# Pays.\nclass Till\nend\n\n# Pays.\nclass Till\nend\n" => "lib/shop.rb:5: Till has another comment at lib/shop.rb:1",
+      "class Till\n  # Opens it.\n  def self.new = super\n\n  # Counts it.\n  def initialize = nil\nend\n" => "lib/shop.rb:5: Till.new has another comment at lib/shop.rb:2",
+      "class Till\n  if CASH\n    # Takes it.\n    def pay = 1\n  else\n    # Takes it.\n    def pay = 2\n  end\nend\n" => "lib/shop.rb:6: Till#pay has another comment at lib/shop.rb:3",
+    }.each { |lib, problem| assert_problems ["#{problem}. Keep one of the two, then run conveyance again."], lib, sig }
+    assert_problems ["lib/z.rb:1: Till has another comment at lib/shop.rb:1. Keep one of the two, then run conveyance again."], "# Pays.\nclass Till\nend\n", sig, "lib/z.rb": "# Pays.\nclass Till\nend\n"
+  end
+
   def test_leaves_alone_a_file_that_rdoc_leaves_out
     lib = "# Pays.\nclass Till\nend\n"
     sig = "class Till\nend\n"

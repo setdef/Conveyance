@@ -1,17 +1,18 @@
 module Conveyance
-  # A declaration, and every move onto it. The first comment is the one it gets.
+  # A declaration, and every comment that moves onto it.
   class Destination < Data
     # The declaration.
     attr_reader declaration: _Declaration
 
-    # The moves onto it, at least one.
-    attr_reader moves: Array[Move]
+    # The comments, at least one. The first is the one it gets.
+    attr_reader comments: Array[Comment]
 
     # Makes a destination.
-    def self.new: (declaration: _Declaration, moves: Array[Move]) -> instance
-    def initialize: (declaration: _Declaration, moves: Array[Move]) -> void
+    def self.new: (declaration: _Declaration, comments: Array[Comment]) -> instance
+    def initialize: (declaration: _Declaration, comments: Array[Comment]) -> void
 
-    # A problem for each comment that says something else than the first.
+    # What keeps the declaration from getting one comment for all of them, as
+    # Claims#problems tells.
     def problems: () -> Array[Problem]
 
     # The edits that put the first comment on the declaration. None when it is there
@@ -24,7 +25,5 @@ module Conveyance
     # The edits that take the declaration's comment off it, or none when it has
     # no comment.
     def copies: () -> Array[Edit]
-
-    private def chosen: () -> Move
   end
 end

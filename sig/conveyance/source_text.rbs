@@ -12,7 +12,7 @@ module Conveyance
     # the same number in both.
     def normalized: () -> String
 
-    # The text with every edit made. The lines an edit adds end with a carriage
+    # The text with every edit made. The edits are sorted by place. The lines an edit adds end with a carriage
     # return and a newline when any line of the text does.
     def revise: (Array[Edit] edits) -> String
 

@@ -5,7 +5,7 @@ module Conveyance
       @options: RDoc::Options
       @documented: DocumentedFiles
       @implementation: Hash[String, RubyText]
-      @signatures: Array[RbsText]
+      @signatures: Signatures
 
       # Sorts `sources`, which have the files that Ruby::LAYOUT finds. Raises
       # FileError when RDoc can't read the project's settings.
@@ -14,8 +14,8 @@ module Conveyance
       # The files that RDoc doesn't read. The other methods pass over them.
       def left_out: () -> Array[String]
 
-      # Every declaration that a comment can move onto. Raises one FileError for all
-      # the files that RBS can't parse.
+      # Every declaration that a comment can move onto, as Signatures#declarations has
+      # them.
       def declarations: () -> Array[Declaration]
 
       # The doc comments in the Ruby files, once for each name one documents.

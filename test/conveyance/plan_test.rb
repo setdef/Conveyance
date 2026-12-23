@@ -76,16 +76,46 @@ class PlanTest < Minitest::Test
     assert_equal ["lib/a.txt:1: pay has a different comment on its declaration, sig/a.txt:1. Keep one of the two, then run conveyance again."], problems(files)
   end
 
-  def test_two_different_comments_for_one_declaration_stop_every_move
+  def test_two_different_comments_on_one_name_stop_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/b.txt:1: pay gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same, then run conveyance again."], problems(files)
+    assert_equal ["lib/b.txt:1: pay has another comment at lib/a.txt:1. Keep one of the two, then run conveyance again."], problems(files)
   end
 
-  def test_the_same_comment_in_two_places_moves_from_both
+  def test_two_different_comments_for_one_declaration_stop_every_move
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay,refund\n" }
+
+    assert_equal ["lib/b.txt:1: refund gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same, then run conveyance again."], problems(files)
+  end
+
+  def test_a_comment_that_another_takes_the_place_of_stops_every_move
+    files = { "lib/a.txt" => "refund: Gives it back.\npay: Takes it.\ncount: Counts.\npay: Charges?\n", "sig/a.txt" => "pay\nrefund\ncount\n" }
+
+    assert_equal ["lib/a.txt:4: pay has another comment at lib/a.txt:2. Keep one of the two, then run conveyance again."], problems(files)
+  end
+
+  def test_a_comment_that_is_read_twice_is_one_comment
+    files = { "lib/a.txt" => "pay,pay: Takes it.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal({ "lib/a.txt" => "", "sig/a.txt" => "pay: Takes it.\n" }, changes(files))
+  end
+
+  def test_two_comments_on_one_name_that_go_to_two_declarations_are_not_in_the_way
+    files = { "lib/a.txt" => "pay: Takes ~5.\n", "lib/b.txt" => "pay: Takes ~5.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], problems(files)
+  end
+
+  def test_the_same_comment_on_one_name_in_two_places_stops_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal({ "lib/a.txt" => "", "lib/b.txt" => "", "sig/a.txt" => "pay: Takes it.\n" }, changes(files))
+    assert_equal ["lib/b.txt:1: pay has another comment at lib/a.txt:1. Keep one of the two, then run conveyance again."], problems(files)
+  end
+
+  def test_the_same_comment_on_two_names_of_a_declaration_moves_from_both
+    files = { "lib/a.txt" => "pay: Settles.\n", "lib/b.txt" => "refund: Settles.\n", "sig/a.txt" => "pay,refund\n" }
+
+    assert_equal({ "lib/a.txt" => "", "lib/b.txt" => "", "sig/a.txt" => "pay,refund: Settles.\n" }, changes(files))
   end
 
   def test_a_name_declared_twice_goes_to_the_signature_file_that_matches_the_comments
@@ -137,6 +167,23 @@ class PlanTest < Minitest::Test
     files = { "lib/a.txt" => "pay: Doubled.\n", "sig/a.txt" => "pay\n" }
 
     assert_equal ["sig/a.txt:1: pay again would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], problems(files)
+  end
+
+  def test_reads_the_files_once_when_the_documentation_stays_the_same
+    language = CountedLanguage.new
+    Conveyance::Plan.new(language, Conveyance::Sources.new("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n"))
+
+    assert_equal 1, language.readings
+  end
+
+  # A language that counts how often it reads a project.
+  class CountedLanguage < MadeUpLanguage
+    attr_reader :readings
+
+    def read(sources)
+      @readings = @readings.to_i + 1
+      super
+    end
   end
 
   def test_revises_the_sources_once_for_each_side_of_the_comparison

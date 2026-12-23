@@ -1,0 +1,17 @@
+module Conveyance
+  class Ruby
+    # The RBS files of a project.
+    class Signatures < Data
+      # The files.
+      attr_reader texts: Array[RbsText]
+
+      # Makes signatures.
+      def self.new: (texts: Array[RbsText]) -> instance
+      def initialize: (texts: Array[RbsText]) -> void
+
+      # Every declaration in them, file by file. Raises one FileError for all the files
+      # that RBS can't parse.
+      def declarations: () -> Array[Declaration]
+    end
+  end
+end
