@@ -65,6 +65,14 @@ jobs:
 
   # Tests the code and builds the app with Fledge on each system that has an
   # archive. Coverage is 100% for each file on each of them.
+  #
+  # Fledge compiles the app's gems where it builds the app, and a compiled
+  # file needs the glibc it was compiled against or a newer one. So the Linux
+  # leg runs in PyPA's manylinux_2_28 image, whose glibc 2.28 is the oldest
+  # that the x86-64 Ruby in Fledge's app runs on. The digest is the one that
+  # runtime/sources.yml of Fledge v0.31.0 pins for building that Ruby's
+  # runtime. GitHub runs every step of the leg in the image, so build:check
+  # fails there on an app that needs a newer glibc to start.
   app:
     strategy:
       fail-fast: false
@@ -75,14 +83,24 @@ jobs:
             # mise.toml lists these for Linux and Windows alone, and mise
             # fails when it's asked for one on macOS.
             libclang: http:libclang http:clang-headers
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7
           - os: macos-26
             platform: arm64-darwin
     runs-on: ${{ matrix.os }}
+    # The mac leg has no image, and GitHub runs a job with an empty one on the
+    # runner.
+    container: ${{ matrix.container || '' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # The image's steps run as root, and the checkout belongs to the
+      # runner's user. Git refuses such a repository, which fledge build asks
+      # it about, unless Git's configuration lists it as safe, and checkout
+      # lists it only while it runs.
+      - if: matrix.container
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
