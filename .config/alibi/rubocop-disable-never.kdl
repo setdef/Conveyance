@@ -1,0 +1,26 @@
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Bans the RuboCop comments that switch a cop off: disable, todo, push and
+    next, and the -next forms of disable and todo, such as disable-next-line.
+    It finds each with the spaces RuboCop accepts around the colon, and leaves
+    alone the comments that only switch a cop back on (enable, pop).
+
+    RuboCop reports a violation so that someone fixes the code. A directive
+    makes it stop reporting, and a reviewer reading the change sees a comment,
+    not a cop that no longer holds at that line. Ban it everywhere, so that
+    no one can quiet a cop without the change showing up in this check.
+
+    The glob leaves out Ruby scripts with no extension, such as those in bin/
+    and exe/, since such a folder can hold programs that are not text. Add their
+    paths to the glob where every file in the folder is Ruby.
+
+    A string that opens with the marker, such as "# rubocop:disable", is left
+    alone. A comment that mentions the directive in prose is left alone, but
+    one that starts with the marker is a directive, as RuboCop reads it.
+    """#
+files "{**/*.{rb,rake,gemspec,ru},**/{Gemfile,Rakefile}}"
+pattern #"(?<!["'])#\s*rubocop\s*:\s*(?:disable|todo|push|next)\b"#
+
+seal "sha256:f03267d8481cc2f25b107980efaab36d16e3dd0882f7153150217595221506a0"

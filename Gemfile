@@ -11,7 +11,6 @@ group :development do
   gem "irb"
   gem "rake", "~> 13.0"
   gem "rdoc", "~> 8.0"
-  gem "inch", "~> 0.4"
 end
 
 group :test do

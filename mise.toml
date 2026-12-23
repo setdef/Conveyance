@@ -24,6 +24,21 @@ uv = "0.14.0"
 # compile Rust as Bundler installs them.
 rust = "1.100.1"
 
+# Fails on each switched-off check that has no alibi (rake alibi). Its
+# archive carries the Ruby it runs on, which bin_path keeps off the PATH.
+# Alibi has no build for Intel Macs.
+[tools."github:setdef/Alibi"]
+version = "0.5.3"
+strip_components = 1
+bin_path = "."
+os = ["linux", "macos/arm64", "windows/x64"]
+
+[tools."github:setdef/Alibi".platforms]
+linux-x64 = { asset_pattern = "alibi-x86_64-linux.tar.gz" }
+linux-arm64 = { asset_pattern = "alibi-aarch64-linux.tar.gz" }
+macos-arm64 = { asset_pattern = "alibi-arm64-darwin.tar.gz" }
+windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
+
 # Poka-Yoke Mutation's pym, mutation testing (rake mutation). It is a gem that
 # no gem server holds, which the Ruby above installs from the release, so it
 # stays out of the Gemfile and Gemfile.lock. The postinstall is a line of Ruby

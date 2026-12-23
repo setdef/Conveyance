@@ -1,5 +1,17 @@
 # frozen_string_literal: true
 
+desc "Rate the code with RubyCritic"
+task(:rubycritic) { sh "bundle exec rubycritic --no-browser exe lib sig" }
+
+desc "Type-check lib/ against sig/ with Steep"
+task(:steep) { sh "bundle exec steep check" }
+
+desc "Check every file's copyright and license against the REUSE Specification"
+task(:reuse) { sh "reuse lint" }
+
+desc "Fail on a switched-off check that has no alibi in .config/alibi/"
+task(:alibi) { sh "alibi" }
+
 # pym runs beside the bundle, not inside it: it sets up the project's bundle
 # for the processes that run the tests. Under bundle exec Ruby can't load a
 # gem the bundle doesn't list, so the task starts pym with Bundler's

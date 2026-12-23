@@ -1,0 +1,21 @@
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Bans switching a cop off in RuboCop's configuration with Enabled: false,
+    in .rubocop.yml, in .rubocop_todo.yml, and in any other file whose name
+    starts with .rubocop and ends with .yml, in a folder or at the top.
+
+    A cop reports a violation so that someone fixes the code. Enabled: false
+    ends the report for every file the configuration covers, with a reason, if
+    there is one, only in a commit message. Ban it everywhere, so that a cop
+    that holds stays holding, and a change that needs a cop off to pass has to
+    fix the code.
+
+    A comment, and a setting with another name, such as EnabledByDefault, are
+    left alone.
+    """#
+files "**/.rubocop*.yml"
+pattern #"^[ \t]*Enabled[ \t]*:[ \t]*false\b"#
+
+seal "sha256:2d6344fe0458adb2355661a8ce9fffdbb5605106fd07d94f00b86c7c1292481a"

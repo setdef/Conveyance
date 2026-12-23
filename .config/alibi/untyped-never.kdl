@@ -1,0 +1,11 @@
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Bans an untyped type in a signature file, so that Steep checks every call
+    against a real type. A comment that says untyped is left alone.
+    """#
+files "sig/**/*.rbs"
+pattern #"^[ \t]*+(?!#).*\buntyped\b"#
+
+seal "sha256:6fb48f6a8ca179e2018a08ff042eeeb76563119a0cabf1b0866b5d955f5277f7"

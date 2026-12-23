@@ -1,0 +1,13 @@
+// Alibi wrote this file. Change it only with alibi init, add, amend, or remove: an edit by hand breaks its seal.
+format 1
+
+about #"""
+    Bans the comments that leave a line out of a check that Alibi's examples don't
+    cover: Reek's, which RubyCritic runs; SimpleCov's, which hide code from
+    coverage; RDoc's :nodoc:, which hides it from the documentation check; and
+    pym's deviation permits, which hide a mutant.
+    """#
+files "{{bin,exe}/*,{lib,sig,tasks,test}/**/*}"
+pattern #"(?:#[ \t]*(?::reek:|:nocov:|:nodoc:|simplecov:disable|pym[ \t]+permit))"#
+
+seal "sha256:4f5a50c0d4f06f9a9d6ccf08d65d7dd642c4d7f8897a9ce9852685e780cd80e7"
