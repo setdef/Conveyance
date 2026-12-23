@@ -1,0 +1,19 @@
+module Conveyance
+  # What kept a plan from being carried out, as the summary of a run says it.
+  class Shortfall < Data
+    # Where each doc comment that was read starts, once for each comment.
+    attr_reader places: Array[Place]
+
+    # Everything that stops the run.
+    attr_reader problems: Array[Problem]
+
+    # Holds what a plan found. Nothing is counted yet.
+    def self.new: (places: Array[Place], problems: Array[Problem]) -> instance
+    def initialize: (places: Array[Place], problems: Array[Problem]) -> void
+
+    # How many of the doc comments can't be placed, such as `2 of 14 doc
+    # comments can't be placed`, or how many problems there are when none is at
+    # a doc comment.
+    def to_s: () -> String
+  end
+end

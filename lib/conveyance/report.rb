@@ -26,9 +26,9 @@ module Conveyance
       ExitStatus::WOULD_MOVE
     end
 
-    def refused(problems)
+    def refused(problems, shortfall = nil)
       @listing.problems(problems)
-      summarize("changed no file: #{Tally.new(number: problems.size, noun: 'problem')}")
+      summarize("changed no file: #{shortfall || Tally.new(number: problems.size, noun: 'problem')}")
       ExitStatus::PROBLEM
     end
 

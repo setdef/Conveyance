@@ -17,8 +17,9 @@ module Conveyance
     # ExitStatus::DONE when there are none.
     def would_move: (Array[Move] moves, CommandText command) -> Integer
 
-    # The problems that kept a run from changing a file. ExitStatus::PROBLEM.
-    def refused: (Array[Problem | FileProblem] problems) -> Integer
+    # The problems that kept a run from changing a file. The summary says
+    # `shortfall`, or how many problems there are. ExitStatus::PROBLEM.
+    def refused: (Array[Problem | FileProblem] problems, ?Shortfall? shortfall) -> Integer
 
     # The moves a run made before the problems that stopped its writing.
     # ExitStatus::PROBLEM.

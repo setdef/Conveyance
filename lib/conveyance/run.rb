@@ -25,7 +25,7 @@ module Conveyance
 
     private def planned(project, sources, plan, report)
       problems = plan.problems
-      return report.refused(problems) if problems.any?
+      return report.refused(problems, plan.shortfall) if problems.any?
       return report.would_move(plan.moves, CommandText.new(folder:)) if check
 
       Transfer.new(project:, sources:, plan:).report_to(report)

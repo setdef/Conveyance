@@ -3,6 +3,7 @@ module Conveyance
   # doesn't change a file.
   class Plan
     @rewrite: Rewrite
+    @places: Array[Place]
 
     # Plans the moves in `sources`, read as `language` reads them. When there is a
     # move to make and nothing else stops it, renders the documentation twice. When
@@ -18,6 +19,10 @@ module Conveyance
     # each comment without one place to go, and, when neither happens, each
     # name whose documentation would read differently after the move.
     attr_reader problems: Array[Problem]
+
+    # How many doc comments the problems are about, for a summary. A comment
+    # counts once however many names it documents.
+    def shortfall: () -> Shortfall
 
     # The files the run changes, as Rewrite#changes has them. Empty when there is
     # a problem, so that a project moves whole or not at all.

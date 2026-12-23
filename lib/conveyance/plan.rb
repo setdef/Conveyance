@@ -6,6 +6,7 @@ module Conveyance
 
     def initialize(language, sources)
       reading = language.read(sources)
+      @places = reading.comments.map(&:place).uniq
       pairing = Pairing.new(reading)
       @moves = pairing.moves
       @rewrite = Rewrite.new(sources, pairing.destinations)
@@ -14,6 +15,8 @@ module Conveyance
     end
 
     def changes = problems.empty? ? @rewrite.changes : {}
+
+    def shortfall = Shortfall.new(places: @places, problems:)
 
     private def differences(language) = moves.empty? ? [] : Outcome.new(language:, rewrite: @rewrite).problems(moves.map(&:comment))
   end

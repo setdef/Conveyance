@@ -83,9 +83,21 @@ class RunTest < Minitest::Test
     before = texts
     problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt, then run conveyance again.\n"
 
-    assert_equal [2, "", problem + said("changed no file: 1 problem")], run_in(@folder, folder: "shop", check: true)
+    assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't be placed")], run_in(@folder, folder: "shop", check: true)
     assert_equal [2, "", problem], run_in(@folder, folder: "shop", quiet: true)
     assert_equal before, texts
+  end
+
+  def test_counts_each_comment_it_cannot_place_once
+    keep("lib/a.txt", "refund,void: Gives it back.\n")
+
+    assert_includes run_in[2], said("changed no file: 1 of 1 doc comment can't be placed")
+  end
+
+  def test_counts_problems_when_none_is_about_a_comment
+    keep("lib/a.txt", "pay: Takes it.\n!Broken.\n")
+
+    assert_includes run_in[2], said("changed no file: 1 problem")
   end
 
   def test_names_every_file_it_cannot_read
