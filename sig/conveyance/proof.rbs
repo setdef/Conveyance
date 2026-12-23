@@ -1,0 +1,16 @@
+module Conveyance
+  # Compares the documentation before a move with the documentation after it.
+  class Proof
+    @before: Hash[String, Entry]
+    @after: Hash[String, Entry]
+
+    # Compares the entries under each name.
+    def initialize: (Hash[String, Entry] before, Hash[String, Entry] after) -> void
+
+    # A problem for each name whose entry reads differently, or is only in one
+    # of the two. Empty when a reader can't tell them apart.
+    def problems: () -> Array[Problem]
+
+    private def same?: (String name) -> bool
+  end
+end

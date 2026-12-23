@@ -1,0 +1,34 @@
+module Conveyance
+  # A doc comment, and the declaration it moves onto.
+  class Move < Data
+    # The comment.
+    attr_reader comment: Comment
+
+    # The one of the comment's names that the declaration has.
+    attr_reader name: String
+
+    # The declaration.
+    attr_reader declaration: _Declaration
+
+    # Makes a move.
+    def self.new: (comment: Comment, name: String, declaration: _Declaration) -> instance
+    def initialize: (comment: Comment, name: String, declaration: _Declaration) -> void
+
+    # The move on one line, such as
+    # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
+    def to_s: () -> String
+
+    # Why the declaration can't take the comment, or nil when it can.
+    def objection: () -> String?
+
+    # The problem with moving this comment and `other`'s, onto the same
+    # declaration, or nil when both say the same.
+    def rivalry: (Move other) -> Problem?
+
+    # The edits that make the move. A declaration that already says what the
+    # comment says, as one does after a run that stopped early, isn't edited.
+    def edits: () -> Array[Edit]
+
+    private def started?: () -> bool
+  end
+end

@@ -1,0 +1,18 @@
+module Conveyance
+  # A reason to leave the project as it is.
+  class Problem < Data
+    # Where the user can fix it.
+    attr_reader place: Place
+
+    # What is wrong there.
+    attr_reader message: String
+
+    # Makes a problem.
+    def self.new: (place: Place, message: String) -> instance
+    def initialize: (place: Place, message: String) -> void
+
+    # The problem as the user reads it, such as
+    # `lib/shop/invoice.rb:12: Shop::Invoice#total: no signature file declares it`.
+    def to_s: () -> String
+  end
+end

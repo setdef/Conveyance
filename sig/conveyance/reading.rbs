@@ -1,0 +1,17 @@
+module Conveyance
+  # What a language finds in a project's files.
+  class Reading < Data
+    # The doc comments in the implementation.
+    attr_reader comments: Array[Comment]
+
+    # The declarations in the signature files, in the order they are read.
+    attr_reader declarations: Array[_Declaration]
+
+    # What the language can't read, or can't move.
+    attr_reader problems: Array[Problem]
+
+    # Makes a reading.
+    def self.new: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> instance
+    def initialize: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> void
+  end
+end

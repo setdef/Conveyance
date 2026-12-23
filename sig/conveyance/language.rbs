@@ -1,0 +1,32 @@
+module Conveyance
+  # Reads and renders a project's files as one language's tools do, so that
+  # Plan decides what moves without reading any language.
+  interface _Language
+    # The doc comments and declarations in `sources`.
+    def read: (Sources sources) -> Reading
+
+    # The documentation of `sources`, as an entry under each documented name.
+    # Called only for sources that were read without a problem, or for a
+    # revision of them.
+    def render: (Sources sources) -> Hash[String, Entry]
+  end
+
+  # A declaration in a signature file.
+  interface _Declaration
+    # Where the declaration starts.
+    def place: () -> Place
+
+    # The names a comment may use for what is declared.
+    def names: () -> Array[String]
+
+    # What its doc comment says, or the empty string when it has none.
+    def text: () -> String
+
+    # The edits that put `comment` on the declaration, which has none.
+    def document: (Comment comment) -> Array[Edit]
+
+    # The edits that take the doc comment off the declaration, or none when it
+    # has no doc comment.
+    def undocument: () -> Array[Edit]
+  end
+end

@@ -1,0 +1,64 @@
+# frozen_string_literal: true
+
+require_relative "test_helper"
+
+# A language small enough to read at a glance, for the tests of Plan. A file
+# in lib/ has a line for each comment, "NAME: TEXT" or "NAME,NAME: TEXT", and
+# a line "!MESSAGE" for a problem. A file in sig/ has a line for each
+# declaration, "NAME", or "NAME: TEXT" when it is documented. A "~" in a text
+# is rendered as "!" once the text is on a declaration, a declaration whose text
+# is "Hidden." is left out, and one whose text is "Doubled." is there twice.
+class MadeUpLanguage
+  # A line of a file in sig/.
+  class Declared < Data.define(:place, :names, :text)
+    def document(comment) = [rewrite("#{names.first}: #{text}#{comment.text}")]
+
+    def undocument = [rewrite(names.first)]
+
+    private def rewrite(line) = Conveyance::Edit.new(file: place.file, line: place.line, count: 1, lines: [line])
+  end
+
+  def read(sources)
+    Conveyance::Reading.new(comments: comments(sources), declarations: declarations(sources), problems: problems(sources))
+  end
+
+  def render(sources)
+    commented = comments(sources).flat_map { |comment| comment.names.map { |name| [name, Conveyance::Entry.new(place: comment.place, text: comment.text)] } }
+    declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| comment.with(text: comment.text + declaration.text) }
+  end
+
+  private def declared_entries(sources)
+    declarations(sources).reject { |declaration| declaration.text == "Hidden." }.each_with_object({}) do |declaration, entries|
+      name = declaration.names.first
+      entries[name] = Conveyance::Entry.new(place: declaration.place, text: declaration.text.tr("~", "!"))
+      entries["#{name} again"] = entries[name] if declaration.text == "Doubled."
+    end
+  end
+
+  private def comments(sources)
+    lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.map do |place, line|
+      names, text = line.split(": ", 2)
+      removal = Conveyance::Edit.new(file: place.file, line: place.line, count: 1, lines: [])
+      Conveyance::Comment.new(place:, names: names.split(","), text:, home: place.file.sub("lib/", "sig/"), removal:)
+    end
+  end
+
+  private def declarations(sources)
+    lines(sources, "sig/").map do |place, line|
+      name, text = line.split(": ", 2)
+      Declared.new(place:, names: [name], text: text.to_s)
+    end
+  end
+
+  private def problems(sources)
+    lines(sources, "lib/").select { |_place, line| line.start_with?("!") }.map do |place, line|
+      Conveyance::Problem.new(place:, message: line.delete_prefix("!"))
+    end
+  end
+
+  private def lines(sources, folder)
+    sources.select { |file, _text| file.start_with?(folder) }.flat_map do |file, text|
+      text.lines(chomp: true).each_with_index.map { |line, index| [Conveyance::Place.new(file:, line: index + 1), line] }
+    end
+  end
+end

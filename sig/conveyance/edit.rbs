@@ -1,0 +1,25 @@
+module Conveyance
+  # A change to one file: some of its lines, and the lines to put there instead.
+  class Edit < Data
+    # The file's path from the project's root.
+    attr_reader file: String
+
+    # The number of the first line replaced, counting from 1.
+    attr_reader line: Integer
+
+    # How many lines are replaced. Zero inserts before `line`.
+    attr_reader count: Integer
+
+    # The lines to put there, without their newlines. Empty removes the
+    # replaced lines.
+    attr_reader lines: Array[String]
+
+    # Makes an edit.
+    def self.new: (file: String, line: Integer, count: Integer, lines: Array[String]) -> instance
+    def initialize: (file: String, line: Integer, count: Integer, lines: Array[String]) -> void
+
+    # Makes the edit in `text_lines`, the file's lines with their line endings,
+    # ending each line it adds with `ending`.
+    def make_in: (Array[String] text_lines, String ending) -> void
+  end
+end

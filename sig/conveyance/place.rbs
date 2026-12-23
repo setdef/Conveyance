@@ -1,0 +1,23 @@
+module Conveyance
+  # A line of one of the project's files. Places sort by file, and then by line.
+  class Place < Data
+    include Comparable
+
+    # The file's path from the project's root, with a `/` between folders on
+    # every system, such as `lib/shop/invoice.rb`.
+    attr_reader file: String
+
+    # The line's number, counting from 1.
+    attr_reader line: Integer
+
+    # Makes a place.
+    def self.new: (file: String, line: Integer) -> instance
+    def initialize: (file: String, line: Integer) -> void
+
+    # -1, 0, or 1, as this place sorts before, with, or after `other`.
+    def <=>: (Place other) -> Integer?
+
+    # The place as messages show it, such as `lib/shop/invoice.rb:12`.
+    def to_s: () -> String
+  end
+end

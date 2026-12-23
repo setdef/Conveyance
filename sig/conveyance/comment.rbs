@@ -1,0 +1,25 @@
+module Conveyance
+  # A doc comment in the implementation.
+  class Comment < Data
+    # Where the comment starts.
+    attr_reader place: Place
+
+    # The names of what the comment documents, such as `Shop::Invoice#total`.
+    # One comment documents several when the code defines them together.
+    attr_reader names: Array[String]
+
+    # What the comment says, as a signature file has to say it.
+    attr_reader text: String
+
+    # The signature file that matches the comment's file, where its declaration
+    # is looked for first. The project may not have it.
+    attr_reader home: String
+
+    # The edit that takes the comment out of the implementation.
+    attr_reader removal: Edit
+
+    # Makes a comment.
+    def self.new: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> instance
+    def initialize: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> void
+  end
+end

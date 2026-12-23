@@ -1,0 +1,127 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require_relative "../made_up_language"
+
+class PlanTest < Minitest::Test
+  def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files))
+
+  def changes(files) = plan(files).changes
+
+  def moves(files) = plan(files).moves.map(&:to_s)
+
+  def problems(files) = plan(files).problems.map(&:to_s)
+
+  def test_moves_a_comment_onto_the_declaration_with_its_name
+    files = { "lib/a.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay\nrefund\n" }
+
+    assert_equal({ "lib/a.txt" => "", "sig/a.txt" => "pay\nrefund: Gives it back.\n" }, changes(files))
+  end
+
+  def test_lists_each_move_by_where_the_comment_is_and_where_it_goes
+    files = { "lib/a.txt" => "pay: Takes it.\nrefund: Gives it back.\n", "sig/a.txt" => "refund\npay\n" }
+
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:2", "lib/a.txt:2: refund -> sig/a.txt:1"], moves(files)
+  end
+
+  def test_a_comment_on_two_names_goes_onto_both_declarations
+    files = { "lib/a.txt" => "pay,refund: Settles.\n", "sig/a.txt" => "pay\nrefund\n" }
+
+    assert_equal({ "lib/a.txt" => "", "sig/a.txt" => "pay: Settles.\nrefund: Settles.\n" }, changes(files))
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1", "lib/a.txt:1: refund -> sig/a.txt:2"], moves(files)
+  end
+
+  def test_a_project_whose_comments_have_all_moved_has_nothing_to_do
+    files = { "lib/a.txt" => "", "sig/a.txt" => "pay: Takes it.\n" }
+
+    assert_equal [[], [], {}], [moves(files), problems(files), changes(files)]
+  end
+
+  def test_the_documentation_is_not_rendered_when_nothing_moves
+    language = MadeUpLanguage.new
+    def language.render(_sources) = raise("rendered")
+
+    assert_empty Conveyance::Plan.new(language, Conveyance::Sources.new("sig/a.txt" => "pay: Takes it.\n")).problems
+  end
+
+  def test_a_comment_already_on_its_declaration_only_leaves_the_implementation
+    files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay: Takes it.\n" }
+
+    assert_equal({ "lib/a.txt" => "" }, changes(files))
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1"], moves(files)
+  end
+
+  def test_finishes_a_move_that_stopped_between_a_comments_two_names
+    files = { "lib/a.txt" => "pay,refund: Settles.\n", "sig/a.txt" => "pay: Settles.\n", "sig/b.txt" => "refund\n" }
+
+    assert_equal({ "lib/a.txt" => "", "sig/b.txt" => "refund: Settles.\n" }, changes(files))
+  end
+
+  def test_a_comment_with_no_declaration_stops_every_move
+    files = { "lib/a.txt" => "pay: Takes it.\nrefund: Gives it back.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:2: refund: no signature file declares it"], problems(files)
+    assert_equal({}, changes(files))
+  end
+
+  def test_a_declaration_with_a_different_comment_stops_every_move
+    files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay: Charges.\n" }
+
+    assert_equal ["lib/a.txt:1: pay: its declaration at sig/a.txt:1 has a different comment"], problems(files)
+  end
+
+  def test_two_different_comments_for_one_declaration_stop_every_move
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/b.txt:1: pay: the comment at lib/a.txt:1 also belongs on its declaration at sig/a.txt:1"], problems(files)
+  end
+
+  def test_the_same_comment_in_two_places_moves_from_both
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal({ "lib/a.txt" => "", "lib/b.txt" => "", "sig/a.txt" => "pay: Takes it.\n" }, changes(files))
+  end
+
+  def test_a_name_declared_twice_goes_to_the_signature_file_that_matches_the_comments
+    files = { "lib/b.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "refund\npay\n" }
+
+    assert_equal ["lib/b.txt:1: pay -> sig/b.txt:2"], moves(files)
+  end
+
+  def test_a_name_declared_in_two_other_files_has_no_one_place_to_go
+    files = { "lib/c.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n" }
+
+    assert_equal ["lib/c.txt:1: pay: sig/a.txt:1 and sig/b.txt:1 declare it, and none of them is in sig/c.txt"], problems(files)
+  end
+
+  def test_a_name_declared_twice_in_one_file_goes_to_the_first
+    files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\npay\n" }
+
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1"], moves(files)
+  end
+
+  def test_every_problem_is_listed_by_file_and_then_by_line
+    files = { "lib/b.txt" => "!Unreadable.\n", "lib/a.txt" => "#{"!Skipped.\n" * 9}pay: Takes it.\n" }
+
+    assert_equal [*1..9].map { "lib/a.txt:#{it}: Skipped." } + ["lib/a.txt:10: pay: no signature file declares it", "lib/b.txt:1: Unreadable."], problems(files)
+  end
+
+  def test_documentation_that_would_read_differently_stops_every_move
+    files = { "lib/a.txt" => "pay: Takes ~5.\nrefund: Gives it back.\n", "sig/a.txt" => "pay\nrefund\n" }
+
+    assert_equal ["lib/a.txt:1: pay: its documentation would read differently after the move"], problems(files)
+    assert_equal({}, changes(files))
+  end
+
+  def test_an_entry_that_would_leave_the_documentation_stops_every_move
+    files = { "lib/a.txt" => "pay: Hidden.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:1: pay: its documentation would read differently after the move"], problems(files)
+  end
+
+  def test_an_entry_that_would_join_the_documentation_stops_every_move
+    files = { "lib/a.txt" => "pay: Doubled.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["sig/a.txt:1: pay again: its documentation would read differently after the move"], problems(files)
+  end
+end

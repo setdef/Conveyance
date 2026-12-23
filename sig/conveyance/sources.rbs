@@ -1,0 +1,33 @@
+module Conveyance
+  # The text of a project's files, in memory. Sources never change: revising
+  # them makes others.
+  class Sources
+    include Enumerable[[ String, String ]]
+
+    @texts: Hash[String, String]
+
+    # Sources with `texts`, each under its file's path from the project's root.
+    def initialize: (Hash[String, String] texts) -> void
+
+    # The text of `file`, with the line endings it has on disk. Raises
+    # `KeyError` when `file` isn't among the sources.
+    def []: (String file) -> String
+
+    # Yields each file's path and its text, with every line ending written as a
+    # newline, so that a line has the same number in both.
+    def each: () { ([ String, String ]) -> void } -> void
+
+    # Sources with every edit made. Each edit gives its lines as they are
+    # numbered here, whatever the other edits do, so edits of one file must not
+    # overlap, except that an edit given twice is made once. The lines an edit
+    # adds end with a carriage return and a newline when any line of the file
+    # does.
+    def revise: (Array[Edit] edits) -> Sources
+
+    # The files whose text isn't the same in `other`, which must have every
+    # file these sources have, each with its text here.
+    def changes_since: (Sources other) -> Hash[String, String]
+
+    private def rewrite: (String text, Array[Edit] edits) -> String
+  end
+end

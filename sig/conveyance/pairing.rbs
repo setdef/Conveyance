@@ -1,0 +1,17 @@
+module Conveyance
+  # Finds the declaration each comment moves onto.
+  class Pairing
+    # A move for each name of each comment that has a place to go, in the order
+    # the comments are read.
+    attr_reader moves: Array[Move]
+
+    # A problem for each name that doesn't, and for each comment that says
+    # something else than the first one on the same declaration.
+    attr_reader problems: Array[Problem]
+
+    # Pairs the comments and declarations of `reading`.
+    def initialize: (Reading reading) -> void
+
+    private def rivalries: () -> Array[Problem]
+  end
+end
