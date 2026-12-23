@@ -1,0 +1,24 @@
+module Conveyance
+  # A Usage spec, as the words of a command line are read by it:
+  # https://usage.jdx.dev/spec/argv
+  class Grammar
+    @spec: Ferro::UsageLib::Spec
+    @values: AttachedValues
+
+    # Reads the spec in the file `spec_file`.
+    def initialize: (String spec_file) -> void
+
+    # The flags that `words` set, each value under its flag's name in the spec,
+    # or the mistake in them. A value attached to a short flag is all of the word
+    # after the flag.
+    def flags: (Array[String] words) -> (Hash[String, String] | Mistake)
+
+    # Whether `word` alone asks for the help, as `-h` and `-qh` do.
+    def asks_for_help?: (String word) -> bool
+
+    # The help page, the same for `-h` and `--help`.
+    def help_page: () -> String
+
+    private def parse: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
+  end
+end

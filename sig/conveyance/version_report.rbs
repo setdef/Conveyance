@@ -6,6 +6,6 @@ module Conveyance
     def lines: () -> Array[String]
 
     # Prints the lines on standard output, and returns ExitStatus::DONE.
-    def answer: (Console console) -> Integer
+    def answer: (Session session) -> Integer
   end
 end

@@ -14,6 +14,10 @@ module Conveyance
     def self.new: (folder: String, check: bool, quiet: bool) -> instance
     def initialize: (folder: String, check: bool, quiet: bool) -> void
 
+    # The request that the flags of a command line make, each under its name in
+    # the spec. A Mistake when the folder is the empty string.
+    def self.from: (Hash[String, String] flags) -> (Run | Mistake)
+
     # Moves the doc comments of the project in the folder, or with `check`,
     # lists them, and returns the exit status. A folder that isn't a project's
     # root, and any problem, leaves every file as it is.

@@ -1,0 +1,19 @@
+module Conveyance
+  # The words after `conveyance`, read by `conveyance.usage.kdl`.
+  class CommandLine
+    # A request that a command line can make.
+    type request = Help | VersionReport | Run | Mistake
+
+    GRAMMAR: Grammar
+
+    @words: Array[String]
+
+    # Holds `words`, as `ARGV` has them.
+    def initialize: (Array[String] words) -> void
+
+    # What the words ask for. `-h` or `--help` anywhere asks for the help,
+    # whatever else is there. A mistake is otherwise a Mistake, and `--version`
+    # otherwise asks for the version. Anything else is a Run.
+    def request: () -> request
+  end
+end

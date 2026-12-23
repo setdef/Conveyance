@@ -1,0 +1,13 @@
+module Conveyance
+  # The flags that a parsed command line set.
+  class ParsedFlags
+    @output: Ferro::UsageLib::Parse::ParseOutput
+
+    # Reads what usage-lib made of a command line.
+    def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
+
+    # Each flag's value under its name in the spec, or the Mistake of giving a
+    # value to a flag that takes none.
+    def read: () -> (Hash[String, String] | Mistake)
+  end
+end

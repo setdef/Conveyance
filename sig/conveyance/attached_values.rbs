@@ -1,0 +1,13 @@
+module Conveyance
+  # The values that a command line attaches to short flags, as in `-Cgems/shop`.
+  class AttachedValues
+    @attached: Regexp
+
+    # Reads the values of the flags among `flags` that take one.
+    def initialize: (Array[Ferro::UsageLib::SpecFlag] flags) -> void
+
+    # The word, written so that all of it after a flag that takes a value is the
+    # value.
+    def delimit: (String word) -> String
+  end
+end

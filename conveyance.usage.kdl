@@ -1,0 +1,66 @@
+// The command line of `conveyance`, as a Usage spec: https://usage.jdx.dev/spec/
+
+min_usage_version "7.6.0"
+name "Conveyance"
+bin "conveyance"
+author "setdef"
+license "MIT"
+repository "https://github.com/setdef/Conveyance"
+// There is no `version` node: a copy of the version here could disagree with
+// the one that `conveyance --version` prints.
+
+about "Move each doc comment onto the signature it documents, and keep it there"
+long_about #"""
+Moves each RDoc comment in a Ruby project's lib/ onto the matching declaration in its sig/, as Markdown, and removes it from lib/. The documentation a reader sees stays the same. When Conveyance can't place every comment, it changes no file, and says which comments it can't place and why. Running it again is always safe.
+"""#
+
+// Usage's built-in -h, -?, and help are off, so -h and --help print one page.
+disable_help #true
+disable_help_subcommand #true
+
+// Don't add `unknown_flags "error"`. With it, usage-lib 7.6.0 refuses a value
+// attached to a short flag, as in `-Cgems/shop`. An unknown flag is an error
+// without it, because no argument is declared that could take the word.
+
+flag "--check" help="Write nothing; list what would move, and exit with 1 if anything would" {
+  long_help "Writes nothing in the project. Lists each doc comment that a run without --check would move, and exits with 1 if there is one, for CI and pre-commit hooks. It looks for the same problems as a run without it, and exits with 2 if it finds one."
+}
+flag "-C --project <dir>" help="Work on the project in this folder, not the one in the current folder" {
+  long_help "Works on the project in this folder, not the one in the current folder. The folder has to be the project's root: for a Ruby project, the one with both lib/ and sig/ in it."
+  complete type="dir"
+}
+flag "-q --quiet" help="Print only why the exit status isn't 0" {
+  long_help "Prints only why the exit status isn't 0: each problem and, with --check, each doc comment that would move."
+}
+flag "-h --help" help="Print this help"
+flag "-V --version" help="Print the version, and the Ruby it runs on"
+
+example "conveyance --check" header="List what would move, and write nothing"
+example "conveyance" header="Move every doc comment onto its signature"
+example "conveyance -C gems/shop" header="Work on one gem of a monorepo"
+
+exit_code 0 "Every doc comment is on its declaration, or Conveyance printed the help or the version."
+exit_code 1 "With --check only: at least one doc comment would move, and there is no problem."
+exit_code 2 "There is a problem, and standard error says what it is."
+exit_code 130 "Ctrl-C (SIGINT) stopped the run. Run the same command again to finish."
+exit_code 143 "SIGTERM stopped the run. Run the same command again to finish."
+
+// The help page. usage-lib prints the examples where {{after_help}} is.
+help_template #"""
+{{about}}
+
+{{usage}}
+
+{{after_help}}
+
+{{flags}}
+
+Exit status:
+  0         Every doc comment is on its declaration
+  1         With --check: at least one doc comment would move
+  2         There is a problem, and standard error says what it is
+  130, 143  A signal, such as Ctrl-C, stopped the run; run it again to finish
+
+Documentation:     https://setdef.github.io/Conveyance/
+Report a problem:  https://forum.setdef.com/c/conveyance
+"""#

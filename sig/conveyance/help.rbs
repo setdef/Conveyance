@@ -1,0 +1,14 @@
+module Conveyance
+  # A request for the help.
+  class Help < Data
+    # The help page.
+    attr_reader page: String
+
+    # Makes a request.
+    def self.new: (page: String) -> instance
+    def initialize: (page: String) -> void
+
+    # Prints the page on standard output, and returns ExitStatus::DONE.
+    def answer: (Session session) -> Integer
+  end
+end
