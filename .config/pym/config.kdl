@@ -6,3 +6,9 @@ andon 0
 // Reuses the stored results that still hold, from
 // reports/pym-incremental.json.
 incremental #true
+// The tests under test/tasks/ check the Rake tasks, which are outside scope,
+// so no red rabbit can fail them. The green rabbit test and the red rabbits in
+// load-time code would run them all the same.
+minitest {
+    test-files "test/**/test_*.rb" "test/**/*_test.rb" "!test/tasks/**/*"
+}
