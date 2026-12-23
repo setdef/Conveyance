@@ -132,6 +132,16 @@ class MutationScopeTest < Minitest::Test
     assert_equal %w[lib/price.rb lib/tax.rb], scope
   end
 
+  def test_says_that_nothing_is_in_scope_even_when_a_test_lost_lines
+    File.delete(File.join(@root, "lib/price.rb"))
+    File.delete(File.join(@root, "test/price_test.rb"))
+
+    _out, err = capture_subprocess_io { assert_empty MutationScope.new(@root).files }
+
+    assert_equal "rake mutation: skipped. Your change since origin/trunk puts no file of lib/ in scope. " \
+      "CI verifies every file.\n", err
+  end
+
   # Git sets such variables for a hook, and the gate runs in one.
   def test_git_variables_of_another_repository_are_ignored
     write("lib/fee.rb", "")

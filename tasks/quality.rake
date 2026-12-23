@@ -32,7 +32,7 @@ task(:crosslint) { sh "crosslint check" }
 desc "Run mutation testing with pym; .config/pym/config.kdl holds the options"
 task :mutation do
   files = MutationScope.new(Dir.pwd).files if ENV.fetch("CI", "").empty?
-  next puts("rake mutation: skipped. Since origin/trunk, you haven't changed lib/ or removed a line of a test.") if files == []
+  next if files == []
 
   download = IO.popen(%w[mise where github:setdef/PokaYokeMutation], &:read).chomp
   version = File.basename(download)

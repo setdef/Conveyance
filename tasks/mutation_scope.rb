@@ -31,7 +31,11 @@ class MutationScope
     @root = root
   end
 
-  # The files to verify, or nil for every file.
+  SKIPPED = "rake mutation: skipped. Your change since origin/trunk puts no file of lib/ in scope. " \
+    "CI verifies every file."
+
+  # The files to verify, or nil for every file. Says why on standard error when
+  # the answer is every file or none.
   def files
     base = git("merge-base", "HEAD", TRUNK).chomp
     counts = line_counts_since(base)
@@ -39,7 +43,9 @@ class MutationScope
     reaching = changed.find { !(LIB.match?(it) || TEST.match?(it) || INERT.match?(it)) }
     raise(Unknown, "Verifying every file, because #{reaching} changed.") if reaching
 
-    (changed.grep(LIB) | run_by(weakened(counts), base)).select { File.file?(File.join(@root, it)) }.sort
+    selected = (changed.grep(LIB) | run_by(weakened(counts), base)).select { File.file?(File.join(@root, it)) }
+    warn(SKIPPED) if selected.empty?
+    selected.sort
   rescue Unknown => e
     warn(e.message)
   end
