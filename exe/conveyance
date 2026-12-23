@@ -2,6 +2,11 @@
 # frozen_string_literal: true
 
 require "conveyance"
+require "conveyance/ruby"
 
-warn "conveyance: not yet implemented (scaffold placeholder)"
-exit 1
+console = Conveyance::Console.new(out: $stdout, err: $stderr)
+status = Conveyance::Guard.new(console).run do
+  session = Conveyance::Session.new(console:, language: Conveyance::Ruby.new, layout: Conveyance::Ruby::LAYOUT, current: Dir.pwd)
+  Conveyance::CommandLine.new(ARGV).request.answer(session)
+end
+exit status

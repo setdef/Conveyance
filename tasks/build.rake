@@ -15,17 +15,17 @@ task :build do
   end
 end
 
-desc "Run the built app with nothing on PATH, and check that it prints what exe/conveyance prints"
+desc "Run the built app with nothing on PATH, and check that its --help is that of exe/conveyance"
 task "build:check" do
   app = Dir[File.join(BUILD_OUT, "*", "conveyance{,.exe}")].first || abort("rake build:check: no app in tmp/dist; run rake build")
-  expected = IO.popen([RbConfig.ruby, "exe/conveyance"], err: %i[child out], &:read)
+  expected = IO.popen([RbConfig.ruby, "exe/conveyance", "--help"], err: %i[child out], &:read)
   expected_status = $?.exitstatus
   Dir.mktmpdir do |empty|
     # An empty PATH hides Ruby from a lookup through PATH only, so the
     # app that falls back on a Ruby outside itself fails on a computer
     # that has none: CI's smoke test runs the archive on one.
     Bundler.with_unbundled_env do
-      actual = IO.popen({ "PATH" => empty }, [File.expand_path(app)], err: %i[child out], &:read)
+      actual = IO.popen({ "PATH" => empty }, [File.expand_path(app), "--help"], err: %i[child out], &:read)
       abort "rake build:check: #{app} exited with #{$?.exitstatus}, not #{expected_status}:\n#{actual}" unless $?.exitstatus == expected_status
       abort "rake build:check: #{app} printed:\n#{actual}" unless actual == expected
 
