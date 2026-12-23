@@ -11,6 +11,11 @@ module Conveyance
     def self.new: (path: String, layout: Layout) -> instance
     def initialize: (path: String, layout: Layout) -> void
 
+    # The folder that `given` leads to from the folder `from`, with links
+    # followed as the system follows them, and `~` as a folder's name. Its path
+    # has no links in it, unless there is no such folder.
+    def self.at: (String given, from: String, layout: Layout) -> ProjectFolder
+
     # The project whose files are under the folder.
     def project: () -> Project
 

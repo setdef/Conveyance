@@ -17,7 +17,8 @@ module Conveyance
     def self.new: (console: Console, language: _Language, layout: Layout, current: String) -> instance
     def initialize: (console: Console, language: _Language, layout: Layout, current: String) -> void
 
-    # The folder that `given` leads to from the current one.
+    # The folder that `given` leads to from the current one, as ProjectFolder.at
+    # finds it.
     def project_folder: (String given) -> ProjectFolder
 
     # The report on the project in `folder`.

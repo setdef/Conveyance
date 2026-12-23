@@ -2,6 +2,8 @@
 
 module Conveyance
   class ProjectFolder < Data.define(:path, :layout)
+    def self.at(given, from:, layout:) = new(path: GivenPath.new(given:, from:).followed, layout:)
+
     def project = Project.new(path)
 
     def read = project.read(*layout.patterns)

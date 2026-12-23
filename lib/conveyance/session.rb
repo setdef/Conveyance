@@ -2,7 +2,7 @@
 
 module Conveyance
   class Session < Data.define(:console, :language, :layout, :current)
-    def project_folder(given) = ProjectFolder.new(path: File.expand_path(given, current), layout:)
+    def project_folder(given) = ProjectFolder.at(given, from: current, layout:)
 
     def report(folder, quiet:) = Report.new(listing: Listing.new(console:, from: folder.path_from(current)), quiet:)
 

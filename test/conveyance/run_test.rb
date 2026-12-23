@@ -186,6 +186,32 @@ class RunTest < Minitest::Test
     assert_equal @root, folder.path_from("elsewhere")
   end
 
+  def test_follows_a_link_before_the_two_dots_after_it
+    other = File.join(@folder, "other")
+    FileUtils.mkdir_p([File.join(other, "lib"), File.join(other, "sig")])
+    File.symlink(File.join(other, "lib"), File.join(@root, "link"))
+    before = texts
+
+    assert_equal [0, "", said("every doc comment is on its declaration")], run_in(folder: "link/..")
+    assert_equal before, texts
+  end
+
+  def test_takes_a_tilde_as_a_folders_name
+    assert_equal [2, "", said("there is no folder ~")], run_in(folder: "~")
+  end
+
+  def test_takes_an_absolute_folder_from_anywhere
+    assert_equal 1, run_in(@folder, folder: @root, check: true).first
+    assert_equal [2, "", said("there is no folder #{@root}/gone")], run_in(@folder, folder: "#{@root}/gone")
+  end
+
+  def test_a_folder_it_cannot_follow_keeps_the_path_it_was_given
+    session = Conveyance::Session.new(console: nil, language: nil, layout: LAYOUT, current: @root)
+    gone = File.join(@folder, "gone")
+
+    assert_equal [gone, File.join(@root, "gone")], [session.project_folder(gone).path, session.project_folder("gone").path]
+  end
+
   # A project whose disk fills before its last file is written.
   class DiskFull < Conveyance::Project
     def write(texts, read)

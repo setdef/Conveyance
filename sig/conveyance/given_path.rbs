@@ -1,0 +1,20 @@
+module Conveyance
+  # A path as a person gives it, which starts from the folder `from` unless it
+  # is absolute.
+  class GivenPath < Data
+    # The path as given.
+    attr_reader given: String
+
+    # The folder a relative path starts from.
+    attr_reader from: String
+
+    # Holds a path and where it starts from. Nothing is looked at yet.
+    def self.new: (given: String, from: String) -> instance
+    def initialize: (given: String, from: String) -> void
+
+    # Where the path leads, with links followed as the system follows them, and
+    # `~` as a folder's name. It has no links in it, unless the system can't
+    # follow it.
+    def followed: () -> String
+  end
+end
