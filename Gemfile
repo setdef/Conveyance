@@ -6,7 +6,7 @@ source "https://rubygems.org"
 gemspec
 
 # For contributors only. The Fledge build leaves these groups out of the
-# app (Rakefile, build), so the app carries only what the gemspec lists.
+# app (tasks/build.rake), so the app carries only what the gemspec lists.
 group :development do
   gem "irb"
   gem "rake", "~> 13.0"
@@ -25,7 +25,5 @@ end
 group :check do
   gem "rubocop", "~> 1.21"
   gem "rubycritic", "~> 5.0"
-  gem "ostruct", "~> 0.6.3"
-  gem "flog", "4.8.0"
   gem "steep"
 end

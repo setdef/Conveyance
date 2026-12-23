@@ -2,23 +2,16 @@
 
 require "tmpdir"
 
-# The Fledge build: Fledge's bundle is in build/, so that the app
-# doesn't carry Fledge, and the app leaves out the contributors' groups.
-FLEDGE_ENV = {
-  "BUNDLE_GEMFILE" => File.expand_path("../build/Gemfile", __dir__),
-  "BUNDLE_WITHOUT" => "development:test:check",
-}.freeze
-
 # Where Fledge writes the builds: tmp/ is ignored by Git and left out by RuboCop.
 BUILD_OUT = File.expand_path("../tmp/dist", __dir__)
 
 desc "Build the app for this computer with Fledge, into tmp/dist"
 task :build do
-  # The build runs outside the project's bundle, which `bundle exec rake`
-  # put in the environment, and takes Fledge's from FLEDGE_ENV.
+  # fledge runs on its own Ruby, so it takes nothing of the bundle that
+  # `bundle exec rake` put in the environment. BUNDLE_WITHOUT leaves the
+  # contributors' groups out of the app.
   Bundler.with_unbundled_env do
-    sh FLEDGE_ENV, "bundle", "install", chdir: "build"
-    sh FLEDGE_ENV, "bundle", "exec", "fledge", "build", "--out", BUILD_OUT, "..", chdir: "build"
+    sh({ "BUNDLE_WITHOUT" => "development:test:check" }, "fledge", "build", "--out", BUILD_OUT)
   end
 end
 

@@ -1,31 +1,37 @@
-# mise finds a precompiled Ruby among jdx/ruby's releases, but not among the
-# ones GitHub marks as prereleases, as jdx/ruby marks 4.1.0-preview1, so
-# precompiled_url holds the URL of jdx/ruby's asset for each version and
-# platform. ruby.compile = false makes an install fail when that download
-# does, where mise would otherwise compile Ruby from source against
-# whatever libraries the computer has.
-[settings]
-ruby.precompiled_url = "https://github.com/jdx/ruby/releases/download/{version}/ruby-{version}.{platform}.tar.gz"
-ruby.compile = false
+# The tools that contributors and CI use, pinned. Run each command through
+# mise, as `mise exec -- bundle exec rake`. mise checks each download from a
+# GitHub release against the checksum GitHub records for it.
+
+# The oldest mise that CI runs this file with.
+min_version = "2026.12.2"
 
 [tools]
-# Conveyance runs on the Ruby that Fledge's runtimes carry, 4.1.0-preview1,
-# since Fledge refuses gems locked for another Ruby.
-ruby = "4.1.0-preview1"
-python = "3.14"
+# Outfit's build of Ruby's newest release, the Ruby that the app Fledge builds
+# carries. Fledge refuses a Gemfile.lock made for another Ruby, so move both
+# together. The pattern leaves out the release's opt-in rubies and its other
+# files.
+"github:outfit-rb/builds" = { version = "0.4.2", matching_regex = '(macos|linux|musl|windows)\.tar\.gz$' }
+# Builds the app (rake build). Fledge has no build for Intel Macs.
+"github:setdef/Fledge" = { version = "0.31.0", strip_components = 1, bin_path = ".", os = ["linux", "macos/arm64", "windows"] }
+# pre-commit and the REUSE tool run on Python.
+python = "3.15"
 pre-commit = "4.7.0"
-# Conveyance builds the ferro-usage_lib gem from its git tag, which needs
-# Rust 1.91 or newer.
-rust = "1.99.0"
+# mise installs the REUSE tool with uv. charset-normalizer, pure Python,
+# detects file encodings without libmagic, which Windows lacks.
+uv = "0.14.0"
+"pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
+# Conveyance's command line is built on ferro-usage_lib and ferro-kdl, which
+# compile Rust as Bundler installs them.
+rust = "1.100.1"
 
 # Poka-Yoke Mutation's pym, mutation testing (rake mutation). It is a gem that
 # no gem server holds, which the Ruby above installs from the release, so it
 # stays out of the Gemfile and Gemfile.lock. The postinstall is a line of Ruby
-# so that sh and Windows' cmd.exe both run it. After you change `ruby`, run
+# so that sh and Windows' cmd.exe both run it. After you change the Ruby, run
 # `mise install --force github:setdef/PokaYokeMutation`.
 [tools."github:setdef/PokaYokeMutation"]
 version = "0.2.8"
-depends = ["ruby"]
+depends = ["github:outfit-rb/builds"]
 rename_exe = "pym.gem"
 postinstall = '''ruby -e "system('gem', 'install', '--local', '--no-document', File.join(ENV.fetch('MISE_TOOL_INSTALL_PATH'), 'pym.gem'), exception: true)"'''
 
