@@ -19,7 +19,7 @@ module Conveyance
 
       def lines
         filled = opened.gsub(BREAK, "\1").gsub(/(.{1,#{width}}|[^\1\n]+)(?:[\1\n]|\z)/, "\\1\n")
-        filled.tr("\1#{UNBROKEN}", " ").lines(chomp: true)
+        filled.tr("\1", " ").lines(chomp: true)
       end
 
       private def opened

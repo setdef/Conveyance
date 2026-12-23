@@ -48,6 +48,12 @@ class MarkdownTest < Minitest::Test
     assert_same_reading "<tt> </tt> (space)"
   end
 
+  def test_code_keeps_its_spaces_where_lines_are_not_wrapped
+    assert_converts "### About `a b`", "=== About <tt>a b</tt>"
+    assert_same_reading "[<tt>new(:url, :tag)</tt>] a tag"
+    assert_same_reading "<tt>new(:url, :tag)</tt>:: a tag"
+  end
+
   def test_emphasis
     assert_converts "**bold** and *slanted* and ~~struck~~", "*bold* and _slanted_ and <s>struck</s>"
     assert_converts "**two *nested* words** and **a.b**", "<b>two <em>nested</em> words</b> and *a.b*"

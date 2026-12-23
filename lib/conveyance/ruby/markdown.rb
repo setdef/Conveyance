@@ -15,6 +15,12 @@ module Conveyance
         self.width = 10_000
       end
 
+      def end_accepting
+        # RDoc wraps a paragraph but writes a heading, a label, and a table's
+        # cell as they are, so code gets its spaces back after all of them.
+        super.tr(Paragraph::UNBROKEN, " ")
+      end
+
       def convert_string(text) = Prose.new(text:).to_s
 
       def handle_PLAIN_TEXT(text) = emit_inline(convert_string(text))

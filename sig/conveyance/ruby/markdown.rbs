@@ -15,6 +15,9 @@ module Conveyance
       # Makes a formatter for `RDoc::Markup::Document#accept`.
       def initialize: () -> void
 
+      # The Markdown for all that the formatter has accepted.
+      def end_accepting: () -> String
+
       # Text as Markdown that prints it.
       def convert_string: (String text) -> String
 
