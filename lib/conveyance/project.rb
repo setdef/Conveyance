@@ -13,15 +13,7 @@ module Conveyance
       Sources.new(texts)
     end
 
-    # Every file is compared before the first is written, so that a change an
-    # editor saved meanwhile stops the whole move.
-    def write(texts, read)
-      texts.each_key { |file| file_at(file).expect(read[file]) }
-      texts.each do |file, text|
-        file_at(file).replace(text, since: read[file])
-        yield file
-      end
-    end
+    def write(texts, read, &) = Overwrite.new(root: @root, texts:, read:).call(&)
 
     private def file_at(file) = ProjectFile.new(root: @root, file:)
   end
