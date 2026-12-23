@@ -1,0 +1,19 @@
+module Conveyance
+  class Ruby
+    # The text of a Ruby file.
+    class RubyText < Data
+      # The text, with newlines alone.
+      attr_reader text: String
+
+      # Makes a file's text.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # The lines of the comment that starts on `line`, with their newlines, as
+      # RDoc reads a comment: every line in a row that starts with a `#`, or a
+      # `=begin` with everything to its `=end`. Raises `IndexError` when the text
+      # has no such line.
+      def comment_at: (Integer line) -> Array[String]
+    end
+  end
+end

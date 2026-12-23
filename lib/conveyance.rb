@@ -17,6 +17,7 @@ require_relative "conveyance/pairing"
 require_relative "conveyance/proof"
 require_relative "conveyance/rewrite"
 require_relative "conveyance/plan"
+require_relative "conveyance/draft"
 require_relative "conveyance/project_file"
 require_relative "conveyance/project"
 

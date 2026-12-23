@@ -1,0 +1,33 @@
+module Conveyance
+  class Ruby
+    # The lines of a comment that aren't documentation: what RDoc follows or
+    # hides, and what another tool reads. Those stay when the comment moves.
+    class StayingLines
+      # Matches a line that makes RDoc print another file.
+      INCLUDE: Regexp
+
+      TOOL: Regexp
+      HIDDEN: Regexp
+
+      @lines: Array[String]
+
+      # A Ruby file's text as RDoc has to read it, in as many lines: without the
+      # comments that are for other tools, which RDoc prints, and without the
+      # `:include:` lines, which make it read other files.
+      def self.hide: (String text) -> String
+
+      # Finds the staying lines among `lines`, a comment's lines with their
+      # newlines.
+      def initialize: (Array[String] lines) -> void
+
+      # The lines, without their newlines. Those for other tools come last, below
+      # a `#--` that hides them from RDoc. Empty when all of the comment is
+      # documentation.
+      def to_a: () -> Array[String]
+
+      private def frame: (Array[String] ends) -> Array[String]
+      private def hidden: () -> Array[String]
+      private def tools: () -> Array[String]
+    end
+  end
+end

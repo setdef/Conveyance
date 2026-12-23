@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "tmpdir"
-
 module Conveyance
   class ProjectFile < Data.define(:root, :file)
     def text
@@ -11,17 +9,7 @@ module Conveyance
       text
     end
 
-    # The dot keeps the drafts of a killed run out of the project's patterns.
-    def replace(text)
-      explain_failure do
-        Dir.mktmpdir(".conveyance", File.dirname(path)) do |folder|
-          draft = File.join(folder, "draft")
-          File.binwrite(draft, text)
-          File.chmod(File.stat(path).mode, draft)
-          File.rename(draft, path)
-        end
-      end
-    end
+    def replace(text) = explain_failure { Draft.new(path:, text:).replace_original }
 
     private def path
       path = File.realpath(file, root)
