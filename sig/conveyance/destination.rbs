@@ -25,6 +25,6 @@ module Conveyance
     # no comment.
     def copies: () -> Array[Edit]
 
-    private def first_comment: () -> Comment
+    private def chosen: () -> Move
   end
 end

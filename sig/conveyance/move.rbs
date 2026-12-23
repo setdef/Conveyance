@@ -18,6 +18,14 @@ module Conveyance
     # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
     def to_s: () -> String
 
+    # Why the declaration can't take the comment, which is that it has another
+    # one. Nil when it can.
+    def objection: () -> String?
+
+    # The problem with `rival`, a move onto the same declaration, when this move
+    # is made. Nil when both comments say the same.
+    def refusal: (Move rival) -> Problem?
+
     # A problem with this move, at the comment.
     def problem: (String message) -> Problem
   end

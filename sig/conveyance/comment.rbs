@@ -21,5 +21,8 @@ module Conveyance
     # Makes a comment.
     def self.new: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> instance
     def initialize: (place: Place, names: Array[String], text: String, home: String, removal: Edit) -> void
+
+    # A problem with the comment, where it starts.
+    def problem: (String message) -> Problem
   end
 end
