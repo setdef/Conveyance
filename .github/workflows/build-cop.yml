@@ -12,10 +12,20 @@ permissions: {}
 
 jobs:
   build-cop:
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@2358c1e2ff846713041e8abdd1e851f5ff059ea9 # v0.1.7
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@9063e7072823e9f2fa79b4eef13fb619a3df4899 # v0.10.19
     permissions:
       contents: write
       actions: write
+      issues: write
     with:
-      # Only reports what it would do. Set true to let it revert.
-      revert: false
+      revert: true
+      # GitHub sends no workflow_run event for a CI run the build cop starts
+      # with the run's token, so a second job waits for that run and then
+      # starts the build cop again.
+      watch: true
+      # The App's token pushes what the run's token may not: a revert of a
+      # change to a workflow file.
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      app-environment: release
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
