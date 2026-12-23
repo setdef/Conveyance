@@ -23,6 +23,10 @@ env:
   # repository's.
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
+# A step that runs the repository's code has a time limit below its job's. A
+# step past its limit fails its job, and the build cop can then revert the
+# commit that made it hang. GitHub cancels a job past its limit instead, and the
+# build cop doesn't blame a commit for a canceled job.
 jobs:
   # Cutter's version workflow records the version this run would release, and
   # the release job releases nothing without that record. No build writes the
@@ -55,7 +59,9 @@ jobs:
       # repository, so the gems go in the runner's temporary folder.
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install
+        timeout-minutes: 10
       - run: bundle exec rake
+        timeout-minutes: 15
 
   # Tests the code and builds the app with Fledge on each system that has an
   # archive. Coverage is 100% for each file on each of them.
@@ -84,9 +90,12 @@ jobs:
           add_shims_to_path: false
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install
+        timeout-minutes: 10
       - run: bundle exec rake test
+        timeout-minutes: 5
       # The app's version is the one in lib/conveyance/version.rb.
       - run: bundle exec rake build build:check
+        timeout-minutes: 10
       # Fledge writes a .sha256 file beside each archive, and Cutter writes
       # SHA256SUMS for the release, so only the archives go in the artifact.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
