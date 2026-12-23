@@ -39,6 +39,8 @@ module Conveyance
       ExitStatus::PROBLEM
     end
 
+    def interrupted(made) = detail(made)
+
     # What `-q` leaves out.
     private def detail(moves)
       @listing.moves(moves) unless @quiet

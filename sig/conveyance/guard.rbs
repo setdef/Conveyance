@@ -1,0 +1,24 @@
+module Conveyance
+  # Answers for whatever ends a run early: a signal, or a fault in Conveyance.
+  class Guard
+    @console: Console
+    @windows: bool
+    @signals: singleton(Signal)
+    @processes: singleton(Process)
+
+    # Prints on `console`. `windows` says whether the system is Windows, and
+    # `signals` and `processes` are what end the program by a signal.
+    def initialize: (Console console, ?windows: bool, ?signals: singleton(Signal), ?processes: singleton(Process)) -> void
+
+    # What the block returns. At Ctrl-C or SIGTERM, says on standard error that
+    # Conveyance is stopping, then ends the program by the signal, or on Windows
+    # returns 128 and the signal's number. At a fault, prints its stack trace,
+    # what failed, the version, and where to report it, and returns
+    # ExitStatus::PROBLEM.
+    def run: () { () -> Integer } -> Integer
+
+    private def stop: (SignalException signal) -> Integer
+    private def die: (Integer number) -> Integer
+    private def report: (Exception fault) -> Integer
+  end
+end

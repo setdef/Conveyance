@@ -12,7 +12,8 @@ module Conveyance
     def initialize: (project: Project, sources: Sources, plan: Plan) -> void
 
     # Writes the changes and reports the moves made, or the problems that
-    # stopped the writing, and returns the exit status.
+    # stopped the writing, and returns the exit status. A signal that arrives
+    # while it writes is raised again as Unfinished, after the moves made.
     def report_to: (Report report) -> Integer
 
     private def made: () -> Array[Move]

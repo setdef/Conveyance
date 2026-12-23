@@ -1,0 +1,5 @@
+module Conveyance
+  # A signal that stopped a run after it had started to write.
+  class Unfinished < SignalException
+  end
+end

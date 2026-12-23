@@ -15,6 +15,9 @@ module Conveyance
       report.moved(@moves)
     rescue FileError => error
       @written.empty? ? report.refused(error.problems) : report.stopped(made, error.problems)
+    rescue SignalException => signal
+      report.interrupted(made)
+      raise Unfinished, signal.signo
     end
 
     private def made

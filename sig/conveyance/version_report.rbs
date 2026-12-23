@@ -1,0 +1,11 @@
+module Conveyance
+  # A request for the version.
+  class VersionReport
+    # `conveyance` with its version, and the version and platform of the Ruby it
+    # runs on.
+    def lines: () -> Array[String]
+
+    # Prints the lines on standard output, and returns ExitStatus::DONE.
+    def answer: (Console console) -> Integer
+  end
+end

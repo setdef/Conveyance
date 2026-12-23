@@ -24,6 +24,9 @@ module Conveyance
     # ExitStatus::PROBLEM.
     def stopped: (Array[Move] made, Array[Problem | FileProblem] problems) -> Integer
 
+    # The moves a run made before a signal stopped its writing.
+    def interrupted: (Array[Move] made) -> void
+
     private def detail: (Array[Move] moves) -> void
     private def summarize: (String text) -> void
   end

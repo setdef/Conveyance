@@ -123,6 +123,24 @@ class RunTest < Minitest::Test
     end
   end
 
+  def test_a_signal_while_writing_lists_the_moves_made_and_says_the_move_is_unfinished
+    two_files
+    stopped = Stopped.new(@root)
+    out = StringIO.new
+
+    Conveyance::Project.stub(:new, stopped) do
+      signal = assert_raises(Conveyance::Unfinished) { run_on(out) }
+      assert_equal Signal.list["INT"], signal.signo
+    end
+    assert_equal "lib/a.txt:1: pay -> sig/a.txt:1\n", out.string
+  end
+
+  def run_on(out)
+    console = Conveyance::Console.new(out:, err: StringIO.new)
+    session = Conveyance::Session.new(console:, language: MadeUpLanguage.new, layout: LAYOUT, current: @root)
+    Conveyance::Run.new(folder: ".", check: false, quiet: false).answer(session)
+  end
+
   def two_files
     keep("lib/b.txt", "refund: Gives it back.\n")
     keep("sig/a.txt", "pay\nrefund\n")
@@ -173,6 +191,14 @@ class RunTest < Minitest::Test
     def write(texts, read)
       super(texts.except("lib/b.txt"), read) { |file| yield file }
       raise Conveyance::FileError.new([Conveyance::FileProblem.new(path: Conveyance::Path.new(file: "lib/b.txt"), message: "No space left on device.")])
+    end
+  end
+
+  # A project that a Ctrl-C stops before its last file is written.
+  class Stopped < Conveyance::Project
+    def write(texts, read)
+      super(texts.except("lib/b.txt"), read) { |file| yield file }
+      raise Interrupt
     end
   end
 
