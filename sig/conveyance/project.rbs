@@ -9,8 +9,9 @@ module Conveyance
     # The text of every file that matches a pattern, such as `lib/**/*.rb`, in
     # the order of the patterns, and by path for each. Raises FileError, naming
     # every file that can't be read, isn't valid UTF-8, or is a link to a file
-    # outside the project.
-    def read: (*String patterns) -> Sources
+    # outside the project. It also names every folder below `folders`, or one of
+    # them, that can't be listed or is a link to a folder outside the project.
+    def read: (*String patterns, ?folders: Array[String]) -> Sources
 
     # Writes each file of `texts` in turn, and yields its path once it is
     # written. `read` has what each file said when it was read; when one no
@@ -20,6 +21,8 @@ module Conveyance
     # file outside the project.
     def write: (Hash[String, String] texts, Sources read) { (String file) -> void } -> void
 
+    private def files: (Array[String] patterns) -> Array[ProjectFile]
     private def file_at: (String file) -> ProjectFile
+    private def tree_at: (String file) -> Tree
   end
 end

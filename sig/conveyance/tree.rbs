@@ -1,0 +1,21 @@
+module Conveyance
+  # A folder of a project, and everything below it that a pattern such as
+  # `lib/**/*.rb` looks through. Names that start with a dot are left out.
+  class Tree < Location
+    # Checks the tree. It adds no text to `texts`.
+    def read_into: (Hash[String, String] texts) -> void
+
+    # Raises FileError, naming every folder below that can't be listed and
+    # every link to a folder outside the project. The folder can be such a link
+    # itself.
+    def check: () -> void
+
+    # A copy for another path in the same project.
+    def with: (file: String) -> instance
+
+    # Checks what a listed name is, when it is a folder or a link to one.
+    def check_entry: () -> void
+
+    private def names: () -> Array[String]
+  end
+end

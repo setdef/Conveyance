@@ -186,6 +186,13 @@ class RunTest < Minitest::Test
     assert_equal @root, folder.path_from("elsewhere")
   end
 
+  def test_a_link_to_a_folder_outside_the_project_stops_the_run
+    File.symlink(@folder, File.join(@root, "lib", "outside"))
+    refusal = "lib/outside: a link to a folder outside the project. Remove the link, then run conveyance again.\n"
+
+    assert_equal [2, "", refusal + said("changed no file: 1 problem")], run_in(check: true)
+  end
+
   def test_follows_a_link_before_the_two_dots_after_it
     other = File.join(@folder, "other")
     FileUtils.mkdir_p([File.join(other, "lib"), File.join(other, "sig")])

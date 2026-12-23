@@ -6,7 +6,7 @@ module Conveyance
 
     def project = Project.new(path)
 
-    def read = project.read(*layout.patterns)
+    def read = project.read(*layout.patterns, folders: layout.folders)
 
     def exist? = File.directory?(path)
 

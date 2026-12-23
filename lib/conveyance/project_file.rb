@@ -2,6 +2,10 @@
 
 module Conveyance
   class ProjectFile < Location
+    def read_into(texts)
+      texts[file] = text
+    end
+
     def text
       text = explaining { File.binread(path) }.force_encoding(Encoding::UTF_8)
       raise FileError.about(file, "not valid UTF-8. Save it as UTF-8") unless text.valid_encoding?

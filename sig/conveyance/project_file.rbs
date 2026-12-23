@@ -2,6 +2,10 @@ module Conveyance
   # A file in a project. Both methods raise FileError, naming the file, when it
   # can't be read or written, or is a link to a file outside the project.
   class ProjectFile < Location
+    # Puts what the file says in `texts`, under its path. Raises what #text
+    # raises.
+    def read_into: (Hash[String, String] texts) -> void
+
     # What the file says. Raises FileError when that isn't valid UTF-8.
     def text: () -> String
 

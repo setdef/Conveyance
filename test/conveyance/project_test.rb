@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require "tmpdir"
+require "minitest/mock"
 
 class ProjectTest < Minitest::Test
   def setup
@@ -168,6 +169,52 @@ class ProjectTest < Minitest::Test
 
     assert_equal 1, beside.found.size
     assert_match(/\A\./, beside.found.first)
+  end
+
+  def folder_error(*folders) = assert_raises(Conveyance::FileError) { @project.read("lib/**/*.rb", folders:) }.message
+
+  def outward(link)
+    FileUtils.mkdir_p([File.dirname(File.join(@root, link)), File.join(@folder, "elsewhere")])
+    File.symlink(File.join(@folder, "elsewhere"), File.join(@root, link))
+  end
+
+  def test_refuses_a_link_to_a_folder_outside_the_project
+    outward("lib/shop/vendor")
+
+    assert_equal "lib/shop/vendor: a link to a folder outside the project. Remove the link, then run conveyance again.", folder_error("lib")
+  end
+
+  def test_names_a_link_that_a_pattern_matches_once
+    outward("lib/vendor.rb")
+
+    assert_equal 1, folder_error("lib").lines.size
+  end
+
+  def test_refuses_a_folder_that_is_itself_a_link_out_of_the_project
+    outward("lib")
+
+    assert_equal "lib: a link to a folder outside the project. Remove the link, then run conveyance again.", folder_error("lib")
+  end
+
+  def test_reads_past_links_that_stay_in_the_project_and_what_no_pattern_matches
+    keep("lib/a.rb", "a")
+    File.symlink("..", File.join(@root, "lib", "root"))
+    File.symlink("gone", File.join(@root, "lib", "dangling"))
+    outward("lib/.hidden")
+
+    assert_equal(["lib/a.rb"], @project.read("lib/**/*.rb", folders: ["lib"]).map { |file, _text| file })
+  end
+
+  def test_names_every_folder_it_cannot_list
+    keep("lib/a/b.rb", "")
+    keep("lib/c/d.rb", "")
+    list = Dir.method(:children)
+    refusing = -> (path) { path.end_with?("/a", "/c") ? raise(Errno::EACCES, path) : list.call(path) }
+
+    message = Dir.stub(:children, refusing) { folder_error("lib") }
+
+    why = "#{Errno::EACCES.new.message}. Fix that, then run conveyance again."
+    assert_equal ["lib/a: #{why}", "lib/c: #{why}"], message.lines(chomp: true).sort
   end
 
   # Text that looks around as it is written.
