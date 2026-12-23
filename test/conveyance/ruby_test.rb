@@ -309,8 +309,32 @@ class RubyTest < Minitest::Test
     assert_equal 1, plan(lib, sig, ".rdoc_options": "--- !ruby/object:RDoc::Options\nvisibility: :private\nmarkup: rdoc\ntab_width: 8\nrdoc_include: []\nstatic_path: []\n").moves.size
   end
 
+  def test_leaves_alone_a_file_that_rdoc_leaves_out
+    lib = "# Pays.\nclass Till\nend\n"
+    sig = "class Till\nend\n"
+
+    [{ ".rdoc_options": "exclude:\n- lib/shop\n" }, { "lib/.document": "bank.rb\n" }, { ".document": "sig" }].each do |settings|
+      assert_equal [[], []], [plan(lib, sig, **settings).moves, plan(lib, sig, **settings).problems], settings
+    end
+  end
+
+  def test_names_a_comment_whose_signature_file_rdoc_leaves_out
+    lib = "# Pays.\nclass Till\nend\n"
+    objection = "lib/shop.rb:1: Till would go to sig/shop.rbs, which RDoc leaves out of the documentation. Change that in .rdoc_options or a .document file, then run conveyance again."
+
+    assert_problems [objection], lib, "class Till\nend\n", ".document": "lib"
+    assert_problems [objection], lib, "class Till\n", "sig/bank.rbs": "class Bank\nend\n", ".rdoc_options": "exclude: [sig/shop]"
+  end
+
+  def test_moves_a_comment_past_a_signature_file_that_rdoc_leaves_out
+    plan = plan("# Pays.\nclass Till\nend\n", "class Till\nend\n", "sig/a.rbs": "class Till\nend\n", ".rdoc_options": "exclude: [sig/shop]")
+
+    assert_equal ["lib/shop.rb:1: Till -> sig/a.rbs:1"], plan.moves.map(&:to_s)
+    assert_equal ["sig/a.rbs", "lib/shop.rb"], plan.changes.keys
+  end
+
   def test_names_settings_it_cannot_read
-    ["markup: [", "--- !ruby/object:Object {}\n", "markdown"].each do |settings|
+    ["markup: [", "--- !ruby/object:Object {}\n", "markdown", "exclude: lib", "exclude: ['(']"].each do |settings|
       error = assert_raises(Conveyance::FileError) { plan("", "", ".rdoc_options": settings) }
 
       assert_match(/\A\.rdoc_options: not settings that RDoc can read: .+\. Fix that, then run conveyance again\.\z/, error.message)
@@ -328,6 +352,6 @@ class RubyTest < Minitest::Test
   end
 
   def test_finds_its_files_in_lib_and_sig
-    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options"]], [Conveyance::Ruby::LAYOUT.to_s, Conveyance::Ruby::LAYOUT.patterns]
+    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby::LAYOUT.to_s, Conveyance::Ruby::LAYOUT.patterns]
   end
 end

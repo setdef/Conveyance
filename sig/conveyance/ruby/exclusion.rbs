@@ -1,0 +1,19 @@
+module Conveyance
+  class Ruby
+    # What RDoc passes over wherever it finds it.
+    class Exclusion < Data
+      TESTS: Regexp
+
+      # Matches the paths that the project's settings exclude, or nil for none.
+      attr_reader pattern: Regexp?
+
+      # Makes an exclusion.
+      def self.new: (pattern: Regexp?) -> instance
+      def initialize: (pattern: Regexp?) -> void
+
+      # Whether RDoc passes over `path`, a path from the project's root. That of a
+      # folder ends in a `/`.
+      def cover?: (String path) -> bool
+    end
+  end
+end

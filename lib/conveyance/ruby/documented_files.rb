@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+module Conveyance
+  class Ruby
+    class DocumentedFiles
+      attr_reader :left_out
+
+      def initialize(texts, choice)
+        @left_out = texts.keys.reject { |file| choice.include?(file) }
+        @texts = texts.except(*left_out)
+      end
+
+      def ending_in(ending) = @texts.select { |file, _text| file.end_with?(ending) }
+    end
+  end
+end

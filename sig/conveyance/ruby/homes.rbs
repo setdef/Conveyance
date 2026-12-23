@@ -1,0 +1,25 @@
+module Conveyance
+  class Ruby
+    # The signature files that comments belong in, as RDoc sees them.
+    class Homes < Data
+      LEFT_OUT: String
+
+      # The files that RDoc doesn't read.
+      attr_reader left_out: Array[String]
+
+      # What the other files declare.
+      attr_reader declarations: Array[Declaration]
+
+      # Makes homes.
+      def self.new: (left_out: Array[String], declarations: Array[Declaration]) -> instance
+      def initialize: (left_out: Array[String], declarations: Array[Declaration]) -> void
+
+      # The `comments` that have nowhere to go, because RDoc leaves out the only file
+      # that can have their declaration.
+      def lost: (Array[Comment] comments) -> Array[Comment]
+
+      # What to do about a lost comment.
+      def problem: (Comment comment) -> Problem
+    end
+  end
+end

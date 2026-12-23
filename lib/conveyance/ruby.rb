@@ -9,18 +9,11 @@ module Conveyance
   class Ruby
     OPTIONS = ".rdoc_options"
 
-    LAYOUT = Layout.new(folders: %w[lib sig], patterns: ["lib/**/*.rb", "sig/**/*.rbs", OPTIONS])
+    LAYOUT = Layout.new(folders: %w[lib sig], patterns: ["lib/**/*.rb", "sig/**/*.rbs", OPTIONS, ".document", "lib/**/.document", "sig/**/.document"])
 
     private_constant :OPTIONS
 
-    def read(sources)
-      files = Files.new(sources)
-      declarations = files.declarations
-      found = files.comments
-      comments = found.map(&:to_comment)
-      objections = found.flat_map(&:problems)
-      Reading.new(comments:, declarations:, problems: objections.empty? ? ProgramProof.new(sources, comments).problems : objections)
-    end
+    def read(sources) = Survey.new(sources).reading
 
     def render(sources) = Files.new(sources).documentation.entries
   end
@@ -60,4 +53,10 @@ require_relative "ruby/namespace"
 require_relative "ruby/documentation"
 require_relative "ruby/doc_comment"
 require_relative "ruby/settings"
+require_relative "ruby/document_list"
+require_relative "ruby/exclusion"
+require_relative "ruby/file_choice"
+require_relative "ruby/documented_files"
 require_relative "ruby/files"
+require_relative "ruby/homes"
+require_relative "ruby/survey"

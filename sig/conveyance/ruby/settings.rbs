@@ -12,6 +12,8 @@ module Conveyance
       # The options RDoc takes from the file. Raises FileError when it isn't YAML,
       # or isn't settings.
       def to_options: () -> RDoc::Options
+
+      private def given: () -> RDoc::Options
     end
   end
 end

@@ -1,0 +1,27 @@
+module Conveyance
+  class Ruby
+    # What a `.document` file lists: the files and folders that RDoc reads in its
+    # folder.
+    class DocumentList < Data
+      GLOB: Integer
+
+      # The path of its folder from the project's root, with a `/` at its end. The
+      # empty string for the root.
+      attr_reader folder: String
+
+      # The text of the file.
+      attr_reader text: String
+
+      # Makes a list.
+      def self.new: (folder: String, text: String) -> instance
+      def initialize: (folder: String, text: String) -> void
+
+      # The `paths` that match a pattern in the list. The path of a folder ends in a
+      # `/`. None of what is in a folder matches because the folder does.
+      def select: (Array[String] paths) -> Array[String]
+
+      private def patterns: () -> Array[String]
+      private def match?: (String pattern, String path) -> bool
+    end
+  end
+end

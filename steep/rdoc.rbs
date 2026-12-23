@@ -55,6 +55,11 @@ module RDoc
 
   class Options
     attr_reader visibility: Symbol
+    def exclude: () -> Regexp?
+  end
+
+  class RDoc
+    TEST_SUITE_DIRECTORY_NAMES: Array[String]
   end
 
   class Store

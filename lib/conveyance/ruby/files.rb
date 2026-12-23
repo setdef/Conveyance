@@ -5,11 +5,13 @@ module Conveyance
     class Files
       def initialize(sources)
         texts = sources.to_h
-        @options = Settings.new(yaml: texts.delete(OPTIONS).to_s).to_options
-        signatures, implementation = texts.partition { |file, _text| file.end_with?(".rbs") }
-        @signatures = signatures.map { |file, text| RbsText.new(file:, text:) }
-        @implementation = implementation.to_h { |file, text| [file, RubyText.new(file, text)] }
+        @options = Settings.new(yaml: texts.fetch(OPTIONS, "")).to_options
+        @documented = DocumentedFiles.new(texts, FileChoice.new(texts:, exclusion: Exclusion.new(pattern: @options.exclude)))
+        @implementation = @documented.ending_in(".rb").to_h { |file, text| [file, RubyText.new(file, text)] }
+        @signatures = @documented.ending_in(".rbs").map { |file, text| RbsText.new(file:, text:) }
       end
+
+      def left_out = @documented.left_out
 
       def declarations
         declarations = [] #: Array[Declaration]

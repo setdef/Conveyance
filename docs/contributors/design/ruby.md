@@ -6,6 +6,8 @@ How the comments that RDoc prints move from a project's `lib/**/*.rb` onto the d
 
 **RDoc says what a doc comment is and what it documents.** Conveyance has RDoc parse the Ruby files and takes the comments from the classes, methods, attributes, and constants that RDoc would print. A comment on a private method or in a `Data.define` block isn't there, so it stays where it is. `.rdoc_options` counts, because its `markup` and `visibility` change the answer.
 
+**RDoc's settings say which files are in the documentation.** RDoc passes over a file that `exclude` in `.rdoc_options` matches, one that a `.document` file leaves out, and folders named `spec` and `test`. Conveyance leaves those files alone too. A comment that belongs in such a signature file stops the move, since it would be in no documentation there. The method in RDoc that picks the files walks the disk, so Conveyance picks them again by the same rules from the paths it has, and a test compares the two. RDoc matches `exclude` with a path from the root of the disk when it is run without arguments, and with a relative path otherwise. When either would leave a file out, so does Conveyance.
+
 **RBS says what is declared and where.** RDoc reads RBS files too, but it merges the declarations with one name, and it doesn't say where a declaration's annotations start. A comment has to go above those.
 
 **Names join the two.** Each declaration gets the names RDoc would use: `initialize` is `new`, a `self?` method is both a singleton and an instance method, and an attribute that is written also has its writer's name. A class and a constant with one name are one entry, so the comment on `Coin = Data.define(:size)` can go onto `class Coin < Data`.
