@@ -1,0 +1,25 @@
+module Conveyance
+  class Ruby
+    # The ends of the lines in a paragraph, while its markup is converted.
+    module LineEnds
+      # Stands for the end of a line that a space goes after.
+      SPACE: String
+
+      # Stands for the end of a line that no space goes after, such as one between two
+      # Chinese letters.
+      JOINT: String
+
+      SPACED: Regexp
+      LOST: Regexp
+
+      # The text of an RDoc paragraph with `parts`, one for each line, in RDoc's
+      # markup. RDoc ends a part with a space when one goes after the line.
+      def self.join: (Array[String] parts) -> String
+
+      # The lines of a paragraph's Markdown. Each but the first starts with the end of
+      # the line above it: a SPACE, a JOINT, or a newline. A space that RDoc wouldn't
+      # print there is an entity at the end of its line. Empty for the empty string.
+      def self.split: (String text) -> Array[String]
+    end
+  end
+end

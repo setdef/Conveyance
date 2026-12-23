@@ -2,50 +2,73 @@
 
 module Conveyance
   class Ruby
-    class Markdown < ::RDoc::Markup::ToMarkdown
-      # With the four spaces and "# " in front of a method in a class, 80.
-      WIDTH = 74
+    class Markdown < InlineMarkdown
+      LABELED = %i[LABEL NOTE].freeze
 
-      private_constant :WIDTH
+      private_constant :LABELED
 
-      def self.from(document) = SpacedDocument.new(document:).to_document.accept(new).rstrip
+      def self.of(comment)
+        text = comment.text
+        case comment.format
+        when "markdown" then text
+        when "rdoc" then from(MarkupParser.parse(text))
+        else from(comment.parse)
+        end
+      end
 
-      def initialize
+      def self.from(document) = document.accept(new).rstrip
+
+      def start_accepting
         super
-        self.width = 10_000
+        @res = SpacedText.new
       end
 
-      def end_accepting
-        # RDoc wraps a paragraph but writes a heading, a label, and a table's
-        # cell as they are, so code gets its spaces back after all of them.
-        super.tr(Paragraph::UNBROKEN, " ")
+      def accept_verbatim(_verbatim)
+        @res.apart
+        super
       end
 
-      def convert_string(text) = Prose.new(text:).to_s
-
-      def handle_PLAIN_TEXT(text) = emit_inline(convert_string(text))
-
-      def handle_TT(text) = emit_inline(Code.new(text:).to_s)
-
-      def add_tag(_tag, mark, content) = emit_inline("#{mark}#{content}#{mark}")
-
-      def handle_tag(nodes, mark, _tag)
-        emit_inline(mark)
-        traverse_inline_nodes(nodes)
-        emit_inline(mark)
+      def accept_block_quote(_block_quote)
+        @res.apart
+        super
       end
 
-      def handle_regexp_RDOCLINK(link) = link
+      def accept_paragraph(paragraph) = wrap(attributes(LineEnds.join(paragraph.parts)))
 
-      def handle_regexp_SUPPRESSED_CROSSREF(name)
-        # RDoc links a name in Markdown unless two backslashes are before it.
-        "\\\\#{convert_string(name.delete_prefix('\\'))}"
+      def accept_list_start(_list)
+        # An item that starts with a list has its mark on the same line.
+        @prefix || (@list_type.empty? ? @res.start_list : @res.nest)
+        super
+      end
+
+      def accept_list_end(_list)
+        super
+        @res.end_list if @list_type.empty?
+      end
+
+      def accept_list_item_start(list_item)
+        above = @prefix || margin
+        super
+        mark = list_item.label
+        @prefix = "#{above}#{mark}" if mark && !labeled?
+      end
+
+      def use_prefix
+        # The first block of an item goes on the line of its mark.
+        @res.apart unless @prefix
+        super
       end
 
       def wrap(text)
-        # RDoc writes each line as it is, since none reaches its width.
-        Paragraph.new(text:, width: WIDTH - indent).lines.each { |line| super(line) }
+        @res.apart unless @prefix
+        # RDoc doesn't take the margin off the lines of an item that has a label.
+        @res << Paragraph.new(text:, mark: @prefix || margin, margin: labeled? ? "" : margin).to_s
+        @prefix = nil
       end
+
+      private def labeled? = LABELED.include?(@list_type.last)
+
+      private def margin = " " * @indent
     end
   end
 end

@@ -2,30 +2,16 @@
 
 module Conveyance
   class Ruby
-    class Paragraph < Data.define(:text, :width)
-      UNBROKEN = "\0"
-
-      # What stands before the character of a paragraph that would start a
-      # heading, a quotation, or a list.
-      START = /\A(?:\d+(?=\.\s)|(?=[#>]|[+-]\s))/
-
-      # A space that a line can break at: the next word doesn't start a heading,
-      # a quotation, a definition, a list, or a block of code, or make a heading
-      # of the line before it. RDoc drops the space of a line break beside some
-      # characters outside ASCII.
-      BREAK = /(?<=[[:ascii:]]) (?=[[:ascii:]])(?![\s#>:]|[*+=-]+(?:\s|\z)|\d+\.(?:\s|\z)|```)/
-
-      private_constant :START, :BREAK
-
-      def lines
-        filled = opened.gsub(BREAK, "\1").gsub(/(.{1,#{width}}|[^\1\n]+)(?:[\1\n]|\z)/, "\\1\n")
-        filled.tr("\1", " ").lines(chomp: true)
+    class Paragraph < Data.define(:text, :mark, :margin)
+      def to_s
+        first, *others = LineEnds.split(text)
+        others.map! { |line| indentation(line) + ParagraphLine.new(text: line[1..].to_s).later }
+        [mark + ParagraphLine.new(text: first.to_s).first, *others, ""].join("\n")
       end
 
-      private def opened
-        start = text[START] or return text
-        text.dup.insert(start.size, "\\")
-      end
+      # A space in front of a letter below a joint would show, unless RDoc takes it for
+      # the item's margin.
+      private def indentation(line) = line.start_with?(LineEnds::JOINT) ? margin : " " * mark[/.*\z/].to_s.size
     end
   end
 end

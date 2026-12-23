@@ -1,0 +1,32 @@
+module Conveyance
+  class Ruby
+    # Writes what is inside a paragraph, a heading, or a label as Markdown. RDoc's
+    # converter, which this one builds on, leaves characters unescaped that Markdown
+    # reads as markup, and writes code as HTML.
+    class InlineMarkdown < RDoc::Markup::ToMarkdown
+      # Text as Markdown that prints it.
+      def convert_string: (String text) -> String
+
+      # Adds text.
+      def handle_PLAIN_TEXT: (String text) -> void
+
+      # Adds code.
+      def handle_TT: (String text) -> void
+
+      # Adds a break that a reader sees, as HTML, which stays inside its line.
+      def handle_HARD_BREAK: () -> void
+
+      # Adds one word with `mark` on both sides.
+      def add_tag: (String tag, String mark, String content) -> void
+
+      # Adds inline markup with `mark` on both sides.
+      def handle_tag: (Array[RDoc::Markup::inline_node] nodes, String mark, String tag) -> void
+
+      # Keeps an `rdoc-ref:` link in text as it is.
+      def handle_regexp_RDOCLINK: (String link) -> String
+
+      # Keeps a name that a backslash stops from being a link as plain text.
+      def handle_regexp_SUPPRESSED_CROSSREF: (String name) -> String
+    end
+  end
+end

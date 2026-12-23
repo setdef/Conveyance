@@ -14,6 +14,11 @@ module RDoc
     end
 
     class Verbatim < Element
+      def parts: () -> Array[String]
+    end
+
+    class Paragraph < Element
+      def parts: () -> Array[String]
     end
 
     class List < Element
@@ -23,9 +28,19 @@ module RDoc
     end
 
     class ListItem < Element
-      attr_reader label: String | Array[String] | nil
+      attr_accessor label: String | Array[String] | nil
       attr_reader parts: Array[Element]
       def initialize: (String | Array[String] | nil label, *Element parts) -> void
+    end
+
+    # Its tokens have a type, what they say, and the column and line they start at.
+    class Parser
+      type token = [Symbol, String, Integer, Integer]
+
+      @current_token: token
+
+      def self.parse: (String str) -> Document
+      def parse: [T < Document | ListItem] (T parent, ?Integer indent) -> T
     end
 
     class Formatter
@@ -35,9 +50,21 @@ module RDoc
     type inline_node = String | Hash[Symbol, inline_node | Array[inline_node]]
 
     class ToRdoc < Formatter
+      def attributes: (String text) -> String
       attr_accessor indent: Integer
-      attr_accessor width: Integer
+      attr_reader list_type: Array[Symbol]
 
+      @indent: Integer
+      @prefix: String?
+      @list_type: Array[Symbol]
+
+      def start_accepting: () -> void
+      def use_prefix: () -> String?
+      def accept_verbatim: (Verbatim verbatim) -> void
+      def accept_block_quote: (Element block_quote) -> void
+      def accept_list_start: (List list) -> void
+      def accept_list_end: (List list) -> void
+      def accept_list_item_start: (ListItem list_item) -> void
       def initialize: () -> void
       def emit_inline: (String text) -> void
       def wrap: (String text) -> void
@@ -49,6 +76,10 @@ module RDoc
 end
 
 module RDoc
+  module Text
+    SPACE_SEPARATED_LETTER_CLASS: Regexp
+  end
+
   class CodeObject
     def display?: () -> boolish
   end

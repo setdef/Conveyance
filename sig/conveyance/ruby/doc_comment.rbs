@@ -20,8 +20,6 @@ module Conveyance
       # The comment to move. Its text is the Markdown that RDoc prints the same way
       # from an RBS file. A comment that is in Markdown keeps its text.
       def to_comment: () -> Comment
-
-      private def markdown: () -> String
     end
   end
 end

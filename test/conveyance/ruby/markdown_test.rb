@@ -10,9 +10,9 @@ class MarkdownTest < Minitest::Test
     comment.parse
   end
 
-  def convert(rdoc) = Conveyance::Ruby::Markdown.from(parse(rdoc, "rdoc"))
+  def convert(rdoc) = Conveyance::Ruby::Markdown.from(Conveyance::Ruby::MarkupParser.parse(rdoc))
 
-  def html(document) = document.accept(RDoc::Markup::ToHtml.new).gsub(/\s+/, " ").gsub("<br> ", "<br>").sub("note-list", "label-list")
+  def html(document) = Conveyance::Ruby::SeenText.new(html: document.accept(RDoc::Markup::ToHtml.new)).to_s
 
   # What RDoc prints for the Markdown is what it printed for the comment.
   def assert_same_reading(rdoc)
@@ -20,6 +20,9 @@ class MarkdownTest < Minitest::Test
 
     assert_equal html(parse(rdoc, "rdoc")), html(parse(markdown, "markdown")), markdown
   end
+
+  # The Markdown is the comment as it was written.
+  def assert_stays(rdoc) = assert_converts(rdoc, rdoc)
 
   def assert_converts(markdown, rdoc)
     assert_equal markdown, convert(rdoc)
@@ -39,9 +42,10 @@ class MarkdownTest < Minitest::Test
   end
 
   def test_code_with_backticks_in_it_has_longer_ones_around_it
-    assert_converts "Run ```a `b` ``c`` d```", "Run <tt>a `b` ``c`` d</tt>"
+    assert_converts "Run ````a `b` ``c`` d````", "Run <tt>a `b` ``c`` d</tt>"
     assert_converts "`` `a` b ``", "<tt>`a` b</tt>"
     assert_converts "`` b `a` ``", "<tt>b `a`</tt>"
+    assert_converts "`a``b`", "<tt>a``b</tt>"
   end
 
   def test_code_that_is_only_a_space_stays_a_space
@@ -93,7 +97,7 @@ class MarkdownTest < Minitest::Test
   end
 
   def test_blocks_are_set_apart_by_blank_lines
-    assert_converts "Example:\n\n    a = 1\n\n    b = 2\n\nThen:\n\n*   one\n*   two", "Example:\n  a = 1\n\n  b = 2\nThen:\n* one\n* two"
+    assert_converts "Example:\n\n    a = 1\n\n    b = 2\n\nThen:\n\n* one\n* two", "Example:\n  a = 1\n\n  b = 2\nThen:\n* one\n* two"
     assert_converts "a\n\n---\n\nb", "a\n---\nb"
     assert_converts "a\n\n> b\n\nc", "a\n>>>\n  b\nc"
     assert_converts "a\n\n## b\n\nc", "a\n== b\nc"
@@ -105,7 +109,7 @@ class MarkdownTest < Minitest::Test
 
   def test_a_comment_that_ends_with_code_keeps_it
     assert_converts "Pays:\n\n    till.pay", "Pays:\n  till.pay"
-    assert_converts "*   Pays:\n\n        till.pay", "* Pays:\n    till.pay"
+    assert_converts "* Pays:\n\n        till.pay", "* Pays:\n    till.pay"
   end
 
   def test_an_empty_comment_is_empty
@@ -113,54 +117,127 @@ class MarkdownTest < Minitest::Test
   end
 
   def test_lists
-    assert_converts "1.  one\n2.  two\n\n    *   inner\n\n    more", "1. one\n2. two\n   * inner\n\n   more"
+    assert_converts "1. one\n2. two\n\n    * inner\n\n    more", "1. one\n2. two\n   * inner\n\n   more"
     assert_converts "rate\n:   The tax.\n\n`round`\n:   Whether to round.", "[rate] The tax.\n[+round+] Whether to round."
   end
 
-  def test_lines_break_at_74_columns
-    text = "#{'a ' * 50}\n\n* #{'b ' * 50}"
-
-    assert_equal [73, 25, 0, 73, 33], convert(text).lines(chomp: true).map(&:size)
-    assert_equal 74, convert("aa #{'a ' * 50}").lines(chomp: true).first.size
-    assert_same_reading text
+  def test_a_paragraph_keeps_its_lines
+    assert_stays "Takes the money,\nas a sum of #{'coins and ' * 20}notes,\nand counts it."
+    assert_converts "Takes `it`,\nand **counts** `it`.", "Takes +it+,\nand *counts* +it+."
   end
 
-  def test_a_word_longer_than_a_line_stays_whole
-    url = "https://example.com/#{'a' * 80}"
-
-    assert_converts "See\n#{url}\nnow.", "See #{url} now."
+  def test_yard_tags_keep_their_lines
+    assert_stays "@param sum [Integer] the sum\n@param card [Card, nil] the card\n@return [Boolean] whether it worked"
+    assert_converts "@param sums [Array\\<Integer>] the sums\n@return [void]", "@param sums [Array<Integer>] the sums\n@return [void]"
   end
 
-  def test_code_stays_on_one_line
-    code = "`#{'a ' * 40}b`"
-
-    assert_equal ["Run", code, "now."], convert("Run <tt>#{code.delete('`')}</tt> now.").lines(chomp: true)
+  def test_a_code_fence_that_rdoc_reads_as_text_keeps_its_lines
+    assert_converts "\\`\\`\\`ruby\ntill.pay\n\\`\\`\\`", "```ruby\ntill.pay\n```"
   end
 
-  def test_a_line_never_starts_with_what_markdown_reads_as_a_block
-    ["#a", "> a", ": a", "+ a", "- a", "=== a", "--- a", "2. a", "12. a", "<tt>``a</tt>"].each do |start|
-      (66..75).each do |width|
-        assert_same_reading "#{'x' * width} #{start}"
-        assert_same_reading "* #{'x' * width} #{start}"
-        assert_same_reading "#{'x' * width} #{start.delete_suffix(' a')}"
-      end
+  def test_a_table_that_rdoc_reads_as_text_keeps_its_lines
+    assert_converts "| Coin | Sum |\n\\|------|----:|\n| Cent | 1 |", "| Coin | Sum |\n|------|----:|\n| Cent | 1 |"
+    assert_converts "Coin | Sum\n\\:--- | ---\nCent | 1", "Coin | Sum\n:--- | ---\nCent | 1"
+  end
+
+  def test_a_list_keeps_its_lines_and_marks
+    assert_stays "- one that\n  goes on\n- two"
+    assert_stays "-   one that\n    goes on\n-   two"
+    assert_stays "2. one\n10. two that\n    goes on"
+    assert_converts "* one\n\n* two\n\n    more", "* one\n\n* two\n\n  more"
+  end
+
+  def test_a_list_in_a_list_stays_right_below_its_item
+    assert_converts "* one\n    - inner\n        1. inmost\n    - next\n* two", "* one\n  - inner\n    1. inmost\n  - next\n* two"
+    assert_converts "* one\n\n    - inner", "* one\n\n  - inner"
+    assert_converts "* one\n    - inner\n\nThen.", "* one\n  - inner\n\nThen."
+  end
+
+  # RDoc would print the inner list twice.
+  def test_a_list_in_a_list_that_has_a_blank_line_is_set_apart
+    assert_converts "* one\n\n    - inner\n\n* two", "* one\n  - inner\n\n* two"
+    assert_converts "* one\n\n    - inner\n\n    more\n* two", "* one\n  - inner\n  more\n* two"
+    assert_converts "* one\n\n    - inner\n\n        - inmost\n* two:\n\n        code", "* one\n  - inner\n    - inmost\n* two:\n    code"
+    assert_converts "* ## One\n    - inner\n* two", "* == One\n  - inner\n* two"
+  end
+
+  def test_an_item_that_starts_with_a_list_keeps_its_line
+    assert_converts "* 1. one\n    2. two\n* three", "* 1. one\n  2. two\n* three"
+  end
+
+  def test_an_item_that_starts_with_a_heading_stays_below_the_one_above
+    assert_converts "* one\n* ## Two", "* one\n* == Two"
+  end
+
+  def test_a_list_in_an_item_that_has_a_label_keeps_its_marks
+    assert_includes convert("coins:: Any.\n\n        - cents"), "    - cents"
+  end
+
+  def test_a_list_below_a_heading_is_set_apart
+    assert_converts "## Coins\n\n* one", "== Coins\n* one"
+    assert_converts "a\n\n---\n\n* one", "a\n---\n* one"
+  end
+
+  def test_a_labeled_list_keeps_its_lines
+    assert_converts "rate\n:   The tax\n    on it.\n\nround\n:   Whether to.\n\nThen.", "rate:: The tax\n       on it.\n\nround:: Whether to.\nThen."
+  end
+
+  def test_two_blank_lines_are_one
+    assert_converts "a\n\nb", "a\n\n\n\nb"
+  end
+
+  def test_a_line_that_starts_like_another_block_is_escaped
+    {
+      "#a" => "\\#a",
+      "> a" => "\\> a",
+      ": a" => "\\: a",
+      "+ a" => "\\+ a",
+      "-" => "\\-",
+      "--" => "\\--",
+      "|--" => "\\|--",
+      "[ab]: c" => "\\[ab]: c",
+      "***" => "\\*\\*\\*",
+    }.each do |line, escaped|
+      assert_converts "x\n#{escaped}\nb", "x\n#{line}\nb"
+      assert_converts "* x\n  #{escaped}\n  b", "* x\n  #{line}\n  b"
     end
   end
 
-  def test_a_line_starts_with_anything_else
-    ["-a", "*a*", "=a", "2.5", "2) a", "a", "'a"].each do |start|
-      assert_equal 2, convert("#{'x' * 74} #{start}").lines.size, start
-    end
+  def test_a_line_that_starts_with_anything_else_has_no_escape
+    ["-a", "=a", "2.5", "2) a", "a", "'a", ":a", "|a|", "-- a", "[a] b"].each { |line| assert_stays "x #{line}\n#{line}\nb" unless line.start_with?("=", "[") }
+    assert_stays "#a pays"
   end
 
-  def test_a_line_never_breaks_beside_a_character_outside_ascii
-    (66..75).each do |width|
-      assert_same_reading "#{'x' * width} \u00b19 b"
-      assert_same_reading "#{'x' * width}\u00b1 b c"
-    end
+  def test_a_line_break_that_rdoc_reads_differently_in_markdown_keeps_its_space
+    assert_converts "The till&#32;\n\u2014 or the drawer&#32;\n\u2014 or both.", "The till\n\u2014 or the drawer\n\u2014 or both."
+    assert_converts "5 *&#32;\n\u00b1 2".sub("*", "\\*"), "5 *\n\u00b1 2"
+  end
+
+  def test_a_line_break_that_no_space_goes_in_keeps_none
+    assert_converts "\u7532\n\u4e59", "\u7532\n\u4e59"
+    assert_converts "-  \u7532\n    \u4e59", "-  \u7532\n   \u4e59"
+    assert_converts "a\n:   \u7532\n\u4e59", "a:: \u7532\n    \u4e59"
+  end
+
+  def test_code_keeps_its_lines_unless_one_would_start_a_block
+    assert_converts "Run `a b\nc\nd` now.", "Run <tt>a b\nc\nd</tt> now."
+    ["# b", "> b", "+ b", "-", "| b", ": b", "[b]: c", "\u4e59"].each { |line| assert_converts "Run `a #{line}` now.", "Run <tt>a\n#{line}</tt> now." }
+    assert_equal "`a 2. b`", Conveyance::Ruby::Code.new(text: "a\v2. b").to_s
+    assert_converts "Run `\u7532\u4e59` now.", "Run <tt>\u7532\n\u4e59</tt> now."
+  end
+
+  def test_a_link_keeps_its_lines
+    assert_converts "See [the\nguide](https://example.com).", "See {the\nguide}[https://example.com]."
   end
 
   def test_a_hard_break_stays
-    assert_converts "a  \nb", "a<br>b"
+    assert_stays "a<br>b<br>\nc\n<br>d"
+  end
+
+  def test_a_document_that_no_text_was_kept_for_has_the_usual_marks
+    document = parse("- one\n- two\n\nThen:\n\n5. three", "rdoc")
+
+    assert_equal "*   one\n*   two\n\nThen:\n\n1.  three", Conveyance::Ruby::Markdown.from(document)
+    assert_equal "1.  one", convert("a. one")
   end
 end

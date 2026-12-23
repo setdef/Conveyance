@@ -19,10 +19,14 @@ module Conveyance
   end
 end
 
+require_relative "ruby/markup_parser"
+require_relative "ruby/line_ends"
+require_relative "ruby/paragraph_line"
 require_relative "ruby/paragraph"
 require_relative "ruby/prose"
 require_relative "ruby/code"
-require_relative "ruby/spaced_document"
+require_relative "ruby/spaced_text"
+require_relative "ruby/inline_markdown"
 require_relative "ruby/markdown"
 require_relative "ruby/directives"
 require_relative "ruby/readable_text"

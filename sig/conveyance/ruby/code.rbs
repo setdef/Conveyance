@@ -3,19 +3,22 @@ module Conveyance
     # Code inside a paragraph.
     class Code < Data
       DROPPED: Regexp
+      BREAK: Regexp
+      FENCES: Array[String]
 
-      # The code a reader sees.
+      # The code a reader sees, with the ends of lines as LineEnds has them.
       attr_reader text: String
 
       # Makes code.
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
 
-      # The Markdown for the code: the code between more backticks than it has in
-      # a row, with a Paragraph::UNBROKEN for each space.
+      # The Markdown for the code: the code between as many backticks as it never has in
+      # a row. A line ends where it did, unless the next one would start like a block.
       def to_s: () -> String
 
-      private def fence: () -> String
+      private def lines: () -> String
+      private def fence: () -> String?
       private def padding: () -> String?
     end
   end

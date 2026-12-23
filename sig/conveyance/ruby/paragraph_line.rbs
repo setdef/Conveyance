@@ -1,0 +1,37 @@
+module Conveyance
+  class Ruby
+    # A line of Markdown that has to stay in its paragraph, whatever it starts with.
+    class ParagraphLine < Data
+      # Matches what starts a block of another kind on any line of a paragraph: a
+      # quotation, a list, a definition, a table, a rule, or a reference.
+      BLOCK: Regexp
+
+      # Matches the start of a first line that would start another block, up to where
+      # an escape goes.
+      FIRST: Regexp
+
+      # Matches the same in a line below the first, where a `#` alone ends the
+      # paragraph.
+      LATER: Regexp
+
+      # Matches a line that would make a heading of the line above it.
+      UNDERLINE: Regexp
+
+      # The line, without its newline.
+      attr_reader text: String
+
+      # Makes a line.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # The line as the first one of a paragraph, with an escape only where it needs
+      # one.
+      def first: () -> String
+
+      # The line as another one, likewise.
+      def later: () -> String
+
+      private def escape: (Regexp start) -> String
+    end
+  end
+end

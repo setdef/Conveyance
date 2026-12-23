@@ -16,9 +16,13 @@ How the comments that RDoc prints move from a project's `lib/**/*.rb` onto the d
 
 RDoc reads a comment in an RBS file as Markdown, whatever the project writes in Ruby, and doesn't follow directives there. So a comment moves as Markdown, unless it is Markdown already.
 
-RDoc has a converter to Markdown. Its output often reads differently when RDoc reads it back: it leaves characters unescaped that Markdown takes for markup, writes code as HTML, and breaks lines inside a link and in front of a `#`. Conveyance builds on the converter and corrects those cases. Some comments can't be written in the Markdown that RDoc reads, such as a labeled list whose label has a space in it. Conveyance finds those when it compares the documentation, and stops.
+**A comment keeps its lines.** RDoc prints a paragraph without its line breaks, but people read the comment in the signature file too, where YARD tags, or a table that RDoc doesn't know in its own markup, mean nothing once they are joined. RDoc's parser keeps the lines of a paragraph, so each becomes a line of Markdown, however long, and each item of a list keeps its bullet or number. What changes is what Markdown writes differently, such as `+code+`, and the indentation of code and of a list in a list. A blank line is added between two blocks that have none, since a list or a block of code right below a paragraph is part of the paragraph in RDoc's Markdown. Only a list in an item can be right below the item's text.
 
-That comparison is of RDoc's HTML, without differences that a reader can't see. White space in a block of code counts as a difference.
+**What RDoc printed as text stays text.** In RDoc's markup, a code fence and a Markdown table are paragraphs. A backslash keeps them that way in Markdown, so that the documentation doesn't change: one in front of each backtick, and one in front of the row of dashes. A project that wants them printed as code and tables sets `markup: markdown`, and then its comments move as they are.
+
+RDoc has a converter to Markdown. Its output often reads differently when RDoc reads it back: it leaves characters unescaped that Markdown takes for markup, and writes code as HTML. It also fills paragraphs and gives every bullet the same mark. Conveyance builds on the converter and corrects those cases. Some comments can't be written in the Markdown that RDoc reads, such as a labeled list whose label has a space in it. Conveyance finds those when it compares the documentation, and stops.
+
+That comparison is of RDoc's HTML, without differences that a reader can't see or that only typography makes, such as `--` for a dash. White space in a block of code counts as a difference.
 
 ## What stays in the Ruby file
 
@@ -50,6 +54,9 @@ One snippet around several declarations would be shorter. It would also cover ev
 - **RDoc doesn't read a comment on a class alias in RBS,** such as `class Register = Till`, so Conveyance doesn't count it as a declaration.
 - **RDoc prints the first comment on a method or a constant, and passes over the rest.** `self.new` and `initialize` are one method to it, and so are two methods in the branches of an `if`. When the first comment leaves, the second takes its place, so the move stops. A class is different: RDoc prints every comment on it.
 - **RDoc documents a file that Ruby can't parse.** Prism guesses at the rest of the file, and RDoc goes by that guess, so a comment could move onto the wrong name. Conveyance parses each file that RDoc reads first, and stops when one isn't valid Ruby. A template that has the name of a Ruby file is one, and the way past it is to have RDoc leave it out.
+- **RDoc prints a list in an item twice** when its Markdown has no blank line above that list and the outer list has one anywhere. A list in a list is right below its item only when the outermost list is without blank lines.
+- **RDoc forgets the encoding of a list's text in Markdown** when a blank line is in the list, and then prints `--`, `...`, and `(c)` as they are. Everywhere else it makes a dash, an ellipsis, and a copyright sign of them, so the comparison takes the two forms for the same.
+- **RDoc drops the space of a line break in Markdown** beside some characters outside ASCII, such as a dash, and keeps it in its own markup. Conveyance writes that space as `&#32;`.
 - **RDoc publishes methods below a `private` line in an RBS file.** It follows only `private` in front of a `def`.
 
 ## What it doesn't do

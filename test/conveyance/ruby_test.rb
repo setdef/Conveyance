@@ -324,10 +324,16 @@ class RubyTest < Minitest::Test
     assert_equal ["# Pays `it`.\nclass Till\nend\n", "# Counts `it`.\nclass Till\nend\n"], changes.values_at("sig/shop.rbs", "sig/z.rbs")
   end
 
-  def test_moves_a_comment_in_tomdoc
-    lib = "class Till\n  # Public: Takes it.\n  #\n  # sum - The Integer.\n  def pay(sum) = 1\nend\n"
+  def test_a_moved_comment_keeps_its_lines
+    comment = "# Takes +it+.\n#\n# - in coins,\n#   or notes\n# - by card\n#\n# @param sum [Integer] the sum\n# @return [Boolean] whether it worked\n"
 
-    assert_moves("class Till\n  def pay(sum) = 1\nend\n", "class Till\n  # Takes it.\n  #\n  # sum\n  # :   The Integer.\n  def pay: (Integer) -> Integer\nend\n", lib, "class Till\n  def pay: (Integer) -> Integer\nend\n", ".rdoc_options": "markup: tomdoc\n")
+    assert_moves("def pay = 1\n", "class Object\n#{comment.sub('+it+', '`it`').gsub(/^/, '  ')}  def pay: () -> Integer\nend\n", "#{comment}def pay = 1\n", "class Object\n  def pay: () -> Integer\nend\n")
+  end
+
+  def test_moves_a_comment_in_tomdoc
+    lib = "class Till\n  # Public: Takes it.\n  #\n  # sum - The Integer,\n  #       in cents.\n  def pay(sum) = 1\nend\n"
+
+    assert_moves("class Till\n  def pay(sum) = 1\nend\n", "class Till\n  # Takes it.\n  #\n  # sum\n  # :   The Integer,\n  #     in cents.\n  def pay: (Integer) -> Integer\nend\n", lib, "class Till\n  def pay: (Integer) -> Integer\nend\n", ".rdoc_options": "markup: tomdoc\n")
   end
 
   def test_names_a_tomdoc_comment_that_stands_for_a_method

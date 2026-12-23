@@ -4,7 +4,7 @@ module Conveyance
   class Ruby
     class SeenText < Data.define(:html)
       # How RDoc's HTML differs for two comments that read the same.
-      ALIKE = { " </dt>" => "</dt>", "<br> " => "<br>", "note-list" => "label-list", "\u2018" => "'", "\u2019" => "'", "\u201c" => '"', "\u201d" => '"' }.freeze
+      ALIKE = { " </dt>" => "</dt>", "<br> " => "<br>", "note-list" => "label-list", "\u2018" => "'", "\u2019" => "'", "\u201c" => '"', "\u201d" => '"', "\u2013" => "--", "\u2014" => "---", "\u2026" => "...", "\u00a9" => "(c)", "\u00ae" => "(r)" }.freeze
 
       private_constant :ALIKE
 

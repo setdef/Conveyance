@@ -1,0 +1,14 @@
+module Conveyance
+  class Ruby
+    # RDoc's parser of its own markup, which also keeps how each item of a list is
+    # marked. The label of an item is its mark with the spaces after it, such as
+    # `- ` or `2. `. RDoc has no label there, and its other formatters ignore one.
+    class MarkupParser < RDoc::Markup::Parser
+      # Parses what is left of the text into `parent`, down to the first line that
+      # starts before `column`.
+      def parse: [T < RDoc::Markup::Document | RDoc::Markup::ListItem] (T parent, ?Integer column) -> T
+
+      private def mark_before: (Integer column) -> String?
+    end
+  end
+end

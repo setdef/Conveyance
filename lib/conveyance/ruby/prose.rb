@@ -6,7 +6,7 @@ module Conveyance
       MARKUP = %r{
         \\                           # an escape
         | `                          # code
-        | (?<=\S)\* | \*(?=\S)       # emphasis, unless spaces are around it
+        | (?<=\S)\* | \*(?=[\S\v])    # emphasis, unless spaces are around it
         | (?<![[:alnum:]])_ | _(?![[:alnum:]]) # emphasis, unless it is inside a word
         | <(?=[a-z/!])               # HTML
         | \[(?=\^ | [^\]]*\]\()      # a footnote or a link

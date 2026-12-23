@@ -1,0 +1,39 @@
+module Conveyance
+  class Ruby
+    # Markdown while a formatter writes it, block by block. In Markdown, a list or a
+    # block of code right below a paragraph is part of the paragraph; in RDoc's
+    # markup it isn't, so a blank line goes between them.
+    class SpacedText
+      NEST: String
+
+      @parts: Array[String]
+      @start: Integer
+
+      # Makes an empty text.
+      def initialize: () -> void
+
+      # Adds `part`, and returns the text. A newline alone is a blank line, and is left
+      # out below another or at the top.
+      def <<: (String part) -> self
+
+      # All of it. A list in an item can still be without its blank line until
+      # `end_list`.
+      def join: () -> String
+
+      # Adds a blank line, as `<<` does.
+      def apart: () -> void
+
+      # Makes room below an item for the list that is about to start in it. A blank
+      # line goes there only if the outermost list has another blank line.
+      def nest: () -> void
+
+      # Starts an outermost list, with a blank line above it.
+      def start_list: () -> void
+
+      # Ends the outermost list.
+      def end_list: () -> void
+
+      private def blank?: () -> bool
+    end
+  end
+end

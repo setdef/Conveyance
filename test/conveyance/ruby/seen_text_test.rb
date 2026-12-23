@@ -17,4 +17,7 @@ class SeenTextTest < Minitest::Test
   def test_a_break_has_nothing_after_it = assert_seen("a<br>b", "a<br>\nb")
 
   def test_quotation_marks_are_straight = assert_seen("'a' \"b\"", "\u2018a\u2019 \u201cb\u201d")
+
+  # RDoc prints the plain form when a comment's encoding hasn't the other.
+  def test_the_characters_that_rdoc_makes_of_plain_ones_are_plain = assert_seen("a -- b --- c ... (c) (r)", "a \u2013 b \u2014 c \u2026 \u00a9 \u00ae")
 end

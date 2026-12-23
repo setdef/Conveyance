@@ -16,10 +16,8 @@ module Conveyance
 
       def to_comment
         snippet = @block.snippet
-        Comment.new(place: @place, name: @name, notice: snippet.notice, text: snippet.cover(markdown), home: "sig#{@place.file.delete_prefix('lib')}s", removal: @block.removal(@place))
+        Comment.new(place: @place, name: @name, notice: snippet.notice, text: snippet.cover(Markdown.of(@comment)), home: "sig#{@place.file.delete_prefix('lib')}s", removal: @block.removal(@place))
       end
-
-      private def markdown = (@comment.format == "markdown") ? @comment.text : Markdown.from(@comment.parse)
     end
   end
 end

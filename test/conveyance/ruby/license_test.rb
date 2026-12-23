@@ -119,7 +119,7 @@ class LicenseTest < Minitest::Test
   def test_moves_a_comment_that_only_mentions_a_copyright
     lib = "# Not (c), nor under a Copyright 2026.\n# copyright law and (c) apply.\n# Copyright is\nclass Till\nend\n"
 
-    assert_moves "class Till\nend\n", "# Not (c), nor under a Copyright 2026. copyright law and (c) apply.\n# Copyright is\n#{SIG}", lib
+    assert_moves "class Till\nend\n", "# Not (c), nor under a Copyright 2026.\n# copyright law and (c) apply.\n# Copyright is\n#{SIG}", lib
   end
 end
 # REUSE-IgnoreEnd

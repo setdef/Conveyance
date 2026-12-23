@@ -1,30 +1,26 @@
 module Conveyance
   class Ruby
-    # A paragraph of Markdown.
+    # A paragraph of Markdown, in the lines it was written in.
     class Paragraph < Data
-      # Stands in the text for a space that has to stay inside a line.
-      UNBROKEN: String
-
-      START: Regexp
-      BREAK: Regexp
-
-      # The paragraph's Markdown. A newline in it stays, after the two spaces
-      # that make it a break in what a reader sees.
+      # The paragraph's Markdown, with the ends of its lines as LineEnds has them.
       attr_reader text: String
 
-      # The most characters a line has. A line is longer where a break would
-      # change what RDoc reads, or where a word is longer.
-      attr_reader width: Integer
+      # What goes in front of the first line, such as the mark of an item. The other
+      # lines are indented as far as its last line.
+      attr_reader mark: String
+
+      # What goes in front of a line below a LineEnds::JOINT.
+      attr_reader margin: String
 
       # Makes a paragraph.
-      def self.new: (text: String, width: Integer) -> instance
-      def initialize: (text: String, width: Integer) -> void
+      def self.new: (text: String, mark: String, margin: String) -> instance
+      def initialize: (text: String, mark: String, margin: String) -> void
 
-      # The lines, without their newlines, none of which starts like a block of
-      # another kind. None at all for the empty string.
-      def lines: () -> Array[String]
+      # The lines, each with a newline, none of which starts like a block of another
+      # kind.
+      def to_s: () -> String
 
-      private def opened: () -> String
+      private def indentation: (String line) -> String
     end
   end
 end
