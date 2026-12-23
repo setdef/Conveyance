@@ -2,8 +2,10 @@
 
 module Conveyance
   class Tally < Data.define(:number, :noun)
-    # A comment that documents two names makes two moves.
-    def self.comments(moves) = new(number: moves.map { |move| move.comment.place }.uniq.size, noun: "doc comment")
+    def self.comments(moves)
+      # A comment that documents two names makes two moves.
+      new(number: moves.map { |move| move.comment.place }.uniq.size, noun: "doc comment")
+    end
 
     def to_s = "#{number} #{noun}#{'s' unless number == 1}"
   end

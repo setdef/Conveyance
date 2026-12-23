@@ -2,8 +2,10 @@
 
 module Conveyance
   class Tree < Location
-    # A tree holds no text of its own to add.
-    def read_into(_texts) = check
+    def read_into(_texts)
+      # A tree holds no text of its own to add.
+      check
+    end
 
     def check
       # Dir.glob passes over a folder it can't list, and a link to a folder,

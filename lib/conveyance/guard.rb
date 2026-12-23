@@ -9,9 +9,9 @@ module Conveyance
       @processes = processes
     end
 
-    # Ruby's own answers to a fault are a status of 1, which means here that a
-    # comment would move.
     def run
+      # Ruby's own answer to a fault is a status of 1, which means here that a
+      # comment would move.
       yield
     rescue SignalException => signal
       stop(signal)

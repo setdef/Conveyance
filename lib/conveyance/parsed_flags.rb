@@ -6,8 +6,8 @@ module Conveyance
       @output = output
     end
 
-    # Usage's grammar drops a value given to a flag that doesn't take one.
     def read
+      # Usage's grammar drops a value given to a flag that doesn't take one.
       dropping = @output.tokens.find { |token| token.word.include?("=") && token.roles.none?(Ferro::UsageLib::Parse::TokenRole::Value) }
       return Mistake.valued(dropping.word) if dropping
 

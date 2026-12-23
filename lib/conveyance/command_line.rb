@@ -10,8 +10,8 @@ module Conveyance
       @words = words
     end
 
-    # Help wins over every mistake, so each word is first asked for it alone.
     def request
+      # Help wins over every mistake, so each word is first asked for it alone.
       return Help.new(page: GRAMMAR.help_page) if @words.any? { |word| GRAMMAR.asks_for_help?(word) }
 
       flags = GRAMMAR.flags(@words)

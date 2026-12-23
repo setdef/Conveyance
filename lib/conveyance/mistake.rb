@@ -2,7 +2,6 @@
 
 module Conveyance
   class Mistake < Data.define(:message)
-    # A mistake that usage-lib raises, by its message.
     def self.refused(refusal)
       return Mistake.new(message: "-C needs a folder after it") if refusal.end_with?("requires an argument")
 
