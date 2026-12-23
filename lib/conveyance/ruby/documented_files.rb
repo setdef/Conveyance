@@ -8,7 +8,9 @@ module Conveyance
       def initialize(texts, exclude)
         choice = FileChoice.new(texts:, exclusion: Exclusion.new(pattern: exclude))
         @left_out = texts.keys.reject { |file| choice.include?(file) }
-        @texts = texts.except(*left_out)
+        # RDoc reads files in the order of their names, and joins what each says
+        # about a module in that order.
+        @texts = texts.except(*left_out).sort.to_h
       end
 
       def ending_in(ending) = @texts.select { |file, _text| file.end_with?(ending) }

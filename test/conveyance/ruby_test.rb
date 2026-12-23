@@ -148,6 +148,13 @@ class RubyTest < Minitest::Test
   end
 
   # What a reader sees of `lib` under the name LIMIT.
+  def test_renders_files_in_the_order_rdoc_reads_them
+    # Dir.glob lists a folder before the file named like it, and RDoc sorts.
+    sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Second.\nmodule Shop\nend\n", "lib/shop.rb" => "# First.\nmodule Shop\nend\n" })
+
+    assert_match(/First.*Second/m, Conveyance::Ruby.new.render(sources).fetch("Shop").text)
+  end
+
   def entry(lib, **others) = Conveyance::Ruby.new.render(Conveyance::Sources.new({ "lib/shop.rb" => lib }.merge(others.transform_keys(&:to_s)))).fetch("LIMIT")
 
   def test_two_comments_that_read_the_same_have_equal_entries

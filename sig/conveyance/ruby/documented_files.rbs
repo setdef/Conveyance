@@ -12,7 +12,8 @@ module Conveyance
       # exclude, or is nil for none.
       def initialize: (Hash[String, String] texts, Regexp? exclude) -> void
 
-      # The files with a path that ends in `ending`, each with its text.
+      # The files with a path that ends in `ending`, each with its text, in the
+      # order of their paths.
       def ending_in: (String ending) -> Hash[String, String]
     end
   end
