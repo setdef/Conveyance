@@ -176,6 +176,8 @@ class RubyTest < Minitest::Test
       "# frozen_string_literal: true\n\n",
       "#!/usr/bin/env ruby\n# encoding: utf-8\n# frozen_string_literal: true\n\n",
       "\uFEFF# frozen_string_literal: true\n\n",
+      "# -*- frozen_string_literal: true -*-\n\n",
+      "# -*- mode: ruby -*-\n# frozen_string_literal: true\n\n",
       "# frozen_string_literal: true\n",
     ].each do |top|
       lib = "#{top}# :markup: markdown\n\n# The [`most`](https://example.com) *ever*.\nLIMIT = 5\n"
@@ -240,6 +242,18 @@ class RubyTest < Minitest::Test
     lib = "# Takes:\n#\n# [a b] c\n#\n#       d\nLIMIT = 5\n"
 
     assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], lib, "LIMIT: Integer\n"
+  end
+
+  # RDoc drops such a line from the top of a file, and here the comment goes there.
+  def test_names_the_comment_that_would_be_an_editors_line_at_the_top_of_the_signature
+    lib = "x = 1\n# :markup: markdown\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
+
+    assert_problems ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], lib, "LIMIT: Integer\n"
+    assert_empty plan(lib, "\nLIMIT: Integer\n").problems
+  end
+
+  def test_leaves_alone_a_file_that_rdoc_reads_as_another_language
+    assert_empty plan("# :markup: rd\n\n# Most.\nLIMIT = 5\n", "LIMIT: Integer\n").moves
   end
 
   def test_names_the_comment_that_includes_a_file

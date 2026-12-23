@@ -7,7 +7,9 @@ module Conveyance
 
       def parser = ::RDoc::Parser::RBS
 
-      def readable = text
+      def loaded = LoadedText.new(text:)
+
+      def readable = loaded.gap + loaded.below
 
       def declarations = Signature.new(file).tap { |signature| signature.visit_all(nodes) }.declarations
 

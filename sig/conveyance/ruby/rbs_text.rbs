@@ -17,7 +17,10 @@ module Conveyance
       # RDoc's parser of RBS.
       def parser: () -> singleton(RDoc::Parser)
 
-      # The text.
+      # The text, before RDoc picks a parser.
+      def loaded: () -> LoadedText
+
+      # The text without its mode line.
       def readable: () -> String
 
       # Every declaration that a comment can move onto, from the top. Raises

@@ -9,6 +9,9 @@ module Conveyance
       # The file's path from the project's root.
       attr_reader file: String
 
+      # The text, without the mark that some editors put in front of it.
+      attr_reader loaded: LoadedText
+
       @text: String
       @blocks: CommentBlocks
 

@@ -1,0 +1,25 @@
+module Conveyance
+  class Ruby
+    # A file's text as RDoc has it before it picks a parser.
+    class LoadedText < Data
+      # The text.
+      attr_reader text: String
+
+      # Makes a loaded text.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # What RDoc's parser gets: the text without an Emacs mode line at its top, such
+      # as `# -*- mode: ruby -*-`.
+      def below: () -> String
+
+      # An empty line for each line that isn't in `below`. With it in front, every line
+      # has the number it has in the file.
+      def gap: () -> String
+
+      # Whether RDoc gives the text to `parser`, the one for the file's name. A line
+      # with `markup:` near the top can name another.
+      def for?: (singleton(RDoc::Parser) parser) -> bool
+    end
+  end
+end

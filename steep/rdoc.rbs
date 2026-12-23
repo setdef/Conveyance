@@ -81,6 +81,8 @@ module RDoc
   end
 
   class Parser
+    def self.remove_modeline: (String content) -> String
+    def self.use_markup: (String content) -> singleton(Parser)?
     def initialize: (TopLevel top_level, String content, Options options, Stats stats) -> void
                   | ...
 

@@ -4,6 +4,8 @@ module Conveyance
   class Ruby
     module RdocSource
       def document_in(store)
+        return unless loaded.for?(parser)
+
         top_level = store.add_file(file)
         parser.new(top_level, readable, store.options, ::RDoc::Stats.new(store, store.all_files.size)).scan
         # RDoc does this between two files. Without it, a `:nodoc:` or `:enddoc:` in

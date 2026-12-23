@@ -10,12 +10,16 @@ module Conveyance
         # RDoc's parser for it.
         def parser: () -> singleton(RDoc::Parser)
 
-        # The text that RDoc reads.
+        # The file's text, before RDoc picks a parser.
+        def loaded: () -> LoadedText
+
+        # The text that the parser gets. It has as many lines as the file.
         def readable: () -> String
       end
 
       # Adds what the file documents to `store`, by the options of the store. RDoc
-      # parses the file and never runs it.
+      # parses the file and never runs it. Adds nothing for a file that RDoc gives to
+      # another parser.
       def document_in: (RDoc::Store store) -> void
     end
   end

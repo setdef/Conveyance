@@ -10,13 +10,14 @@ module Conveyance
 
       private_constant :BYTE_ORDER_MARK
 
-      attr_reader :file
+      attr_reader :file, :loaded
 
       def initialize(file, text)
         @file = file
-        # RDoc drops both, then takes the file's markup from the first comment that
-        # is left.
-        @text = ::RDoc::Encoding.remove_magic_comment(text.delete_prefix(BYTE_ORDER_MARK))
+        @loaded = LoadedText.new(text: text.delete_prefix(BYTE_ORDER_MARK))
+        # RDoc drops these too, then takes the file's markup from the first comment
+        # that is left.
+        @text = @loaded.gap + ::RDoc::Encoding.remove_magic_comment(@loaded.below)
         @blocks = CommentBlocks.new(@text)
       end
 
