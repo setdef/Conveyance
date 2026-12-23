@@ -10,7 +10,10 @@ RDoc::Task.new do |rdoc|
   rdoc.rdoc_files.include("lib/**/*.rb", "sig/**/*.rbs", "README.md")
 end
 
-Minitest::TestTask.create
+# Every Ruby file under test/ runs, so no test is left out for its name.
+Minitest::TestTask.create do |t|
+  t.test_globs = ["test/**/*.rb"]
+end
 
 RuboCop::RakeTask.new
 
