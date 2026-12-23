@@ -8,15 +8,15 @@ module Conveyance
 
     def objection
       return "no signature file declares it" if declarations.empty?
+      return "#{declarations.map(&:place).join(' and ')} declare it, and none of them is in #{comment.home}" if nearest.empty?
 
-      "#{places.join(' and ')} declare it, and none of them is in #{comment.home}" if places.map(&:file).uniq.size > 1
+      "its declaration at #{move.declaration.place} has a different comment" unless ["", comment.text].include?(move.declaration.text)
     end
 
-    private def places = nearest.map(&:place)
-
+    # The declarations in the comment's home, or in the only file that has any.
     private def nearest
-      at_home = declarations.select { |declaration| declaration.place.file == comment.home }
-      at_home.empty? ? declarations : at_home
+      by_file = declarations.group_by { |declaration| declaration.place.file }
+      by_file.fetch(comment.home) { by_file.one? ? declarations : [] }
     end
   end
 end

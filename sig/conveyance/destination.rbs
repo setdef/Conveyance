@@ -1,6 +1,5 @@
 module Conveyance
-  # A declaration, and every move onto it. A declaration takes one text: the one
-  # it has, or that of the first comment to come.
+  # A declaration, and every move onto it. The first comment is the one it gets.
   class Destination < Data
     # The declaration.
     attr_reader declaration: _Declaration
@@ -12,11 +11,10 @@ module Conveyance
     def self.new: (declaration: _Declaration, moves: Array[Move]) -> instance
     def initialize: (declaration: _Declaration, moves: Array[Move]) -> void
 
-    # A problem for each comment that says something else than the text the
-    # declaration takes.
+    # A problem for each comment that says something else than the first.
     def problems: () -> Array[Problem]
 
-    # The edits that put the text on the declaration. None when it is there
+    # The edits that put the first comment on the declaration. None when it is there
     # already, as it is after a run that stopped early.
     def additions: () -> Array[Edit]
 
@@ -27,9 +25,6 @@ module Conveyance
     # no comment.
     def copies: () -> Array[Edit]
 
-    private def text: () -> String
-    private def conflict: () -> String
-    private def documented?: () -> bool
     private def first_comment: () -> Comment
   end
 end
