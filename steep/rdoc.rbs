@@ -72,6 +72,10 @@ module RDoc
     def options: () -> Options
   end
 
+  class TopLevel
+    attr_reader classes_or_modules: Array[ClassModule]
+  end
+
   class Stats
     def initialize: (Store store, Integer num_files) -> void
   end
@@ -98,6 +102,7 @@ module RDoc
     attr_reader comment_location: Hash[TopLevel, Array[Comment]]
     attr_reader in_files: Array[TopLevel]
     attr_reader is_alias_for: ClassModule?
+    attr_writer done_documenting: bool
   end
 
   class Comment

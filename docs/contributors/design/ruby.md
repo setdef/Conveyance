@@ -43,7 +43,7 @@ One snippet around several declarations would be shorter. It would also cover ev
 
 ## Traps
 
-- **A `# :nodoc:` line above a method hides the class around it from later comments.** RDoc applies the directive to the class too, so it drops a comment on the class that comes from an RBS file. The move stops at the class's comment. `def pay # :nodoc:` doesn't have this effect.
+- **A `# :nodoc:` line above a method hides the rest of the class in that file.** RDoc applies the directive to the class around it, so it documents nothing below the line, and those comments stay where they are. `def pay # :nodoc:` hides that method alone. RDoc lifts the directive before it reads the next file, so a comment on the class in an RBS file is still printed. Conveyance has RDoc's parser read one file at a time, and has to lift it the same way.
 - **RDoc doesn't read a comment on a class alias in RBS,** such as `class Register = Till`, so Conveyance doesn't count it as a declaration.
 - **`self.new` and `initialize` are one entry to RDoc.** When a class has a comment on both, only one is printed, and the move stops.
 - **RDoc publishes methods below a `private` line in an RBS file.** It follows only `private` in front of a `def`.

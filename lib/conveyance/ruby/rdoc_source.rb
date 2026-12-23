@@ -4,7 +4,11 @@ module Conveyance
   class Ruby
     module RdocSource
       def document_in(store)
-        parser.new(store.add_file(file), readable, store.options, ::RDoc::Stats.new(store, store.all_files.size)).scan
+        top_level = store.add_file(file)
+        parser.new(top_level, readable, store.options, ::RDoc::Stats.new(store, store.all_files.size)).scan
+        # RDoc does this between two files. Without it, a `:nodoc:` or `:enddoc:` in
+        # one file would keep what another says about the same class out.
+        top_level.classes_or_modules.each { |documented| documented.done_documenting = false }
       end
     end
   end

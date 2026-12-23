@@ -309,6 +309,13 @@ class RubyTest < Minitest::Test
     assert_equal 1, plan(lib, sig, ".rdoc_options": "--- !ruby/object:RDoc::Options\nvisibility: :private\nmarkup: rdoc\ntab_width: 8\nrdoc_include: []\nstatic_path: []\n").moves.size
   end
 
+  def test_moves_the_comment_of_a_class_that_has_a_nodoc_line_in_it
+    lib = "# Pays.\nclass Till\n  # Takes it.\n  def pay = 1\n\n=begin\n:nodoc:\n=end\n  LIMIT = 5\n\n  # Counts it.\n  def count = 1\nend\n"
+    sig = "class Till\n  def pay: () -> Integer\n  LIMIT: Integer\n  def count: () -> Integer\nend\n"
+
+    assert_moves(lib.sub("# Pays.\n", "").sub("  # Takes it.\n", ""), "# Pays.\n#{sig.sub('  def pay', "  # Takes it.\n  def pay")}", lib, sig)
+  end
+
   def test_leaves_alone_a_file_that_rdoc_leaves_out
     lib = "# Pays.\nclass Till\nend\n"
     sig = "class Till\nend\n"
