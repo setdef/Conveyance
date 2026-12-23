@@ -103,10 +103,33 @@ class MutationScopeTest < Minitest::Test
   end
 
   def test_every_file_is_needed_when_a_test_of_the_base_no_longer_loads
-    write("lib/shop.rb", %(require "gone"\n))
+    commit_to_trunk("test/price_test.rb", %(require "gone"\n#{PRICE_TEST}))
     File.delete(File.join(@root, "test/price_test.rb"))
 
     assert_nil scope
+  end
+
+  # A test that fails stops short of some of what it guards.
+  def test_every_file_is_needed_when_a_test_of_the_base_fails
+    commit_to_trunk("test/price_test.rb", PRICE_TEST.sub("assert_equal 1", "assert_equal 2"))
+    File.delete(File.join(@root, "test/price_test.rb"))
+
+    assert_nil scope
+  end
+
+  def test_an_assertion_edited_along_with_the_code_needs_only_what_it_ran
+    write("lib/price.rb", "class Price\n  def cents = 3\nend\n")
+    write("test/price_test.rb", PRICE_TEST.sub("assert_equal 1", "assert_equal 3"))
+
+    assert_equal %w[lib/price.rb], scope
+  end
+
+  def test_a_weakened_test_puts_in_scope_what_it_ran_with_the_code_of_the_base
+    commit_to_trunk("lib/price.rb", "class Price\n  def cents = Tax.new.rate - 1\nend\n")
+    write("lib/price.rb", "class Price\n  def cents = 1\nend\n")
+    write("test/price_test.rb", PRICE_TEST.sub("    assert Price.new\n", ""))
+
+    assert_equal %w[lib/price.rb lib/tax.rb], scope
   end
 
   # Git sets such variables for a hook, and the gate runs in one.
@@ -134,4 +157,10 @@ class MutationScopeTest < Minitest::Test
   end
 
   private def write(path, text) = self.class.write(@root, path, text)
+
+  private def commit_to_trunk(path, text)
+    write(path, text)
+    self.class.commit(@root)
+    self.class.git(@root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
+  end
 end

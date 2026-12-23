@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "fileutils"
 require "open3"
 require "rbconfig"
 require "tmpdir"
@@ -55,31 +54,32 @@ class MutationScope
   # or assertion rejects no less than before.
   private def weakened(counts) = counts.filter_map { |path, deleted| path if TEST.match?(path) && deleted != "0" }
 
-  # What a weakened test guarded is what it ran as it was at the base, so this
-  # runs that version of it, against the code as it is now.
+  # What a weakened test guarded is what it ran at the base, so this runs it in
+  # the tree of the base. Against the code as it is now, a test whose assertion
+  # changed along with the code would fail, and every file would be verified.
   private def run_by(tests, base)
     return [] if tests.empty?
 
     Dir.mktmpdir do |folder|
-      check_out_tests(base, folder)
-      tests.flat_map { trace(File.join(folder, it)) }.uniq
+      tree = File.join(folder, "tree", "")
+      check_out(base, tree, index: File.join(folder, "index"))
+      tests.flat_map { trace(it, tree) }.uniq
     end
   end
 
-  private def check_out_tests(base, folder)
-    git("ls-tree", "-r", "--name-only", "-z", base, "--", "test").split("\0").each do |path|
-      copy = File.join(folder, path)
-      FileUtils.mkdir_p(File.dirname(copy))
-      File.binwrite(copy, git("show", "#{base}:#{path}"))
-    end
+  # An index of its own leaves the repository's as it is.
+  private def check_out(commit, tree, index:)
+    git("read-tree", commit, environment: { "GIT_INDEX_FILE" => index })
+    git("checkout-index", "--all", "--prefix=#{tree}", environment: { "GIT_INDEX_FILE" => index })
   end
 
-  private def trace(test) = output_of(RbConfig.ruby, TRACER, test).split("\0")
+  private def trace(test, tree) = output_of(RbConfig.ruby, TRACER, test, folder: tree).split("\0")
 
-  private def git(*) = output_of("git", *)
+  private def git(*, **) = output_of("git", *, **)
 
-  private def output_of(*command)
-    output, errors, status = Open3.capture3(self.class.environment, *command, chdir: @root, binmode: true)
+  private def output_of(*command, folder: @root, environment: {})
+    variables = self.class.environment.merge(environment)
+    output, errors, status = Open3.capture3(variables, *command, chdir: folder, binmode: true)
     return output if status.success?
 
     raise Unknown, "Verifying every file, because #{command.join(' ')} failed:\n#{errors}"

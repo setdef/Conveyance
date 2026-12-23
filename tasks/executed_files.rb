@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # MutationScope runs this from the project's root, with a file of tests. It
-# prints each file of lib/ that those tests run, separated by NUL.
+# prints each file of lib/ that those tests run, separated by NUL. It fails when
+# a test does, since that test stopped short of some of what it guards.
 
 require "coverage"
 Coverage.start(lines: true, methods: true)
@@ -17,11 +18,13 @@ load(File.expand_path(ARGV.fetch(0)))
 loaded = Coverage.peek_result
 report = $stdout.dup
 $stdout.reopen($stderr)
-Minitest.run([])
+passed = Minitest.run([])
 ran = Coverage.peek_result.filter_map do |file, counts|
   file.delete_prefix("#{Dir.pwd}/") if file.start_with?(lib) && counts != loaded[file]
 end
 report.write(ran.join("\0"))
 report.close
+# exit! leaves what the tests printed in the buffer.
+$stdout.flush
 # Skips the at_exit blocks, which would run the tests a second time.
-exit!(true)
+exit!(passed)
