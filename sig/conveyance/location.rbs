@@ -1,0 +1,18 @@
+module Conveyance
+  # A path in a project, which what is found there can't lead out of.
+  class Location < Data
+    # The project's folder.
+    attr_reader root: String
+
+    # The path from there.
+    attr_reader file: String
+
+    # Names a path. Nothing is looked at yet.
+    def self.new: (root: String, file: String) -> instance
+    def initialize: (root: String, file: String) -> void
+
+    private def full: () -> String
+    private def explaining: [T] () { () -> T } -> T
+    private def confined: (String kind) -> String
+  end
+end
