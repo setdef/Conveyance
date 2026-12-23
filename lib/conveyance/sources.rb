@@ -15,7 +15,7 @@ module Conveyance
     end
 
     def revise(edits)
-      revised = edits.uniq.group_by(&:file).to_h { |file, changes| [file, SourceText.new(text: self[file]).revise(changes)] }
+      revised = edits.uniq.group_by { |edit| edit.place.file }.to_h { |file, changes| [file, SourceText.new(text: self[file]).revise(changes)] }
       Sources.new(@texts.merge(revised))
     end
 

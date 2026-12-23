@@ -6,7 +6,7 @@ module Conveyance
 
     def revise(edits)
       lines = text.lines
-      edits.sort_by(&:line).reverse_each { |edit| edit.make_in(lines, ending) }
+      edits.sort_by(&:place).reverse_each { |edit| edit.make_in(lines, ending) }
       lines.join
     end
 

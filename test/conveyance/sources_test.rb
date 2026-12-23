@@ -3,7 +3,7 @@
 require_relative "../test_helper"
 
 class SourcesTest < Minitest::Test
-  def edit(**place) = Conveyance::Edit.new(file: "lib/shop.rb", **place)
+  def edit(line:, **) = Conveyance::Edit.new(place: Conveyance::Place.new(file: "lib/shop.rb", line:), **)
 
   def revise(text, *edits) = Conveyance::Sources.new("lib/shop.rb" => text).revise(edits)["lib/shop.rb"]
 

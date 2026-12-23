@@ -7,7 +7,7 @@ module Conveyance
     def initialize(sources, destinations)
       additions = destinations.flat_map(&:additions)
       @sources = sources
-      @signatures = additions.map(&:file)
+      @signatures = additions.map { |edit| edit.place.file }
       # A stopped run leaves a comment both in the implementation and on its
       # declaration, where a documentation tool prints it twice. The
       # documentation to match is the one without the copy.

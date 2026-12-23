@@ -15,7 +15,7 @@ class MadeUpLanguage
 
     def undocument = [rewrite(names.first)]
 
-    private def rewrite(line) = Conveyance::Edit.new(file: place.file, line: place.line, count: 1, lines: [line])
+    private def rewrite(line) = Conveyance::Edit.new(place:, count: 1, lines: [line])
   end
 
   def read(sources)
@@ -38,7 +38,7 @@ class MadeUpLanguage
   private def comments(sources)
     lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
-      removal = Conveyance::Edit.new(file: place.file, line: place.line, count: 1, lines: [])
+      removal = Conveyance::Edit.new(place:, count: 1, lines: [])
       names.split(",").map { |name| Conveyance::Comment.new(place:, name:, text:, home: place.file.sub("lib/", "sig/"), removal:) }
     end
   end
