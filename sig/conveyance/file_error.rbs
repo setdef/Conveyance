@@ -8,6 +8,10 @@ module Conveyance
     # up to the command that follows.
     def self.about: (String file, String wrong) -> FileError
 
+    # Yields each item. When the block raises FileError for some, the others get
+    # their turn first, and then one FileError has the problems of all.
+    def self.gather: [T] (Enumerable[T] items) { (T) -> void } -> void
+
     # Makes an error whose message has a line for each problem.
     def initialize: (Array[FileProblem] problems) -> void
   end

@@ -8,20 +8,9 @@ module Conveyance
 
     def read(*patterns)
       files = patterns.flat_map { |pattern| Dir.glob(pattern, base: @root) }.reject { |file| File.directory?(File.join(@root, file)) }
-      texts = files.to_h { |file| [file, text_or_error(file)] }
-      errors = texts.values.grep(FileError) #: Array[FileError]
-      problems = errors.flat_map(&:problems)
-      raise FileError.new(problems) if problems.any?
-
-      # Each value is a text, since there is no error.
-      read = texts #: Hash[String, String]
-      Sources.new(read)
-    end
-
-    private def text_or_error(file)
-      file_at(file).text
-    rescue FileError => error
-      error
+      texts = {} #: Hash[String, String]
+      FileError.gather(files) { |file| texts[file] = file_at(file).text }
+      Sources.new(texts)
     end
 
     # Every file is compared before the first is written, so that a change an

@@ -6,6 +6,16 @@ module Conveyance
 
     def self.about(file, wrong) = new([FileProblem.new(path: Path.new(file:), message: "#{wrong}, then run conveyance again.")])
 
+    def self.gather(items)
+      problems = [] #: Array[FileProblem]
+      items.each do |item|
+        yield item
+      rescue FileError => error
+        problems.concat(error.problems)
+      end
+      raise new(problems) if problems.any?
+    end
+
     def initialize(problems)
       @problems = problems
       super(problems.join("\n"))
