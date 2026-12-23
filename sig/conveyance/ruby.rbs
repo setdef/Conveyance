@@ -8,8 +8,8 @@ module Conveyance
     LAYOUT: Layout
 
     # The doc comments and declarations in `sources`, which have the files that
-    # LAYOUT finds. Raises FileError when RBS can't parse one, or RDoc can't read
-    # the project's settings.
+    # LAYOUT finds. Raises FileError when Ruby or RBS can't parse one that RDoc
+    # reads, or RDoc can't read the project's settings.
     def read: (Sources sources) -> Reading
 
     # The documentation RDoc makes of `sources`, as an entry under each name.

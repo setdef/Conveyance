@@ -23,6 +23,9 @@ module Conveyance
       # The text without its mode line.
       def readable: () -> String
 
+      # Adds `declarations` of the text to an array of them.
+      def read_into: (Array[Declaration] declarations) -> void
+
       # Every declaration that a comment can move onto, from the top. Raises
       # FileError, with the line, when RBS can't parse the text.
       def declarations: () -> Array[Declaration]

@@ -15,6 +15,9 @@ module Conveyance
       # about.
       def same?: (Program other) -> boolish
 
+      # The first thing in it that isn't Ruby, or nil.
+      def error: () -> Prism::ParseError?
+
       # The code, as Prism reads it.
       def parsed: () -> Prism::ParseResult
     end

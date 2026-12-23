@@ -10,7 +10,8 @@ module Conveyance
       def initialize: (Sources sources) -> void
 
       # What the survey finds. A comment whose signature file RDoc leaves out is there
-      # as a problem alone. Raises FileError when RBS can't parse a file.
+      # as a problem alone. Raises FileError when Ruby or RBS can't
+      # parse a file.
       def reading: () -> Reading
     end
   end

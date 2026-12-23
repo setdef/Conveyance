@@ -21,6 +21,8 @@ module Conveyance
       # parses the file and never runs it. Adds nothing for a file that RDoc gives to
       # another parser.
       def document_in: (RDoc::Store store) -> void
+
+      private def refuse: (SignatureNode::_Location location, String wrong) -> bot
     end
   end
 end

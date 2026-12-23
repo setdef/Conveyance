@@ -1,0 +1,23 @@
+module Conveyance
+  class Ruby
+    # The files of a project that RDoc reads.
+    class Texts < Data
+      # The Ruby files, by their paths.
+      attr_reader implementation: Hash[String, RubyText]
+
+      # The RBS files.
+      attr_reader signatures: Array[RbsText]
+
+      # Makes texts.
+      def self.new: (implementation: Hash[String, RubyText], signatures: Array[RbsText]) -> instance
+      def initialize: (implementation: Hash[String, RubyText], signatures: Array[RbsText]) -> void
+
+      # All of them, the Ruby files first.
+      def to_a: () -> Array[Documentation::_Text]
+
+      # Every declaration that a comment can move onto, file by file. Raises one
+      # FileError for all the files that Ruby or RBS can't parse.
+      def declarations: () -> Array[Declaration]
+    end
+  end
+end

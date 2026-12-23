@@ -12,6 +12,10 @@ module Conveyance
         # one file would keep what another says about the same class out.
         top_level.classes_or_modules.each { |documented| documented.done_documenting = false }
       end
+
+      private def refuse(location, wrong)
+        raise FileError.about("#{file}:#{location.start_line}", "not valid #{wrong}")
+      end
     end
   end
 end

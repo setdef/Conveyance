@@ -11,6 +11,8 @@ module Conveyance
         ours.encoding == theirs.encoding && ours.value === theirs.value
       end
 
+      def error = parsed.errors.first
+
       def parsed = ::Prism.parse(text)
     end
   end

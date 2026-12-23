@@ -11,12 +11,16 @@ module Conveyance
 
       def readable = loaded.gap + loaded.below
 
+      def read_into(declarations)
+        declarations.concat(self.declarations)
+      end
+
       def declarations = Signature.new(file).tap { |signature| signature.visit_all(nodes) }.declarations
 
       private def nodes
         ::RBS::Parser.parse_signature(text).last
       rescue ::RBS::ParsingError => error
-        raise FileError.about("#{file}:#{error.location.start_line}", "not valid RBS (#{error.error_message}). Correct it")
+        refuse(error.location, "RBS (#{error.error_message}). Correct it")
       end
     end
   end

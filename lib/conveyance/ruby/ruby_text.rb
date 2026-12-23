@@ -21,6 +21,12 @@ module Conveyance
         @blocks = CommentBlocks.new(@text)
       end
 
+      def read_into(_declarations)
+        # A Ruby file has no declarations to add.
+        error = Program.new(text: loaded.text).error
+        refuse(error.location, "Ruby (#{error.message}). Correct it, or have RDoc leave it out in .rdoc_options or a .document file") if error
+      end
+
       def parser = ::RDoc::Parser::Ruby
 
       def readable = ReadableText.new(text: @text).to_s

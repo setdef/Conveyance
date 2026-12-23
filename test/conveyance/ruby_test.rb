@@ -399,6 +399,17 @@ class RubyTest < Minitest::Test
     assert_equal ["sig/shop.rbs:3", "sig/z.rbs:1"], error.problems.map { |problem| problem.path.to_s }
   end
 
+  def test_names_every_file_that_ruby_or_rbs_cannot_parse
+    error = assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\n", "end\n", "lib/z.rb": "x = 1\ndef pay = )\ndef take = )\n") }
+
+    assert_equal ["lib/shop.rb:2", "lib/z.rb:2", "sig/shop.rbs:1"], error.problems.map { |problem| problem.path.to_s }
+    assert_match(%r{\Alib/shop\.rb:2: not valid Ruby \(.+\)\. Correct it, or have RDoc leave it out in \.rdoc_options or a \.document file, then run conveyance again\.$}, error.message)
+  end
+
+  def test_leaves_alone_a_file_that_ruby_cannot_parse_and_rdoc_leaves_out
+    assert_empty plan("class <%= name %>\nend\n", "class Till\nend\n", ".rdoc_options": "exclude: [lib/shop]").problems
+  end
+
   def test_does_not_name_a_comment_that_may_be_declared_in_a_file_that_rbs_cannot_parse
     assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\nend\n", "class Till\n") }
   end

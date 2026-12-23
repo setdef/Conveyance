@@ -18,6 +18,10 @@ module Conveyance
       # Makes a file of its path and its text, as it is on disk.
       def initialize: (String file, String text) -> void
 
+      # Adds nothing, since only a signature file declares. Raises FileError, with the
+      # line, when Ruby can't parse the text.
+      def read_into: (Array[Declaration] declarations) -> void
+
       # RDoc's parser of Ruby.
       def parser: () -> singleton(RDoc::Parser)
 
