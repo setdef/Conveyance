@@ -32,13 +32,46 @@ class CommentBlockTest < Minitest::Test
       "i18n-tasks-use" => "# i18n-tasks-use t('pay')",
       "@!visibility" => "# @!visibility private",
       "@type" => "# @type self: Till",
+      "@sg-ignore" => "# @sg-ignore Needs a nil check",
+      "@yard-skip" => "# @yard-skip",
+      "@formatter:off" => "# @formatter:off",
+      "ruff" => "# ruff: noqa",
+      "noqa" => "# noqa: E501",
+      "nolint" => "# nolint",
+      "nosec" => "# nosec B101",
+      "rubyfmt" => "# rubyfmt: off",
+      "yapf" => "# yapf: on ",
+      "shellcheck" => "# shellcheck disable=SC1091",
+      "yamllint" => "# yamllint disable-line",
+      "codeql" => "# codeql[rb/sql-injection]",
+      "lgtm" => "# lgtm[rb/sql-injection]",
+      "nocov" => "# nocov",
+      "tag" => "# tag::pay[]",
+      "snippet-start" => "# snippet-start:[till.pay]",
+      "[START" => "# [START pay]",
+      "[END" => "# [END pay]",
+      "region" => "#region Paying",
+      "endregion" => "# endregion",
+      "@abstract" => "# @abstract",
+      "@override" => "# @override(allow_incompatible: true)",
+      "@overridable" => "# @overridable",
+      "@interface" => "# @interface",
+      "@final" => "# @final",
+      "@sealed" => "# @sealed",
+      "@requires_ancestor" => "# @requires_ancestor: Till",
       "@implements" => "# @implements Till",
       "@dynamic" => "# @dynamic pay",
     }.each { |name, line| assert_asks_about name, line }
   end
 
-  def test_asks_about_a_mark_for_reuse_anywhere_in_a_line
-    %w[Start End].each { |edge| assert_asks_about "REUSE-Ignore#{edge}", "#   Examples. REUSE-Ignore#{edge} now" }
+  def test_asks_about_what_a_tool_finds_anywhere_in_a_line
+    {
+      "mutant:disable" => "#   # mutant:disable",
+      "@sg-ignore" => "# Pays. @sg-ignore",
+      "nosemgrep" => "# Pays. nosemgrep: a.b",
+    }.each { |name, line| assert_asks_about name, line }
+    # Written out, these would hold in this file.
+    [%w[REUSE-Ignore Start], %w[REUSE-Ignore End], %w[:reek: LongMethod]].map(&:join).each { |name| assert_asks_about name, "#   Examples. #{name} now" }
   end
 
   def test_asks_whether_the_text_below_a_reason_is_more_of_it
@@ -87,7 +120,7 @@ class CommentBlockTest < Minitest::Test
   end
 
   def test_asks_about_a_line_for_an_editor
-    ["# -*- mode: ruby -*-", "#vim:ts=2 sw=2:", "  #   vi: set ts=2", "# vim: se nowrap"].each do |line|
+    ["# -*- mode: ruby -*-", "#vim:ts=2 sw=2:", "  #   vi: set ts=2", "# vim: se nowrap", "# ex: set ts=2:", "# ex:  se ts=2", "# Local Variables:"].each do |line|
       assert_equal ["has a line for an editor in its comment. Put that line in another comment above this one, with a blank line between them"], objections("# Pays.\n#{line}\n"), line
     end
   end
@@ -110,6 +143,15 @@ class CommentBlockTest < Minitest::Test
       "# mailto:a@example.com",
       "# sum: the sum",
       "# 10:30am: a_b",
+      "# Array[Till]",
+      "# till[https://example.com]",
+      "# [Required Parameters]",
+      "# region of the drawer",
+      "# default: on a till",
+      "# Turn it off",
+      "# Skip re-enabled tills",
+      "# @final sum",
+      "# See premutant:disable and mutant:disabled.",
       "# skip: whether to skip",
       "# default: ignored when nil",
       "# ignore the rest",
@@ -119,7 +161,6 @@ class CommentBlockTest < Minitest::Test
       "# @param sum",
       "# @typed",
       "#   db:migrate",
-      "#   # mutant:disable",
       "# See rubocop:disable.",
     ].each { |line| assert_moves line }
   end

@@ -22,6 +22,8 @@ module Conveyance
       MORE_TYPE: Regexp
       SWITCH: Regexp
       LINK: Regexp
+      FORM: Regexp
+      ANYWHERE: Regexp
 
       # Matches a comment that another tool reads wherever it is, or a license
       # notice, with every line it has. RDoc prints these.

@@ -63,7 +63,7 @@ module Conveyance
 
       AT_THE_TOP = /#{TOOL}|#{MAGIC}/
 
-      EDITOR = /^[ \t]*\#[ \t]*(?:-\*-.*-\*-|vim?:.*(?:=|\bset?\b))/
+      EDITOR = /^[ \t]*\#[ \t]*(?:-\*-.*-\*-|vim?:.*(?:=|\bset?\b)|ex:[ \t]*set?\b|Local Variables:)/
 
       # The words that nearly every tool has in its directives. Nobody writes a
       # list of all tools, so a line is told by its form.
@@ -72,19 +72,32 @@ module Conveyance
       # Text can start with a link that has a colon in it.
       LINK = /(?:rdoc-ref|link|image|mailto|news|urn|data):/
 
+      # The start of a line in a form that directives have and sentences don't.
+      FORM = %r{
+        (?!#{LINK}|vim?:)@?[A-Za-z][\w-]*:[A-Za-z_\[]                 # brakeman:ignore, @formatter:off
+        | @[\w-]*[_-]#{SWITCH}                                       # @sg-ignore, with a reason or without
+        | [\w-]*[_-]#{SWITCH}[\w-]*(?:[ \t]*$|[:\[(])               # prettier-ignore
+        | [\w-]+:[ ]*(?:#{SWITCH}|noqa|off|on)(?:[ \t]*$|[\[(])     # ruff: noqa
+        | [\w-]+[ ]#{SWITCH}[=-]\w                                  # shellcheck disable=SC1091
+        | [a-z][\w-]*(?:::[\w.-]+)?\[(?!\w+:)[^\]\s]*\][ \t]*$      # lgtm[rb/sql-injection], tag::pay[]
+        | \[(?:START|END)[ ]
+        | (?:region[ ]+[A-Z] | endregion\b)
+        | (?:nocov|lgtm)[ \t]*$
+        | (?i:noqa|nosonar|nolint|nosec)
+        | pragma:[ ]
+        | i18n-tasks-use\b
+        | @(?:!|(?:type|implements|dynamic)\b|requires_ancestor:)
+        | @(?:override|overridable|abstract|interface|final|sealed)(?:\(.*\))?[ \t]*$ # Sorbet reads these.
+      }x
+
+      # What a tool finds after other text as well.
+      ANYWHERE = /(?:REUSE-Ignore(?:Start|End)\b|(?<!\S)mutant:disable(?!\S)|@sg-ignore|\bnosem|:reek:\w)/i
+
       UNCLEAR = /^[ \t]*\#(?:
         [ \t]*(?=#{EXACT} | SPDX-(?:[\w-]+:|Snippet) | (?:rubocop|standard|simplecov)\s*:\s*#{SWITCH}\b)
-        | [ \t]?(?=
-          (?!#{LINK}|vim?:)[A-Za-z][\w-]*:[A-Za-z_]
-          | [\w-]*[_-]#{SWITCH}[\w-]*(?:[ \t]*$|[:\[(])
-          | [\w-]+:[ ]*#{SWITCH}(?:[ \t]*$|[\[(])
-          | (?i:nosem|noqa|nosonar|nolint|nosec)
-          | pragma:[ ]
-          | i18n-tasks-use\b
-          | @(?:!|(?:type|implements|dynamic)\b)
-        )
-        | .*(?=REUSE-Ignore(?:Start|End)\b) # The REUSE tool finds these anywhere in a line.
-      )(?<name>[\w@!-]+(?::[\w-]+)*)/x
+        | [ \t]?(?=#{FORM})
+        | .*(?=#{ANYWHERE})
+      )(?<name>[:\[]?[\w@!-]+(?::[\w-]+)*)/x
 
       # A copyright notice without an SPDX tag.
       COPYRIGHT = /^[ \t]*#*[^\w\n#©]*(?:©|\(c\) ?\d|(?i:copyright)\b[^\w\n]*(?:[A-Z\d©]|\(c\)))/
