@@ -2,6 +2,24 @@
 # leave out, read from RDoc 8.2.0.
 module RDoc
   class Markup
+    class BlockQuote
+    end
+
+    class Heading
+    end
+
+    class List
+    end
+
+    class Paragraph
+    end
+
+    class Rule
+    end
+
+    class Verbatim
+    end
+
     class Formatter
       def traverse_inline_nodes: (Array[inline_node] nodes) -> void
     end
@@ -18,6 +36,12 @@ module RDoc
       def initialize: () -> void
       def emit_inline: (String text) -> void
       def use_prefix: () -> String?
+      def accept_block_quote: (BlockQuote quote) -> void
+      def accept_heading: (Heading heading) -> void
+      def accept_list_start: (List list) -> void
+      def accept_paragraph: (Paragraph paragraph) -> void
+      def accept_rule: (Rule rule) -> void
+      def accept_verbatim: (Verbatim verbatim) -> void
     end
 
     class ToMarkdown < ToRdoc

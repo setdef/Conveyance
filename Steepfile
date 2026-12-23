@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+D = Steep::Diagnostic
+
 target :lib do
   signature "sig"
   # Types of the gems whose own signatures leave out what lib/ uses.
@@ -23,4 +25,8 @@ target :lib do
   library "rbs"
   library "rdoc"
   library "tsort"
+
+  # Steep reports a crash of its own as a hint, which passes the check with
+  # part of the file unread.
+  configure_code_diagnostics(D::Ruby.default.merge(D::Ruby::UnexpectedError => :error))
 end

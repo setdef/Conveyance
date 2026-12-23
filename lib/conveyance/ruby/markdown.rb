@@ -15,13 +15,17 @@ module Conveyance
         self.width = WIDTH
       end
 
-      %i[accept_block_quote accept_heading accept_list_start accept_paragraph accept_rule accept_verbatim].each do |accept|
-        define_method(accept) do |block|
-          # @type self: Markdown
-          set_apart
-          super(block)
-        end
-      end
+      def accept_block_quote(quote) = set_apart { super }
+
+      def accept_heading(heading) = set_apart { super }
+
+      def accept_list_start(list) = set_apart { super }
+
+      def accept_paragraph(paragraph) = set_apart { super }
+
+      def accept_rule(rule) = set_apart { super }
+
+      def accept_verbatim(verbatim) = set_apart { super }
 
       def convert_string(text) = Prose.new(text:).to_s
 
@@ -51,6 +55,7 @@ module Conveyance
 
       private def set_apart
         @res << "\n" unless @prefix || @res.last(2).join.end_with?("\n\n")
+        yield
       end
     end
   end
