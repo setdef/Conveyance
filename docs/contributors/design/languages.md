@@ -1,0 +1,35 @@
+# How Conveyance takes a language
+
+A *language*, here, is a way to write code, doc comments, and signatures: Ruby with RDoc comments and RBS signatures is one. Conveyance divides in two: a core that is the same for every language, and an object for each language that reads and renders projects as that language's tools do.
+
+## What each side answers
+
+**The core decides whether a move may happen, and makes it.** It pairs each comment with a declaration, collects what stands in the way, compares the documentation before the move with the documentation after it, and writes the files. Users can rely on the same behavior in every language because one copy of the code gives it to them.
+
+**A language answers two questions about some files.** Which doc comments and declarations are in them? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written.
+
+A language asks the tools of that language. It doesn't answer from a syntax tree, which can't show which comment documents what, or what a reader sees.
+
+## How a move goes
+
+1. The language reads the project into comments and declarations. A comment that documents two attributes is there twice, once under each name.
+2. The core gives each comment a declaration with its name. When several files have one, the comment goes to its *home*, the signature file that matches its file.
+3. The core makes every edit in memory, then has the language render the files as they were and as they would be. If the text under any name differs, the move stops.
+4. Only then does the core write, signature files first. A run that stops leaves a comment in both places, never in neither.
+
+A comment that is in both places already, with the same text, needs only to leave the implementation. That is how the next run finishes a move that stopped. To compare documentation then, the core renders the project without the copies on the declarations, since a tool prints both.
+
+## Why it divides here
+
+The other ways to take a language that were weighed:
+
+- **A plugin that other people write, in its language,** as [CrossLint](https://github.com/setdef/CrossLint) has. CrossLint runs open-ended checks that people write for their projects. No requirement asks for languages that people add to Conveyance, and a manifest and a protocol have to stay compatible once someone relies on them.
+- **A mover for Ruby alone, divided when a second language comes.** Code that pairs, compares, and writes while it reads RDoc and RBS would have to be taken apart then, with its tests. Divided, the rules that hold in every language are tested with a made-up language of one-line comments, without RDoc, RBS, or a disk.
+- **One parser for every language, such as Tree-sitter,** with a table of node names for each. A syntax tree doesn't say which comment documents which declaration, and it can't render documentation, so nothing could prove a move.
+
+## What to know before you change it
+
+- **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
+- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move.
+- **The boundary has had one language to shape it.** Expect a second, above all one whose tools run as a separate program, to change it.
+- **Adding a language takes a change to Conveyance and a release.** Nobody can add one for their project alone.

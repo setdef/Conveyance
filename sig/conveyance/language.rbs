@@ -3,7 +3,8 @@ module Conveyance
   # Plan decides what moves without reading any language.
   interface _Language
     # The doc comments and declarations in `sources`. A comment that documents
-    # several names is there once for each.
+    # several names is there once for each. Raises FileError, with every such file
+    # in it, when the language's tools can't read some.
     def read: (Sources sources) -> Reading
 
     # The documentation of `sources`, as an entry under each documented name.

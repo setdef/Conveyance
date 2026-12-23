@@ -1,0 +1,50 @@
+# Ruby
+
+How the comments that RDoc prints move from a project's `lib/**/*.rb` onto the declarations in its `sig/**/*.rbs`. [How Conveyance takes a language](languages.md) covers what isn't about Ruby. The behavior of RDoc and RBS described here was read from the source of RDoc 8.2.0 and RBS 4.4.0, or seen by running them.
+
+## Who answers what
+
+**RDoc says what a doc comment is and what it documents.** Conveyance has RDoc parse the Ruby files and takes the comments from the classes, methods, attributes, and constants that RDoc would print. A comment on a private method or in a `Data.define` block isn't there, so it stays where it is. `.rdoc_options` counts, because its `markup` and `visibility` change the answer.
+
+**RBS says what is declared and where.** RDoc reads RBS files too, but it merges the declarations with one name, and it doesn't say where a declaration's annotations start. A comment has to go above those.
+
+**Names join the two.** Each declaration gets the names RDoc would use: `initialize` is `new`, a `self?` method is both a singleton and an instance method, and an attribute that is written also has its writer's name. A class and a constant with one name are one entry, so the comment on `Coin = Data.define(:size)` can go onto `class Coin < Data`.
+
+## Text
+
+RDoc reads a comment in an RBS file as Markdown, whatever the project writes in Ruby, and doesn't follow directives there. So a comment moves as Markdown, unless it is Markdown already.
+
+RDoc has a converter to Markdown. Its output often reads differently when RDoc reads it back: it leaves characters unescaped that Markdown takes for markup, writes code as HTML, and breaks lines inside a link and in front of a `#`. Conveyance builds on the converter and corrects those cases. Some comments can't be written in the Markdown that RDoc reads, such as a labeled list whose label has a space in it. Conveyance finds those when it compares the documentation, and stops.
+
+That comparison is of RDoc's HTML, without differences that a reader can't see. White space in a block of code counts as a difference.
+
+## What stays in the Ruby file
+
+- **Directives that RDoc follows,** such as `:category:` and `:call-seq:`, and sections it hides, from `#--` to `#++`. They have no effect in an RBS file.
+- **Comments for other tools,** such as RuboCop's. RDoc prints these as documentation, so they stay below a `#--`, and Conveyance leaves them out of what RDoc reads.
+- **A `#--` alone, below another comment.** RDoc gives code the nearest comment above it, even across blank lines. When a class's comment leaves, a license header above it would become the documentation of the class. RDoc reads the `#--` as an empty comment, so the header stays a header. A bare `#` would do the same, but RuboCop's `Layout/EmptyComment` removes it.
+
+Conveyance refuses to move a comment with an `:include:` line. RDoc doesn't follow the line in an RBS file, and Conveyance keeps RDoc from opening the file, which can be outside the project.
+
+## Licenses
+
+**A comment in an SPDX snippet takes the snippet's notice along.** The snippet in the Ruby file still covers the code, and a copy of its notice covers the text that moved, and nothing else. In the RBS file, the start mark and the notice are a separate comment, and the blank line below it keeps them out of the documentation. The comment that moved comes next, and its last line, `[SPDX-SnippetEnd]: #`, ends the snippet.
+
+That end mark is a Markdown link reference that nothing uses, which RDoc prints nowhere. An ordinary comment can't do its work: above the declaration, RBS would take it for documentation, and below the declaration, it would put the signature under the notice as well. An HTML comment is hidden in a browser, but `ri` prints it.
+
+One snippet around several declarations would be shorter. It would also cover every signature between them.
+
+**A copyright notice without SPDX tags stays with its file.** RDoc takes a copyright header for the documentation of whatever comes first. When a blank line is below it, Conveyance leaves it. When it is in the comment right above some code, nothing shows where the notice ends and the documentation starts, so Conveyance stops and says which comment it is.
+
+## Traps
+
+- **A `# :nodoc:` line above a method hides the class around it from later comments.** RDoc applies the directive to the class too, so it drops a comment on the class that comes from an RBS file. The move stops at the class's comment. `def pay # :nodoc:` doesn't have this effect.
+- **RDoc doesn't read a comment on a class alias in RBS,** such as `class Register = Till`, so Conveyance doesn't count it as a declaration.
+- **`self.new` and `initialize` are one entry to RDoc.** When a class has a comment on both, only one is printed, and the move stops.
+- **RDoc publishes methods below a `private` line in an RBS file.** It follows only `private` in front of a `def`.
+
+## What it doesn't do
+
+- It doesn't move comments on `include` and `extend`, or on `require`.
+- It doesn't remove the blank lines around a comment that moved.
+- It doesn't change what a signature file says about types, or add a declaration that is missing.
