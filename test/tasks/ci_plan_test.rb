@@ -121,14 +121,14 @@ class CiPlanTest < Minitest::Test
   end
 
   def test_takes_a_mac_when_no_run_has_passed_to_compare_with
-    plan = CiPlan.new(head: FakeCommit.new(PROJECT), base: nil, version: "")
+    plan = CiPlan::Mac.new(head: FakeCommit.new(PROJECT), base: nil, version: "")
 
     assert_equal ["no run has passed to compare this commit with"], plan.reasons
   end
 
   def test_the_build_cops_search_takes_a_mac_only_after_a_failure_on_one
-    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.1.0", failed_on_mac: true)
-    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.1.0", failed_on_mac: false)
+    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.1.0", failed_jobs: %w[gate macos])
+    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.1.0", failed_jobs: ["linux / app"])
   end
 
   def test_writes_what_the_workflow_reads_and_says_why
@@ -146,7 +146,7 @@ class CiPlanTest < Minitest::Test
     in_repository do |root, _base|
       assert_match(/\Amac=true\n/, program(root, "").first)
       assert_match(/\Amac=true\n/, program(root, "0" * 40).first)
-      assert_match(/\Amac=false\n/, program(root, "", "false").first)
+      assert_match(/\Amac=false\n/, program(root, "", "gate").first)
     end
   end
 
@@ -154,7 +154,7 @@ class CiPlanTest < Minitest::Test
   # writes as nil, it deletes.
   private def reasons(files, options = {})
     head = PROJECT.merge(files).compact
-    CiPlan.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options).reasons
+    CiPlan::Mac.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options).reasons
   end
 
   private def in_repository
@@ -182,8 +182,8 @@ class CiPlanTest < Minitest::Test
     out
   end
 
-  private def program(root, base, failed_on_mac = "")
-    environment = clean.merge("VERSION" => "", "BASE" => base, "FAILED_ON_MAC" => failed_on_mac)
+  private def program(root, base, failed_jobs = nil)
+    environment = clean.merge("VERSION" => "", "BASE" => base, "FAILED_JOBS" => failed_jobs)
     out, err, = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../tasks/ci_plan.rb", __dir__), chdir: root)
     [out, err]
   end

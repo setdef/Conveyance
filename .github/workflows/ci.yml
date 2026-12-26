@@ -74,17 +74,15 @@ jobs:
         run: |
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
           base=$(gh api "$runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" --jq '.workflow_runs[].head_sha') || base=
-          failed_on_mac=
           case $GITHUB_REF_NAME in
             bisect/*)
               failed=$(gh api "$runs?branch=trunk&status=failure&per_page=1" --jq '.workflow_runs[].id') &&
                 jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$failed/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name') ||
                 jobs=macos
-              failed_on_mac=false
-              if printf '%s\n' "$jobs" | grep -qx macos; then failed_on_mac=true; fi
+              export FAILED_JOBS="$jobs"
               ;;
           esac
-          BASE=$base FAILED_ON_MAC=$failed_on_mac ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
+          BASE=$base ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
   # The project's gate, on Linux.
