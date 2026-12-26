@@ -1,0 +1,187 @@
+# frozen_string_literal: true
+
+require "open3"
+require "tmpdir"
+require_relative "../test_helper"
+require_relative "../../tasks/ci_plan"
+
+class CiPlanTest < Minitest::Test
+  # A commit's files, without a repository. +changed+ is what differs from the
+  # commit that it is compared with.
+  FakeCommit = Struct.new(:files, :changed) do
+    def read(path) = files[path]
+
+    def changed_since(_other) = changed.to_a
+  end
+
+  LOCK = <<~LOCK
+    GIT
+      remote: https://github.com/setdef/Ferro
+      revision: aaaa
+      specs:
+        ferro-usage_lib (0.12.0)
+
+    PATH
+      remote: .
+      specs:
+        conveyance (0.1.0)
+          ferro-usage_lib (~> 0.12)
+          rbs (~> 4.4)
+
+    GEM
+      remote: https://rubygems.org/
+      specs:
+        rake (13.4.2)
+        rbs (4.4.0)
+          prism (>= 1.6.0)
+        prism (2.3.0)
+
+    PLATFORMS
+      ruby
+
+    DEPENDENCIES
+      conveyance!
+      rake
+
+    BUNDLED WITH
+      4.1.4
+  LOCK
+
+  PINS = <<~TOML
+    "github:outfit-rb/builds" = { version = "1.1.0" }
+    rust = "1.100.1"
+    "github:setdef/Fledge" = { version = "0.34.0" }
+    python = "3.15"
+  TOML
+
+  PROJECT = {
+    "mise.toml" => PINS,
+    "fledge.kdl" => "name \"Conveyance\"\n",
+    "Gemfile.lock" => LOCK,
+    "lib/shop.rb" => "class Shop\n  def total = 0\nend\n",
+    "lib/door.rb" => "trap('INT') { }\n",
+    "test/shop_test.rb" => "assert true\n",
+    "test/door_test.rb" => "assert true\n",
+  }.freeze
+
+  def test_takes_no_mac_for_documentation_or_for_code_that_is_the_same_everywhere
+    assert_empty reasons({})
+    assert_empty reasons("README.md" => "# Shop\n", "docs/design.md" => "Why.\n")
+    assert_empty reasons("lib/shop.rb" => "class Shop\n  def total = 1\nend\n", "test/shop_test.rb" => "assert false\n")
+    assert_empty reasons("lib/shop.rb" => nil)
+  end
+
+  def test_takes_a_mac_for_code_that_depends_on_the_system_and_says_which
+    assert_equal ["lib/shop.rb has Dir.glob (a folder lists its files in the system's order)"],
+      reasons("lib/shop.rb" => "Dir.glob('*')\n")
+  end
+
+  def test_takes_a_mac_when_a_file_stops_depending_on_the_system
+    assert_match(%r{\Alib/door\.rb has trap}, reasons("lib/door.rb" => "nil\n").first)
+    assert_match(%r{\Alib/door\.rb has trap}, reasons("lib/door.rb" => nil).first)
+  end
+
+  def test_takes_a_mac_for_the_test_of_a_file_that_depends_on_the_system
+    assert_match(%r{\Alib/door\.rb has trap}, reasons("test/door_test.rb" => "assert false\n").first)
+  end
+
+  def test_takes_a_mac_for_a_file_that_it_cant_read_as_ruby
+    assert_equal ["lib/shop.rb isn't Ruby that Prism can read"], reasons("lib/shop.rb" => "def (\n")
+  end
+
+  def test_takes_a_mac_when_the_apps_gems_ruby_or_fledge_change
+    [
+      ["Gemfile.lock", "rbs (4.4.0)", "rbs (4.5.0)"],
+      ["Gemfile.lock", "prism (2.3.0)", "prism (2.4.0)"],
+      ["Gemfile.lock", "aaaa", "bbbb"],
+      ["mise.toml", "1.1.0", "1.2.0"],
+      ["mise.toml", "0.34.0", "0.35.0"],
+      ["mise.toml", "1.100.1", "1.101.0"],
+      ["fledge.kdl", "Conveyance", "Other"],
+].each do |file, old, new|
+      assert_equal ["the app's gems, Ruby, or Fledge changed"], reasons(file => PROJECT[file].sub(old, new)), new
+    end
+  end
+
+  def test_takes_no_mac_for_another_gem_tool_or_version_of_conveyance
+    assert_empty reasons("Gemfile.lock" => LOCK.sub("rake (13.4.2)", "rake (13.5.0)").gsub("0.1.0", "0.2.0"), "mise.toml" => PINS.sub("3.15", "3.16"))
+  end
+
+  def test_takes_a_mac_for_a_change_to_the_workflow_that_has_its_job
+    assert_equal ["the CI workflow changed"], reasons(".github/workflows/ci.yml" => "on: push\n")
+  end
+
+  def test_takes_a_mac_for_a_run_that_would_release
+    assert_equal ["the run would release 0.2.0"], reasons({}, version: "0.2.0")
+  end
+
+  def test_takes_a_mac_when_no_run_has_passed_to_compare_with
+    plan = CiPlan.new(head: FakeCommit.new(PROJECT), base: nil, version: "")
+
+    assert_equal ["no run has passed to compare this commit with"], plan.reasons
+  end
+
+  def test_the_build_cops_search_takes_a_mac_only_after_a_failure_on_one
+    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.2.0", failed_on_mac: true)
+    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.2.0", failed_on_mac: false)
+  end
+
+  def test_writes_what_the_workflow_reads_and_says_why
+    in_repository do |root, base|
+      commit(root, "lib/shop.rb" => "Signal.list\n")
+
+      out, err = program(root, base)
+      assert_match(/\Amac=true\ngems_key=\h{64}\nbundle_key=\h{64}\n\z/, out)
+      assert_equal "macOS: lib/shop.rb has Signal (signals and processes are each system's own)\n", err
+      assert_equal "macOS: nothing here can differ there\n", program(root, "HEAD").last
+    end
+  end
+
+  def test_takes_a_mac_when_the_program_cant_find_the_commit_to_compare_with
+    in_repository do |root, _base|
+      assert_match(/\Amac=true\n/, program(root, "").first)
+      assert_match(/\Amac=true\n/, program(root, "0" * 40).first)
+      assert_match(/\Amac=false\n/, program(root, "", "false").first)
+    end
+  end
+
+  # Why a commit that writes +files+ over PROJECT takes a Mac. A file that it
+  # writes as nil, it deletes.
+  private def reasons(files, options = {})
+    head = PROJECT.merge(files).compact
+    CiPlan.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options).reasons
+  end
+
+  private def in_repository
+    Dir.mktmpdir do |root|
+      git(root, "init", "--quiet")
+      commit(root, PROJECT)
+      yield root, git(root, "rev-parse", "HEAD").chomp
+    end
+  end
+
+  private def commit(root, files)
+    files.each do |path, text|
+      file = File.join(root, path)
+      FileUtils.mkdir_p(File.dirname(file))
+      File.binwrite(file, text)
+    end
+    git(root, "add", "--all")
+    git(root, "commit", "--quiet", "--message=change")
+  end
+  private def git(root, *words)
+    settings = ["-c", "user.name=a", "-c", "user.email=a@example.invalid", "-c", "commit.gpgsign=false"]
+    out, err, status = Open3.capture3(clean, "git", *settings, *words, chdir: root)
+    assert_predicate status, :success?, err
+    out
+  end
+
+  private def program(root, base, failed_on_mac = "")
+    environment = clean.merge("VERSION" => "", "BASE" => base, "FAILED_ON_MAC" => failed_on_mac)
+    out, err, = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../tasks/ci_plan.rb", __dir__), chdir: root)
+    [out, err]
+  end
+
+  # A commit hook's git variables would point a command back at this project.
+  private def clean = ENV.keys.grep(/\AGIT_/).to_h { [it, nil] }
+end
