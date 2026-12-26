@@ -28,10 +28,6 @@ module Conveyance
     # Whether the folder is a project's root.
     def root?: () -> bool
 
-    # The nearest project's root above this folder, no higher than the root of
-    # the Git repository it is in. Nil when there is none, or no repository.
-    def enclosing_root: () -> ProjectFolder?
-
     # The path as it goes from the folder `current`, or the absolute path when
     # none does.
     def path_from: (String current) -> String

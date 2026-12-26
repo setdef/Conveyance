@@ -90,6 +90,6 @@ class RbsTextTest < Minitest::Test
   def test_says_where_rbs_cannot_parse_a_file
     error = assert_raises(Conveyance::Error) { declarations("class Till\n  def x: (\nend\n") }
 
-    assert_equal "sig/shop.rbs:3: not valid RBS (unexpected token for simple type). Correct it, then run conveyance again.", error.message
+    assert_equal "sig/shop.rbs:3: not valid RBS (unexpected token for simple type). Correct it.", error.message
   end
 end

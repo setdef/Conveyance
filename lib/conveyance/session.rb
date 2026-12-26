@@ -9,7 +9,7 @@ module Conveyance
     def progress(quiet:) = Progress.new(console:, delay: Delay.new(seconds: 1), shown: !quiet)
 
     def misplaced(folder, given)
-      console.say("conveyance: #{Misplacement.new(folder:, given:, current:)}")
+      console.say("conveyance: #{Misplacement.new(folder:, given:)}")
       ExitStatus::PROBLEM
     end
   end

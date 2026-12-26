@@ -12,8 +12,6 @@ module Conveyance
 
     def root? = layout.folders.all? { |folder| File.directory?(File.join(path, folder)) }
 
-    def enclosing_root = GitRepository.folders_above(path).map { |above| with(path: above) }.find(&:root?)
-
     def path_from(current) = Route.new(from: current, to: path).to_s
   end
 end

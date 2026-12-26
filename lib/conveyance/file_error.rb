@@ -4,7 +4,7 @@ module Conveyance
   class FileError < Error
     attr_reader :problems
 
-    def self.about(file, wrong) = new([FileProblem.new(path: Path.new(file:), message: "#{wrong}, then run conveyance again.")])
+    def self.about(file, wrong) = new([FileProblem.new(path: Path.new(file:), message: "#{wrong}.")])
 
     def self.gather(items)
       problems = items.flat_map do |item|

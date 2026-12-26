@@ -85,7 +85,7 @@ class LicenseTest < Minitest::Test
   end
 
   def test_names_a_comment_that_a_snippet_ends_or_starts_in
-    objection = ["lib/shop.rb:2: Till#pay has a comment that an SPDX snippet starts or ends in. Move that mark out of the comment, then run conveyance again."]
+    objection = ["lib/shop.rb:2: Till#pay has a comment that an SPDX snippet starts or ends in. Move that mark out of the comment."]
 
     assert_equal objection, plan("class Till\n  # Takes it.\n#{START}  def pay = 1\n  # SPDX-SnippetEnd\nend\n").problems.map(&:to_s)
     assert_equal objection, plan("class Till\n  # Takes it.\n  #\n  # SPDX-SnippetEnd\n  def pay = 1\nend\n").problems.map(&:to_s)
@@ -108,7 +108,7 @@ class LicenseTest < Minitest::Test
 
   def test_names_a_comment_with_a_copyright_notice_in_it
     ["# Copyright 2026 A\n# Pays.\n", "# Pays.\n#\n# Copyright:: 2026 A\n"].each do |comment|
-      assert_equal ["lib/shop.rb:1: Till has a copyright notice in its comment. Put the notice in another comment, with a blank line below it, then run conveyance again."], plan("#{comment}class Till\nend\n").problems.map(&:to_s)
+      assert_equal ["lib/shop.rb:1: Till has a copyright notice in its comment. Put the notice in another comment, with a blank line below it."], plan("#{comment}class Till\nend\n").problems.map(&:to_s)
     end
   end
 

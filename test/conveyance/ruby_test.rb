@@ -96,7 +96,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_a_comment_with_a_fence_whose_other_text_would_change
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
   def test_moves_a_methods_comment
@@ -256,11 +256,11 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_the_comment_that_may_be_for_a_tool
-    assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand, then run conveyance again."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
   def test_names_the_comment_that_ruby_takes_a_setting_from
-    objection = "Till has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or if it is documentation, write the setting in a comment of its own at the top of the file, then run conveyance again."
+    objection = "Till has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or if it is documentation, write the setting in a comment of its own at the top of the file."
 
     assert_problems ["lib/shop.rb:1: #{objection}"], "# Reads in encoding: us-ascii first.\nclass Till\nend\n", "class Till\nend\n"
     assert_problems ["lib/shop.rb:2: #{objection}"], "#!/usr/bin/env ruby\n## coding: us-ascii\nclass Till\nend\n", "class Till\nend\n"
@@ -274,20 +274,20 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_the_comment_it_cannot_place
-    assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
+    assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
   end
 
   def test_names_the_comment_that_markdown_cannot_say
     lib = "# Takes:\n#\n# [a b] c\n#\n#       d\nLIMIT = 5\n"
 
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], lib, "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], lib, "LIMIT: Integer\n"
   end
 
   # RDoc drops such a line from the top of a file, and here the comment goes there.
   def test_names_the_comment_that_would_be_an_editors_line_at_the_top_of_the_signature
     lib = "x = 1\n# :markup: markdown\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
 
-    assert_problems ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], lib, "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], lib, "LIMIT: Integer\n"
     assert_empty plan(lib, "\nLIMIT: Integer\n").problems
   end
 
@@ -296,7 +296,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_the_comment_that_includes_a_file
-    assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes, then run conveyance again."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
   def test_leaves_alone_a_comment_that_only_includes_a_file
@@ -323,7 +323,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_an_interface_is_not_a_place_for_a_comment
-    assert_problems ["lib/shop.rb:1: Object#pay has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], "# Takes it.\ndef pay = 1\n", "interface _Till\n  def pay: () -> Integer\nend\n"
+    assert_problems ["lib/shop.rb:1: Object#pay has no declaration. Declare it in sig/shop.rbs."], "# Takes it.\ndef pay = 1\n", "interface _Till\n  def pay: () -> Integer\nend\n"
   end
 
   def test_finishes_an_interrupted_move
@@ -361,7 +361,7 @@ class RubyTest < Minitest::Test
   def test_names_a_tomdoc_comment_that_stands_for_a_method
     lib = "class Till\n  # Public: Takes it.\n  #\n  # Signature\n  #\n  #   pay_<kind>(sum)\n\n  # Internal: Most.\n  LIMIT = 5\nend\n"
 
-    assert_problems ["lib/shop.rb:2: Till#pay_<kind> has no declaration. Declare it in sig/shop.rbs, then run conveyance again."], lib, "class Till\n  LIMIT: Integer\nend\n", ".rdoc_options": "markup: tomdoc\n"
+    assert_problems ["lib/shop.rb:2: Till#pay_<kind> has no declaration. Declare it in sig/shop.rbs."], lib, "class Till\n  LIMIT: Integer\nend\n", ".rdoc_options": "markup: tomdoc\n"
   end
 
   def test_moves_what_the_projects_settings_publish
@@ -385,8 +385,8 @@ class RubyTest < Minitest::Test
       "# Pays.\nclass Till\nend\n\n# Pays.\nclass Till\nend\n" => "lib/shop.rb:5: Till has another comment at lib/shop.rb:1",
       "class Till\n  # Opens it.\n  def self.new = super\n\n  # Counts it.\n  def initialize = nil\nend\n" => "lib/shop.rb:5: Till.new has another comment at lib/shop.rb:2",
       "class Till\n  if CASH\n    # Takes it.\n    def pay = 1\n  else\n    # Takes it.\n    def pay = 2\n  end\nend\n" => "lib/shop.rb:6: Till#pay has another comment at lib/shop.rb:3",
-    }.each { |lib, problem| assert_problems ["#{problem}. Keep one of the two, then run conveyance again."], lib, sig }
-    assert_problems ["lib/z.rb:1: Till has another comment at lib/shop.rb:1. Keep one of the two, then run conveyance again."], "# Pays.\nclass Till\nend\n", sig, "lib/z.rb": "# Pays.\nclass Till\nend\n"
+    }.each { |lib, problem| assert_problems ["#{problem}. Keep one of the two."], lib, sig }
+    assert_problems ["lib/z.rb:1: Till has another comment at lib/shop.rb:1. Keep one of the two."], "# Pays.\nclass Till\nend\n", sig, "lib/z.rb": "# Pays.\nclass Till\nend\n"
   end
 
   def test_leaves_alone_a_file_that_rdoc_leaves_out
@@ -400,7 +400,7 @@ class RubyTest < Minitest::Test
 
   def test_names_a_comment_whose_signature_file_rdoc_leaves_out
     lib = "# Pays.\nclass Till\nend\n"
-    objection = "lib/shop.rb:1: Till would go to sig/shop.rbs, which RDoc leaves out of the documentation. Change that in .rdoc_options or a .document file, then run conveyance again."
+    objection = "lib/shop.rb:1: Till would go to sig/shop.rbs, which RDoc leaves out of the documentation. Change that in .rdoc_options or a .document file."
 
     assert_problems [objection], lib, "class Till\nend\n", ".document": "lib"
     assert_problems [objection], lib, "class Till\n", "sig/bank.rbs": "class Bank\nend\n", ".rdoc_options": "exclude: [sig/shop]"
@@ -417,7 +417,7 @@ class RubyTest < Minitest::Test
     ["markup: [", "--- !ruby/object:Object {}\n", "markdown", "exclude: lib", "exclude: ['(']"].each do |settings|
       error = assert_raises(Conveyance::FileError) { plan("", "", ".rdoc_options": settings) }
 
-      assert_match(/\A\.rdoc_options: not settings that RDoc can read: .+\. Fix that, then run conveyance again\.\z/, error.message)
+      assert_match(/\A\.rdoc_options: not settings that RDoc can read: .+\. Fix that\.\z/, error.message)
     end
   end
 
@@ -431,7 +431,7 @@ class RubyTest < Minitest::Test
     error = assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\n", "end\n", "lib/z.rb": "x = 1\ndef pay = )\ndef take = )\n") }
 
     assert_equal ["lib/shop.rb:2", "lib/z.rb:2", "sig/shop.rbs:1"], error.problems.map { |problem| problem.path.to_s }
-    assert_match(%r{\Alib/shop\.rb:2: not valid Ruby \(.+\)\. Correct it, or have RDoc leave it out in \.rdoc_options or a \.document file, then run conveyance again\.$}, error.message)
+    assert_match(%r{\Alib/shop\.rb:2: not valid Ruby \(.+\)\. Correct it, or have RDoc leave it out in \.rdoc_options or a \.document file\.$}, error.message)
   end
 
   def test_leaves_alone_a_file_that_ruby_cannot_parse_and_rdoc_leaves_out

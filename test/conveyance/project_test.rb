@@ -48,7 +48,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8, then run conveyance again.", error.message
+    assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", error.message
   end
 
   def test_refuses_a_link_to_a_file_outside_the_project
@@ -59,7 +59,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/b.rb: a link to a file outside the project. Remove the link, then run conveyance again.", error.message
+    assert_equal "lib/b.rb: a link to a file outside the project. Remove the link.", error.message
   end
 
   def test_refuses_to_write_through_a_link_out_of_the_project
@@ -78,7 +78,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
 
-    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that, then run conveyance again.", error.message
+    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that.", error.message
   end
 
   def test_writes_each_file_and_leaves_nothing_else_behind
@@ -110,7 +110,7 @@ class ProjectTest < Minitest::Test
     error = assert_raises(Conveyance::FileError) { @project.write({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read) }
 
     assert_equal ["old", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
-    assert_equal "lib/a.rb: changed after Conveyance read it. Check the change, then run conveyance again.", error.message
+    assert_equal "lib/a.rb: changed after Conveyance read it. Check the change.", error.message
   end
 
   def test_keeps_a_change_saved_while_it_wrote_the_files_before
@@ -151,7 +151,7 @@ class ProjectTest < Minitest::Test
 
     error = refusing_drafts_in("lib") { assert_raises(Conveyance::FileError) { write("sig/a.rbs" => "new", "lib/a.rb" => "new") } }
 
-    assert_equal "lib/a.rb: #{Errno::EACCES.new.message}. Fix that, then run conveyance again.", error.message
+    assert_equal "lib/a.rb: #{Errno::EACCES.new.message}. Fix that.", error.message
     assert_equal %w[old old], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
     assert_equal %w[lib/a.rb sig/a.rbs], files
     assert_nil @written
@@ -188,7 +188,7 @@ class ProjectTest < Minitest::Test
   def test_says_why_it_cannot_write_a_file
     error = assert_raises(Conveyance::FileError) { write("lib/a.rb" => "new") }
 
-    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that, then run conveyance again.", error.message
+    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that.", error.message
   end
 
   def test_a_killed_run_leaves_no_file_a_pattern_matches
@@ -211,7 +211,7 @@ class ProjectTest < Minitest::Test
   def test_refuses_a_link_to_a_folder_outside_the_project
     outward("lib/shop/vendor")
 
-    assert_equal "lib/shop/vendor: a link to a folder outside the project. Remove the link, then run conveyance again.", folder_error("lib")
+    assert_equal "lib/shop/vendor: a link to a folder outside the project. Remove the link.", folder_error("lib")
   end
 
   def test_names_a_link_that_a_pattern_matches_once
@@ -223,7 +223,7 @@ class ProjectTest < Minitest::Test
   def test_refuses_a_folder_that_is_itself_a_link_out_of_the_project
     outward("lib")
 
-    assert_equal "lib: a link to a folder outside the project. Remove the link, then run conveyance again.", folder_error("lib")
+    assert_equal "lib: a link to a folder outside the project. Remove the link.", folder_error("lib")
   end
 
   def test_reads_past_links_that_stay_in_the_project_and_what_no_pattern_matches
@@ -243,7 +243,7 @@ class ProjectTest < Minitest::Test
 
     message = Dir.stub(:children, refusing) { folder_error("lib") }
 
-    why = "#{Errno::EACCES.new.message}. Fix that, then run conveyance again."
+    why = "#{Errno::EACCES.new.message}. Fix that."
     assert_equal ["lib/a: #{why}", "lib/c: #{why}"], message.lines(chomp: true).sort
   end
 

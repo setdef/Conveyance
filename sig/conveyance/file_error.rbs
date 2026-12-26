@@ -5,7 +5,7 @@ module Conveyance
     attr_reader problems: Array[FileProblem]
 
     # The error for one file. `wrong` says what is wrong with it and what to do,
-    # up to the command that follows.
+    # without the last period.
     def self.about: (String file, String wrong) -> FileError
 
     # Yields each item. When the block raises FileError for some, the others get

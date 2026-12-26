@@ -114,7 +114,7 @@ class AsWrittenTest < Minitest::Test
   def test_stops_when_an_entry_would_have_another_comment
     lib = "x = 1\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
 
-    assert_equal ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], plan(lib, "LIMIT: Integer\n").problems.map(&:to_s)
+    assert_equal ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], plan(lib, "LIMIT: Integer\n").problems.map(&:to_s)
     assert_empty plan(lib, "\nLIMIT: Integer\n").problems
   end
 

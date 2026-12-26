@@ -10,7 +10,7 @@ module Conveyance
     def problems(differences) = differences.flat_map { |name, entry| @rivalries.fetch(name) { [difference(name, entry)] } }
 
     private def difference(name, entry)
-      Problem.new(place: @moved.fetch(name, entry).place, message: "#{name} would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again.")
+      Problem.new(place: @moved.fetch(name, entry).place, message: "#{name} would read differently in the documentation after the move. Write its comment in simpler markup.")
     end
   end
 end

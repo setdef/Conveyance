@@ -106,7 +106,7 @@ class RunTest < Minitest::Test
   def test_a_problem_lists_no_move_and_changes_no_file
     keep("lib/a.txt", "pay: Takes it.\nrefund: Gives it back.\n")
     before = texts
-    problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt, then run conveyance again.\n"
+    problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt.\n"
 
     assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't be placed")], run_in(@folder, folder: "shop", check: true)
     assert_equal [2, "", problem], run_in(@folder, folder: "shop", quiet: true)
@@ -128,7 +128,7 @@ class RunTest < Minitest::Test
   def test_names_every_file_it_cannot_read
     keep("lib/a.txt", "na\xEFve")
     keep("sig/a.txt", "na\xEFve")
-    wrong = ": not valid UTF-8. Save it as UTF-8, then run conveyance again.\n"
+    wrong = ": not valid UTF-8. Save it as UTF-8.\n"
 
     assert_equal [2, "", "lib/a.txt#{wrong}sig/a.txt#{wrong}#{said('changed no file: 2 problems')}"], run_in
   end
@@ -183,28 +183,17 @@ class RunTest < Minitest::Test
     keep("sig/a.txt", "pay\nrefund\n")
   end
 
-  def test_refuses_a_folder_that_is_not_a_root_and_gives_the_command_for_the_root_above
-    FileUtils.mkdir(File.join(@root, ".git"))
-    inside = File.join(@root, "lib")
+  def test_refuses_a_folder_that_is_not_a_root_and_looks_for_no_other
+    refusal = "isn't a project's root, which has lib/ and sig/. Go to the root, or give it with -C"
 
-    assert_equal [2, "", said("the current folder isn't a project's root, which has lib/ and sig/. To work on the project above it, run conveyance -C ..")], run_in(inside)
-    assert_equal [2, "", said("lib isn't a project's root, which has lib/ and sig/. To work on the project above it, run conveyance")], run_in(folder: "lib")
-  end
-
-  def test_looks_no_higher_than_the_git_repository
-    inside = File.join(@root, "lib", "deep")
-    FileUtils.mkdir_p(File.join(inside, ".git"))
-    refusal = said("the current folder isn't a project's root, which has lib/ and sig/. Choose one with -C")
-
-    assert_equal refusal, run_in(inside)[2]
-    FileUtils.remove_entry(File.join(inside, ".git"))
-    assert_equal refusal, run_in(inside)[2]
+    assert_equal [2, "", said("the current folder #{refusal}")], run_in(File.join(@root, "lib"))
+    assert_equal [2, "", said("lib #{refusal}")], run_in(folder: "lib")
   end
 
   def test_a_folder_with_only_one_of_the_folders_is_not_a_root
     FileUtils.remove_entry(File.join(@root, "sig"))
 
-    assert_equal said("the current folder isn't a project's root, which has lib/ and sig/. Choose one with -C"), run_in[2]
+    assert_equal said("the current folder isn't a project's root, which has lib/ and sig/. Go to the root, or give it with -C"), run_in[2]
   end
 
   def test_refuses_a_folder_that_does_not_exist
@@ -225,7 +214,7 @@ class RunTest < Minitest::Test
 
   def test_a_link_to_a_folder_outside_the_project_stops_the_run
     File.symlink(@folder, File.join(@root, "lib", "outside"))
-    refusal = "lib/outside: a link to a folder outside the project. Remove the link, then run conveyance again.\n"
+    refusal = "lib/outside: a link to a folder outside the project. Remove the link.\n"
 
     assert_equal [2, "", refusal + said("changed no file: 1 problem")], run_in(check: true)
   end

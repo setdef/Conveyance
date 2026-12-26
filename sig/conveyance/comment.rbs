@@ -31,7 +31,7 @@ module Conveyance
     def initialize: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit) -> void
 
     # A problem where the comment starts. Its message has the name, then `parts`,
-    # which say what is wrong and what to do about it, and then what to do next.
+    # which say what is wrong and what to do about it, without the last period.
     def problem: (parts parts) -> Problem
   end
 end
