@@ -58,6 +58,7 @@ class CiPlanTest < Minitest::Test
     "mise.toml" => PINS,
     "fledge.kdl" => "name \"Conveyance\"\n",
     "Gemfile.lock" => LOCK,
+    "lib/conveyance/version.rb" => "module Conveyance\n  VERSION = \"0.1.0\"\nend\n",
     "lib/shop.rb" => "class Shop\n  def total = 0\nend\n",
     "lib/door.rb" => "trap('INT') { }\n",
     "test/shop_test.rb" => "assert true\n",
@@ -98,7 +99,7 @@ class CiPlanTest < Minitest::Test
       ["mise.toml", "0.34.0", "0.35.0"],
       ["mise.toml", "1.100.1", "1.101.0"],
       ["fledge.kdl", "Conveyance", "Other"],
-].each do |file, old, new|
+    ].each do |file, old, new|
       assert_equal ["the app's gems, Ruby, or Fledge changed"], reasons(file => PROJECT[file].sub(old, new)), new
     end
   end
@@ -112,7 +113,11 @@ class CiPlanTest < Minitest::Test
   end
 
   def test_takes_a_mac_for_a_run_that_would_release
-    assert_equal ["the run would release 0.2.0"], reasons({}, version: "0.2.0")
+    assert_equal ["the run would release 0.1.0"], reasons({}, version: "0.1.0")
+  end
+
+  def test_takes_no_mac_for_a_run_that_only_writes_the_next_version_into_the_files
+    assert_empty reasons({}, version: "0.2.0")
   end
 
   def test_takes_a_mac_when_no_run_has_passed_to_compare_with
@@ -122,8 +127,8 @@ class CiPlanTest < Minitest::Test
   end
 
   def test_the_build_cops_search_takes_a_mac_only_after_a_failure_on_one
-    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.2.0", failed_on_mac: true)
-    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.2.0", failed_on_mac: false)
+    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.1.0", failed_on_mac: true)
+    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.1.0", failed_on_mac: false)
   end
 
   def test_writes_what_the_workflow_reads_and_says_why
@@ -169,6 +174,7 @@ class CiPlanTest < Minitest::Test
     git(root, "add", "--all")
     git(root, "commit", "--quiet", "--message=change")
   end
+
   private def git(root, *words)
     settings = ["-c", "user.name=a", "-c", "user.email=a@example.invalid", "-c", "commit.gpgsign=false"]
     out, err, status = Open3.capture3(clean, "git", *settings, *words, chdir: root)

@@ -12,7 +12,7 @@ require_relative "system_code"
 #
 #   VERSION=... BASE=... ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
 #
-# VERSION is the version that the run would release, empty for none. BASE is
+# VERSION is the version that Cutter names for the run, empty for none. BASE is
 # the commit of the branch's last run that passed, empty for none. In the
 # build cop's search, FAILED_ON_MAC says whether the job that failed ran on a
 # Mac.
@@ -22,6 +22,9 @@ class CiPlan
 
   # The workflow that says what the job on a Mac does.
   WORKFLOW = ".github/workflows/ci.yml"
+
+  # The file that states the app's version.
+  VERSION_FILE = "lib/conveyance/version.rb"
 
   def initialize(head:, base:, version:, failed_on_mac: nil)
     @head = head
@@ -34,11 +37,16 @@ class CiPlan
   def reasons
     return @failed_on_mac ? ["the job that failed ran on a Mac"] : [] unless @failed_on_mac.nil?
 
-    release = @version.empty? ? [] : ["the run would release #{@version}"]
+    release = releases? ? ["the run would release #{@version}"] : []
     release + changes
   end
 
   def outputs = { "mac" => !reasons.empty?, "gems_key" => gems_key(@head), "bundle_key" => bundle_key }
+
+  # Whether the run would release its version. Cutter releases a commit only
+  # when its files state that version. In a run of any other, it commits the
+  # version to them, and the run of that commit releases it.
+  private def releases? = !@version.empty? && @head.read(VERSION_FILE).to_s.include?("VERSION = \"#{@version}\"")
 
   # Names the gems that `fledge vendor` compiled. Fledge compiles one again for
   # another lock of it or of what it depends on, other build options, or
