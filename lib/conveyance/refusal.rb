@@ -15,14 +15,16 @@ module Conveyance
       # usage-lib takes an unknown flag for a kind.
       return unexpected(word) if choice == "arg kind" && word.start_with?("-")
 
-      "#{word} isn't #{CHOICES[choice]}: #{words}"
+      "#{shown(word)} isn't #{CHOICES[choice]}: #{words}"
     end
+
+    private def shown(word) = word.empty? ? "an empty word" : word
 
     private def unexpected(word)
       return "--check is a command now: conveyance check rdoc --as=markdown" if word[/[^=]*/] == "--check"
       return "#{command || 'conveyance'} has no #{word} flag" if word.start_with?("-")
 
-      "#{word} isn't a command. The commands: move, check, help"
+      "#{shown(word)} isn't a command. The commands: move, check, help"
     end
   end
 end

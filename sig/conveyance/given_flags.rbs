@@ -2,6 +2,7 @@ module Conveyance
   # The flags that a command line gives, each by its name in the spec.
   class GivenFlags
     PROJECT: String
+    FORM: String
 
     @values: Hash[String, String]
     @incomplete: Array[String]
@@ -17,7 +18,8 @@ module Conveyance
     # The project's folder, or `.`.
     def folder: () -> String
 
-    # How comments move, or nil when the flags don't say.
+    # How comments move, or nil when the flags don't say, or end in an `--as` without
+    # a form.
     def form: () -> String?
 
     # Whether the flag `name` is there.

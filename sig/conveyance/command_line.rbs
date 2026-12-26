@@ -20,6 +20,7 @@ module Conveyance
     # of a word that the spec doesn't have.
     def request: () -> request
 
+    private def refusal: (String reason) -> Refusal
     private def mistake: (String message) -> Mistake
   end
 end

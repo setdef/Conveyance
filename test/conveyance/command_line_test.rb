@@ -147,6 +147,17 @@ class CommandLineTest < Minitest::Test
     assert_mistake "check has no -n flag", "help check", "check", "rdoc", "--as=written", "-n"
   end
 
+  def test_names_a_flag_of_a_command_that_is_in_front_of_the_command
+    assert_mistake "conveyance has no -n flag", "help move", "-n", *MOVE
+    assert_mistake "conveyance has no --as=markdown flag", "help check", "-q", "--as=markdown", "check", "rdoc"
+  end
+
+  def test_names_an_empty_word
+    assert_mistake "an empty word isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as="
+    assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc", "help move", "move", "", "--as=markdown"
+    assert_mistake "an empty word isn't a command. The commands: move, check, help", "help", ""
+  end
+
   def test_gives_the_command_that_does_what_check_did_in_0_1_0
     message = "--check is a command now: conveyance check rdoc --as=markdown"
 
@@ -156,7 +167,7 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_asks_for_what_the_command_line_leaves_open
-    [%w[move], %w[move rdoc], %w[move --as=written], %w[move rdoc --as]].each do |words|
+    [%w[move], %w[move rdoc], %w[move --as=written], %w[move rdoc --as], %w[move rdoc --as=markdown --as]].each do |words|
       assert_mistake "say what to move, and how it moves: conveyance move rdoc --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds", "help move", *words
     end
     assert_match(/\Aconveyance: say what to check, .*: conveyance check rdoc --as=markdown, /, answer("check", "rdoc", "--no-input")[2])

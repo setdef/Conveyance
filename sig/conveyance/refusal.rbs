@@ -7,7 +7,7 @@ module Conveyance
     # What usage-lib says.
     attr_reader reason: String
 
-    # The command that the words name, or nil.
+    # The command that the wrong word comes after, or nil.
     attr_reader command: String?
 
     # Makes a refusal.
@@ -19,6 +19,7 @@ module Conveyance
     # the same.
     def to_s: () -> String
 
+    private def shown: (String word) -> String
     private def unexpected: (String word) -> String
   end
 end
