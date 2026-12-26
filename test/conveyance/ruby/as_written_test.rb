@@ -7,7 +7,7 @@ require "conveyance/ruby"
 class AsWrittenTest < Minitest::Test
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
-    Conveyance::Plan.new(Conveyance::Ruby.new(manner: Conveyance::Ruby::AsWritten.new), Conveyance::Sources.new(files))
+    Conveyance::Plan.new(Conveyance::Ruby.language("written"), Conveyance::Sources.new(files))
   end
 
   # A run on a method with `comment` puts `moved` on its declaration, leaves `left`,

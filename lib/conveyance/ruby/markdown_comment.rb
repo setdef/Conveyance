@@ -8,8 +8,6 @@ module Conveyance
       end
 
       def to_markdown = @comment.text
-
-      def to_document = @comment.parse
     end
   end
 end

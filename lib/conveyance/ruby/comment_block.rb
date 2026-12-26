@@ -11,11 +11,11 @@ module Conveyance
         below.strip.empty? && text.match?(Notices::COPYRIGHT)
       end
 
-      def objections(manner) = manner.objections(text) + Objections.new(parts, staying).to_a
+      def objections = Objections.new(parts, staying).to_a
 
       def carried(comment, manner) = snippet.cover(manner.carry(parts, comment))
 
-      def comment_on(name, carried, revealed) = Comment.new(place:, name:, notice: snippet.notice, text: carried.words, lines: carried.lines, home:, removal:, revealed:)
+      def comment_on(name, carried) = Comment.new(place:, name:, notice: snippet.notice, text: carried.words, lines: carried.lines, home:, removal:, revealed: carried.revealed)
 
       def removal = Edit.new(place:, count: parts.height, lines: staying)
 

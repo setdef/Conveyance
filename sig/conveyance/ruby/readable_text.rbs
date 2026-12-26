@@ -1,7 +1,8 @@
 module Conveyance
   class Ruby
     # A Ruby file as RDoc has to read it: without the comments that are for other
-    # tools, which RDoc prints. RDoc finds everything else in it as it is in the file.
+    # tools, which RDoc prints, and with each line that includes a file as text, so that
+    # RDoc doesn't open the file. RDoc finds everything else in it as it is in the file.
     class ReadableText < Data
       # The file's text.
       attr_reader text: String
@@ -13,6 +14,7 @@ module Conveyance
       # The text for RDoc. It has as many lines as the file.
       def to_s: () -> String
 
+      private def without_files: () -> String
       private def empty: (String lines, Regexp pattern) -> String
     end
   end

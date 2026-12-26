@@ -12,14 +12,13 @@ module Conveyance
 
       attr_reader :file, :loaded
 
-      def initialize(file, text, manner = AsTheSamePage.new)
+      def initialize(file, text)
         @file = file
-        @manner = manner
         @loaded = LoadedText.new(text: text.delete_prefix(BYTE_ORDER_MARK))
         # RDoc drops these too, then takes the file's markup from the first comment
         # that is left.
         @text = @loaded.gap + ::RDoc::Encoding.remove_magic_comment(@loaded.below)
-        @blocks = CommentBlocks.new(file, @text, manner.unprinted)
+        @blocks = CommentBlocks.new(file, @text)
       end
 
       def read_into(_declarations)
@@ -30,12 +29,12 @@ module Conveyance
 
       def parser = ::RDoc::Parser::Ruby
 
-      def readable = ReadableText.new(text: @manner.without_files(@text)).to_s
+      def readable = ReadableText.new(text: @text).to_s
 
       def block_at(line) = @blocks.at(line)
 
-      def words(comment)
-        words = block_at(comment.line).carried(comment, @manner).words
+      def words(comment, manner)
+        words = block_at(comment.line).carried(comment, manner).words
         # As RDoc has the text of a comment that it reads.
         ::RDoc::Comment.new(words).normalize.text
       end

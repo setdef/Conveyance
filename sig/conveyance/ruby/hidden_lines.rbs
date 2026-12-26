@@ -7,14 +7,6 @@ module Conveyance
 
       # Matches what is before the directive in a line that makes RDoc print another file.
       INCLUDE: Regexp
-
-      # Matches a section that RDoc doesn't print, from its `#--` to its `#++` or to
-      # the end of the comment.
-      PRIVATE: Regexp
-
-      # Matches a section that RDoc hides, or a directive that it follows, such as
-      # `:category:`, with every line it has.
-      HIDDEN: Regexp
     end
   end
 end

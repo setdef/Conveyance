@@ -28,8 +28,8 @@ module Conveyance
       # is below it.
       def header?: () -> bool
 
-      # What keeps the comment from moving in `manner`, as Objections has it.
-      def objections: (_Manner manner) -> Array[String]
+      # What keeps the comment from moving, as Objections has it.
+      def objections: () -> Array[String]
 
       # The edit that takes the documentation out of the file, and leaves the lines of StayingLines there.
       def removal: () -> Edit
@@ -39,8 +39,8 @@ module Conveyance
       def carried: (RDoc::Comment comment, _Manner manner) -> RbsComment
 
       # The comment that moves, as the documentation of `name`, when `carried` is what
-      # goes to the signature file. `revealed` is as Comment#revealed has it.
-      def comment_on: (String name, RbsComment carried, String revealed) -> Comment
+      # goes to the signature file.
+      def comment_on: (String name, RbsComment carried) -> Comment
 
       private def home: () -> String
       private def staying: () -> Array[String]

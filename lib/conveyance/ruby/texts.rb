@@ -3,9 +3,9 @@
 module Conveyance
   class Ruby
     class Texts < Data.define(:implementation, :signatures)
-      def self.of(documented, manner)
+      def self.of(documented)
         new(
-          implementation: documented.ending_in(".rb") { |file, text| RubyText.new(file, text, manner) },
+          implementation: documented.ending_in(".rb") { |file, text| RubyText.new(file, text) },
           signatures: documented.ending_in(".rbs") { |file, text| RbsText.new(file:, text:) }
         )
       end
@@ -18,7 +18,7 @@ module Conveyance
         declarations
       end
 
-      def words(comment) = all.fetch(comment.location.relative_name).words(comment)
+      def said_of(subject, manner) = subject.comments.map { |comment| all.fetch(comment.location.relative_name).words(comment, manner) }.join
 
       private def all = implementation.merge(signatures)
     end

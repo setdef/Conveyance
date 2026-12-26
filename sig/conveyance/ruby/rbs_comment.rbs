@@ -4,20 +4,25 @@ module Conveyance
     class RbsComment < Data
       BLOCK: Regexp
       TEXT: Regexp
+      SHOWN: String
 
       # What is after the `#` of each line, the space there included, without a newline
       # at the end.
       attr_reader text: String
 
+      # What Comment#revealed says of it.
+      attr_reader revealed: String
+
       # Makes a comment.
-      def self.new: (text: String) -> instance
-      def initialize: (text: String) -> void
+      def self.new: (text: String, revealed: String) -> instance
+      def initialize: (text: String, revealed: String) -> void
 
       # The comment with the lines of `comment`, which is from a Ruby file. Each line has what it has there after its `#`. The lines between `=begin` and
-      # `=end` have a space in front, but for the marks of a hidden section.
+      # `=end` have a space in front, but for the marks of a hidden section,
+      # which RDoc's pages then show.
       def self.of: (String comment) -> RbsComment
 
-      # The comment that RBS reads as `words`.
+      # The comment that RBS reads as `words`, none of which was hidden.
       def self.saying: (String words) -> RbsComment
 
       # What RBS reads the comment as.

@@ -30,8 +30,8 @@ module Conveyance
       # FileError, with the line, when RBS can't parse the text.
       def declarations: () -> Array[Declaration]
 
-      # What `comment`, which RDoc read here, says.
-      def words: (RDoc::Comment comment) -> String
+      # What `comment`, which RDoc read here, says, in whichever manner it moved.
+      def words: (RDoc::Comment comment, _Manner manner) -> String
 
       private def nodes: () -> Array[RBS::AST::Declarations::t]
     end

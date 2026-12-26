@@ -7,9 +7,8 @@ module Conveyance
 
       private_constant :COMMENT
 
-      def initialize(file, text, unprinted)
+      def initialize(file, text)
         @file = file
-        @unprinted = unprinted
         @lines = text.lines
         @snippets = Snippets.new(text).by_line
       end
@@ -17,7 +16,7 @@ module Conveyance
       def at(line)
         start = line - 1
         above = TextAbove.new(lines: @lines.take(start))
-        parts = CommentParts.new(text: comment_from(start), unprinted: @unprinted, directives: above.directives)
+        parts = CommentParts.new(text: comment_from(start), directives: above.directives)
         below = start + parts.height
         CommentBlock.new(place: Place.new(file: @file, line:), above:, parts:, below: @lines[below].to_s, snippet: @snippets.fetch(below - 1))
       end

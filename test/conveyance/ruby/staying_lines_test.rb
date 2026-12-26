@@ -43,37 +43,14 @@ class StayingLinesTest < Minitest::Test
     assert_equal "a = 1\n\n\ndef pay = 1\n", without("a = 1\n\n# Pays.\n\ndef pay = 1\n", 3)
   end
 
-  def test_leaves_the_directives_rdoc_follows_and_the_marks_they_need
-    assert_leaves "  ##\n  # :method: pay\n", "  ##\n  # :method: pay\n  # Pays.\n"
-    assert_leaves "  # :category: Money\n", "  # Pays.\n  #\n  # :category: Money\n"
-    assert_leaves "=begin\n:category: Money\n=end\n", "=begin\nPays.\n:category: Money\n=end\n"
+  def test_takes_what_rdoc_follows_or_hides
+    assert_leaves "", "  ##\n  # :method: pay\n  # Pays.\n  # :category: Money\n  #--\n  # Rounds twice.\n  #++\n"
+    assert_leaves "", "=begin\nPays.\n:category: Money\n--\nRounds twice.\n++\n=end\n"
   end
 
-  def test_leaves_no_mark_that_is_not_at_an_end
-    assert_leaves "  # :category: Money\n", "  # Pays.\n  ##\n  # :category: Money\n  # to the =end\n"
-  end
-
-  def test_leaves_the_end_of_a_block_comment_at_the_end_of_the_file
-    assert_equal "=begin\n:category: Money\n=end\n", without("=begin\nPays.\n:category: Money\n=end", 1)
-  end
-
-  def test_leaves_a_call_sequence_with_the_lines_it_has
-    assert_leaves "  # :call-seq:\n  #   pay(5)\n  #\n  #   pay(5, :cash)\n", "  # :call-seq:\n  #   pay(5)\n  #\n  #   pay(5, :cash)\n  #\n  # Pays.\n"
-    assert_leaves "  # call-seq: pay(5)\n", "  # call-seq: pay(5)\n  # Pays.\n"
-  end
-
-  def test_takes_text_that_only_looks_like_a_directive
-    assert_leaves "", "  # :cash:: with coins\n  # \\:method: is escaped, and call :pay: twice\n"
-  end
-
-  def test_leaves_what_rdoc_hides_from_readers
-    assert_leaves "  #--\n  # Rounds twice.\n  #++\n", "  # Pays.\n  #--\n  # Rounds twice.\n  #++\n  # And counts.\n"
-    assert_leaves "  #--\n  # Rounds twice.\n", "  # Pays.\n  #--\n  # Rounds twice.\n"
-    assert_leaves "", "  # Pays.\n  # --\n  # Not hidden.\n"
-  end
-
-  def test_leaves_what_a_block_comment_hides_from_readers
-    assert_leaves "=begin\n--\nRounds twice.\n++\n=end\n", "=begin\nPays.\n--\nRounds twice.\n++\nAnd counts.\n=end\n"
+  def test_leaves_the_marks_of_a_block_comment_around_what_stays
+    assert_leaves "=begin\n#--\n# standard:disable A\n=end\n", "=begin\nPays to the =end\n# standard:disable A\n=end\n"
+    assert_equal "=begin\n#--\n# standard:disable A\n=end\n", without("=begin\nPays.\n# standard:disable A\n=end", 1)
   end
 
   def test_leaves_an_inline_type
@@ -184,8 +161,8 @@ class StayingLinesTest < Minitest::Test
     ].each { |text| assert_leaves "", "# Pays.\n# #{text}\n" }
   end
 
-  def test_puts_other_tools_directives_last_so_that_rdoc_reads_its_own
-    assert_leaves "  # :category: Money\n  #--\n  # standard:disable A\n  # standard:disable B\n", "  # standard:disable A\n  # Pays.\n  # standard:disable B\n  # :category: Money\n"
+  def test_puts_the_directives_of_other_tools_together
+    assert_leaves "  #--\n  # standard:disable A\n  # standard:disable B\n", "  # standard:disable A\n  # Pays.\n  # standard:disable B\n  # :category: Money\n"
   end
 
   def test_leaves_what_is_hidden_from_rdoc_in_its_place
@@ -231,11 +208,11 @@ class StayingLinesTest < Minitest::Test
       # Pays.
       #
       #
-      #
+        ##\\:include: ../secret
       def pay = 1 # standard:disable B
       # See :include: here.
       =begin
-      #
+      \\:include: ../secret
       =end
     RUBY
   end

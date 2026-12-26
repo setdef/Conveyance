@@ -6,7 +6,7 @@ require "conveyance/ruby"
 class RubyTest < Minitest::Test
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
-    Conveyance::Plan.new(Conveyance::Ruby.new, Conveyance::Sources.new(files))
+    Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files))
   end
 
   def assert_moves(expected_lib, expected_sig, lib, sig, **others)
@@ -95,10 +95,6 @@ class RubyTest < Minitest::Test
     end
   end
 
-  def test_names_a_comment_with_a_fence_whose_other_text_would_change
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
-  end
-
   def test_moves_a_methods_comment
     assert_moves_member "def pay = 1\n", "def pay: () -> Integer"
     assert_moves_member "def self.pay = 1\n", "def self.pay: () -> Integer"
@@ -178,16 +174,7 @@ class RubyTest < Minitest::Test
     # Dir.glob lists a folder before the file named like it, and RDoc sorts.
     sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Second.\nmodule Shop\nend\n", "lib/shop.rb" => "# First.\nmodule Shop\nend\n" })
 
-    assert_match(/First.*Second/m, Conveyance::Ruby.new.render(sources).fetch("Shop").text)
-  end
-
-  def entry(lib, **others) = Conveyance::Ruby.new.render(Conveyance::Sources.new({ "lib/shop.rb" => lib }.merge(others.transform_keys(&:to_s)))).fetch("LIMIT")
-
-  def test_two_comments_that_read_the_same_have_equal_entries
-    label = entry("# [a ] b\n# [c ] d\nLIMIT = 5\n").text
-
-    assert_equal label, entry("# :markup: markdown\n\n# a\n# :   b\n#\n# c\n# :   d\nLIMIT = 5\n").text
-    assert_equal entry("# It's \"a\" b 'c'<br>d<br>e\nLIMIT = 5\n").text, entry("# :markup: markdown\n\n# It\u2019s \u201ca\u201d b \u2018c\u2019  \n# d  \n# e\nLIMIT = 5\n").text
+    assert_match(/First.*Second/m, Conveyance::Ruby.language("markdown").render(sources).fetch("Shop").text)
   end
 
   def test_puts_the_comment_above_the_declarations_annotations
@@ -277,12 +264,6 @@ class RubyTest < Minitest::Test
     assert_problems ["lib/shop.rb:2: Till#pay has no declaration. Declare it in sig/shop.rbs."], "class Till\n  # Takes it.\n  def pay = 1\nend\n", "class Till\nend\n"
   end
 
-  def test_names_the_comment_that_markdown_cannot_say
-    lib = "# Takes:\n#\n# [a b] c\n#\n#       d\nLIMIT = 5\n"
-
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], lib, "LIMIT: Integer\n"
-  end
-
   # RDoc drops such a line from the top of a file, and here the comment goes there.
   def test_names_the_comment_that_would_be_an_editors_line_at_the_top_of_the_signature
     lib = "x = 1\n# :markup: markdown\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
@@ -293,14 +274,6 @@ class RubyTest < Minitest::Test
 
   def test_leaves_alone_a_file_that_rdoc_reads_as_another_language
     assert_empty plan("# :markup: rd\n\n# Most.\nLIMIT = 5\n", "LIMIT: Integer\n").moves
-  end
-
-  def test_names_the_comment_that_includes_a_file
-    assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
-  end
-
-  def test_leaves_alone_a_comment_that_only_includes_a_file
-    assert_equal [[], []], [plan("# :include: a.txt\nLIMIT = 5\n", "LIMIT: Integer\n").moves, plan("# :include: a.txt\nLIMIT = 5\n", "LIMIT: Integer\n").problems]
   end
 
   def test_moves_text_that_only_starts_like_a_directive

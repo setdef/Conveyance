@@ -13,8 +13,6 @@ module Conveyance
 
     private_constant :OPTIONS
 
-    def self.new(manner: AsTheSamePage.new) = super
-
     def self.layout = LAYOUT
 
     def self.language(form) = new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)
@@ -64,9 +62,6 @@ require_relative "ruby/rdoc_markings"
 require_relative "ruby/hidden_note"
 require_relative "ruby/as_written"
 require_relative "ruby/as_markdown"
-require_relative "ruby/misreading"
-require_relative "ruby/undecided"
-require_relative "ruby/as_the_same_page"
 require_relative "ruby/inline_types"
 require_relative "ruby/objections"
 require_relative "ruby/comment_block"
@@ -82,7 +77,6 @@ require_relative "ruby/declaration"
 require_relative "ruby/signature_node"
 require_relative "ruby/signature"
 require_relative "ruby/rbs_text"
-require_relative "ruby/seen_text"
 require_relative "ruby/subject"
 require_relative "ruby/member"
 require_relative "ruby/constant"

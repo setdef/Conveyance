@@ -12,13 +12,11 @@ module Conveyance
       # The text, without the mark that some editors put in front of it.
       attr_reader loaded: LoadedText
 
-      @manner: _Manner
       @text: String
       @blocks: CommentBlocks
 
-      # Makes a file of its path and its text, as it is on disk. `manner` is how
-      # its comments move.
-      def initialize: (String file, String text, ?_Manner manner) -> void
+      # Makes a file of its path and its text, as it is on disk.
+      def initialize: (String file, String text) -> void
 
       # Adds nothing, since only a signature file declares. Raises FileError, with the
       # line, when Ruby can't parse the text.
@@ -33,8 +31,8 @@ module Conveyance
       # The comment that starts on `line`, as CommentBlocks#at finds it.
       def block_at: (Integer line) -> CommentBlock
 
-      # What `comment`, which RDoc read here, says after it moves.
-      def words: (RDoc::Comment comment) -> String
+      # What `comment`, which RDoc read here, says after it moves in `manner`.
+      def words: (RDoc::Comment comment, _Manner manner) -> String
     end
   end
 end

@@ -1,32 +1,27 @@
 # frozen_string_literal: true
 
-require_relative "../../test_helper"
-require "conveyance/ruby"
+require_relative "../../rdoc_page"
 
 class MarkedCommentTest < Minitest::Test
+  include RDocPage
+
   FENCE = "```ruby\n# +Takes+ it:\ntill.pay\n\n  * 2\n= 4\n```"
 
   TABLE = "| Coin | Sum |\n|------|----:|\n| Cent | 1 |"
 
-  def comment(text, format) = RDoc::Comment.new(text).tap { |comment| comment.format = format }
-
   def marked(text, format = "rdoc") = Conveyance::Ruby::MarkedComment.of(comment(text, format))
-
-  def html(document) = Conveyance::Ruby::SeenText.new(html: document.accept(RDoc::Markup::ToHtml.new)).to_s
 
   # The comment moves as `markdown`, and RDoc prints that as Conveyance says that it
   # should print the comment.
   def assert_converts(markdown, text, format = "rdoc")
-    marked = marked(text, format)
-
-    assert_equal markdown, marked.to_markdown
-    assert_equal html(comment(markdown, "markdown").parse), html(marked.to_document)
+    assert_equal markdown, marked(text, format).to_markdown
+    assert_equal html(parse(markdown, "markdown")), html(parse_with_blocks(text, format))
   end
 
   def assert_stays(text, format = "rdoc") = assert_converts(text, text, format)
 
   # RDoc prints the comment as it is, in its own markup.
-  def assert_stays_text(text, format = "rdoc") = assert_equal(html(comment(text, format).parse), html(marked(text, format).to_document))
+  def assert_stays_text(text, format = "rdoc") = assert_equal(html(parse(text, format)), html(parse_with_blocks(text, format)))
 
   def indent(text, width) = text.gsub(/\n(?=.)/, "\n#{' ' * width}")
 
@@ -36,7 +31,7 @@ class MarkedCommentTest < Minitest::Test
       assert_stays "Pays:\n#{FENCE}\nThen.", format
       assert_stays "Pays:\n\n#{FENCE}\n\nThen.", format
     end
-    assert_equal "<pre>$ a (\n\n\n  c</pre>", html(marked("```\n$ a (\n\n\n  c\n```").to_document)
+    assert_equal "<pre>$ a (\n\n\n  c</pre>", html(parse_with_blocks("```\n$ a (\n\n\n  c\n```", "rdoc"))
   end
 
   def test_a_table_is_a_table_as_it_was_written
@@ -44,7 +39,7 @@ class MarkedCommentTest < Minitest::Test
       assert_stays TABLE, format
       assert_stays "Coins:\n\n#{TABLE}\n\nThen.", format
     end
-    assert_match(%r{\A<table role="table">.*<td>Cent</td> <td align="right">1</td>}, html(marked(TABLE).to_document))
+    assert_match(%r{\A<table role="table">.*<td>Cent</td> <td align="right">1</td>}, html(parse_with_blocks(TABLE, "rdoc")))
   end
 
   def test_a_table_right_below_a_paragraph_is_set_apart
@@ -85,11 +80,11 @@ class MarkedCommentTest < Minitest::Test
 
   # RDoc's Markdown has no list with letters, so only what RDoc should print is known.
   def test_a_block_in_an_item_with_a_letter_is_code
-    code = html(marked(FENCE).to_document)
+    code = html(parse_with_blocks(FENCE, "rdoc"))
 
     %w[a B].each do |letter|
-      assert_includes html(marked("#{letter}. #{indent(FENCE, 3)}").to_document), code
-      assert_includes html(marked("#{letter}. one\n   #{indent(FENCE, 3)}").to_document), code
+      assert_includes html(parse_with_blocks("#{letter}. #{indent(FENCE, 3)}", "rdoc")), code
+      assert_includes html(parse_with_blocks("#{letter}. one\n   #{indent(FENCE, 3)}", "rdoc")), code
     end
   end
 
@@ -106,7 +101,7 @@ class MarkedCommentTest < Minitest::Test
     text = "Write:\n\n    #{indent(FENCE, 4)}\n\n#{FENCE}"
 
     assert_stays text
-    assert_equal ["```ruby\n"], marked(text).to_document.parts.grep(RDoc::Markup::Verbatim).first.parts.first(1)
+    assert_equal ["```ruby\n"], parse_with_blocks(text, "rdoc").parts.grep(RDoc::Markup::Verbatim).first.parts.first(1)
   end
 
   def test_a_block_where_markdown_cannot_have_one_stays_text
@@ -124,9 +119,8 @@ class MarkedCommentTest < Minitest::Test
   end
 
   def test_a_comment_in_markdown_stays
-    text = "Coin | Sum\n\n#{FENCE}\n| *a* |"
+    text = "__Coin__ | Sum\n\n#{FENCE}\n| *a* |"
 
     assert_equal text, marked(text, "markdown").to_markdown
-    assert_equal html(comment(text, "markdown").parse), html(marked(text, "markdown").to_document)
   end
 end

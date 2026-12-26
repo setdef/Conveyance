@@ -7,9 +7,6 @@ module Conveyance
       interface _Comment
         # The Markdown that RDoc prints the same way.
         def to_markdown: () -> String
-
-        # What RDoc prints, for its formatters.
-        def to_document: () -> RDoc::Markup::Document
       end
 
       @comment: RDoc::Comment
@@ -22,13 +19,8 @@ module Conveyance
 
       # The Markdown for the comment, with its fences and tables as they were written.
       # Some comments have none that prints the same way, such as one with a labeled list
-      # whose items have several paragraphs, so compare the two readings.
+      # whose items have several paragraphs.
       def to_markdown: () -> String
-
-      # The parsed comment, with its fences as blocks of code and its tables as tables.
-      def to_document: () -> RDoc::Markup::Document
-
-      private def document: () -> RDoc::Markup::Document
     end
   end
 end

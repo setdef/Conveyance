@@ -23,9 +23,6 @@ module Conveyance
       # Its entry, with the text that the block gives for it.
       def entry: () { (self subject) -> String } -> Entry
 
-      # What RDoc prints for its comments, with each fence and table in them as one.
-      def html: () -> String
-
       private def attached: () -> Array[RDoc::Comment]
     end
   end

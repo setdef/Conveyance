@@ -6,7 +6,7 @@ require "conveyance/ruby"
 # The notices below are examples. REUSE-IgnoreStart
 class CommentBlockTest < Minitest::Test
   # What keeps `comment` from moving, when it is below some code.
-  def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections(Conveyance::Ruby::AsWritten.new)
+  def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections
 
   def assert_asks_about(name, line)
     expected = "has a line that looks like a directive for a tool, #{name}. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand"
@@ -88,7 +88,6 @@ class CommentBlockTest < Minitest::Test
       "# standard:disable A -- too long\n# standard:enable B\n",
       "# standard:disable A\n# Pays.\n",
       "# standard:disable A -- too\n#   long.\n# Pays.\n",
-      "#--\n# standard:disable A -- too long\n# to split\n",
       "# standard:disable A -- too long\n",
     ].each { |comment| assert_empty objections(comment), comment }
   end
@@ -126,8 +125,8 @@ class CommentBlockTest < Minitest::Test
   def test_asks_about_a_type_that_rbs_would_read_differently
     torn = "has a type for RBS that would read differently once the documentation is gone. Put the type below the documentation, under a line that is only #--"
 
-    # RBS takes an example for more of the type, and a line that RDoc follows, too.
-    ["#: () -> Integer\n#\n#   till.pay\n", "# @rbs return: Integer -- the sum\n#   :category: Money\n", "#:() -> Integer\n"].each do |comment|
+    # RBS takes an example for more of the type.
+    ["#: () -> Integer\n#\n#   till.pay\n", "#:() -> Integer\n"].each do |comment|
       assert_equal [torn], objections("# Pays.\n#{comment}"), comment
       assert_empty objections("# Pays.\n#--\n#{comment}"), comment
     end

@@ -16,10 +16,6 @@ module Conveyance
         paragraphs = parts.grep(::RDoc::Markup::Paragraph) #: Array[::RDoc::Markup::Paragraph]
         paragraphs.flat_map { |paragraph| BlockMark.all_in(paragraph.text) }
       end
-
-      def fill
-        parts.replace(parts.flat_map { |part| part.is_a?(::RDoc::Markup::Paragraph) ? BlockMark.pieces(part.text).flat_map(&:parts) : [part] })
-      end
     end
   end
 end

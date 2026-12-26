@@ -1,18 +1,11 @@
 # frozen_string_literal: true
 
-require_relative "../../test_helper"
-require "conveyance/ruby"
+require_relative "../../rdoc_page"
 
 class MarkdownTest < Minitest::Test
-  def parse(text, format)
-    comment = RDoc::Comment.new(text)
-    comment.format = format
-    comment.parse
-  end
+  include RDocPage
 
   def convert(rdoc) = Conveyance::Ruby::Markdown.from(Conveyance::Ruby::MarkupParser.parse(rdoc))
-
-  def html(document) = Conveyance::Ruby::SeenText.new(html: document.accept(RDoc::Markup::ToHtml.new)).to_s
 
   # What RDoc prints for the Markdown is what it printed for the comment.
   def assert_same_reading(rdoc)

@@ -149,7 +149,6 @@ module RDoc
   end
 
   class CodeObject
-    def description: () -> String
     def file: () -> TopLevel
     def line: () -> Integer?
     def parent: () -> ClassModule
@@ -164,7 +163,6 @@ module RDoc
 
   class Comment
     attr_accessor line: Integer
-    attr_writer document: Markup::Document
     def location: () -> TopLevel
                 | ...
     attr_reader text: String

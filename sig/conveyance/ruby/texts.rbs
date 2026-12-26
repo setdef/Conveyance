@@ -12,8 +12,8 @@ module Conveyance
       def self.new: (implementation: Hash[String, RubyText], signatures: Hash[String, RbsText]) -> instance
       def initialize: (implementation: Hash[String, RubyText], signatures: Hash[String, RbsText]) -> void
 
-      # Makes texts of `documented`, whose comments move in `manner`.
-      def self.of: (DocumentedFiles documented, _Manner manner) -> Texts
+      # Makes texts of `documented`.
+      def self.of: (DocumentedFiles documented) -> Texts
 
       # All of them, the Ruby files first.
       def to_a: () -> Array[Documentation::_Text]
@@ -22,8 +22,9 @@ module Conveyance
       # FileError for all the files that Ruby or RBS can't parse.
       def declarations: () -> Array[Declaration]
 
-      # What `comment`, from one of the files, says once it is in a signature file.
-      def words: (RDoc::Comment comment) -> String
+      # What the comments on `subject` say once they are in signature files. `manner` is
+      # how each moves that isn't in one yet.
+      def said_of: (Namespace | Constant | Method subject, _Manner manner) -> String
 
       private def all: () -> Hash[String, RubyText | RbsText]
     end

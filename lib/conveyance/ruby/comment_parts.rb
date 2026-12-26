@@ -2,16 +2,16 @@
 
 module Conveyance
   class Ruby
-    class CommentParts < Data.define(:text, :unprinted, :directives)
+    class CommentParts < Data.define(:text, :directives)
       BLANK_END = /\A(?:[ \t]*\#[ \t]*\n)+|(?:[ \t]*\#[ \t]*\n)+\z/
 
       private_constant :BLANK_END
 
       def height = text.lines.size
 
-      def hidden = text.gsub(unprinted).to_a
+      def hidden = text.gsub(ToolSection::ALL).to_a
 
-      def printed = text.gsub(unprinted, "")
+      def printed = text.gsub(ToolSection::ALL, "")
 
       def tools = printed.gsub(directives).to_a
 

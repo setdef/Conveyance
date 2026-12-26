@@ -16,7 +16,7 @@ class LicenseTest < Minitest::Test
   #   src/till.rs:5
   RUBY
 
-  def plan(lib, sig = SIG) = Conveyance::Plan.new(Conveyance::Ruby.new, Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => sig))
+  def plan(lib, sig = SIG) = Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => sig))
 
   def assert_moves(expected_lib, expected_sig, lib)
     plan = plan(lib)
@@ -81,7 +81,7 @@ class LicenseTest < Minitest::Test
     lib = "class Till\n  ##\n  # :method: pay\nend\n#{START}\n##\n# :method: take\n# Takes it."
     plan = plan(lib, "class Object\n  def take: () -> Integer\nend\n")
 
-    assert_equal [[], "\n##\n# :method: take\n"], [plan.problems, plan.changes.fetch("lib/shop.rb").lines.last(3).join]
+    assert_equal [[], "\n#--\n"], [plan.problems, plan.changes.fetch("lib/shop.rb").lines.last(2).join]
   end
 
   def test_names_a_comment_that_a_snippet_ends_or_starts_in

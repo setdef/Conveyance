@@ -4,7 +4,7 @@ module Conveyance
   class Ruby
     class TextAbove < Data.define(:lines)
       # What says nothing about the code below it.
-      SILENT = /#{HiddenLines::PRIVATE}|:markup:.*/
+      SILENT = /^[ \t]*\#-{2,}\n (?:.*\n)*? (?:[ \t]*\#\+\+\n | \z) | :markup:.*/x
 
       ABOVE_THE_CODE = /#{Directives::TOP}\z/
 

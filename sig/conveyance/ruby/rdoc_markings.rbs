@@ -3,12 +3,12 @@ module Conveyance
     # What RDoc doesn't take for text in a comment in a Ruby file, and does in a
     # signature file.
     class RdocMarkings
+      IN_SOURCE: String
+
       @opened: bool
+      @format: String
       @hidden: HiddenSections
       @directives: RdocDirectives
-
-      # What markup RDoc takes the comment for in its Ruby file.
-      attr_reader format: String
 
       # Finds the markings in `text` as RdocDirectives does.
       def initialize: (String text, RDoc::Comment comment) -> void
@@ -18,13 +18,11 @@ module Conveyance
       # directive of RDoc's, a hidden section, or a first line of only `##`.
       def misread?: () -> bool
 
-      # Whether the comment has a hidden section.
-      def hidden?: () -> bool
-
-      # `markdown`, which is the comment's text, with the markings around it. A call
+      # The comment for the signature file, which has `markdown`, the comment's text, with
+      # the markings around it. A call
       # sequence comes first, as code. The hidden sections and then the other directives
       # come last, in a HiddenNote.
-      def around: (String markdown) -> String
+      def around: (String markdown) -> RbsComment
 
       private def note: () -> String
     end

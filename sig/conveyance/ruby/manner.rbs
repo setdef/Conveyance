@@ -1,34 +1,10 @@
 module Conveyance
   class Ruby
-    # How a comment moves: what of it goes, in which form, and how to tell that it
-    # arrived.
+    # How a comment moves: in which form it goes to the signature file.
     interface _Manner
-      # Matches the lines of a comment that stay in the Ruby file as they are, below
-      # no other mark.
-      def unprinted: () -> Regexp
-
-      # `text`, which is all of a Ruby file, with as many lines and nothing that makes
-      # RDoc open another file.
-      def without_files: (String text) -> String
-
-      # What keeps `comment`, as its lines are in the Ruby file, from moving in this
-      # manner. Empty when nothing does.
-      def objections: (String comment) -> Array[String]
-
-      # What RDoc would misread of `comments` once they have moved, when that needs a
-      # choice first, for a person to read. The empty string otherwise.
-      def misreading: (Array[DocComment] comments) -> String
-
       # The comment for the signature file. `parts` has its lines, and `comment` is what
       # RDoc reads them as.
       def carry: (CommentParts parts, RDoc::Comment comment) -> RbsComment
-
-      # What Comment#revealed says of the comment that #carry gives.
-      def revealed: (CommentParts parts, RDoc::Comment comment) -> String
-
-      # What `subject` says, to compare before a move with after it. `texts` has the
-      # files of its comments.
-      def seen: (Namespace | Constant | Method subject, Texts texts) -> String
     end
   end
 end

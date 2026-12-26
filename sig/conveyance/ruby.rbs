@@ -7,8 +7,8 @@ module Conveyance
     # How the comments move.
     attr_reader manner: _Manner
 
-    # Makes the language. Without a `manner`, a comment moves as AsTheSamePage has it.
-    def self.new: (?manner: _Manner) -> instance
+    # Makes the language.
+    def self.new: (manner: _Manner) -> instance
     def initialize: (manner: _Manner) -> void
 
     # Where a Ruby project keeps the files that Ruby reads.

@@ -15,7 +15,7 @@ class AsMarkdownTest < Minitest::Test
   def moved(comment, markup = "rdoc")
     lib = "class Till\n#{comment.gsub(/^#/, '  #')}  def pay = 1\nend\n"
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => "class Till\n  def pay: () -> Integer\nend\n", ".rdoc_options" => "markup: #{markup}\n" }
-    plan = Conveyance::Plan.new(Conveyance::Ruby.new(manner: Conveyance::Ruby::AsMarkdown.new), Conveyance::Sources.new(files))
+    plan = Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files))
 
     assert_empty plan.problems.map(&:to_s), comment
     plan.changes.fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join
@@ -42,9 +42,9 @@ class AsMarkdownTest < Minitest::Test
   end
 
   def test_a_comment_that_rdoc_reads_right_moves_as_it_is
-    comment = "#  Takes `it`,\n# now\n#and *then*.  \n#\n# + a\n#\n# ## B\n#\n"
-
-    assert_moves comment.gsub(/^# ?/, ""), comment, "markdown"
+    ["#  Takes `it`,\n# now\n#and *then*.  \n#\n# + a\n#\n# ## B\n#\n", "# Takes C#\n#now\n", "## Takes\n#  now\n#it\n"].each do |comment|
+      assert_moves comment.gsub(/^# ?/, ""), comment, "markdown"
+    end
   end
 
   def test_a_hidden_section_is_in_the_page_unseen
@@ -85,7 +85,7 @@ class AsMarkdownTest < Minitest::Test
     comment = RDoc::Comment.new("Pays.", RDoc::TopLevel.new("lib/shop.rb"))
     comment.line = 1
 
-    assert_silent { assert_equal "    pay\n\nPays.", Conveyance::Ruby::RdocMarkings.new(" call-seq:\n   pay\n Pays.", comment).around("Pays.") }
+    assert_silent { assert_equal "    pay\n\nPays.", Conveyance::Ruby::RdocMarkings.new(" call-seq:\n   pay\n Pays.", comment).around("Pays.").words }
   end
 
   def test_what_only_looks_like_a_mark_of_a_hidden_section_is_text
