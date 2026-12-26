@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-26
+
 ### Added
 
 - In a terminal, `conveyance init` asks what moves, and how, and writes it in the settings file. With the kind on the command line, and `--as` for `rdoc`, it asks nothing.
@@ -66,7 +68,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/setdef/Conveyance/releases/tag/v0.2.3
 [0.2.2]: https://github.com/setdef/Conveyance/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/Conveyance/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Conveyance/releases/tag/v0.2.0
