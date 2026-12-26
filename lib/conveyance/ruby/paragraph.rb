@@ -2,16 +2,15 @@
 
 module Conveyance
   class Ruby
-    class Paragraph < Data.define(:text, :mark, :margin)
-      def to_s
+    class Paragraph < Data.define(:text)
+      def to_markdown(mark:, margin:)
         first, *others = LineEnds.split(text)
-        others.map! { |line| indentation(line) + ParagraphLine.new(text: line[1..].to_s).later }
+        hang = " " * mark[/.*\z/].to_s.size
+        # A space in front of a letter below a joint would show, unless RDoc takes it for
+        # the item's margin.
+        others.map! { |line| (line.start_with?(LineEnds::JOINT) ? margin : hang) + ParagraphLine.new(text: line[1..].to_s).later }
         [mark + ParagraphLine.new(text: first.to_s).first, *others, ""].join("\n")
       end
-
-      # A space in front of a letter below a joint would show, unless RDoc takes it for
-      # the item's margin.
-      private def indentation(line) = line.start_with?(LineEnds::JOINT) ? margin : " " * mark[/.*\z/].to_s.size
     end
   end
 end

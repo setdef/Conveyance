@@ -5,22 +5,15 @@ module Conveyance
       # The paragraph's Markdown, with the ends of its lines as LineEnds has them.
       attr_reader text: String
 
-      # What goes in front of the first line, such as the mark of an item. The other
-      # lines are indented as far as its last line.
-      attr_reader mark: String
-
-      # What goes in front of a line below a LineEnds::JOINT.
-      attr_reader margin: String
-
       # Makes a paragraph.
-      def self.new: (text: String, mark: String, margin: String) -> instance
-      def initialize: (text: String, mark: String, margin: String) -> void
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
 
       # The lines, each with a newline, none of which starts like a block of another
-      # kind.
-      def to_s: () -> String
-
-      private def indentation: (String line) -> String
+      # kind. `mark` goes in front of the first, such as the mark of an item, and the
+      # others are indented as far as its last line. `margin` goes in front of a line
+      # below a LineEnds::JOINT.
+      def to_markdown: (mark: String, margin: String) -> String
     end
   end
 end

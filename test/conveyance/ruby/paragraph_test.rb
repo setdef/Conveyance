@@ -4,7 +4,7 @@ require_relative "../../test_helper"
 require "conveyance/ruby"
 
 class ParagraphTest < Minitest::Test
-  def markdown(text, mark: "", margin: "") = Conveyance::Ruby::Paragraph.new(text:, mark:, margin:).to_s
+  def markdown(text, mark: "", margin: "") = Conveyance::Ruby::Paragraph.new(text:).to_markdown(mark:, margin:)
 
   def test_each_line_has_a_newline = assert_equal("a\nb\nc\n", markdown("a\vb\nc"))
 

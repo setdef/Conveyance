@@ -62,7 +62,7 @@ module Conveyance
       def wrap(text)
         @res.apart unless @prefix
         # RDoc doesn't take the margin off the lines of an item that has a label.
-        @res << Paragraph.new(text:, mark: @prefix || margin, margin: labeled? ? "" : margin).to_s
+        @res << Paragraph.new(text:).to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
         @prefix = nil
       end
 
