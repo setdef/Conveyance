@@ -3,6 +3,13 @@
 // pym fails the run when the tests miss any defect. Accept a true equivalent
 // defect with a "# pym permit next-line <construct>: <reason>" comment.
 andon 0
+// pym times the tests once, before any red rabbit, and works out each red
+// rabbit's time limit from that. When a computer gets busy after that, tests
+// can run past pym's default limits, and then a miss is hidden. With 8 busy
+// processes for each processor, the slowest tests took 38 seconds of these 60.
+// The factor makes room for a project whose tests take longer.
+timeout-ms 60000
+timeout-factor 10
 // Reuses the stored results that still hold, from
 // reports/pym-incremental.json.
 incremental #true
