@@ -128,7 +128,14 @@ class MarkdownTest < Minitest::Test
 
   def test_yard_tags_keep_their_lines
     assert_stays "@param sum [Integer] the sum\n@param card [Card, nil] the card\n@return [Boolean] whether it worked"
-    assert_converts "@param sums [Array\\<Integer>] the sums\n@return [void]", "@param sums [Array<Integer>] the sums\n@return [void]"
+    assert_stays "@param sums [Array<Integer>] the sums\n@return [Hash<Symbol, Array<B>>, Set<nil>]"
+    assert_stays "@param sum [Hash<Symbol => Money::Sum>, Array<Hash{Symbol => String}>, Class<Till|Drawer>]"
+  end
+
+  def test_html_and_links_right_after_a_word_are_escaped
+    ["a\\<b>c\\</b>", "a\\<br>", "a\\<!-- b -->", "A\\<B c>"].each { |text| assert_stays text }
+    assert_converts "a\\<https://example.com>", "a<https://example.com>"
+    assert_converts "a\\<Till@example.com>", "a<Till@example.com>"
   end
 
   def test_a_code_fence_that_rdoc_reads_as_text_keeps_its_lines

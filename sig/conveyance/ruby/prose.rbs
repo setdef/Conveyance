@@ -2,6 +2,7 @@ module Conveyance
   class Ruby
     # Text without markup.
     class Prose < Data
+      TYPE: Regexp
       MARKUP: Regexp
       ESCAPES: Hash[String, String]
 
