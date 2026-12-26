@@ -45,18 +45,21 @@ class AppCheckTest < Minitest::Test
   end
 
   def test_passes_exe_conveyance_and_gives_it_more_to_print_than_a_pipe_holds
-    skip "Fails now and then: in CI run 51994311810, --check printed nothing for the long project. The cause isn't known."
+    skip "Ruby 4.1.0 now and then ends the program with SIGABRT: [BUG] cannot create a new page after GC. Run this test again on a Ruby without that fault."
 
     app = AppCheck::Run.new([RbConfig.ruby, "-I#{File.join(ROOT, 'lib')}", File.join(ROOT, "exe", "conveyance")])
     printed = nil
     stop = lambda do |root, *words|
-      printed = app.call(root, *words).first.bytesize
+      printed = app.call(root, *words)
       STOPPED
     end
 
     check(app:, stop:, version: Conveyance::VERSION, ruby: RUBY_DESCRIPTION)
 
-    assert_operator printed, :>, 2 * 65_536
+    out, *ending = printed
+
+    assert_equal ["conveyance: 1000 doc comments would move. To move them, run conveyance\n", 1], ending
+    assert_operator out.bytesize, :>, 2 * 65_536
   end
 
   def test_passes_an_app_that_exits_at_ctrl_c_where_that_is_how_it_ends
