@@ -13,9 +13,7 @@ module Conveyance
     def kind = @kind ||= @session.kind_among(listed)
 
     def language
-      kind.language(settings.form(kind, @move), root)
-    rescue FileError => error
-      raise Unready, error.first_from(@session.path_to(root))
+      @session.explaining(root) { kind.language(settings.form(kind, @move), root) }
     end
 
     private def listed

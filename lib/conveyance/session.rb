@@ -21,6 +21,12 @@ module Conveyance
 
     def progress(quiet:) = Progress.new(console:, delay: Delay.new(seconds: 1), shown: !quiet)
 
+    def explaining(folder)
+      yield
+    rescue FileError => error
+      raise Unready, error.first_from(path_to(folder))
+    end
+
     def refuse(message)
       console.say("conveyance: #{message}")
       ExitStatus::PROBLEM

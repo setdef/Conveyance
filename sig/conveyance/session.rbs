@@ -37,6 +37,11 @@ module Conveyance
     # What says how far a run has got, after a second, and never when `quiet`.
     def progress: (quiet: bool) -> Progress
 
+    # What the block gives. Raises Unready, with the first problem as it reads
+    # from the current folder, when the block raises FileError about a file in
+    # `folder`.
+    def explaining: [T] (ProjectFolder folder) { () -> T } -> T
+
     # Says `message`, which is why a run can't start, and returns
     # ExitStatus::PROBLEM.
     def refuse: (String message) -> Integer
