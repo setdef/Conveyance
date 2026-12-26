@@ -33,7 +33,7 @@ uv = "0.14.0"
 # that both check by the same rules. Cutter has no build for Intel Macs, or
 # for ARM64 Windows.
 [tools."github:setdef/Cutter"]
-version = "0.10.21"
+version = "1.1.0"
 strip_components = 1
 bin_path = "."
 os = ["linux", "macos/arm64", "windows/x64"]
