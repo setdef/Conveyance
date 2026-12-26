@@ -25,19 +25,16 @@ class AppCheck
     end
   end
 
-  # A project whose comments are in Markdown, the markup of a signature file.
-  OPTIONS = { ".rdoc_options" => "markup: markdown\n" }.freeze
-
-  # Each file of a project, as it is before and after the move.
+  # Each file of a project whose comments are in RDoc's markup, as it is before
+  # the move and after it.
   PROJECT = {
-    **OPTIONS.transform_values { |text| [text, text] },
     "lib/shop/invoice.rb" => [<<~BEFORE, <<~AFTER],
       # frozen_string_literal: true
 
       module Shop
         # What a customer owes.
         class Invoice
-          # The total, in cents:
+          # The total, in +cents+:
           #
           # * each line's price
           # * less the discount
@@ -69,7 +66,7 @@ class AppCheck
       module Shop
         # What a customer owes.
         class Invoice
-          # The total, in cents:
+          # The total, in `cents`:
           #
           # * each line's price
           # * less the discount
@@ -83,6 +80,9 @@ class AppCheck
     lib/shop/invoice.rb:4: Shop::Invoice -> sig/shop/invoice.rbs:2
     lib/shop/invoice.rb:6: Shop::Invoice#total -> sig/shop/invoice.rbs:3
   LINES
+
+  # What each command moves, and how.
+  COMMENTS = %w[rdoc --as=markdown].freeze
 
   # Methods whose move lines, about 250 bytes each, fill more than any pipe
   # holds before a writer has to wait: 64 KiB on Linux and macOS.
@@ -116,11 +116,11 @@ class AppCheck
 
   private def lists_and_moves
     in_project(before) do |root|
-      summary = "conveyance: 2 doc comments would move. To move them, run conveyance\n"
-      expect("--check", @app.call(root, "--check"), [MOVES, summary, 1])
-      expect_files("--check", root, before)
-      expect("a run", @app.call(root), [MOVES, "conveyance: moved 2 doc comments\n", 0])
-      expect_files("a run", root, PROJECT.transform_values(&:last))
+      summary = "conveyance: 2 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n"
+      expect("a check", @app.call(root, "check", *COMMENTS), [MOVES, summary, 1])
+      expect_files("a check", root, before)
+      expect("a move", @app.call(root, "move", *COMMENTS), [MOVES, "conveyance: moved 2 doc comments\n", 0])
+      expect_files("a move", root, PROJECT.transform_values(&:last))
     end
   end
 
@@ -128,7 +128,7 @@ class AppCheck
   # arrives, however fast the computer is.
   private def stops_at_ctrl_c
     in_project(long_project) do |root|
-      _out, err, ending = @stop.call(root, "--check")
+      _out, err, ending = @stop.call(root, "check", *COMMENTS)
       expect("Ctrl-C", [err, ending], ["conveyance: stopping\n", @interrupted])
     end
   end
@@ -138,7 +138,7 @@ class AppCheck
   private def long_project
     methods = LONG_NAMES.map { |name| "  # Adds up.\n  def #{name} = 0\n" }.join
     signatures = LONG_NAMES.map { |name| "  def #{name}: () -> Integer\n" }.join
-    { **OPTIONS, "lib/ledger.rb" => "class Ledger\n#{methods}end\n", "sig/ledger.rbs" => "class Ledger\n#{signatures}end\n" }
+    { "lib/ledger.rb" => "class Ledger\n#{methods}end\n", "sig/ledger.rbs" => "class Ledger\n#{signatures}end\n" }
   end
 
   private def in_project(files)

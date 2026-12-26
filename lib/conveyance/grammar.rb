@@ -6,25 +6,21 @@ module Conveyance
   class Grammar
     def initialize(spec_file)
       @spec = Ferro::UsageLib::Spec.parse_file(spec_file)
-      @values = AttachedValues.new(@spec.cmd.flags)
+      @root = @spec.cmd
+      @commands = @root.subcommands
+      @values = AttachedValues.new(@root.flags)
     end
 
-    def flags(words)
-      ParsedFlags.new(parse(words)).read
-    rescue Ferro::UsageLib::Miette::Error => error
-      Mistake.refused(error.message)
-    rescue EncodingError
-      Mistake.new(message: "a word on the command line isn't valid UTF-8")
-    end
+    def parse(words) = Ferro::UsageLib::Parse.parse_partial(@spec, [@spec.bin, *words.flat_map { |word| @values.delimit(word) }])
 
-    def asks_for_help?(word)
-      parse([word]).flags.keys.any? { |flag| flag.name == "help" }
+    def alone(word)
+      parse([word])
     rescue Ferro::UsageLib::Miette::Error, EncodingError
-      false
+      nil
     end
 
-    def help_page = Ferro::UsageLib::Docs::Cli.render_help(@spec, @spec.cmd, true)
+    def command?(word) = @commands.key?(word)
 
-    private def parse(words) = Ferro::UsageLib::Parser.new(@spec).with_env({}).parse([@spec.bin, *words.map { |word| @values.delimit(word) }])
+    def help_page(command) = Ferro::UsageLib::Docs::Cli.render_help(@spec, @commands.fetch(command.to_s, @root), true)
   end
 end

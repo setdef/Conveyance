@@ -1,5 +1,6 @@
 module Conveyance
-  # The work of a run on one project. Any problem leaves every file as it is.
+  # The work of a run on one project. A problem found before the first file is written
+  # leaves every file as it is.
   class Work
     @root: ProjectFolder
     @report: Report
@@ -10,8 +11,9 @@ module Conveyance
     def initialize: (root: ProjectFolder, report: Report, progress: Progress) -> void
 
     # Reports the doc comments that would move, and that `command` moves them.
-    # Returns the exit status, and writes nothing.
-    def check: (_Language language, CommandText command) -> Integer
+    # Writes nothing. Returns `status`, or the exit status when nothing would move
+    # or there is a problem.
+    def list: (_Language language, CommandText command, Integer status) -> Integer
 
     # Moves the doc comments, reports the moves, and returns the exit status.
     def move: (_Language language) -> Integer

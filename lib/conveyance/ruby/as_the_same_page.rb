@@ -19,6 +19,8 @@ module Conveyance
 
       def carry(_parts, comment) = RbsComment.saying(MarkedComment.of(comment).to_markdown)
 
+      def revealed(_parts, _comment) = ""
+
       def seen(subject, _texts) = SeenText.new(html: subject.html).to_s
     end
   end

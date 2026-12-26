@@ -9,7 +9,7 @@ desc "Type-check lib/ against sig/ with Steep"
 task(:steep) { sh "bundle exec steep check" }
 
 desc "Fail when a doc comment in lib/ would move onto its declaration in sig/"
-task(:conveyance) { sh "bundle exec ruby exe/conveyance --check" }
+task(:conveyance) { sh "bundle exec ruby exe/conveyance check rdoc --as=markdown" }
 
 desc "Check every file's copyright and license against the REUSE Specification"
 task(:reuse) { sh "reuse lint" }

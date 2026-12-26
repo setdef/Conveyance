@@ -2,6 +2,15 @@ module Conveyance
   # What a run prints about a project, and the status it exits with. Each move
   # is one line on standard output; everything else goes to standard error.
   class Report
+    # What keeps a run from changing a file.
+    interface _Obstacle
+      # What is wrong, each problem in the order to list it.
+      def problems: () -> Array[Problem | FileProblem]
+
+      # How much is wrong, for a summary.
+      def shortfall: () -> (Shortfall | Tally)
+    end
+
     ALL_MOVED: String
 
     @listing: Listing
@@ -13,13 +22,12 @@ module Conveyance
     # The moves a run made. ExitStatus::DONE.
     def moved: (Array[Move] moves) -> Integer
 
-    # The moves that `command` would make. ExitStatus::WOULD_MOVE, or
-    # ExitStatus::DONE when there are none.
-    def would_move: (Array[Move] moves, CommandText command) -> Integer
+    # The moves that `command` would make. `status`, or ExitStatus::DONE when there
+    # are none.
+    def would_move: (Array[Move] moves, CommandText command, Integer status) -> Integer
 
-    # The problems that kept a run from changing a file. The summary says
-    # `shortfall`, or how many problems there are. ExitStatus::PROBLEM.
-    def refused: (Array[Problem | FileProblem] problems, ?Shortfall? shortfall) -> Integer
+    # What kept a run from changing a file. ExitStatus::PROBLEM.
+    def refused: (_Obstacle obstacle) -> Integer
 
     # The moves a run made before the problems that stopped its writing.
     # ExitStatus::PROBLEM.

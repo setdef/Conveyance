@@ -1,0 +1,12 @@
+module Conveyance
+  # The answer to a command line without a command, for a person who may be new to
+  # Conveyance.
+  class Introduction
+    LINES: Array[String]
+
+    # Says on standard error what Conveyance does, what each command does, and how
+    # to get the help. Returns ExitStatus::PROBLEM, so that a CI job that lacks its
+    # `check` doesn't pass.
+    def answer: (Session session) -> Integer
+  end
+end

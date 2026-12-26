@@ -1,26 +1,26 @@
 module Conveyance
   # A request to work on a project.
   class Run < Data
-    # The project's folder, as the command line gives it.
-    attr_reader folder: String
+    LISTED: Hash[String, Integer]
 
-    # Whether to list what would move, and write nothing.
-    attr_reader check: bool
+    # What to do: `move`, `dry-run`, which is a move that writes nothing, or
+    # `check`.
+    attr_reader action: String
 
-    # Whether to print only why the exit status isn't 0.
+    # The move that this is, or that it is about.
+    attr_reader move: CommandText
+
+    # Whether to leave out the summary, and the moves that were made.
     attr_reader quiet: bool
 
     # Makes a request.
-    def self.new: (folder: String, check: bool, quiet: bool) -> instance
-    def initialize: (folder: String, check: bool, quiet: bool) -> void
+    def self.new: (action: String, move: CommandText, quiet: bool) -> instance
+    def initialize: (action: String, move: CommandText, quiet: bool) -> void
 
-    # The request that the flags of a command line make, each under its name in
-    # the spec. A Mistake when the folder is the empty string.
-    def self.from: (Hash[String, String] flags) -> (Run | Mistake)
-
-    # Moves the doc comments of the project in the folder, or with `check`,
-    # lists them, and returns the exit status. A folder that isn't a project's
-    # root, and any problem, leaves every file as it is.
+    # Moves the doc comments of the project in the folder, or lists those that
+    # would move, and returns the exit status. A folder that isn't a project's
+    # root leaves every file as it is, and so does any problem that is found before
+    # the first file is written.
     def answer: (Session session) -> Integer
 
     private def carry_out: (Work work, _Language language) -> Integer

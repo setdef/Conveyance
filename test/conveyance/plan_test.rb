@@ -109,7 +109,7 @@ class PlanTest < Minitest::Test
   def test_two_comments_on_one_name_that_go_to_two_declarations_are_not_in_the_way
     files = { "lib/a.txt" => "pay: Takes ~5.\n", "lib/b.txt" => "pay: Takes ~5.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n" }
 
-    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup."], problems(files)
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
   end
 
   def test_the_same_comment_on_one_name_in_two_places_stops_every_move
@@ -159,20 +159,20 @@ class PlanTest < Minitest::Test
   def test_documentation_that_would_read_differently_stops_every_move
     files = { "lib/a.txt" => "pay: Takes ~5.\nrefund: Gives it back.\n", "sig/a.txt" => "pay\nrefund\n" }
 
-    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup."], problems(files)
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
     assert_equal({}, changes(files))
   end
 
   def test_an_entry_that_would_leave_the_documentation_stops_every_move
     files = { "lib/a.txt" => "pay: Hidden.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Write its comment in simpler markup."], problems(files)
+    assert_equal ["lib/a.txt:1: pay would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
   end
 
   def test_an_entry_that_would_join_the_documentation_stops_every_move
     files = { "lib/a.txt" => "pay: Doubled.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["sig/a.txt:1: pay again would read differently in the documentation after the move. Write its comment in simpler markup."], problems(files)
+    assert_equal ["sig/a.txt:1: pay again would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
   end
 
   def test_reads_the_files_once_when_the_documentation_stays_the_same

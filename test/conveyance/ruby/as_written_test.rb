@@ -43,6 +43,14 @@ class AsWrittenTest < Minitest::Test
     assert_moves_whole "  # Pays.\n  #--\n  # Ask the bank.\n"
   end
 
+  def test_says_that_hidden_text_shows
+    shown = "RDoc's pages show the text between #-- and #++ of %s, once it is in a signature file"
+
+    { "# Pays.\n#--\n# Ask.\n" => shown, "# Pays.\n# :category: Money\n" => "", "# Pays.\n#--\n# standard:disable A\n" => "" }.each do |comment, revealed|
+      assert_equal [revealed], plan("#{comment}LIMIT = 5\n", "LIMIT: Integer\n").moves.map { |move| move.comment.revealed }, comment
+    end
+  end
+
   def test_moves_yards_tags_and_directives
     assert_moves_whole "  # Pays.\n  # @param sum [Array<Integer>] the sum\n  # @!visibility private\n  # @abstract\n"
   end
@@ -114,7 +122,7 @@ class AsWrittenTest < Minitest::Test
   def test_stops_when_an_entry_would_have_another_comment
     lib = "x = 1\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
 
-    assert_equal ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], plan(lib, "LIMIT: Integer\n").problems.map(&:to_s)
+    assert_equal ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], plan(lib, "LIMIT: Integer\n").problems.map(&:to_s)
     assert_empty plan(lib, "\nLIMIT: Integer\n").problems
   end
 

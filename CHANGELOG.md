@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--as=written` moves each comment as it is, for projects whose pages YARD builds.
+- `conveyance move --dry-run`, or `-n`, writes nothing, lists what would move, and exits with 0.
+- `conveyance help`, `conveyance help move`, and `conveyance help check` print the help, and `-h` after a command prints the help of that command.
+- `--no-input` is there for scripts. No command asks a question.
+- When a comment has text between `#--` and `#++`, which RDoc hides in a Ruby file, Conveyance says where RDoc's readers find that text once the comment is in a signature file.
+
+### Changed
+
+- **Breaking:** to move the comments, type `conveyance move rdoc --as=markdown` instead of `conveyance`. `conveyance` alone moves nothing, prints a short help, and exits with 2.
+- **Breaking:** to check them, type `conveyance check rdoc --as=markdown` instead of `conveyance --check`, which exits with 2.
+- **Breaking:** a comment moves whole. Its hidden sections and RDoc's directives, such as `:category:`, used to stay in `lib/`. Those that 0.1.0 left there stay, and `check` passes over them. In a project that passed before, `check` can find a comment that has nothing but an `:include:` line.
+- With `--as=markdown`, no markup stops a move. A comment that Markdown can't say the same way takes the nearest form.
+- In a folder that isn't a project's root, Conveyance no longer looks for a project above it.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

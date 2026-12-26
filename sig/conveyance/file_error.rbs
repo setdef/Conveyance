@@ -17,5 +17,8 @@ module Conveyance
 
     # Makes an error whose message has a line for each problem.
     def initialize: (Array[FileProblem] problems) -> void
+
+    # How many problems there are, for a summary.
+    def shortfall: () -> Tally
   end
 end

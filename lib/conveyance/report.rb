@@ -17,33 +17,35 @@ module Conveyance
       ExitStatus::DONE
     end
 
-    def would_move(moves, command)
+    def would_move(moves, command, status)
       # The list is why a check fails, so it prints when quiet too.
       return moved(moves) if moves.empty?
 
       @listing.moves(moves)
+      @listing.revealed(moves)
       summarize("#{Tally.comments(moves)} would move. To move them, run #{command}")
-      ExitStatus::WOULD_MOVE
+      status
     end
 
-    def refused(problems, shortfall = nil)
-      @listing.problems(problems)
-      summarize("changed no file: #{shortfall || Tally.of('problem', problems)}")
+    def refused(obstacle)
+      @listing.problems(obstacle.problems)
+      summarize("changed no file: #{obstacle.shortfall}")
       ExitStatus::PROBLEM
     end
 
     def stopped(made, problems)
       detail(made)
       @listing.problems(problems)
-      summarize("stopped with #{Tally.comments(made)} moved. Running conveyance again finishes the move")
+      summarize("stopped with #{Tally.comments(made)} moved. Running the same command again finishes the move")
       ExitStatus::PROBLEM
     end
 
     def interrupted(made) = detail(made)
 
-    # What `-q` leaves out.
     private def detail(moves)
       @listing.moves(moves) unless @quiet
+      # Quiet or not, nobody publishes a hidden note without being told.
+      @listing.revealed(moves)
     end
 
     private def summarize(text)

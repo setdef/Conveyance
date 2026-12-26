@@ -15,6 +15,10 @@ module Conveyance
 
     def self.new(manner: AsTheSamePage.new) = super
 
+    def self.layout = LAYOUT
+
+    def self.language(form) = new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)
+
     def read(sources) = Survey.new(sources, manner).reading
 
     def render(sources) = Files.new(sources, manner).entries

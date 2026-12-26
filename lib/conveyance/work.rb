@@ -8,7 +8,7 @@ module Conveyance
       @progress = progress
     end
 
-    def check(language, command) = planned(language) { |plan| @report.would_move(plan.moves, command) }
+    def list(language, command, status) = planned(language) { |plan| @report.would_move(plan.moves, command, status) }
 
     def move(language)
       planned(language) do |plan, sources|
@@ -21,10 +21,9 @@ module Conveyance
       sources = @root.read
       @progress.doing("working out the moves")
       plan = Plan.new(language, sources)
-      problems = plan.problems
-      problems.empty? ? yield(plan, sources) : @report.refused(problems, plan.shortfall)
+      plan.problems.empty? ? yield(plan, sources) : @report.refused(plan)
     rescue FileError => error
-      @report.refused(error.problems)
+      @report.refused(error)
     end
   end
 end

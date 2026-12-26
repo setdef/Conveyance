@@ -4,18 +4,13 @@ module Conveyance
     # What is wrong, without a period.
     attr_reader message: String
 
+    # The command whose help page says more, or nil for the page of
+    # `conveyance`.
+    attr_reader command: String?
+
     # Makes a mistake.
-    def self.new: (message: String) -> instance
-    def initialize: (message: String) -> void
-
-    # The mistake that usage-lib's message `refusal` is about.
-    def self.refused: (String refusal) -> Mistake
-
-    # The mistake for `word`, which gives a value to a flag that takes none.
-    def self.valued: (String word) -> Mistake
-
-    # The mistake for a word that no flag or flag's value accounts for.
-    def self.unexpected: (String word) -> Mistake
+    def self.new: (message: String, command: String?) -> instance
+    def initialize: (message: String, command: String?) -> void
 
     # Says what is wrong and how to get help on standard error, and returns
     # ExitStatus::PROBLEM.

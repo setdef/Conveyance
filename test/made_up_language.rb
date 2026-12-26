@@ -9,7 +9,8 @@ require_relative "test_helper"
 # in a text is rendered as "!" once the text is on a declaration, a declaration
 # whose text is "Hidden." is left out, and one whose text is "Doubled." is there
 # twice. The place of an entry is the last one that has its name. A comment whose
-# text ends in "?" is documentation only when it is the first on its name.
+# text ends in "?" is documentation only when it is the first on its name. A
+# comment whose text starts with "[" shows readers something that was hidden.
 class MadeUpLanguage
   # A line of a file in sig/.
   class Declared < Data.define(:place, :names, :text)
@@ -46,7 +47,7 @@ class MadeUpLanguage
     lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(place:, count: 1, lines: [])
-      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, notice: "", text:, lines: [text], home: place.file.sub("lib/", "sig/"), removal:) }
+      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, notice: "", text:, lines: [text], home: place.file.sub("lib/", "sig/"), removal:, revealed: text.start_with?("[") ? "Readers see %s whole" : "") }
     end
   end
 
@@ -58,7 +59,7 @@ class MadeUpLanguage
   end
 
   # A comment that has a "%" in it needs a choice.
-  private def misreading(sources) = every_comment(sources).join.include?("%") ? "There is a %." : ""
+  private def misreading(sources) = (every_comment(sources).any? { |comment| comment.text.include?("%") }) ? "There is a %." : ""
 
   private def problems(sources)
     lines(sources, "lib/").select { |_place, line| line.start_with?("!") }.map do |place, line|

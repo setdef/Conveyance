@@ -1,0 +1,18 @@
+module Conveyance
+  # What readers of the documentation find after some moves that was hidden from
+  # them before.
+  class Disclosure < Data
+    # The moves.
+    attr_reader moves: Array[Move]
+
+    # Makes a disclosure.
+    def self.new: (moves: Array[Move]) -> instance
+    def initialize: (moves: Array[Move]) -> void
+
+    # A sentence, without a period, for each place where they find it, with how many
+    # comments it is about. None when nothing was hidden.
+    def lines: () -> Array[String]
+
+    private def comments: () -> Array[Comment]
+  end
+end

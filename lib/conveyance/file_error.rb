@@ -20,5 +20,7 @@ module Conveyance
       @problems = problems
       super(problems.join("\n"))
     end
+
+    def shortfall = Tally.of("problem", problems)
   end
 end

@@ -3,9 +3,13 @@ module Conveyance
     # Moves each comment that RDoc misreads in a signature file as Markdown, as near to
     # the same page as RDoc's Markdown allows. Any other comment moves as it is.
     class AsMarkdown < AsWritten
+      IN_SOURCE: String
+
       # The comment in Markdown, or as it is when RDoc reads it right in a signature file or
       # can't parse it.
       def carry: (CommentParts parts, RDoc::Comment comment) -> RbsComment
+
+      private def converted: (CommentParts parts, RDoc::Comment comment) -> RbsComment?
     end
   end
 end

@@ -7,6 +7,10 @@ class CommandLineTest < Minitest::Test
   # The part of a session that these requests use.
   Session = Data.define(:console)
 
+  SPEC = File.expand_path("../../conveyance.usage.kdl", __dir__)
+
+  MOVE = %w[move rdoc --as=markdown].freeze
+
   def request(*words) = Conveyance::CommandLine.new(words).request
 
   # The status and both streams of a command line's answer.
@@ -17,93 +21,159 @@ class CommandLineTest < Minitest::Test
     [status, out.string, err.string]
   end
 
-  def run_of(folder: ".", check: false, quiet: false) = Conveyance::Run.new(folder:, check:, quiet:)
-
-  def mistake(message) = [2, "", "conveyance: #{message}. Run conveyance --help to see how to use it.\n"]
-
-  def test_no_words_ask_for_a_run_on_the_current_folder
-    assert_equal run_of, request
+  def run_of(action = "move", form: "markdown", folder: ".", quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds: ["rdoc"], form:, folder:), quiet:)
   end
 
-  def test_reads_each_flag_of_a_run
-    assert_equal run_of(folder: "gems/shop", check: true, quiet: true), request("--check", "--project", "gems/shop", "--quiet")
-    assert_equal run_of(folder: "gems/shop", quiet: true), request("-qCgems/shop")
+  def assert_mistake(message, help, *words)
+    assert_equal [2, "", "conveyance: #{message}. Run conveyance #{help} to see more\n"], answer(*words), words.join(" ")
   end
 
-  def test_the_last_folder_counts
-    assert_equal run_of(folder: "b"), request("-C", "a", "-C", "b")
+  def test_reads_each_command_and_form
+    assert_equal run_of, request(*MOVE)
+    assert_equal run_of(form: "written"), request("move", "rdoc", "--as", "written")
+    assert_equal run_of("check"), request("check", "--as=markdown", "rdoc")
+    assert_equal run_of("dry-run"), request(*MOVE, "--dry-run")
+    assert_equal run_of("dry-run"), request(*MOVE, "-n")
+  end
+
+  def test_reads_the_flags_of_every_command_before_and_after_it
+    expected = run_of(folder: "gems/shop", quiet: true)
+
+    assert_equal expected, request(*MOVE, "--project", "gems/shop", "--quiet", "--no-input")
+    assert_equal expected, request("-qC", "gems/shop", *MOVE)
+    assert_equal expected, request("--no-input", "-qCgems/shop", *MOVE)
+  end
+
+  def test_the_last_value_counts
+    assert_equal run_of(form: "written", folder: "b"), request("-C", "a", *MOVE, "-C", "b", "--as=written")
+  end
+
+  def test_a_kind_that_is_there_twice_counts_once
+    assert_equal run_of, request(*MOVE, "rdoc")
   end
 
   def test_a_folder_can_have_an_equals_sign
-    assert_equal run_of(folder: "a=b"), request("--project=a=b")
-  end
-
-  def test_prints_the_version_and_the_ruby_it_runs_on
-    assert_equal [0, "conveyance #{Conveyance::VERSION}\n#{RUBY_DESCRIPTION}\n", ""], answer("--version")
-    assert_equal answer("--version"), answer("--check", "-qV", "-C", "")
-  end
-
-  def test_help_has_what_it_must_and_fits_in_80_columns
-    status, page, error = answer("--help")
-
-    assert_equal [0, ""], [status, error]
-    ["conveyance --check", "-C, --project <dir>", "-V, --version", "Exit status:", "130, 143", "https://setdef.github.io/Conveyance/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
-    assert_operator page.lines(chomp: true).map(&:size).max, :<=, 80
-  end
-
-  def test_help_explains_at_length
-    assert_includes answer("--help")[1].tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
-  end
-
-  def test_says_whether_a_word_asks_for_help
-    grammar = Conveyance::Grammar.new(File.expand_path("../../conveyance.usage.kdl", __dir__))
-
-    assert_same true, grammar.asks_for_help?("-qh")
-    assert_same false, grammar.asks_for_help?("--wat")
-    assert_same false, grammar.asks_for_help?("-q")
-  end
-
-  def test_help_prints_whatever_else_is_on_the_command_line
-    [%w[-h], %w[--wat --help], %w[-qh], %w[-C -h], %w[--version --help], %w[foo -h]].each do |words|
-      assert_equal answer("--help"), answer(*words), words.join(" ")
-    end
+    assert_equal run_of(folder: "a=b"), request("--project=a=b", *MOVE)
   end
 
   def test_an_attached_folder_that_starts_like_a_flag_is_a_folder
     %w[hooks queue Code Vendor].each do |folder|
-      assert_equal run_of(folder:), request("-C#{folder}")
-      assert_equal run_of(folder:, quiet: true), request("-qC#{folder}")
+      assert_equal run_of(folder:), request(*MOVE, "-C#{folder}")
+      assert_equal run_of(folder:, quiet: true), request("-qC#{folder}", *MOVE)
     end
-    assert_equal run_of(folder: "hooks"), request("-C=hooks")
+    assert_equal run_of(folder: "hooks"), request("-C=hooks", *MOVE)
+  end
+
+  def test_a_command_line_without_a_command_gets_a_short_help_and_fails
+    introduction = <<~TEXT
+      Conveyance moves each doc comment onto the signature it documents, and keeps it there.
+
+        conveyance move rdoc --as=markdown   moves the comments that RDoc documents
+        conveyance check rdoc --as=markdown  lists those that would move, and exits with 1 if there are any
+
+      Every command and flag: conveyance --help
+    TEXT
+
+    [[], ["-q"], ["-C", "gems/shop"], ["-C", "help"]].each { |words| assert_equal [2, "", introduction], answer(*words), words.join(" ") }
+  end
+
+  def test_prints_the_version_and_the_ruby_it_runs_on
+    assert_equal [0, "conveyance #{Conveyance::VERSION}\n#{RUBY_DESCRIPTION}\n", ""], answer("--version")
+    assert_equal answer("--version"), answer("-qV", "-C", "gems/shop")
+    assert_equal answer("--version"), answer("-V", "move")
+  end
+
+  def test_help_has_what_it_must
+    status, page, error = answer("--help")
+
+    assert_equal [0, ""], [status, error]
+    ["conveyance check rdoc", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
+  end
+
+  def test_each_help_page_fits_in_80_columns
+    [[], ["move"], ["check"]].each { |command| assert_operator answer("help", *command)[1].lines(chomp: true).map(&:size).max, :<=, 80 }
+  end
+
+  def test_the_help_of_a_form_says_what_becomes_of_hidden_text
+    %w[move check].each do |command|
+      page = answer("help", command)[1].squeeze(" \n").tr("\n", " ").squeeze(" ")
+
+      assert_includes page, "RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file."
+    end
+  end
+
+  def test_help_prints_whatever_else_is_on_the_command_line
+    [%w[-h], %w[help], %w[--wat --help], %w[-qh], %w[-C -h], %w[--version --help], %w[foo -h], %w[--wat help], %w[help wat], %w[help -V], %w[help help], %w[-C move -h], %w[-q -C move -h], ["\xFF", "-h"]].each do |words|
+      assert_equal answer("--help"), answer(*words), words.inspect
+    end
+  end
+
+  def test_a_commands_help_prints_after_its_name
+    page = answer("move", "--help")
+
+    assert_match(/^Usage: conveyance move /, page[1])
+    [%w[help move], %w[move -h], %w[-h move], %w[move rdoc --wat -h], %w[move ruby -qh], %w[--wat help move], %w[help move wat], %w[move -h check], %w[-C a move -h]].each do |words|
+      assert_equal page, answer(*words), words.join(" ")
+    end
+    assert_match(/^Usage: conveyance check /, answer("help", "check")[1])
+  end
+
+  def test_names_an_unknown_command_and_lists_those_there_are
+    grammar = Conveyance::Grammar.new(SPEC)
+
+    assert_mistake "lib/a.rb isn't a command. The commands: move, check, help", "help", "lib/a.rb"
+    assert_mistake "Invalid choice for arg kind: a, expected one of b isn't a command. The commands: move, check, help", "help", "Invalid choice for arg kind: a, expected one of b"
+    assert_equal %w[move check help], %w[move init check help jsdoc].select { |word| grammar.command?(word) }
+  end
+
+  def test_names_an_unknown_kind_and_lists_those_there_are
+    assert_mistake "ruby isn't a kind of comment. The kinds: rdoc", "help move", "move", "ruby", "--as=markdown"
+    assert_mistake "lib/a.rb isn't a kind of comment. The kinds: rdoc", "help check", "check", "rdoc", "lib/a.rb"
+    assert_mistake "help isn't a kind of comment. The kinds: rdoc", "help move", "move", "help"
+  end
+
+  def test_names_an_unknown_form_and_lists_those_there_are
+    assert_mistake "html isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as=html"
+    assert_mistake "-q isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as=-q"
   end
 
   def test_names_an_unknown_flag
-    assert_equal mistake("unknown flag: --wat"), answer("--wat")
-    assert_equal mistake("unknown flag: -qx"), answer("-qx")
+    assert_mistake "conveyance has no --wat flag", "help", "--wat"
+    assert_mistake "conveyance has no -qx flag", "help", "-qx"
+    assert_mistake "move has no --wat flag", "help move", *MOVE, "--wat"
+    assert_mistake "move has no --qui flag", "help move", *MOVE, "--qui"
+    assert_mistake "check has no -n flag", "help check", "check", "rdoc", "--as=written", "-n"
   end
 
-  def test_suggests_check_for_a_dry_run
-    %w[-n --dry-run].each do |word|
-      assert_equal mistake("there is no #{word} flag. To see what would move, run conveyance --check"), answer(word)
+  def test_gives_the_command_that_does_what_check_did_in_0_1_0
+    message = "--check is a command now: conveyance check rdoc --as=markdown"
+
+    [%w[--check], %w[--check -q], %w[-C gems/shop --check], %w[--check=no]].each { |words| assert_mistake message, "help", *words }
+    assert_mistake message, "help move", "move", "--check"
+    assert_equal run_of("check"), request("check", "rdoc", "--as=markdown")
+  end
+
+  def test_asks_for_what_the_command_line_leaves_open
+    [%w[move], %w[move rdoc], %w[move --as=written], %w[move rdoc --as]].each do |words|
+      assert_mistake "say what to move, and how it moves: conveyance move rdoc --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds", "help move", *words
     end
-  end
-
-  def test_says_that_it_works_on_a_whole_project
-    assert_equal mistake("lib/a.rb isn't a flag. Conveyance works on a whole project; choose which with -C"), answer("lib/a.rb")
+    assert_match(/\Aconveyance: say what to check, .*: conveyance check rdoc --as=markdown, /, answer("check", "rdoc", "--no-input")[2])
   end
 
   def test_refuses_a_value_for_a_flag_that_takes_none
-    assert_equal mistake("--check takes no value, so leave out what follows the ="), answer("--check=no")
-    assert_equal mistake("--quiet takes no value, so leave out what follows the ="), answer("--version", "--quiet=")
+    assert_mistake "--dry-run takes no value, so leave out what follows the =", "help move", *MOVE, "--dry-run=no"
+    assert_mistake "--quiet takes no value, so leave out what follows the =", "help", "--version", "--quiet=", "--no-input=a=b"
   end
 
   def test_refuses_a_folder_that_is_missing_or_empty
-    assert_equal mistake("-C needs a folder after it"), answer("-C")
-    assert_equal mistake("-C needs a folder after it"), answer("--project", "-q")
-    assert_equal mistake("-C was given an empty folder name"), answer("-C", "")
+    assert_mistake "-C needs a folder after it", "help", "-C"
+    assert_mistake "-C needs a folder after it", "help move", *MOVE, "--project"
+    assert_mistake "-C needs a folder after it", "help move", *MOVE, "-C", ""
   end
 
   def test_refuses_a_word_that_is_not_utf_8
-    assert_equal mistake("a word on the command line isn't valid UTF-8"), answer("-C", "\xFF")
+    assert_mistake "a word on the command line isn't valid UTF-8", "help move", *MOVE, "-C", "\xFF"
   end
 end

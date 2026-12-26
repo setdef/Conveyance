@@ -1,4 +1,14 @@
 module Conveyance
+  # A kind of comment that a person can ask for by name, such as `rdoc`.
+  interface _Kind
+    # Where the projects that have it keep their files.
+    def layout: () -> Layout
+
+    # The language, with its comments moving as `form`, which is a value that `--as`
+    # takes. Raises `KeyError` for any other.
+    def language: (String form) -> _Language
+  end
+
   # Reads and renders a project's files as one language's tools do, so that
   # Plan decides what moves without reading any language.
   interface _Language

@@ -9,6 +9,13 @@ require "minitest/mock"
 class RunTest < Minitest::Test
   LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt])
 
+  # A kind of comment whose only form is "plain".
+  class Kind < Data.define(:made)
+    def layout = LAYOUT
+
+    def language(form) = { "plain" => made }.fetch(form)
+  end
+
   def setup
     @folder = File.realpath(Dir.mktmpdir)
     @root = File.join(@folder, "shop")
@@ -27,14 +34,21 @@ class RunTest < Minitest::Test
   def texts = %w[lib/a.txt sig/a.txt].map { |file| File.binread(File.join(@root, file)) }
 
   # The status and both streams of a run.
-  def run_in(current = @root, folder: ".", check: false, quiet: false, language: MadeUpLanguage.new)
+  def run_in(current = @root, action = "move", folder: ".", quiet: false, language: MadeUpLanguage.new)
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, language:, layout: LAYOUT, current:)
-    status = Conveyance::Run.new(folder:, check:, quiet:).answer(session)
+    session = Conveyance::Session.new(console:, kind: Kind.new(language), current:)
+    status = request(action, folder:, quiet:).answer(session)
     [status, out.string, err.string]
   end
+
+  def request(action = "move", folder: ".", quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds: ["comments"], form: "plain", folder:), quiet:)
+  end
+
+  # The end of the summary of a run that lists what would move.
+  def remedy(place = "") = "To move them, run conveyance move comments --as=plain#{place}"
 
   def said(text) = "conveyance: #{text}\n"
 
@@ -55,14 +69,14 @@ class RunTest < Minitest::Test
   def test_says_each_step_of_a_long_run_on_a_terminal
     err = StringIO.new
     err.define_singleton_method(:tty?) { true }
-    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), language: MadeUpLanguage.new, layout: LAYOUT, current: @root)
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kind: Kind.new(MadeUpLanguage.new), current: @root)
 
     asked = []
     over = -> (seconds:) do
       asked << seconds
       Over.new
     end
-    Conveyance::Delay.stub(:new, over) { Conveyance::Run.new(folder: ".", check: false, quiet: false).answer(session) }
+    Conveyance::Delay.stub(:new, over) { request.answer(session) }
 
     assert_equal [1], asked
 
@@ -72,24 +86,42 @@ class RunTest < Minitest::Test
   def test_a_check_lists_the_moves_and_writes_nothing
     before = texts
 
-    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance")], run_in(check: true)
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. #{remedy}")], run_in(@root, "check")
     assert_equal before, texts
+  end
+
+  def test_a_dry_run_lists_the_moves_and_succeeds
+    before = texts
+
+    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. #{remedy}")], run_in(@root, "dry-run")
+    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", ""], run_in(@root, "dry-run", quiet: true)
+    assert_equal before, texts
+  end
+
+  def test_says_where_readers_find_what_was_hidden_from_them
+    keep("lib/a.txt", "pay,refund: [Ask.]\nvoid: [Then.]\nopen: Opens.\n")
+    keep("sig/a.txt", "pay\nrefund\nvoid\nopen\n")
+    revealed = said("Readers see 2 doc comments whole")
+
+    assert_equal said("3 doc comments would move. #{remedy}").prepend(revealed), run_in(@root, "check")[2]
+    assert_equal [0, "", revealed], run_in(quiet: true)
+    assert_equal [0, "", ""], run_in(quiet: true)
   end
 
   def test_a_check_of_a_moved_project_passes
     run_in
 
-    assert_equal [0, "", said("every doc comment is on its declaration")], run_in(check: true)
+    assert_equal [0, "", said("every doc comment is on its declaration")], run_in(@root, "check")
   end
 
   def test_a_quiet_run_prints_nothing_and_a_quiet_check_lists_the_moves
-    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", ""], run_in(check: true, quiet: true)
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", ""], run_in(@root, "check", quiet: true)
     assert_equal [0, "", ""], run_in(quiet: true)
-    assert_equal [0, "", ""], run_in(check: true, quiet: true)
+    assert_equal [0, "", ""], run_in(@root, "check", quiet: true)
   end
 
   def test_starts_each_path_and_the_command_from_the_current_folder
-    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance -C shop")], run_in(@folder, folder: "shop", check: true)
+    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. #{remedy(' -C shop')}")], run_in(@folder, "check", folder: "shop")
   end
 
   def test_lists_the_moves_by_the_comments_place
@@ -97,10 +129,10 @@ class RunTest < Minitest::Test
     keep("lib/a.txt", "other,pay: Takes it.\n")
     keep("sig/a.txt", "refund\npay\nother\n")
 
-    _status, moves, summary = run_in(check: true)
+    _status, moves, summary = run_in(@root, "check")
 
     assert_equal "lib/a.txt:1: other -> sig/a.txt:3\nlib/a.txt:1: pay -> sig/a.txt:2\nlib/b.txt:1: refund -> sig/a.txt:1\n", moves
-    assert_equal said("2 doc comments would move. To move them, run conveyance"), summary
+    assert_equal said("2 doc comments would move. #{remedy}"), summary
   end
 
   def test_a_problem_lists_no_move_and_changes_no_file
@@ -108,7 +140,7 @@ class RunTest < Minitest::Test
     before = texts
     problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt.\n"
 
-    assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't be placed")], run_in(@folder, folder: "shop", check: true)
+    assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't be placed")], run_in(@folder, "check", folder: "shop")
     assert_equal [2, "", problem], run_in(@folder, folder: "shop", quiet: true)
     assert_equal before, texts
   end
@@ -147,7 +179,7 @@ class RunTest < Minitest::Test
     full = DiskFull.new(@root)
 
     Conveyance::Project.stub(:new, full) do
-      assert_equal [2, "lib/a.txt:1: pay -> sig/a.txt:1\n", "lib/b.txt: No space left on device.\n#{said('stopped with 1 doc comment moved. Running conveyance again finishes the move')}"], run_in
+      assert_equal [2, "lib/a.txt:1: pay -> sig/a.txt:1\n", "lib/b.txt: No space left on device.\n#{said('stopped with 1 doc comment moved. Running the same command again finishes the move')}"], run_in
     end
   end
 
@@ -174,8 +206,8 @@ class RunTest < Minitest::Test
 
   def run_on(out)
     console = Conveyance::Console.new(out:, err: StringIO.new)
-    session = Conveyance::Session.new(console:, language: MadeUpLanguage.new, layout: LAYOUT, current: @root)
-    Conveyance::Run.new(folder: ".", check: false, quiet: false).answer(session)
+    session = Conveyance::Session.new(console:, kind: Kind.new(MadeUpLanguage.new), current: @root)
+    request.answer(session)
   end
 
   def two_files
@@ -203,7 +235,7 @@ class RunTest < Minitest::Test
   def test_quotes_a_folder_for_a_shell
     FileUtils.mv(@root, File.join(@folder, "my shop"))
 
-    assert_includes run_in(@folder, folder: "my shop", check: true)[2], "run conveyance -C my\\ shop\n"
+    assert_includes run_in(@folder, "check", folder: "my shop")[2], remedy(" -C my\\ shop")
   end
 
   def test_gives_the_whole_path_when_none_leads_from_the_current_folder
@@ -216,7 +248,7 @@ class RunTest < Minitest::Test
     File.symlink(@folder, File.join(@root, "lib", "outside"))
     refusal = "lib/outside: a link to a folder outside the project. Remove the link.\n"
 
-    assert_equal [2, "", refusal + said("changed no file: 1 problem")], run_in(check: true)
+    assert_equal [2, "", refusal + said("changed no file: 1 problem")], run_in(@root, "check")
   end
 
   def test_follows_a_link_before_the_two_dots_after_it
@@ -234,12 +266,12 @@ class RunTest < Minitest::Test
   end
 
   def test_takes_an_absolute_folder_from_anywhere
-    assert_equal 1, run_in(@folder, folder: @root, check: true).first
+    assert_equal 1, run_in(@folder, "check", folder: @root).first
     assert_equal [2, "", said("there is no folder #{@root}/gone")], run_in(@folder, folder: "#{@root}/gone")
   end
 
   def test_a_folder_it_cannot_follow_keeps_the_path_it_was_given
-    session = Conveyance::Session.new(console: nil, language: nil, layout: LAYOUT, current: @root)
+    session = Conveyance::Session.new(console: nil, kind: Kind.new(nil), current: @root)
     gone = File.join(@folder, "gone")
 
     assert_equal [gone, File.join(@root, "gone")], [session.project_folder(gone).path, session.project_folder("gone").path]

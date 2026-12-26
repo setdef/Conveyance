@@ -39,8 +39,8 @@ module Conveyance
       def carried: (RDoc::Comment comment, _Manner manner) -> RbsComment
 
       # The comment that moves, as the documentation of `name`, when `carried` is what
-      # goes to the signature file.
-      def comment_on: (String name, RbsComment carried) -> Comment
+      # goes to the signature file. `revealed` is as Comment#revealed has it.
+      def comment_on: (String name, RbsComment carried, String revealed) -> Comment
 
       private def home: () -> String
       private def staying: () -> Array[String]

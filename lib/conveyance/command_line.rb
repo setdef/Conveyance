@@ -8,16 +8,21 @@ module Conveyance
 
     def initialize(words)
       @words = words
+      @help = HelpSearch.new(words, GRAMMAR)
+      @topic = @help.topic
     end
 
     def request
-      # Help wins over every mistake, so each word is first asked for it alone.
-      return Help.new(page: GRAMMAR.help_page) if @words.any? { |word| GRAMMAR.asks_for_help?(word) }
+      # Help wins over every mistake.
+      return Help.new(page: GRAMMAR.help_page(@topic)) if @help.wanted?
 
-      flags = GRAMMAR.flags(@words)
-      return flags if flags.is_a?(Mistake)
-
-      flags.key?("version") ? VersionReport.new : Run.from(flags)
+      ParsedLine.new(GRAMMAR.parse(@words)).request
+    rescue Ferro::UsageLib::Miette::Error => error
+      mistake(Refusal.new(reason: error.message, command: @topic).to_s)
+    rescue EncodingError
+      mistake("a word on the command line isn't valid UTF-8")
     end
+
+    private def mistake(message) = Mistake.new(message:, command: @topic)
   end
 end

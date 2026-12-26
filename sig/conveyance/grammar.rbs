@@ -3,22 +3,28 @@ module Conveyance
   # https://usage.jdx.dev/spec/argv
   class Grammar
     @spec: Ferro::UsageLib::Spec
+    @root: Ferro::UsageLib::SpecCommand
+    @commands: Hash[String, Ferro::UsageLib::SpecCommand]
     @values: AttachedValues
 
     # Reads the spec in the file `spec_file`.
     def initialize: (String spec_file) -> void
 
-    # The flags that `words` set, each value under its flag's name in the spec,
-    # or the mistake in them. A value attached to a short flag is all of the word
-    # after the flag.
-    def flags: (Array[String] words) -> (Hash[String, String] | Mistake)
+    # What usage-lib makes of `words`, which come after `conveyance`. A value
+    # attached to a short flag is all of the word after the flag. A word that is
+    # missing raises nothing, and is among the output's `errors`. Raises
+    # `Ferro::UsageLib::Miette::Error` for a word that the spec doesn't have, and
+    # `EncodingError` for one that isn't valid UTF-8.
+    def parse: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
 
-    # Whether `word` alone asks for the help, as `-h` and `-qh` do.
-    def asks_for_help?: (String word) -> bool
+    # The same for one word by itself, or nil when that raises.
+    def alone: (String word) -> Ferro::UsageLib::Parse::ParseOutput?
 
-    # The help page, the same for `-h` and `--help`.
-    def help_page: () -> String
+    # Whether `word` is the name of a command.
+    def command?: (String word) -> bool
 
-    private def parse: (Array[String] words) -> Ferro::UsageLib::Parse::ParseOutput
+    # The help page of `command`, or the page of `conveyance` for nil. The same
+    # for `-h` and `--help`.
+    def help_page: (String? command) -> String
   end
 end

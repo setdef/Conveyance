@@ -1,0 +1,21 @@
+module Conveyance
+  # Looks for a request for help in the words of a command line, whatever mistakes are
+  # among them.
+  class HelpSearch
+    HELP: String
+
+    @flags: Array[String]
+    @commands: Array[String]
+
+    # Searches `words`, which come after `conveyance`, with the commands and flags of
+    # `grammar`.
+    def initialize: (Array[String] words, Grammar grammar) -> void
+
+    # Whether the first command is `help`, or a word is `-h`, `--help`, or a cluster
+    # with `h` in it, such as `-qh`.
+    def wanted?: () -> bool
+
+    # The first command that isn't `help`, or nil when there is none.
+    def topic: () -> String?
+  end
+end

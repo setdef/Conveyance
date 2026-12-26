@@ -14,17 +14,18 @@ class AppCheckTest < Minitest::Test
   class App
     def initialize(version: nil, check: nil, move: nil, writes: MOVED, check_writes: {})
       @version = version || ["conveyance 1.2.3\nruby 9\n", "", 0]
-      @check = check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run conveyance\n", 1]
+      @check = check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n", 1]
       @move = move || [AppCheck::MOVES, "conveyance: moved 2 doc comments\n", 0]
       @writes = writes
       @check_writes = check_writes
     end
 
-    def call(root, word = nil)
+    def call(root, word, *)
       return @version if word == "--version"
 
-      write(root, word ? @check_writes : @writes)
-      word ? @check : @move
+      check = word == "check"
+      write(root, check ? @check_writes : @writes)
+      check ? @check : @move
     end
 
     private def write(root, files) = files.each { |path, text| File.binwrite(File.join(root, path), text) }
@@ -58,7 +59,7 @@ class AppCheckTest < Minitest::Test
 
     out, *ending = printed
 
-    assert_equal ["conveyance: 1000 doc comments would move. To move them, run conveyance\n", 1], ending
+    assert_equal ["conveyance: 1000 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n", 1], ending
     assert_operator out.bytesize, :>, 2 * 65_536
   end
 
@@ -75,23 +76,23 @@ class AppCheckTest < Minitest::Test
   end
 
   def test_fails_a_check_that_passes
-    assert_fails("--check:", app: App.new(check: [AppCheck::MOVES, "", 0]))
+    assert_fails("a check:", app: App.new(check: [AppCheck::MOVES, "", 0]))
   end
 
   def test_fails_a_check_that_writes
-    assert_fails("--check: lib/shop/invoice.rb:", app: App.new(check_writes: MOVED))
+    assert_fails("a check: lib/shop/invoice.rb:", app: App.new(check_writes: MOVED))
   end
 
   def test_fails_an_app_that_prints_no_move
-    assert_fails("a run:", app: App.new(move: ["", "conveyance: moved 2 doc comments\n", 0]))
+    assert_fails("a move:", app: App.new(move: ["", "conveyance: moved 2 doc comments\n", 0]))
   end
 
   def test_fails_an_app_that_leaves_the_comments_where_they_were
-    assert_fails("a run: lib/shop/invoice.rb:", app: App.new(writes: {}))
+    assert_fails("a move: lib/shop/invoice.rb:", app: App.new(writes: {}))
   end
 
   def test_fails_an_app_that_drops_the_comments
-    assert_fails("a run: sig/shop/invoice.rbs:", app: App.new(writes: MOVED.slice("lib/shop/invoice.rb")))
+    assert_fails("a move: sig/shop/invoice.rbs:", app: App.new(writes: MOVED.slice("lib/shop/invoice.rb")))
   end
 
   def test_fails_an_app_that_runs_on_through_ctrl_c

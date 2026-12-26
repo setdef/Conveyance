@@ -96,7 +96,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_a_comment_with_a_fence_whose_other_text_would_change
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
   def test_moves_a_methods_comment
@@ -280,14 +280,14 @@ class RubyTest < Minitest::Test
   def test_names_the_comment_that_markdown_cannot_say
     lib = "# Takes:\n#\n# [a b] c\n#\n#       d\nLIMIT = 5\n"
 
-    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], lib, "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], lib, "LIMIT: Integer\n"
   end
 
   # RDoc drops such a line from the top of a file, and here the comment goes there.
   def test_names_the_comment_that_would_be_an_editors_line_at_the_top_of_the_signature
     lib = "x = 1\n# :markup: markdown\n# Emacs finds -*- mode: ruby -*- there.\nLIMIT = 5\n"
 
-    assert_problems ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup."], lib, "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:2: LIMIT would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], lib, "LIMIT: Integer\n"
     assert_empty plan(lib, "\nLIMIT: Integer\n").problems
   end
 
@@ -442,7 +442,15 @@ class RubyTest < Minitest::Test
     assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\nend\n", "class Till\n") }
   end
 
+  def test_moves_comments_in_each_form_of_the_command_line
+    spec = Ferro::UsageLib::Spec.parse_file(File.expand_path("../../conveyance.usage.kdl", __dir__))
+    forms = %w[move check].map { |command| spec.cmd.subcommands.fetch(command).flags.find { |flag| flag.name == "as" }.arg.choices.choices }
+
+    assert_equal [%w[markdown written]] * 2, forms
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.map { |form| Conveyance::Ruby.language(form).manner.class }
+  end
+
   def test_finds_its_files_in_lib_and_sig
-    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby::LAYOUT.to_s, Conveyance::Ruby::LAYOUT.patterns]
+    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby.layout.to_s, Conveyance::Ruby.layout.patterns]
   end
 end

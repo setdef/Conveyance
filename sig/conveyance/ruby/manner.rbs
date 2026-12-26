@@ -23,6 +23,9 @@ module Conveyance
       # RDoc reads them as.
       def carry: (CommentParts parts, RDoc::Comment comment) -> RbsComment
 
+      # What Comment#revealed says of the comment that #carry gives.
+      def revealed: (CommentParts parts, RDoc::Comment comment) -> String
+
       # What `subject` says, to compare before a move with after it. `texts` has the
       # files of its comments.
       def seen: (Namespace | Constant | Method subject, Texts texts) -> String

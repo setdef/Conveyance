@@ -4,18 +4,15 @@ module Conveyance
     # Where the run prints.
     attr_reader console: Console
 
-    # What reads the project's files.
-    attr_reader language: _Language
-
-    # Where the language's projects keep their files.
-    attr_reader layout: Layout
+    # The kind of comment that moves.
+    attr_reader kind: _Kind
 
     # The current folder, which relative paths start from.
     attr_reader current: String
 
     # Makes a session.
-    def self.new: (console: Console, language: _Language, layout: Layout, current: String) -> instance
-    def initialize: (console: Console, language: _Language, layout: Layout, current: String) -> void
+    def self.new: (console: Console, kind: _Kind, current: String) -> instance
+    def initialize: (console: Console, kind: _Kind, current: String) -> void
 
     # The folder that `given` leads to from the current one, as ProjectFolder.at
     # finds it.

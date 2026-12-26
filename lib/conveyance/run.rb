@@ -1,22 +1,24 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Run < Data.define(:folder, :check, :quiet)
-    def self.from(flags)
-      folder = flags.fetch("project", ".")
-      return Mistake.new(message: "-C was given an empty folder name") if folder.empty?
+  class Run < Data.define(:action, :move, :quiet)
+    # The exit status of each action that only lists, when a comment would move.
+    LISTED = { "check" => ExitStatus::WOULD_MOVE, "dry-run" => ExitStatus::DONE }.freeze
 
-      new(folder:, check: flags.key?("check"), quiet: flags.key?("quiet"))
-    end
+    private_constant :LISTED
 
     def answer(session)
+      folder = move.folder
       root = session.project_folder(folder)
       return session.misplaced(root, folder) unless root.root?
 
       report = session.report(root, quiet:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), session.language) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), session.kind.language(move.form)) }
     end
 
-    private def carry_out(work, language) = check ? work.check(language, CommandText.new(folder:)) : work.move(language)
+    private def carry_out(work, language)
+      status = LISTED[action]
+      status ? work.list(language, move, status) : work.move(language)
+    end
   end
 end

@@ -5,6 +5,12 @@ require "conveyance/ruby"
 require "minitest/mock"
 
 class AsMarkdownTest < Minitest::Test
+  # Where readers find what `comment` hid from them.
+  def revealed(comment, markup = "rdoc")
+    files = { "lib/shop.rb" => "x = 1\n#{comment}LIMIT = 5\n", "sig/shop.rbs" => "LIMIT: Integer\n", ".rdoc_options" => "markup: #{markup}\n" }
+    Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files)).moves.map { |move| move.comment.revealed }
+  end
+
   # What a run puts on the declaration of a method with `comment`, without the `# `.
   def moved(comment, markup = "rdoc")
     lib = "class Till\n#{comment.gsub(/^#/, '  #')}  def pay = 1\nend\n"
@@ -51,6 +57,18 @@ class AsMarkdownTest < Minitest::Test
 
   def test_hidden_sections_are_together_and_cannot_end_early
     assert_moves "Pays.\nMore.\n\n<!--\na --&gt; b --&gt;\nc\n-->\n", "# Pays.\n#---\n# a --> b -->\n#++\n# More.\n#--\n# c\n#++\n"
+  end
+
+  def test_says_that_hidden_text_is_in_the_source_of_the_page
+    source = "the source of RDoc's pages has the text between #-- and #++ of %s, once it is in a signature file, and ri prints it"
+
+    assert_equal [source], revealed("# Pays.\n#--\n# Ask.\n")
+    assert_equal [source], revealed("# Pays.\n#--\n# Ask.\n", "markdown")
+    assert_equal [""], revealed("# Pays.\n# :category: Money\n")
+  end
+
+  def test_says_that_hidden_text_shows_when_the_comment_cannot_be_converted
+    assert_match(/\ARDoc's pages show the text/, revealed("# <<< a\n#--\n# Ask.\n", "rd").first)
   end
 
   def test_directives_go_where_a_page_would_not_show_them

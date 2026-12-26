@@ -15,6 +15,9 @@ module Conveyance
     # A line on standard output for each move, sorted by the comment's place.
     def moves: (Array[Move] moves) -> void
 
+    # A line on standard error for each that Disclosure has for `moves`.
+    def revealed: (Array[Move] moves) -> void
+
     # A line on standard error for each problem, in the order given.
     def problems: (Array[Problem | FileProblem] problems) -> void
   end

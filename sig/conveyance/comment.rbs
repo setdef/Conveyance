@@ -26,9 +26,14 @@ module Conveyance
     # The edit that takes the comment out of the implementation.
     attr_reader removal: Edit
 
+    # Where readers of the documentation find text of the comment that was hidden from
+    # them before the move: a sentence without a period, with `%s` for how many comments
+    # it is about. The empty string when there is no such text.
+    attr_reader revealed: String
+
     # Makes a comment.
-    def self.new: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit) -> instance
-    def initialize: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit) -> void
+    def self.new: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> instance
+    def initialize: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> void
 
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, without the last period.

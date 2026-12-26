@@ -11,7 +11,7 @@ module Conveyance
 
       def problems = block.objections(manner).map { |objection| to_comment.problem([objection]) }
 
-      def to_comment = block.comment_on(name, block.carried(comment, manner))
+      def to_comment = block.comment_on(name, block.carried(comment, manner), manner.revealed(block.parts, comment))
     end
   end
 end
