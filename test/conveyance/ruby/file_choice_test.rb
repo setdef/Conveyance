@@ -23,8 +23,10 @@ class FileChoiceTest < Minitest::Test
       end
       rdoc = RDoc::RDoc.new
       rdoc.options = options
-      root = Pathname(folder)
-      rdoc.normalized_file_list([folder], true, options.exclude).keys.map { |file| Pathname(file).cleanpath.relative_path_from(root).to_s } & FILES
+      read = rdoc.normalized_file_list([folder], true, options.exclude).keys
+      # Windows can give the folder a short name, such as RUNNER~1, and
+      # Dir.glob, which RDoc calls, puts the long one in its place.
+      FILES.select { |file| read.any? { |path| File.identical?(path, File.join(folder, file)) } }
     end
   end
 
