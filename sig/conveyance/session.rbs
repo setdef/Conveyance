@@ -4,25 +4,15 @@ module Conveyance
     # Where the run prints.
     attr_reader console: Console
 
-    # The kinds of comment that there are, in the order that messages list them.
-    attr_reader kinds: Array[_Kind]
+    # The kinds of comment that a run can move.
+    attr_reader kinds: Kinds
 
     # The current folder, which relative paths start from.
     attr_reader current: String
 
     # Makes a session.
-    def self.new: (console: Console, kinds: Array[_Kind], current: String) -> instance
-    def initialize: (console: Console, kinds: Array[_Kind], current: String) -> void
-
-    # The kind named `label`. Raises `KeyError` when there is none.
-    def kind: (String? label) -> _Kind
-
-    # The one kind that is named in `labels`, or of every kind when it is empty.
-    # Raises Unready for more, since a run moves one kind.
-    def kind_among: (Array[String] labels) -> _Kind
-
-    # The layouts of the kinds named in `labels`, or of every kind when it is empty.
-    def layouts: (Array[String] labels) -> Layouts
+    def self.new: (console: Console, kinds: Kinds, current: String) -> instance
+    def initialize: (console: Console, kinds: Kinds, current: String) -> void
 
     # The folder that `given` leads to from the current one, as ProjectFolder.at
     # finds it.
@@ -45,8 +35,5 @@ module Conveyance
     # Says `message`, which is why a run can't start, and returns
     # ExitStatus::PROBLEM.
     def refuse: (String message) -> Integer
-
-    # The kinds named in `labels`, or every kind when it names none.
-    private def named: (Array[String] labels) -> Array[_Kind]
   end
 end

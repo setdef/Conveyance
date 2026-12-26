@@ -51,7 +51,7 @@ class RunTest < Minitest::Test
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
     @kind = Kind.new(language)
-    session = Conveyance::Session.new(console:, kinds: [@kind], current:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [@kind]), current:)
     status = request(action, **).answer(session)
     [status, out.string, err.string]
   end
@@ -85,7 +85,7 @@ class RunTest < Minitest::Test
   def test_says_each_step_of_a_long_run_on_a_terminal
     err = StringIO.new
     err.define_singleton_method(:tty?) { true }
-    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: [Kind.new(MadeUpLanguage.new)], current: @root)
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root)
 
     asked = []
     over = -> (seconds:) do
@@ -149,7 +149,7 @@ class RunTest < Minitest::Test
   # What a run says, and its status, in a project that can have either kind.
   def run_of_two(current = @root, **)
     err = StringIO.new
-    kinds = [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new)]
+    kinds = Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new)])
     [request("check", **).answer(Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds:, current:)), err.string]
   end
 
@@ -348,7 +348,7 @@ class RunTest < Minitest::Test
 
   def run_on(out)
     console = Conveyance::Console.new(out:, err: StringIO.new)
-    session = Conveyance::Session.new(console:, kinds: [Kind.new(MadeUpLanguage.new)], current: @root)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root)
     request.answer(session)
   end
 
@@ -381,7 +381,7 @@ class RunTest < Minitest::Test
   end
 
   def test_gives_the_whole_path_when_none_leads_from_the_current_folder
-    folder = Conveyance::ProjectFolder.new(path: @root)
+    folder = Conveyance::ProjectFolder.new(path: @root, given: ".")
 
     assert_equal @root, folder.path_from("elsewhere")
   end
@@ -413,7 +413,7 @@ class RunTest < Minitest::Test
   end
 
   def test_a_folder_it_cannot_follow_keeps_the_path_it_was_given
-    session = Conveyance::Session.new(console: nil, kinds: [Kind.new(nil)], current: @root)
+    session = Conveyance::Session.new(console: nil, kinds: Conveyance::Kinds.new(all: []), current: @root)
     gone = File.join(@folder, "gone")
 
     assert_equal [gone, File.join(@root, "gone")], [session.project_folder(gone).path, session.project_folder("gone").path]

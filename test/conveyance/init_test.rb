@@ -33,7 +33,7 @@ class InitTest < Minitest::Test
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kinds: [RunTest::Kind.new(MadeUpLanguage.new)], current:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new)]), current:)
     status = request.answer(session)
     [status, out.string, err.string]
   end

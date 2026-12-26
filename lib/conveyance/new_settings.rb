@@ -6,7 +6,7 @@ module Conveyance
 
     private def write(file, root)
       file.expect_none
-      root.confirm(command.folder, session.layouts(command.kinds))
+      root.confirm(session.kinds.layouts(command.kinds))
       settings = Answers.new(session:, command:).settings
       file.create("#{settings}\n")
       settings

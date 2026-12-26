@@ -12,8 +12,8 @@ module Conveyance
     def initialize: (root: ProjectFolder, layouts: Layouts) -> void
 
     # The settings in the project's file, or NoSettings when there is none. Raises
-    # Unready when the folder, which the command line gives as `given`, isn't a
-    # project's root, and FileError when the file can't be read or has a mistake.
-    def settings: (String given) -> (Settings | NoSettings)
+    # Unready when the folder isn't a project's root, and FileError when the file can't be
+    # read or has a mistake.
+    def settings: () -> (Settings | NoSettings)
   end
 end

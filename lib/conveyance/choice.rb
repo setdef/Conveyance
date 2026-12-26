@@ -10,7 +10,7 @@ module Conveyance
       @root = session.project_folder(move.folder)
     end
 
-    def kind = @kind ||= @session.kind_among(listed)
+    def kind = @kind ||= @session.kinds.only(listed)
 
     def language
       @session.explaining(root) { kind.language(settings.form(kind, @move), root) }
@@ -21,6 +21,6 @@ module Conveyance
       given.empty? ? settings.kinds : given
     end
 
-    private def settings = @settings ||= SettingsSearch.new(root:, layouts: @session.layouts(@move.kinds)).settings(@move.folder)
+    private def settings = @settings ||= SettingsSearch.new(root:, layouts: @session.kinds.layouts(@move.kinds)).settings
   end
 end

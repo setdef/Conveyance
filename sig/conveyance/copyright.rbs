@@ -1,0 +1,7 @@
+module Conveyance
+  # How to tell a copyright notice from documentation, in any language.
+  module Copyright
+    # The start of a line with a notice in it, such as `Copyright (c) 2026 Shop`.
+    NOTICE: Regexp
+  end
+end

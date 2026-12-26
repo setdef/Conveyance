@@ -8,7 +8,7 @@ module Conveyance
       def header?
         # RDoc takes the notice at the top of a file for the documentation of
         # whatever comes first.
-        below.strip.empty? && text.match?(Notices::COPYRIGHT)
+        below.strip.empty? && text.match?(Copyright::NOTICE)
       end
 
       def objections = Objections.new(parts, staying).to_a

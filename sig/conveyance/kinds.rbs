@@ -1,0 +1,23 @@
+module Conveyance
+  # The kinds of comment that a run can move.
+  class Kinds < Data
+    # Every kind, in the order that messages list them.
+    attr_reader all: Array[_Kind]
+
+    # Makes kinds.
+    def self.new: (all: Array[_Kind]) -> instance
+    def initialize: (all: Array[_Kind]) -> void
+
+    # The kind named `label`. Raises `KeyError` when there is none.
+    def named: (String label) -> _Kind
+
+    # The one kind that is named in `labels`, or of every kind when it is empty.
+    # Raises Unready for more, since a run moves one kind.
+    def only: (Array[String] labels) -> _Kind
+
+    # The layouts of the kinds named in `labels`, or of every kind when it is empty.
+    def layouts: (Array[String] labels) -> Layouts
+
+    private def among: (Array[String] labels) -> Array[_Kind]
+  end
+end

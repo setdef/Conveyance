@@ -4,9 +4,12 @@ module Conveyance
     # The folder's absolute path.
     attr_reader path: String
 
+    # The folder as the command line gives it.
+    attr_reader given: String
+
     # Makes a folder. It needn't exist.
-    def self.new: (path: String) -> instance
-    def initialize: (path: String) -> void
+    def self.new: (path: String, given: String) -> instance
+    def initialize: (path: String, given: String) -> void
 
     # The folder that `given` leads to from the folder `from`, with links
     # followed as the system follows them, and `~` as a folder's name. Its path
@@ -19,12 +22,14 @@ module Conveyance
     # Whether there is a folder at the path.
     def exist?: () -> bool
 
-    # Raises Unready unless the folder, which the command line gives as `given`, can
-    # be a project's root by one of `layouts`.
-    def confirm: (String given, Layouts layouts) -> void
+    # Raises Unready unless the folder can be a project's root by one of `layouts`.
+    def confirm: (Layouts layouts) -> void
 
     # The path as it goes from the folder `current`, or the absolute path when
     # none does.
     def path_from: (String current) -> String
+
+    # The folder as a message calls it.
+    def to_s: () -> String
   end
 end
