@@ -169,6 +169,11 @@ class MarkdownTest < Minitest::Test
     assert_includes convert("coins:: Any.\n\n        - cents"), "    - cents"
   end
 
+  def test_an_item_that_starts_with_a_block_of_any_kind_keeps_its_label
+    assert_equal "coins\n:   1.  one\n    2.  two", convert("coins::\n  a. one\n  b. two")
+    ["coins::\n  cents::\n    one", "coins::\n  >>>\n    cents"].each { |text| assert_match(/\Acoins\n:   .*cents/, convert(text)) }
+  end
+
   def test_a_list_below_a_heading_is_set_apart
     assert_converts "## Coins\n\n* one", "== Coins\n* one"
     assert_converts "a\n\n---\n\n* one", "a\n---\n* one"

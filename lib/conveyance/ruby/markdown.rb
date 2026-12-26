@@ -20,7 +20,7 @@ module Conveyance
       end
 
       def accept_block_quote(_block_quote)
-        @res.apart
+        use_prefix
         super
       end
 
@@ -40,8 +40,8 @@ module Conveyance
       def accept_list_item_start(list_item)
         above = @prefix || margin
         super
-        mark = list_item.label
-        @prefix = labeled? ? terms : "#{above}#{mark}" if mark
+        mark = labeled? ? terms : list_item.label || @prefix
+        @prefix = "#{above}#{mark.to_s.lstrip}"
       end
 
       def use_prefix
