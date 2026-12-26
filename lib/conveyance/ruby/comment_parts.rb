@@ -2,16 +2,16 @@
 
 module Conveyance
   class Ruby
-    class CommentParts < Data.define(:text, :directives)
+    class CommentParts < Data.define(:text, :code_directives, :directives)
       BLANK_END = /\A(?:[ \t]*\#[ \t]*\n)+|(?:[ \t]*\#[ \t]*\n)+\z/
 
       private_constant :BLANK_END
 
       def height = text.lines.size
 
-      def hidden = text.gsub(ToolSection::ALL).to_a
+      def hidden = code_directives.rest.gsub(ToolSection::ALL).to_a
 
-      def printed = text.gsub(ToolSection::ALL, "")
+      def printed = code_directives.rest.gsub(ToolSection::ALL, "")
 
       def tools = printed.gsub(directives).to_a
 
@@ -19,7 +19,7 @@ module Conveyance
 
       def moving
         # A directive that stays can leave a line with only a `#` at an end.
-        tools.empty? ? documentation : documentation.gsub(BLANK_END, "")
+        [*code_directives, *tools].empty? ? documentation : documentation.gsub(BLANK_END, "")
       end
 
       def markings(comment) = RdocMarkings.new(RbsComment.of(moving).text, comment)

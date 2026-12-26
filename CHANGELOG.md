@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With `--as=markdown`, a label stays when a list with letters, another labeled list, or a quotation is right below it. The label used to be lost.
 - With `--as=markdown`, a TomDoc comment with an indented line of only `Examples` or `Signature` moves as it is, and no longer ends the run in a report of a fault.
 - An `:include:` in a comment behind code on the same line, or with unusual white space in front of it, no longer makes Conveyance look for that file, which could be outside the project.
+- `:startdoc:`, `:stopdoc:`, `:enddoc:`, `:doc:`, and `:nodoc:` stay in `lib/` when the comment they are in moves, and so does `:markup:` in a file's first comment. RDoc follows them for the code below too, so moving them changed which of that code it documents, or the markup it reads there.
 - An `--as` without a form at the end of the command line is an error, also when an earlier `--as` has a form.
 
 ## [0.2.0] - 2026-12-26

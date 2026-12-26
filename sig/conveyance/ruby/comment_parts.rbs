@@ -7,20 +7,23 @@ module Conveyance
       # The comment's lines, each with its newline.
       attr_reader text: String
 
+      # RDoc's directives that are about the code below the comment.
+      attr_reader code_directives: CodeDirectives
+
       # Matches the directives of other tools that count where the comment is.
       attr_reader directives: Regexp
 
       # Makes the parts.
-      def self.new: (text: String, directives: Regexp) -> instance
-      def initialize: (text: String, directives: Regexp) -> void
+      def self.new: (text: String, code_directives: CodeDirectives, directives: Regexp) -> instance
+      def initialize: (text: String, code_directives: CodeDirectives, directives: Regexp) -> void
 
       # How many lines it has.
       def height: () -> Integer
 
-      # What stays as it is, as ToolSection has it, in the order it has.
+      # What stays as it is and hidden from RDoc, as ToolSection has it, in the order it has.
       def hidden: () -> Array[String]
 
-      # Everything else.
+      # Everything else but RDoc's directives about the code below.
       def printed: () -> String
 
       # What other tools read of that.

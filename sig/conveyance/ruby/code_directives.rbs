@@ -1,0 +1,30 @@
+module Conveyance
+  class Ruby
+    # The directives of RDoc's in a comment that are about the code below the comment, and
+    # not about what the comment documents alone.
+    class CodeDirectives
+      # The names of those that count in every comment. RDoc shows or hides the code from
+      # there on, or all of the class around it.
+      SHOWING: Array[String]
+
+      OPENING: Regexp
+      NOWHERE: String
+
+      @found: Array[String]
+      @others: Array[String]
+
+      # Finds the directives that have one of `names`, in lower case, in `text`, which is a
+      # comment as it stands in its file. Doesn't open the file of an `:include:` line.
+      def initialize: (String text, Array[String] names) -> void
+
+      # The line of each, with its newline. Of one that the comment has twice, only the
+      # last, which is the one RDoc follows.
+      def to_a: () -> Array[String]
+
+      # The comment without them.
+      def rest: () -> String
+
+      private def numbers_in: (String text, Array[String] names) -> Array[Integer]
+    end
+  end
+end

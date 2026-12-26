@@ -10,17 +10,19 @@ module Conveyance
       end
 
       def to_a
-        staying = @parts.hidden + tools
+        staying = [*@parts.code_directives, *@parts.hidden, *tools]
         return framed(staying.join).lines(chomp: true) if staying.any?
 
         @above.exposed? ? [mark] : []
       end
 
-      private def framed(staying) = [@comment[/\A=begin.*\n/], staying, @comment[/^=end.*/]].join
+      private def framed(staying) = [opening, staying, @comment[/^=end.*/]].join
+
+      private def opening = @comment[/\A=begin.*\n/]
 
       private def tools
         found = @parts.tools
-        found.empty? ? found : ["#{mark}\n", *found]
+        ["#{opening ? '--' : mark}\n", *found] if found.any?
       end
 
       # RDoc doesn't print what is below it. To RDoc it is an empty comment.

@@ -422,6 +422,37 @@ class RubyTest < Minitest::Test
     assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.map { |form| Conveyance::Ruby.language(form).manner.class }
   end
 
+  def test_a_startdoc_in_a_comment_still_counts_for_the_code_below_it
+    lib = "class Till\n  # #{format(':%s:', 'stopdoc')}\n\n  def a = 1\n\n  # Pays.\n  # :startdoc:\n  def pay = 1\n\n  def count = 1\nend\n"
+    sig = "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n"
+    left = plan(lib, sig).changes.fetch("lib/shop.rb")
+
+    assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.map { |move| move.comment.name }
+  end
+
+  def test_a_startdoc_in_a_comment_stops_no_run_for_code_without_a_declaration
+    lib = "class Till\n  # #{format(':%s:', 'stopdoc')}\n\n  def a = 1\n\n  # Pays.\n  # :startdoc:\n  def pay = 1\n\n  def count = 1\nend\n"
+
+    assert_empty plan(lib, "class Till\n  def pay: () -> Integer\nend\n").problems.map(&:to_s)
+  end
+
+  def test_the_markup_that_a_files_first_comment_names_still_counts_below_it
+    left = plan("# :markup: markdown\n# Pays `it`.\nclass Till\n  def pay = 1\nend\n", "class Till\n  def pay: () -> Integer\nend\n").changes.fetch("lib/shop.rb")
+
+    assert_moves(left, "class Till\n  # Counts *it*.\n  def pay: () -> Integer\nend\n", left.sub("  def pay", "  # Counts *it*.\n  def pay"), "class Till\n  def pay: () -> Integer\nend\n")
+  end
+
+  def test_a_directive_that_shows_or_hides_the_code_around_it_stays
+    hidden = format(":%s:", "nodoc")
+    lib = "module Shop\n  # Sells.\n  # #{hidden}\n  class Till\n  end\n\n  # Secret.\n  def pay = 1\nend\n"
+
+    assert_moves(lib.sub("  # Sells.\n", ""), "module Shop\n  # Sells.\n  class Till\n  end\nend\n", lib, "module Shop\n  class Till\n  end\nend\n")
+
+    lib = "class Till # #{hidden}\n  # Pays.\n  # :doc:\n  def pay = 1\n\n  # Counts.\n  def count = 1\nend\n"
+
+    assert_moves(lib.gsub(/^  # (?:Pays|Counts)\.\n/, ""), "class Till\n  # Pays.\n  def pay: () -> Integer\n  # Counts.\n  def count: () -> Integer\nend\n", lib, "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n")
+  end
+
   def test_finds_its_files_in_lib_and_sig
     assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby.layout.to_s, Conveyance::Ruby.layout.patterns]
   end

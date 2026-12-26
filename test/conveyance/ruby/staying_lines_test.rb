@@ -48,9 +48,45 @@ class StayingLinesTest < Minitest::Test
     assert_leaves "", "=begin\nPays.\n:category: Money\n--\nRounds twice.\n++\n=end\n"
   end
 
+  # The directives that show or hide code. Alibi bans some of them written out.
+  SHOWING = %w[start stop end no].map { |word| ":#{word}doc:" } + [":doc:"]
+
+  def test_leaves_what_rdoc_follows_for_the_code_below
+    SHOWING.each do |directive|
+      assert_leaves "  # #{directive}\n", "  ##\n  # Pays.\n  # #{directive}\n  #\n  # :category: Money\n"
+      assert_leaves "=begin\n#{directive}\n=end\n", "=begin\nPays.\n\n#{directive}\n=end\n"
+    end
+    assert_leaves "  # :Startdoc: now\n", "  # Pays.\n  # :Startdoc: now\n"
+    assert_leaves "  # :startdoc:\n  # #{SHOWING.last}\n", "  # :startdoc:\n  # Pays.\n  # #{SHOWING.last}\n"
+  end
+
+  def test_leaves_such_a_directive_below_a_line_that_starts_like_a_block_comment
+    assert_leaves "# :startdoc:\n", "# Pays.\n# =begin\n# :startdoc:\n"
+  end
+
+  def test_leaves_such_a_directive_in_a_block_comment_that_has_hashes_as_rdoc_has_it
+    assert_leaves "=begin rdoc\n# :startdoc:\n=end\n", "=begin rdoc\n# Pays.\n# :startdoc:\n=end\n"
+  end
+
+  def test_leaves_the_markup_of_the_file_and_takes_that_of_one_comment
+    assert_equal "\n# :markup: rd\na = 1\n", without("\n# Pays.\n# :markup: rd\na = 1\n", 2)
+    assert_equal "a = 1\n", without("a = 1\n# Pays.\n# :markup: rd\n", 2)
+    assert_equal "# A\n\n#--\na = 1\n", without("# A\n\n# Pays.\n# :markup: rd\na = 1\n", 3)
+  end
+
+  def test_takes_what_only_looks_like_such_a_directive
+    assert_leaves "", "  # Pays.\n  # \\:startdoc:\n  # :startdoc::\n  # startdoc:\n  # Write :startdoc:\n  # #:startdoc:\n  #--\n  # :startdoc:\n  #++\n  # :call-seq:\n  #   :startdoc:\n"
+    assert_leaves "", "=begin\nPays.\n# :startdoc:\n=end\n"
+  end
+
+  def test_rdoc_follows_what_stays_and_not_what_tools_read
+    assert_leaves "  # :startdoc:\n  #: () -> Integer\n  #--\n  # standard:disable A\n", "  # standard:disable A\n  # Pays.\n  # :startdoc:\n  #: () -> Integer\n"
+    assert_leaves "=begin\n:startdoc:\n--\n# standard:disable A\n=end\n", "=begin\n# standard:disable A\nPays.\n:startdoc:\n=end\n"
+  end
+
   def test_leaves_the_marks_of_a_block_comment_around_what_stays
-    assert_leaves "=begin\n#--\n# standard:disable A\n=end\n", "=begin\nPays to the =end\n# standard:disable A\n=end\n"
-    assert_equal "=begin\n#--\n# standard:disable A\n=end\n", without("=begin\nPays.\n# standard:disable A\n=end", 1)
+    assert_leaves "=begin\n--\n# standard:disable A\n=end\n", "=begin\nPays to the =end\n# standard:disable A\n=end\n"
+    assert_equal "=begin\n--\n# standard:disable A\n=end\n", without("=begin\nPays.\n# standard:disable A\n=end", 1)
   end
 
   def test_leaves_an_inline_type

@@ -20,6 +20,11 @@ module Conveyance
       # Matches a directive that another tool reads in a comment below these lines.
       def directives: () -> Regexp
 
+      # The names of RDoc's directives that are about the code below, when they are in a
+      # comment below these lines. RDoc takes the markup of all the comments in a file from
+      # the first.
+      def code_directives: () -> Array[String]
+
       private def nearest: () -> String
     end
   end

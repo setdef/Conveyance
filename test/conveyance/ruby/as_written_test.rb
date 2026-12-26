@@ -43,6 +43,10 @@ class AsWrittenTest < Minitest::Test
     assert_moves_whole "  # Pays.\n  #--\n  # Ask the bank.\n"
   end
 
+  def test_leaves_rdocs_directives_that_are_about_the_code_below
+    assert_moves "    # Pays.\n    # :category: Money\n", "  # Pays.\n  # :category: Money\n  #\n  # :startdoc:\n", left: "  # :startdoc:\n"
+  end
+
   def test_says_that_hidden_text_shows
     shown = "RDoc's pages show the text between #-- and #++ of %s, once it is in a signature file"
 
