@@ -10,8 +10,12 @@ module Conveyance
     # What the language can't read, or can't move.
     attr_reader problems: Array[Problem]
 
+    # What the documentation would show wrongly after the moves, for a person to choose
+    # what happens to it first. The empty string when there is nothing to choose.
+    attr_reader misreading: String
+
     # Makes a reading.
-    def self.new: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> instance
-    def initialize: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> void
+    def self.new: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem], misreading: String) -> instance
+    def initialize: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem], misreading: String) -> void
   end
 end

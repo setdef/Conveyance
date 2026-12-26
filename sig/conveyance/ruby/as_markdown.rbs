@@ -6,8 +6,6 @@ module Conveyance
       # The comment in Markdown, or as it is when RDoc reads it right in a signature file or
       # can't parse it.
       def carry: (CommentParts parts, RDoc::Comment comment) -> RbsComment
-
-      private def converted: (RDoc::Comment comment, RdocMarkings markings) -> RbsComment
     end
   end
 end

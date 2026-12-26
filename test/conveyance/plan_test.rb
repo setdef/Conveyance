@@ -37,6 +37,12 @@ class PlanTest < Minitest::Test
     assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1", "lib/a.txt:1: refund -> sig/a.txt:2"], moves(files)
   end
 
+  def test_changes_no_file_while_there_is_a_choice_to_make
+    plan = plan({ "lib/a.txt" => "pay: Takes 5%.\n", "sig/a.txt" => "pay\n" })
+
+    assert_equal ["There is a %.", 1, [], {}], [plan.misreading, plan.moves.size, plan.problems, plan.changes]
+  end
+
   def test_a_project_whose_comments_have_all_moved_has_nothing_to_do
     files = { "lib/a.txt" => "", "sig/a.txt" => "pay: Takes it.\n" }
 

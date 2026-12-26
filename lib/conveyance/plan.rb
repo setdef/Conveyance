@@ -2,10 +2,11 @@
 
 module Conveyance
   class Plan
-    attr_reader :moves, :problems
+    attr_reader :moves, :problems, :misreading
 
     def initialize(language, sources)
       reading = language.read(sources)
+      @misreading = reading.misreading
       @places = reading.comments.map(&:place).uniq
       pairing = Pairing.new(reading)
       @moves = pairing.moves
@@ -14,7 +15,7 @@ module Conveyance
       @problems = (objections.empty? ? differences(language) : objections).sort_by(&:place)
     end
 
-    def changes = problems.empty? ? @rewrite.changes : {}
+    def changes = [problems, misreading].all?(&:empty?) ? @rewrite.changes : {}
 
     def shortfall = Shortfall.new(places: @places, problems:)
 

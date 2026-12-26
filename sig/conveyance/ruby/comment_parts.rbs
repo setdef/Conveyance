@@ -34,6 +34,10 @@ module Conveyance
 
       # What moves, without the blank lines that a directive leaves at an end.
       def moving: () -> String
+
+      # What of that RDoc would misread in a signature file, when `comment` is what it
+      # reads the comment as in its Ruby file.
+      def markings: (RDoc::Comment comment) -> RdocMarkings
     end
   end
 end

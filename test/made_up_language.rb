@@ -21,7 +21,7 @@ class MadeUpLanguage
   end
 
   def read(sources)
-    Conveyance::Reading.new(comments: comments(sources), declarations: declarations(sources), problems: problems(sources))
+    Conveyance::Reading.new(comments: comments(sources), declarations: declarations(sources), problems: problems(sources), misreading: misreading(sources))
   end
 
   def render(sources)
@@ -56,6 +56,9 @@ class MadeUpLanguage
       Declared.new(place:, names: name.split(","), text: text.to_s)
     end
   end
+
+  # A comment that has a "%" in it needs a choice.
+  private def misreading(sources) = every_comment(sources).join.include?("%") ? "There is a %." : ""
 
   private def problems(sources)
     lines(sources, "lib/").select { |_place, line| line.start_with?("!") }.map do |place, line|

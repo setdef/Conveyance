@@ -1,0 +1,11 @@
+module Conveyance
+  class Ruby
+    # Moves each comment as it is, unless RDoc would misread one. Then a person has to
+    # choose between AsWritten and AsMarkdown first.
+    class Undecided < AsWritten
+      # How many of `comments` RDoc would misread, in which markup, and with how many
+      # hidden sections.
+      def misreading: (Array[DocComment] comments) -> String
+    end
+  end
+end

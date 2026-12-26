@@ -11,6 +11,9 @@ module Conveyance
     def self.new: (number: Integer, noun: String) -> instance
     def initialize: (number: Integer, noun: String) -> void
 
+    # The number of `things`, one of which is called `noun`.
+    def self.of: [T] (String noun, Array[T] things) -> Tally
+
     # The doc comments that `moves` take from the implementation.
     def self.comments: (Array[Move] moves) -> Tally
 

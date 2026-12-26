@@ -66,7 +66,7 @@ class AsMarkdownTest < Minitest::Test
     comment = RDoc::Comment.new("Pays.", RDoc::TopLevel.new("lib/shop.rb"))
     comment.line = 1
 
-    assert_silent { assert_equal "pay", Conveyance::Ruby::RdocMarkings.new(" call-seq:\n   pay\n Pays.", comment).calls }
+    assert_silent { assert_equal "    pay\n\nPays.", Conveyance::Ruby::RdocMarkings.new(" call-seq:\n   pay\n Pays.", comment).around("Pays.") }
   end
 
   def test_what_only_looks_like_a_mark_of_a_hidden_section_is_text

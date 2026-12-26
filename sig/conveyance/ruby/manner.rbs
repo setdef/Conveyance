@@ -15,6 +15,10 @@ module Conveyance
       # manner. Empty when nothing does.
       def objections: (String comment) -> Array[String]
 
+      # What RDoc would misread of `comments` once they have moved, when that needs a
+      # choice first, for a person to read. The empty string otherwise.
+      def misreading: (Array[DocComment] comments) -> String
+
       # The comment for the signature file. `parts` has its lines, and `comment` is what
       # RDoc reads them as.
       def carry: (CommentParts parts, RDoc::Comment comment) -> RbsComment

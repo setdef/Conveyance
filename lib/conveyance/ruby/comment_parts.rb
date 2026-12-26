@@ -21,6 +21,8 @@ module Conveyance
         # A directive that stays can leave a line with only a `#` at an end.
         tools.empty? ? documentation : documentation.gsub(BLANK_END, "")
       end
+
+      def markings(comment) = RdocMarkings.new(RbsComment.of(moving).text, comment)
     end
   end
 end

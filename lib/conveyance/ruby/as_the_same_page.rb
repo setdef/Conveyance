@@ -9,6 +9,8 @@ module Conveyance
 
       def without_files(text) = text.gsub(/#{HiddenLines::INCLUDE}.*/, "#")
 
+      def misreading(_comments) = ""
+
       def objections(comment) = [INCLUDE.to(comment)].compact
 
       def unprinted = HiddenLines::HIDDEN

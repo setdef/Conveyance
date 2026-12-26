@@ -30,6 +30,6 @@ The other ways to take a language that were weighed:
 ## What to know before you change it
 
 - **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
-- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move.
+- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move. When a person has to choose first how comments move, it says so in the reading, and then the core changes no file.
 - **The boundary has had one language to shape it.** Expect a second, above all one whose tools run as a separate program, to change it.
 - **Adding a language takes a change to Conveyance and a release.** Nobody can add one for their project alone.

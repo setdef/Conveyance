@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # The directives of RDoc's in a comment.
+    class RdocDirectives
+      CALLS: String
+
+      @included: Array[String]
+      @found: Hash[String, [String?, Integer]]
+
+      # Finds the directives in `text`, which is as RbsComment has it. `comment` is what
+      # RDoc reads the text as in its Ruby file. Doesn't open the file of an
+      # `:include:` line.
+      def initialize: (String text, RDoc::Comment comment) -> void
+
+      # Whether there is one.
+      def any?: () -> bool
+
+      # The lines below `:call-seq:`, or the empty string.
+      def calls: () -> String
+
+      # A line for each of the others but `:include:`, with a space in front. One that
+      # the comment has twice is there once, as RDoc follows only the last.
+      def to_a: () -> Array[String]
+    end
+  end
+end

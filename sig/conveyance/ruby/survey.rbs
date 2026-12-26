@@ -3,6 +3,7 @@ module Conveyance
     # What a Ruby project has to move, and what is in the way.
     class Survey
       @sources: Sources
+      @manner: _Manner
       @files: Files
 
       # Makes a survey of `sources`, which have the files that Ruby::LAYOUT finds.

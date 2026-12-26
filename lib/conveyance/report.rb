@@ -28,7 +28,7 @@ module Conveyance
 
     def refused(problems, shortfall = nil)
       @listing.problems(problems)
-      summarize("changed no file: #{shortfall || Tally.new(number: problems.size, noun: 'problem')}")
+      summarize("changed no file: #{shortfall || Tally.of('problem', problems)}")
       ExitStatus::PROBLEM
     end
 

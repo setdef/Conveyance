@@ -20,12 +20,16 @@ module Conveyance
     # name whose documentation would read differently after the move.
     attr_reader problems: Array[Problem]
 
+    # What a person has to choose before any comment moves, as Reading#misreading has
+    # it.
+    attr_reader misreading: String
+
     # How many doc comments the problems are about, for a summary. A comment
     # counts once however many names it documents.
     def shortfall: () -> Shortfall
 
     # The files the run changes, as Rewrite#changes has them. Empty when there is
-    # a problem, so that a project moves whole or not at all.
+    # a problem or a choice to make, so that a project moves whole or not at all.
     def changes: () -> Hash[String, String]
 
     private def differences: (_Language language) -> Array[Problem]

@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # What RDoc would misread of some comments in signature files.
+    class Misreading < Data
+      MARKUPS: Hash[String, String]
+
+      # The markings of each comment that it would misread.
+      attr_reader markings: Array[RdocMarkings]
+
+      # Makes a misreading.
+      def self.new: (markings: Array[RdocMarkings]) -> instance
+      def initialize: (markings: Array[RdocMarkings]) -> void
+
+      # What is wrong, in sentences without the last period, or the empty string when
+      # there are no comments.
+      def to_s: () -> String
+
+      private def by_markup: () -> String
+      private def hidden: () -> String?
+    end
+  end
+end

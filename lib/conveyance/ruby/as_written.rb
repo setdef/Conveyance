@@ -3,6 +3,8 @@
 module Conveyance
   class Ruby
     class AsWritten
+      def misreading(_comments) = ""
+
       def objections(_comment) = []
 
       def without_files(text)

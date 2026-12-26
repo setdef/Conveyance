@@ -22,6 +22,12 @@ module Conveyance
       # same.
       def header?: () -> bool
 
+      # Where it starts.
+      def place: () -> Place
+
+      # What of it RDoc would misread in a signature file.
+      def markings: () -> RdocMarkings
+
       # What keeps it from moving, as far as its lines show.
       def problems: () -> Array[Problem]
 

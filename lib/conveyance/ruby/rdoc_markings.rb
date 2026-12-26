@@ -3,27 +3,25 @@
 module Conveyance
   class Ruby
     class RdocMarkings
-      OPENER = /\A#+$/
-
-      CALLS = "call-seq"
-
-      private_constant :OPENER, :CALLS
+      attr_reader :format
 
       def initialize(text, comment)
-        @text = text
+        @opened = text.match?(/\A#+$/)
         @format = comment.format
         @hidden = HiddenSections.new(text: "#{text}\n")
-        @included = []
-        _said, @directives = QuietComment.parse(text, comment.location.relative_name, comment.line, :ruby) { |file| @included << file and file }
+        @directives = RdocDirectives.new(text, comment)
       end
 
-      def misread? = @format != "markdown" || @text.match?(OPENER) || [@hidden, @directives, @included].any?(&:any?)
+      def misread? = format != "markdown" || @opened || hidden? || @directives.any?
 
-      def calls = @directives.fetch(CALLS, []).first.to_s
+      def hidden? = @hidden.any?
 
-      def unprinted = RbsComment.new(text: [*@hidden, *directives].join("\n")).words
+      def around(markdown)
+        # RDoc prints a call sequence in place of the method's name, above its comment.
+        [@directives.calls.gsub(/^(?=.)/, "    "), markdown, note].reject(&:empty?).join("\n\n")
+      end
 
-      private def directives = @directives.except(CALLS).map { |name, (parameter, _line)| " :#{name}: #{parameter}".rstrip }
+      private def note = HiddenNote.new(text: RbsComment.new(text: [*@hidden, *@directives].join("\n")).words).to_s
     end
   end
 end

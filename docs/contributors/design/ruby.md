@@ -26,6 +26,8 @@ A comment can move in more than one way, and one object for each says what goes,
 - An `:include:` line stays as text, since the file can be outside the project.
 - A comment with a mistake in its RD moves as it is written. RDoc can't parse it to print it either.
 
+**A person has to choose between those two ways** when RDoc would misread a comment (`Undecided`). The form of the comment decides that, and never whether the two pages happen to differ, because then rewording one comment could make a check fail.
+
 RDoc reads a comment in an RBS file as Markdown, whatever the project writes in Ruby, and doesn't follow directives there. So a comment moves as Markdown, unless it is Markdown already.
 
 **A comment keeps its lines.** RDoc prints a paragraph without its line breaks, but people read the comment in the signature file too, where YARD tags mean nothing once they are joined. RDoc's parser keeps the lines of a paragraph, so each becomes a line of Markdown, however long, and each item of a list keeps its bullet or number. What changes is what Markdown writes differently, such as `+code+`, and the indentation of code and of a list in a list. A blank line is added between two blocks that have none, since a list or a block of code right below a paragraph is part of the paragraph in RDoc's Markdown. Only a list in an item can be right below the item's text.

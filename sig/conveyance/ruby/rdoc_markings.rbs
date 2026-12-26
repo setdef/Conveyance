@@ -3,18 +3,14 @@ module Conveyance
     # What RDoc doesn't take for text in a comment in a Ruby file, and does in a
     # signature file.
     class RdocMarkings
-      OPENER: Regexp
-      CALLS: String
-
-      @text: String
-      @format: String
+      @opened: bool
       @hidden: HiddenSections
-      @included: Array[String]
-      @directives: Hash[String, [String?, Integer]]
+      @directives: RdocDirectives
 
-      # Finds the markings in `text`, which is as RbsComment has it. `comment` is what
-      # RDoc reads the text as in its Ruby file. Doesn't open the file of an
-      # `:include:` line.
+      # What markup RDoc takes the comment for in its Ruby file.
+      attr_reader format: String
+
+      # Finds the markings in `text` as RdocDirectives does.
       def initialize: (String text, RDoc::Comment comment) -> void
 
       # Whether RDoc reads the comment differently in a signature file, where it takes
@@ -22,16 +18,15 @@ module Conveyance
       # directive of RDoc's, a hidden section, or a first line of only `##`.
       def misread?: () -> bool
 
-      # The lines below `:call-seq:`, or the empty string.
-      def calls: () -> String
+      # Whether the comment has a hidden section.
+      def hidden?: () -> bool
 
-      # What RDoc doesn't print anywhere: the hidden sections, without their marks, and
-      # then the directives. A directive of a kind that the comment has twice is
-      # there once, as RDoc follows only the last. Without CALLS and `:include:`, which
-      # RDoc prints. Empty when there is nothing.
-      def unprinted: () -> String
+      # `markdown`, which is the comment's text, with the markings around it. A call
+      # sequence comes first, as code. The hidden sections and then the other directives
+      # come last, in a HiddenNote.
+      def around: (String markdown) -> String
 
-      private def directives: () -> Array[String]
+      private def note: () -> String
     end
   end
 end
