@@ -18,9 +18,10 @@ module Conveyance
     def initialize: (action: String, move: CommandText, quiet: bool) -> void
 
     # Moves the doc comments of the project in the folder, or lists those that
-    # would move, and returns the exit status. A folder that isn't a project's
-    # root leaves every file as it is, and so does any problem that is found before
-    # the first file is written.
+    # would move, and returns the exit status. The project's settings say which, and
+    # what the command line gives counts in their place. A folder that isn't a
+    # project's root leaves every file as it is, and so does any problem that is found
+    # before the first file is written.
     def answer: (Session session) -> Integer
 
     private def carry_out: (Work work, _Language language) -> Integer

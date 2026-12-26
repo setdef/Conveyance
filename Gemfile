@@ -5,9 +5,10 @@ source "https://rubygems.org"
 # Conveyance's gems, from conveyance.gemspec.
 gemspec
 
-# ferro-usage_lib, which the gemspec lists, is on no gem server. Bundler takes
-# it from its release tag, and compiles its Rust extension.
+# ferro-usage_lib and ferro-kdl, which the gemspec lists, are on no gem server.
+# Bundler takes each from its release tag, and compiles its Rust extension.
 gem "ferro-usage_lib", git: "https://github.com/setdef/Ferro", tag: "ferro-usage_lib/v0.12.0", glob: "gems/usage_lib/*.gemspec"
+gem "ferro-kdl", git: "https://github.com/setdef/Ferro", tag: "ferro-kdl/v0.6.0", glob: "gems/kdl/*.gemspec"
 
 # For contributors only. The app that Fledge builds has the gems of none of
 # these groups.

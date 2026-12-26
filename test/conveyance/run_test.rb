@@ -9,11 +9,21 @@ require "minitest/mock"
 class RunTest < Minitest::Test
   LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt])
 
-  # A kind of comment whose only form is "plain".
-  class Kind < Data.define(:made)
+  SETTINGS = ".config/conveyance/config.kdl"
+
+  # A kind of comment that takes the settings' forms, and "plain". It keeps those
+  # that a run asked for.
+  class Kind < Data.define(:made, :asked)
+    def initialize(made:, asked: []) = super
+
+    def label = "rdoc"
+
     def layout = LAYOUT
 
-    def language(form) = { "plain" => made }.fetch(form)
+    def language(form)
+      asked << form
+      made
+    end
   end
 
   def setup
@@ -34,18 +44,22 @@ class RunTest < Minitest::Test
   def texts = %w[lib/a.txt sig/a.txt].map { |file| File.binread(File.join(@root, file)) }
 
   # The status and both streams of a run.
-  def run_in(current = @root, action = "move", folder: ".", quiet: false, language: MadeUpLanguage.new)
+  def run_in(current = @root, action = "move", language: MadeUpLanguage.new, **)
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kind: Kind.new(language), current:)
-    status = request(action, folder:, quiet:).answer(session)
+    @kind = Kind.new(language)
+    session = Conveyance::Session.new(console:, kind: @kind, current:)
+    status = request(action, **).answer(session)
     [status, out.string, err.string]
   end
 
-  def request(action = "move", folder: ".", quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds: ["comments"], form: "plain", folder:), quiet:)
+  def request(action = "move", kinds: ["comments"], form: "plain", folder: ".", quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
   end
+
+  # A run whose command line leaves both out.
+  def run_by_settings(current = @root, action = "move", kinds: [], form: nil, **) = run_in(current, action, kinds:, form:, **)
 
   # The end of the summary of a run that lists what would move.
   def remedy(place = "") = "To move them, run conveyance move comments --as=plain#{place}"
@@ -106,6 +120,91 @@ class RunTest < Minitest::Test
     assert_equal said("3 doc comments would move. #{remedy}").prepend(revealed), run_in(@root, "check")[2]
     assert_equal [0, "", revealed], run_in(quiet: true)
     assert_equal [0, "", ""], run_in(quiet: true)
+  end
+
+  def test_moves_what_the_settings_list_as_they_say
+    keep(SETTINGS, "move { rdoc as=written }")
+
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance move")], run_by_settings(@root, "check")
+    assert_equal [1, said("1 doc comment would move. To move them, run conveyance move rdoc -C shop")], run_by_settings(@folder, "check", kinds: ["rdoc"], folder: "shop").values_at(0, 2)
+    assert_equal ["written"], @kind.asked
+    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("moved 1 doc comment")], run_by_settings
+    assert_equal ["", "pay: Takes it.\n"], texts
+    assert_equal ["written"], @kind.asked
+  end
+
+  def test_the_command_line_counts_in_place_of_the_settings
+    keep(SETTINGS, "move { rdoc as=written }")
+
+    assert_equal said("1 doc comment would move. To move them, run conveyance move rdoc --as=markdown"), run_by_settings(@root, "check", kinds: ["rdoc"], form: "markdown")[2]
+    assert_equal ["markdown"], @kind.asked
+  end
+
+  def test_a_mistake_in_the_settings_stops_every_run_before_the_project_is_read
+    keep(SETTINGS, "move { rdoc as=html }")
+    keep("lib/a.txt", "na\xEFve")
+    wrong = "config.kdl: rdoc can't have as=html, only as=markdown or as=written."
+
+    assert_equal [2, "", said(".config/conveyance/#{wrong}")], run_by_settings
+    assert_equal [2, "", said("shop/.config/conveyance/#{wrong}")], run_in(@folder, "check", folder: "shop", quiet: true)
+  end
+
+  def test_settings_that_list_nothing_move_nothing
+    keep(SETTINGS, "")
+    message = said(".config/conveyance/config.kdl: nothing in it says to move rdoc, such as move { rdoc as=markdown }.")
+
+    assert_equal [2, "", message], run_by_settings
+    assert_equal [2, "", message], run_by_settings(kinds: ["rdoc"], form: "markdown")
+  end
+
+  def test_a_folder_with_settings_is_a_root_whatever_it_lacks
+    keep(SETTINGS, "move { rdoc as=markdown }")
+    FileUtils.remove_entry(File.join(@root, "sig"))
+
+    assert_equal "sig: #{Errno::ENOENT.new.message}. Fix that.\n#{said('changed no file: 1 problem')}", run_by_settings[2]
+  end
+
+  def test_asks_for_what_neither_the_settings_nor_the_command_line_say
+    assert_equal [2, "", said("this project hasn't said what to move. Write it in .config/conveyance/config.kdl, such as move { rdoc as=markdown }, or give it after the command: rdoc --as=markdown")], run_by_settings
+    assert_equal [2, "", said("say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds")], run_by_settings(kinds: ["rdoc"])
+  end
+
+  def test_reads_the_settings_of_no_folder_but_the_root
+    keep(SETTINGS, "move { rdoc as=markdown }")
+
+    assert_equal 2, run_by_settings(File.join(@root, "lib"))[0]
+  end
+
+  def test_refuses_settings_that_it_cannot_read
+    keep(SETTINGS, "na\xEFve")
+
+    assert_equal said("#{SETTINGS}: not valid UTF-8. Save it as UTF-8."), run_by_settings[2]
+  end
+
+  def test_refuses_a_link_in_place_of_settings_that_leads_out_or_nowhere
+    path = File.join(@root, SETTINGS)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.symlink("gone.kdl", path)
+
+    assert_equal said("#{SETTINGS}: #{Errno::ENOENT.new.message}. Fix that."), run_in[2]
+    File.write(File.join(@folder, "gone.kdl"), "")
+    File.unlink(path)
+    File.symlink(File.join(@folder, "gone.kdl"), path)
+
+    assert_equal said("#{SETTINGS}: a link to a file outside the project. Remove the link."), run_in[2]
+  end
+
+  def test_says_when_the_system_does_not_let_it_look_for_settings
+    File.stub(:lstat, -> (path) { raise(Errno::EACCES, path) }) do
+      assert_equal said("#{SETTINGS}: #{Errno::EACCES.new.message}. Fix that."), run_in[2]
+    end
+  end
+
+  def test_a_file_in_place_of_the_settings_folder_is_no_settings
+    keep(".config", "")
+
+    assert_equal 0, run_in[0]
+    assert_equal false, Conveyance::SettingsFile.in(@root).exist?
   end
 
   def test_a_check_of_a_moved_project_passes
@@ -216,7 +315,7 @@ class RunTest < Minitest::Test
   end
 
   def test_refuses_a_folder_that_is_not_a_root_and_looks_for_no_other
-    refusal = "isn't a project's root, which has lib/ and sig/. Go to the root, or give it with -C"
+    refusal = "isn't a project's root, which has .config/conveyance/config.kdl, or lib/ and sig/. Go to the root, or give it with -C"
 
     assert_equal [2, "", said("the current folder #{refusal}")], run_in(File.join(@root, "lib"))
     assert_equal [2, "", said("lib #{refusal}")], run_in(folder: "lib")
@@ -225,7 +324,7 @@ class RunTest < Minitest::Test
   def test_a_folder_with_only_one_of_the_folders_is_not_a_root
     FileUtils.remove_entry(File.join(@root, "sig"))
 
-    assert_equal said("the current folder isn't a project's root, which has lib/ and sig/. Go to the root, or give it with -C"), run_in[2]
+    assert_equal said("the current folder isn't a project's root, which has .config/conveyance/config.kdl, or lib/ and sig/. Go to the root, or give it with -C"), run_in[2]
   end
 
   def test_refuses_a_folder_that_does_not_exist

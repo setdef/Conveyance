@@ -14,6 +14,9 @@ module Conveyance
     # Where a Ruby project keeps the files that Ruby reads.
     LAYOUT: Layout
 
+    # The name of the comments that RDoc documents, `rdoc`.
+    def self.label: () -> String
+
     # LAYOUT.
     def self.layout: () -> Layout
 

@@ -13,6 +13,8 @@ module Conveyance
 
     private_constant :OPTIONS
 
+    def self.label = "rdoc"
+
     def self.layout = LAYOUT
 
     def self.language(form) = new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)

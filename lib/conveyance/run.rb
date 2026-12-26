@@ -8,11 +8,11 @@ module Conveyance
     private_constant :LISTED
 
     def answer(session)
-      folder = move.folder
-      root = session.project_folder(folder)
-      root.confirm(folder)
+      choice = Choice.new(session:, move:)
+      language = choice.language
+      root = choice.root
       report = session.report(root, quiet:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), session.kind.language(move.form)) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), language) }
     rescue Unready => error
       session.refuse(error.message)
     end

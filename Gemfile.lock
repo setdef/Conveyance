@@ -1,5 +1,14 @@
 GIT
   remote: https://github.com/setdef/Ferro
+  revision: ff42b83db21c89fd219e81e2f134c39b045447ff
+  tag: ferro-kdl/v0.6.0
+  glob: gems/kdl/*.gemspec
+  specs:
+    ferro-kdl (0.6.0)
+      rb_sys (~> 0.9.129)
+
+GIT
+  remote: https://github.com/setdef/Ferro
   revision: 320301b3d5fc1a8529f5bce0f3c2c01fbd745cd9
   tag: ferro-usage_lib/v0.12.0
   glob: gems/usage_lib/*.gemspec
@@ -11,6 +20,7 @@ PATH
   remote: .
   specs:
     conveyance (0.2.0)
+      ferro-kdl (~> 0.6)
       ferro-usage_lib (~> 0.12)
       rbs (~> 4.4)
       rdoc (~> 8.2)
@@ -235,6 +245,7 @@ PLATFORMS
 
 DEPENDENCIES
   conveyance!
+  ferro-kdl!
   ferro-usage_lib!
   irb
   minitest (~> 6.0)
@@ -266,6 +277,7 @@ CHECKSUMS
   dry-types (1.9.2) sha256=c52d3d6bdb0269fc299c44a7d9d5fcd736a63b393e2459b38728d9736b7df164
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
   erubi (1.13.1) sha256=a082103b0885dbc5ecf1172fede897f9ebdb745a4b97a5e8dc63953db1ee4ad9
+  ferro-kdl (0.6.0)
   ferro-usage_lib (0.12.0)
   ffi (1.17.4) sha256=bcd1642e06f0d16fc9e09ac6d49c3a7298b9789bcb58127302f934e437d60acf
   ffi (1.17.4-aarch64-linux-gnu) sha256=b208f06f91ffd8f5e1193da3cae3d2ccfc27fc36fba577baf698d26d91c080df

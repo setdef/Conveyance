@@ -8,6 +8,7 @@ target :lib do
   signature "steep"
   check "lib"
 
+  library "ferro-kdl"
   library "ferro-usage_lib"
   library "json"
   library "pathname"

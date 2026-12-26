@@ -14,18 +14,22 @@ class AppCheckTest < Minitest::Test
   class App
     def initialize(version: nil, check: nil, move: nil, writes: MOVED, check_writes: {})
       @version = version || ["conveyance 1.2.3\nruby 9\n", "", 0]
-      @check = check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n", 1]
+      @check = check
       @move = move || [AppCheck::MOVES, "conveyance: moved 2 doc comments\n", 0]
       @writes = writes
       @check_writes = check_writes
     end
 
-    def call(root, word, *)
+    def call(root, word, *words)
       return @version if word == "--version"
 
       check = word == "check"
       write(root, check ? @check_writes : @writes)
-      check ? @check : @move
+      check ? checked(words) : @move
+    end
+
+    private def checked(words)
+      @check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *words].join(' ')}\n", 1]
     end
 
     private def write(root, files) = files.each { |path, text| File.binwrite(File.join(root, path), text) }
@@ -89,6 +93,15 @@ class AppCheckTest < Minitest::Test
 
   def test_fails_an_app_that_leaves_the_comments_where_they_were
     assert_fails("a move: lib/shop/invoice.rb:", app: App.new(writes: {}))
+  end
+
+  # An app that does what the command line says and doesn't read the settings.
+  class Unsettled < App
+    def call(root, word, *words) = (words.empty? && word != "--version") ? ["", "conveyance: this project hasn't said what to move\n", 2] : super
+  end
+
+  def test_fails_an_app_that_does_not_read_the_settings
+    assert_fails("a check:", app: Unsettled.new)
   end
 
   def test_fails_an_app_that_drops_the_comments

@@ -21,6 +21,8 @@ module Conveyance
       super(problems.join("\n"))
     end
 
+    def first_from(folder) = problems.fetch(0).line_from(folder)
+
     def shortfall = Tally.of("problem", problems)
   end
 end

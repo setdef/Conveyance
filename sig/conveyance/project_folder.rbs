@@ -4,7 +4,7 @@ module Conveyance
     # The folder's absolute path.
     attr_reader path: String
 
-    # What makes a folder a project's root.
+    # What makes a folder without a settings file a project's root.
     attr_reader layout: Layout
 
     # Makes a folder. It needn't exist.
@@ -25,8 +25,8 @@ module Conveyance
     # Whether there is a folder at the path.
     def exist?: () -> bool
 
-    # Raises Unready unless the folder, which the command line gives as `given`, is
-    # a project's root.
+    # Raises Unready unless the folder, which the command line gives as `given`, has
+    # what the layout asks of a project's root.
     def confirm: (String given) -> void
 
     # The path as it goes from the folder `current`, or the absolute path when

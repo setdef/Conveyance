@@ -18,6 +18,9 @@ module Conveyance
     # finds it.
     def project_folder: (String given) -> ProjectFolder
 
+    # The path that leads to `folder` from the current one.
+    def path_to: (ProjectFolder folder) -> String
+
     # The report on the project in `folder`.
     def report: (ProjectFolder folder, quiet: bool) -> Report
 

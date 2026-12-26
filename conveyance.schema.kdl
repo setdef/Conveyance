@@ -1,0 +1,22 @@
+// The settings of a project for Conveyance, .config/conveyance/config.kdl, as a
+// KDL Schema 1.0.0: https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md
+// The command line has a specification too: conveyance.usage.kdl.
+document {
+    info {
+        title "Conveyance settings" lang=en
+        link "https://github.com/setdef/Conveyance" rel=documentation
+    }
+    node move description="What to move onto its declarations, by the tool whose reading of the comments counts. Anything else stays where it is." {
+        max 1
+        children {
+            node rdoc description="The comments in .rb files that RDoc documents, onto RBS. A comment can be for RDoc, YARD, or both; this says that RDoc's reading counts." {
+                max 1
+                prop as description="markdown: converted to Markdown, the only markup that RDoc reads in a signature file. written: as they are, so YARD's pages stay as they were, and RDoc's show other markup as text." {
+                    required #true
+                    type string
+                    enum markdown written
+                }
+            }
+        }
+    }
+}

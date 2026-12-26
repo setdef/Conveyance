@@ -1,0 +1,15 @@
+module Conveyance
+  # The settings file of a project, which the project may not have.
+  class SettingsFile < ProjectFile
+    # The settings file of the project in the folder `root`.
+    def self.in: (String root) -> SettingsFile
+
+    # Whether there is anything at the file's path, such as a link that leads
+    # nowhere. Raises FileError when the system doesn't let Conveyance look.
+    def exist?: () -> bool
+
+    # What the file says. Raises FileError when it can't be read, as ProjectFile#text
+    # does, or has a mistake.
+    def settings: () -> Settings
+  end
+end

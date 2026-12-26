@@ -1,4 +1,5 @@
 // The command line of `conveyance`, as a Usage spec: https://usage.jdx.dev/spec/
+// The settings of a project have a specification too: conveyance.schema.kdl.
 
 min_usage_version "7.6.0"
 name "Conveyance"
@@ -32,34 +33,36 @@ flag "--no-input" global=#true help="Never ask a question; say what is missing i
 flag "-h --help" global=#true help="Print help, or a command's help after its name"
 flag "-V --version" help="Print the version, and the Ruby it runs on"
 
-// How comments move, for move and check.
+// How comments move, for move and check. Parse.parse_partial, which
+// Conveyance calls, doesn't check `requires`, so Conveyance does.
 flagset "form" {
-  flag "--as <form>" required=#true help="Move the comments as markdown, or as written" {
-    long_help "Moves the comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it."
+  flag "--as <form>" help="Move rdoc comments as markdown, or as written" {
+    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. A form given here counts in place of the project's settings, for this run."
     choices "markdown" "written"
+    requires "kind"
   }
 }
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
-  long_help "Moves doc comments onto their declarations, and lists the moves."
-  arg "<kind>..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
+  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here."
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
     choices "rdoc"
   }
   use "form"
   flag "-n --dry-run" help="Write nothing; print what would move"
-  example "conveyance move rdoc --as=markdown --dry-run" header="Look first"
-  example "conveyance move rdoc --as=markdown" header="For pages that RDoc builds"
-  example "conveyance move rdoc --as=written" header="For pages that YARD builds"
-  example "conveyance move rdoc --as=markdown -C gems/shop" header="Move the comments of one gem of a monorepo"
+  example "conveyance move" header="Move what the settings list"
+  example "conveyance move rdoc --as=markdown" header="Without settings, for pages that RDoc builds"
+  example "conveyance move rdoc --as=written" header="Without settings, for pages that YARD builds"
+  example "conveyance move -C gems/shop" header="Move the comments of one gem of a monorepo"
 }
 cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   long_help "Writes nothing, prints what `conveyance move` would move, and exits with 1 if that is anything, for CI and pre-commit hooks."
-  arg "<kind>..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
     choices "rdoc"
   }
   use "form"
-  example "conveyance check rdoc --as=markdown" header="In CI"
-  example "conveyance check rdoc --as=markdown --quiet" header="In a hook, to print nothing when no comment would move"
+  example "conveyance check" header="In CI"
+  example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
 }
 cmd "help" effect="read" help="Print this help, or a command's" {
   arg "[command]" help="A command, such as move" {
@@ -67,9 +70,10 @@ cmd "help" effect="read" help="Print this help, or a command's" {
   }
 }
 
-example "conveyance move rdoc --as=markdown --dry-run" header="Look first"
-example "conveyance move rdoc --as=markdown" header="Move the comments that RDoc documents"
-example "conveyance check rdoc --as=markdown" header="Keep them there, in CI or a pre-commit hook"
+example "conveyance move --dry-run" header="Look first"
+example "conveyance move" header="Move the comments that the settings list"
+example "conveyance move rdoc --as=markdown" header="Move them in a project without settings"
+example "conveyance check" header="Keep them there, in CI or a pre-commit hook"
 
 exit_code 0 "Conveyance did what the command line asks for. After check, no doc comment would move."
 exit_code 1 "After check only: at least one doc comment would move, and there is no problem."
@@ -93,6 +97,11 @@ help_template #"""
 
 Kinds of comment:
   rdoc  What RDoc documents, from lib/ onto the RBS in sig/
+
+Settings:
+  .config/conveyance/config.kdl, in the project. For example:
+
+    move { rdoc as=markdown }
 
 Exit status:
   0         Done. After check: no doc comment would move

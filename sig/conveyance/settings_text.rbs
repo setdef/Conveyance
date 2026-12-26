@@ -1,0 +1,15 @@
+module Conveyance
+  # The text of a settings file, or of its schema.
+  class SettingsText < Data
+    # The text.
+    attr_reader text: String
+
+    # Makes a text.
+    def self.new: (text: String) -> instance
+    def initialize: (text: String) -> void
+
+    # The nodes at the top of the text. Raises FileError, naming the settings file, when
+    # the text isn't KDL version 2.
+    def nodes: () -> Array[SettingsNode]
+  end
+end

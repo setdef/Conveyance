@@ -1,0 +1,31 @@
+module Conveyance
+  # What a project's settings file says to move.
+  class Settings < Data
+    # The file's path from the project's root.
+    FILE: String
+
+    # What a file can say, for a message.
+    EXAMPLE: String
+
+    # What a file can say. A test fails when `conveyance.schema.kdl` has other words or
+    # values.
+    RULE: SettingsRule
+
+    # The form that the comments of each kind move in, by the kind's name, such as
+    # `rdoc`.
+    attr_reader forms: Hash[String, String]
+
+    # Makes settings.
+    def self.new: (forms: Hash[String, String]) -> instance
+    def initialize: (forms: Hash[String, String]) -> void
+
+    # The settings in `text`. Raises FileError, with one mistake alone, when it isn't
+    # KDL version 2, or isn't what RULE allows.
+    def self.parse: (String text) -> Settings
+
+    # The form that the comments of the kind named `kind` go in: the one in `move`, or
+    # else the one that the file has. Raises FileError when the file doesn't list the
+    # kind.
+    def form: (String kind, CommandText move) -> String
+  end
+end

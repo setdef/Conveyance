@@ -86,6 +86,9 @@ class AppCheck
   # What each command moves, and how.
   COMMENTS = %w[rdoc --as=markdown].freeze
 
+  # The same in a project's settings file.
+  SETTINGS = { ".config/conveyance/config.kdl" => "move { rdoc as=markdown }\n" }.freeze
+
   # Methods whose move lines, about 250 bytes each, fill more than any pipe
   # holds before a writer has to wait: 64 KiB on Linux and macOS.
   LONG_NAMES = (1..1000).map { |number| "total_#{number}_#{'x' * 200}" }.freeze
@@ -106,7 +109,8 @@ class AppCheck
 
   def call
     reports_its_version
-    lists_and_moves
+    lists_and_moves(before, *COMMENTS)
+    lists_and_moves(before.merge(SETTINGS))
     stops_at_ctrl_c
   end
 
@@ -116,12 +120,12 @@ class AppCheck
     end
   end
 
-  private def lists_and_moves
-    in_project(before) do |root|
-      summary = "conveyance: 2 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n"
-      expect("a check", @app.call(root, "check", *COMMENTS), [MOVES, summary, 1])
+  private def lists_and_moves(files, *words)
+    in_project(files) do |root|
+      summary = "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *words].join(' ')}\n"
+      expect("a check", @app.call(root, "check", *words), [MOVES, summary, 1])
       expect_files("a check", root, before)
-      expect("a move", @app.call(root, "move", *COMMENTS), [MOVES, "conveyance: moved 2 doc comments\n", 0])
+      expect("a move", @app.call(root, "move", *words), [MOVES, "conveyance: moved 2 doc comments\n", 0])
       expect_files("a move", root, PROJECT.transform_values(&:last))
     end
   end

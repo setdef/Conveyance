@@ -1,0 +1,37 @@
+module Conveyance
+  # What a word can be that is in a node of the settings file.
+  interface _SettingsPart
+    # Whether `word` is this one, with a value that it can have.
+    def allows?: (_SettingsWord word) -> bool
+
+    # What is wrong with `words`, which are all that the word has in it. Each is a
+    # sentence without a period.
+    def mistakes: (Array[_SettingsWord] words) -> Array[String]
+
+    # Whether the word has to be there, and isn't in `names`.
+    def missing?: (Array[String] names) -> bool
+
+    # The word as a person writes it, or a choice of every way to write it.
+    def to_s: () -> String
+  end
+
+  # What a node of the settings file can have in it, or the whole file.
+  class SettingsRule < Data
+    # The node's name.
+    attr_reader name: String
+
+    # The words that it can have in it, each of them once.
+    attr_reader parts: Array[_SettingsPart]
+
+    # Makes a rule.
+    def self.new: (name: String, parts: Array[_SettingsPart]) -> instance
+    def initialize: (name: String, parts: Array[_SettingsPart]) -> void
+
+    # What one word has wrong comes first, in the order of the file, and then the words
+    # that are there more than once or not at all.
+    include _SettingsPart
+
+    private def mistakes_of: (_SettingsWord word) -> Array[String]
+    private def gaps: (Array[String] names) -> Array[String]
+  end
+end

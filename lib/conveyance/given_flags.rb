@@ -3,9 +3,8 @@
 module Conveyance
   class GivenFlags
     PROJECT = "project"
-    FORM = "as"
 
-    private_constant :PROJECT, :FORM
+    private_constant :PROJECT
 
     def initialize(output)
       @values = output.flags.to_h { |flag, value| [flag.name, value.to_s] }
@@ -16,13 +15,14 @@ module Conveyance
 
     def fault
       return "#{@dropping.first.to_s[/[^=]*/]} takes no value, so leave out what follows the =" if @dropping.any?
+      return "-C needs a folder after it" if folder.empty? || @incomplete.include?(PROJECT)
 
-      "-C needs a folder after it" if folder.empty? || @incomplete.include?(PROJECT)
+      "--as needs a form after it: markdown or written" if @incomplete.any?
     end
 
     def folder = @values.fetch(PROJECT, ".")
 
-    def form = (@values[FORM] unless @incomplete.include?(FORM))
+    def form = @values["as"]
 
     def set?(name) = @values.key?(name)
   end

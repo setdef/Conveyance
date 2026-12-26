@@ -1,22 +1,24 @@
 module Conveyance
   # The command that moves some comments of a project, for a person to copy.
   class CommandText < Data
-    # The kinds of comment, such as `rdoc`.
+    # The kinds of comment, such as `rdoc`. None stands for those that the
+    # project's settings list.
     attr_reader kinds: Array[String]
 
-    # How they move, such as `markdown`.
-    attr_reader form: String
+    # How they move, such as `markdown`, or nil when the project's settings say.
+    attr_reader form: String?
 
     # The project's folder, as the command line gives it, or `.`.
     attr_reader folder: String
 
     # Makes a command.
-    def self.new: (kinds: Array[String], form: String, folder: String) -> instance
-    def initialize: (kinds: Array[String], form: String, folder: String) -> void
+    def self.new: (kinds: Array[String], form: String?, folder: String) -> instance
+    def initialize: (kinds: Array[String], form: String?, folder: String) -> void
 
     # The command, with the folder quoted for a POSIX shell.
     def to_s: () -> String
 
-    private def place: () -> Array[String]
+    private def manner: () -> String?
+    private def place: () -> String?
   end
 end

@@ -1,0 +1,18 @@
+module Conveyance
+  # What a property of the settings file can say. It has to be there.
+  class SettingsProperty < Data
+    # The property's name.
+    attr_reader name: String
+
+    # Each value that it can have, as KDL has it.
+    attr_reader values: Array[String]
+
+    # Makes a rule.
+    def self.new: (name: String, values: Array[String]) -> instance
+    def initialize: (name: String, values: Array[String]) -> void
+
+    include _SettingsPart
+
+    private def texts: () -> Array[String]
+  end
+end

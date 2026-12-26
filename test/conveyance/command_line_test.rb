@@ -21,8 +21,8 @@ class CommandLineTest < Minitest::Test
     [status, out.string, err.string]
   end
 
-  def run_of(action = "move", form: "markdown", folder: ".", quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds: ["rdoc"], form:, folder:), quiet:)
+  def run_of(action = "move", kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
   end
 
   def assert_mistake(message, help, *words)
@@ -35,6 +35,12 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("check"), request("check", "--as=markdown", "rdoc")
     assert_equal run_of("dry-run"), request(*MOVE, "--dry-run")
     assert_equal run_of("dry-run"), request(*MOVE, "-n")
+  end
+
+  def test_leaves_what_the_words_do_not_say_to_the_settings
+    assert_equal run_of(kinds: [], form: nil), request("move")
+    assert_equal run_of("check", kinds: [], form: nil, quiet: true), request("check", "-q", "--no-input")
+    assert_equal run_of("dry-run", form: nil), request("move", "rdoc", "-n")
   end
 
   def test_reads_the_flags_of_every_command_before_and_after_it
@@ -69,8 +75,11 @@ class CommandLineTest < Minitest::Test
     introduction = <<~TEXT
       Conveyance moves each doc comment onto the signature it documents, and keeps it there.
 
-        conveyance move rdoc --as=markdown   moves the comments that RDoc documents
-        conveyance check rdoc --as=markdown  lists those that would move, and exits with 1 if there are any
+        conveyance move   moves the comments
+        conveyance check  lists those that would move, and exits with 1 if there are any
+
+      Write what moves in .config/conveyance/config.kdl, such as move { rdoc as=markdown }.
+      For one run, give it on the command line: conveyance move rdoc --as=markdown
 
       Every command and flag: conveyance --help
     TEXT
@@ -88,7 +97,7 @@ class CommandLineTest < Minitest::Test
     status, page, error = answer("--help")
 
     assert_equal [0, ""], [status, error]
-    ["conveyance check rdoc", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    ["conveyance check", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
   end
 
@@ -166,11 +175,14 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("check"), request("check", "rdoc", "--as=markdown")
   end
 
-  def test_asks_for_what_the_command_line_leaves_open
-    [%w[move], %w[move rdoc], %w[move --as=written], %w[move rdoc --as], %w[move rdoc --as=markdown --as]].each do |words|
-      assert_mistake "say what to move, and how it moves: conveyance move rdoc --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds", "help move", *words
-    end
-    assert_match(/\Aconveyance: say what to check, .*: conveyance check rdoc --as=markdown, /, answer("check", "rdoc", "--no-input")[2])
+  def test_a_form_needs_its_kind
+    assert_mistake "--as needs a kind of comment: conveyance move rdoc --as=written", "help move", "move", "--as=written"
+    assert_mistake "--as needs a kind of comment: conveyance check rdoc --as=markdown", "help check", "check", "--as", "markdown"
+  end
+
+  def test_refuses_a_flag_for_the_form_without_one
+    assert_mistake "--as needs a form after it: markdown or written", "help move", "move", "rdoc", "--as"
+    assert_mistake "--as needs a form after it: markdown or written", "help move", *MOVE, "--as"
   end
 
   def test_refuses_a_value_for_a_flag_that_takes_none

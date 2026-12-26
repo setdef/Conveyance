@@ -2,7 +2,6 @@ module Conveyance
   # The flags that a command line gives, each by its name in the spec.
   class GivenFlags
     PROJECT: String
-    FORM: String
 
     @values: Hash[String, String]
     @incomplete: Array[String]
@@ -12,14 +11,14 @@ module Conveyance
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
 
     # What is wrong with them, without a period: a value for a flag that takes
-    # none, or a `-C` without a folder or with an empty one. Nil when nothing is.
+    # none, an `--as` without a form, or a `-C` without a folder or with an empty one.
+    # Nil when nothing is.
     def fault: () -> String?
 
     # The project's folder, or `.`.
     def folder: () -> String
 
-    # How comments move, or nil when the flags don't say, or end in an `--as` without
-    # a form.
+    # How comments move, or nil when the flags don't say.
     def form: () -> String?
 
     # Whether the flag `name` is there.

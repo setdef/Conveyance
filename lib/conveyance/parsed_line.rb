@@ -2,10 +2,6 @@
 
 module Conveyance
   class ParsedLine
-    UNSAID = "say what to %<command>s, and how it moves: conveyance %<command>s rdoc --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds"
-
-    private_constant :UNSAID
-
     def initialize(output)
       @flags = GivenFlags.new(output)
       @command = output.cmds[1]&.name
@@ -22,7 +18,7 @@ module Conveyance
 
     private def run(command)
       form = @flags.form
-      return Mistake.new(message: format(UNSAID, command:), command:) unless form && @kinds.any?
+      return Mistake.new(message: "--as needs a kind of comment: conveyance #{command} rdoc --as=#{form}", command:) if form && @kinds.empty?
 
       Run.new(action: @flags.set?("dry-run") ? "dry-run" : command, move: CommandText.new(kinds: @kinds, form:, folder: @flags.folder), quiet: @flags.set?("quiet"))
     end

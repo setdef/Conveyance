@@ -14,11 +14,12 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 4.1.0"
 
-  spec.files = Dir["conveyance.usage.kdl", "lib/**/*.rb", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
+  spec.files = Dir["conveyance.schema.kdl", "conveyance.usage.kdl", "lib/**/*.rb", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
   spec.bindir = "exe"
   spec.executables = ["conveyance"]
   spec.require_paths = ["lib"]
 
+  spec.add_dependency "ferro-kdl", "~> 0.6"
   spec.add_dependency "ferro-usage_lib", "~> 0.12"
   spec.add_dependency "rbs", "~> 4.4"
   # 8.2 documents the methods after a bare module_function as a reader calls

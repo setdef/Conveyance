@@ -1,0 +1,9 @@
+module Conveyance
+  # Stands for the settings of a project that has no settings file, so that the
+  # command line has to say what moves.
+  class NoSettings
+    # The form in `move` for the kind named `kind`. Raises Unready when `move` lacks a
+    # kind or a form.
+    def form: (String kind, CommandText move) -> String
+  end
+end

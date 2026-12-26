@@ -1,8 +1,6 @@
 module Conveyance
   # A command line whose every word is one that the spec has.
   class ParsedLine
-    UNSAID: String
-
     @flags: GivenFlags
     @command: String?
     @kinds: Array[String]
@@ -12,8 +10,8 @@ module Conveyance
 
     # What the words ask for. What GivenFlags finds wrong is a Mistake.
     # `--version` otherwise asks for the version, and words without a command for
-    # the Introduction. Anything else is a Run, or the Mistake of leaving out what
-    # to move or how.
+    # the Introduction. Anything else is a Run, or the Mistake of giving a form
+    # without a kind.
     def request: () -> (VersionReport | Introduction | Run | Mistake)
 
     private def run: (String command) -> (Run | Mistake)

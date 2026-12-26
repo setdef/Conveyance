@@ -1,0 +1,25 @@
+module Conveyance
+  # What a run moves, and where, as the command line and the project's settings choose
+  # it. What the command line gives counts in place of the settings.
+  class Choice < Data
+    # What the run works with.
+    attr_reader session: Session
+
+    # What the command line gives.
+    attr_reader move: CommandText
+
+    # Makes a choice.
+    def self.new: (session: Session, move: CommandText) -> instance
+    def initialize: (session: Session, move: CommandText) -> void
+
+    # The project's folder.
+    def root: () -> ProjectFolder
+
+    # The language whose comments move, in the form chosen. Raises Unready when the
+    # folder isn't a project's root, the settings file can't be read or has a mistake,
+    # or nothing says what moves or how.
+    def language: () -> _Language
+
+    private def settings: () -> (Settings | NoSettings)
+  end
+end

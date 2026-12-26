@@ -31,6 +31,6 @@ The other ways to take a language that were weighed:
 
 - **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
 - **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move.
-- **The words on the command line choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `--as` gives. The core passes the form on without knowing what it means.
+- **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. The core passes the form on without knowing what it means.
 - **The boundary has had one language to shape it.** Expect a second, above all one whose tools run as a separate program, to change it.
 - **Adding a language takes a change to Conveyance and a release.** Nobody can add one for their project alone.

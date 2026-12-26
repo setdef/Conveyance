@@ -1,0 +1,20 @@
+module Conveyance
+  # A word that is there more than once in one place of the settings file.
+  class SettingsRepeat < Data
+    # The word's name.
+    attr_reader name: String
+
+    # How many times it is there.
+    attr_reader times: Integer
+
+    # Makes a repeat.
+    def self.new: (name: String, times: Integer) -> instance
+    def initialize: (name: String, times: Integer) -> void
+
+    # The repeats in `words`, which are all in one place.
+    def self.among: (Array[_SettingsWord] words) -> Array[SettingsRepeat]
+
+    # What is wrong, without a period.
+    def to_s: () -> String
+  end
+end
