@@ -8,8 +8,9 @@ module Conveyance
         markings.misread? ? markings.around(MarkedComment.of(comment).to_markdown) : super
       rescue
         # RDoc can't print RD with a mistake in it, a file that it includes, or a footnote
-        # at its start, so no Markdown is nearer.
-        raise unless comment.format == "rd"
+        # at its start, nor TomDoc with an indented line of only `Examples`, so no Markdown
+        # is nearer.
+        raise unless %w[rd tomdoc].include?(comment.format)
 
         super
       end

@@ -134,6 +134,7 @@ class AsMarkdownTest < Minitest::Test
   def test_markup_that_markdown_lacks_does_not_stop_the_run
     assert_includes moved("# [a b] c\n#\n#       d\n"), "a b"
     ["((<b", "((-a-)) b", "<<< a"].each { |text| assert_moves "#{text}\n", "# #{text}\n", "rd" }
+    assert_moves "Pays.\n\n  Examples\n", "# Pays.\n#\n#   Examples\n", "tomdoc"
   end
 
   def test_does_not_hide_a_fault_in_another_markup

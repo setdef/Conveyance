@@ -28,9 +28,9 @@ The person who runs Conveyance chooses one of two forms for every comment, and o
 - Hidden sections and the other directives go into one HTML comment at the end. In their place, the comment would split a paragraph or a list that RDoc reads as one. An HTML page has them in its source alone, but `ri` prints them. A link reference such as `[hidden]: # (text)` would hide them from `ri` too, but it can't have a blank line in it.
 - A label of several words is in bold. RDoc's Markdown takes a line for a label only when it is one word or all in one piece of markup, and the list would be lost otherwise. Conveyance has RDoc parse each label to find out.
 - An `:include:` line stays as text, since the file can be outside the project.
-- A comment in RD that RDoc can't print moves as it is written, such as one with a mistake in it or with a `<<<` line.
+- A comment in RD or TomDoc that RDoc can't print moves as it is written, such as one in RD with a `<<<` line, or one in TomDoc with an indented line of only `Examples`.
 
-**Each comment says where readers find its hidden sections,** and the run counts them. The form alone doesn't tell: a comment in RD that RDoc can't print moves as it is written in either form, and its hidden sections then show on the page.
+**Each comment says where readers find its hidden sections,** and the run counts them. The form alone doesn't tell: a comment that RDoc can't print moves as it is written in either form, and its hidden sections then show on the page.
 
 **A converted comment keeps its lines.** RDoc prints a paragraph without its line breaks, but people read the comment in the signature file too, where YARD tags mean nothing once they are joined. RDoc's parser keeps the lines of a paragraph, so each becomes a line of Markdown, however long, and each item of a list keeps its bullet or number. What changes is what Markdown writes differently, such as `+code+`, and the indentation of code and of a list in a list. A blank line is added between two blocks that have none, since a list or a block of code right below a paragraph is part of the paragraph in RDoc's Markdown. Only a list in an item can be right below the item's text.
 
