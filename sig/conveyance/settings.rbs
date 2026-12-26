@@ -23,9 +23,13 @@ module Conveyance
     # KDL version 2, or isn't what RULE allows.
     def self.parse: (String text) -> Settings
 
-    # The form that the comments of the kind named `kind` go in: the one in `move`, or
+    # The names of the kinds that the file lists. Raises FileError when it doesn't
+    # list any.
+    def kinds: () -> Array[String]
+
+    # The form that the comments of `kind` go in: the one in `move`, or
     # else the one that the file has. Raises FileError when the file doesn't list the
     # kind.
-    def form: (String kind, CommandText move) -> String
+    def form: (_Kind kind, CommandText move) -> String
   end
 end

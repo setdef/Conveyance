@@ -20,7 +20,9 @@ class RunTest < Minitest::Test
 
     def layout = LAYOUT
 
-    def language(form)
+    def example = "move { rdoc as=markdown }"
+
+    def language(form, _root)
       asked << form
       made
     end
@@ -49,12 +51,12 @@ class RunTest < Minitest::Test
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
     @kind = Kind.new(language)
-    session = Conveyance::Session.new(console:, kind: @kind, current:)
+    session = Conveyance::Session.new(console:, kinds: [@kind], current:)
     status = request(action, **).answer(session)
     [status, out.string, err.string]
   end
 
-  def request(action = "move", kinds: ["comments"], form: "plain", folder: ".", quiet: false)
+  def request(action = "move", kinds: ["rdoc"], form: "plain", folder: ".", quiet: false)
     Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
   end
 
@@ -62,7 +64,7 @@ class RunTest < Minitest::Test
   def run_by_settings(current = @root, action = "move", kinds: [], form: nil, **) = run_in(current, action, kinds:, form:, **)
 
   # The end of the summary of a run that lists what would move.
-  def remedy(place = "") = "To move them, run conveyance move comments --as=plain#{place}"
+  def remedy(place = "") = "To move them, run conveyance move rdoc --as=plain#{place}"
 
   def said(text) = "conveyance: #{text}\n"
 
@@ -83,7 +85,7 @@ class RunTest < Minitest::Test
   def test_says_each_step_of_a_long_run_on_a_terminal
     err = StringIO.new
     err.define_singleton_method(:tty?) { true }
-    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kind: Kind.new(MadeUpLanguage.new), current: @root)
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: [Kind.new(MadeUpLanguage.new)], current: @root)
 
     asked = []
     over = -> (seconds:) do
@@ -133,6 +135,48 @@ class RunTest < Minitest::Test
     assert_equal ["written"], @kind.asked
   end
 
+  # A second kind of comment, whose projects have a folder named src.
+  class Other < Data.define(:made)
+    def label = "jsdoc"
+
+    def layout = Conveyance::Layout.new(folders: %w[src], patterns: %w[src/**/*.txt])
+
+    def example = "move { jsdoc }"
+
+    def language(_form, root) = root.path.end_with?("shop") && made
+  end
+
+  # What a run says, and its status, in a project that can have either kind.
+  def run_of_two(current = @root, **)
+    err = StringIO.new
+    kinds = [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new)]
+    [request("check", **).answer(Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds:, current:)), err.string]
+  end
+
+  def test_a_run_is_about_the_kind_that_the_command_line_gives
+    keep("src/a.txt", "")
+
+    assert_equal [1, said("1 doc comment would move. #{remedy}")], run_of_two
+    assert_equal [0, said("every doc comment is on its declaration")], run_of_two(kinds: ["jsdoc"])
+  end
+
+  def test_refuses_two_kinds_in_one_run
+    assert_equal [2, said("one run can't move rdoc and jsdoc together yet. Give one of them after the command")], run_of_two(kinds: %w[rdoc jsdoc])
+  end
+
+  def test_says_what_the_root_of_a_project_has_for_the_kinds_that_the_run_can_be_about
+    refusal = "the current folder isn't a project's root, which has .config/conveyance/config.kdl, or"
+    advice = "Go to the root, or give it with -C"
+
+    assert_equal said("#{refusal} src/. #{advice}"), run_of_two(@folder, kinds: ["jsdoc"])[1]
+    assert_equal said("#{refusal} lib/ and sig/, or src/. #{advice}"), run_of_two(@folder, kinds: [])[1]
+    assert_includes run_of_two(kinds: [])[1], "this project hasn't said what to move."
+  end
+
+  def test_there_is_no_other_kind
+    assert_equal "no kind yard", assert_raises(KeyError) { run_of_two(kinds: ["yard"]) }.message
+  end
+
   def test_the_command_line_counts_in_place_of_the_settings
     keep(SETTINGS, "move { rdoc as=written }")
 
@@ -151,10 +195,9 @@ class RunTest < Minitest::Test
 
   def test_settings_that_list_nothing_move_nothing
     keep(SETTINGS, "")
-    message = said(".config/conveyance/config.kdl: nothing in it says to move rdoc, such as move { rdoc as=markdown }.")
 
-    assert_equal [2, "", message], run_by_settings
-    assert_equal [2, "", message], run_by_settings(kinds: ["rdoc"], form: "markdown")
+    assert_equal [2, "", said(".config/conveyance/config.kdl: nothing in it says what to move, such as move { rdoc as=markdown }.")], run_by_settings
+    assert_equal [2, "", said(".config/conveyance/config.kdl: nothing in it says to move rdoc, such as move { rdoc as=markdown }.")], run_by_settings(kinds: ["rdoc"], form: "markdown")
   end
 
   def test_a_folder_with_settings_is_a_root_whatever_it_lacks
@@ -305,7 +348,7 @@ class RunTest < Minitest::Test
 
   def run_on(out)
     console = Conveyance::Console.new(out:, err: StringIO.new)
-    session = Conveyance::Session.new(console:, kind: Kind.new(MadeUpLanguage.new), current: @root)
+    session = Conveyance::Session.new(console:, kinds: [Kind.new(MadeUpLanguage.new)], current: @root)
     request.answer(session)
   end
 
@@ -338,7 +381,7 @@ class RunTest < Minitest::Test
   end
 
   def test_gives_the_whole_path_when_none_leads_from_the_current_folder
-    folder = Conveyance::ProjectFolder.new(path: @root, layout: LAYOUT)
+    folder = Conveyance::ProjectFolder.new(path: @root)
 
     assert_equal @root, folder.path_from("elsewhere")
   end
@@ -370,7 +413,7 @@ class RunTest < Minitest::Test
   end
 
   def test_a_folder_it_cannot_follow_keeps_the_path_it_was_given
-    session = Conveyance::Session.new(console: nil, kind: Kind.new(nil), current: @root)
+    session = Conveyance::Session.new(console: nil, kinds: [Kind.new(nil)], current: @root)
     gone = File.join(@folder, "gone")
 
     assert_equal [gone, File.join(@root, "gone")], [session.project_folder(gone).path, session.project_folder("gone").path]

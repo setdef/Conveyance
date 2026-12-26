@@ -4,15 +4,25 @@ module Conveyance
     # Where the run prints.
     attr_reader console: Console
 
-    # The kind of comment that moves.
-    attr_reader kind: _Kind
+    # The kinds of comment that there are, in the order that messages list them.
+    attr_reader kinds: Array[_Kind]
 
     # The current folder, which relative paths start from.
     attr_reader current: String
 
     # Makes a session.
-    def self.new: (console: Console, kind: _Kind, current: String) -> instance
-    def initialize: (console: Console, kind: _Kind, current: String) -> void
+    def self.new: (console: Console, kinds: Array[_Kind], current: String) -> instance
+    def initialize: (console: Console, kinds: Array[_Kind], current: String) -> void
+
+    # The kind named `label`. Raises `KeyError` when there is none.
+    def kind: (String? label) -> _Kind
+
+    # The one kind that is named in `labels`, which has at least one name. Raises
+    # Unready for more, since a run moves one kind.
+    def kind_among: (Array[String] labels) -> _Kind
+
+    # The layouts of the kinds named in `labels`, or of every kind when it is empty.
+    def layouts: (Array[String] labels) -> Layouts
 
     # The folder that `given` leads to from the current one, as ProjectFolder.at
     # finds it.

@@ -1,15 +1,46 @@
 module Conveyance
+  # The name of something that is documented. A comment moves onto the declaration
+  # that has its name. A language can use strings, or a value of its own when the names
+  # that people read don't tell its declarations apart, as in two JavaScript modules
+  # that export the same name.
+  interface _Name
+    # The name as people read it, such as `Shop::Invoice#total`.
+    def to_s: () -> String
+
+    # The same for two names that are `eql?`.
+    def hash: () -> Integer
+
+    # Whether `other` is the same name.
+    def eql?: (top other) -> bool
+  end
+
+  # How to recognize a project that has a kind of comment, and find its files.
+  interface _Layout
+    # Whether the folder `path` can be the root of such a project.
+    def root?: (String path) -> bool
+
+    # The files of `project` that a run reads. Raises FileError as Project#read does.
+    def read: (Project project) -> Sources
+
+    # What the root has, as messages list it, such as `lib/ and sig/`.
+    def to_s: () -> String
+  end
+
   # A kind of comment that a person can ask for by name, such as `rdoc`.
   interface _Kind
     # Its name on the command line and in the settings.
     def label: () -> String
 
     # Where the projects that have it keep their files.
-    def layout: () -> Layout
+    def layout: () -> _Layout
+
+    # A settings file that moves it, for a message.
+    def example: () -> String
 
     # The language, with its comments moving as `form`, which is a value that `--as`
-    # and the settings take. Raises `KeyError` for any other.
-    def language: (String form) -> _Language
+    # and the settings take, in the project whose folder is `root`. Raises `KeyError`
+    # for any other form.
+    def language: (String form, ProjectFolder root) -> _Language
   end
 
   # Reads and renders a project's files as one language's tools do, so that
@@ -24,7 +55,7 @@ module Conveyance
     # The documentation of `sources`, as an entry under each documented name.
     # Called only for sources that were read without a problem, or for a
     # revision of them.
-    def render: (Sources sources) -> Hash[String, Entry]
+    def render: (Sources sources) -> Hash[_Name, Entry]
   end
 
   # A declaration in a signature file.
@@ -33,7 +64,7 @@ module Conveyance
     def place: () -> Place
 
     # The names a comment may have for what is declared.
-    def names: () -> Array[String]
+    def names: () -> Array[_Name]
 
     # What its doc comment says, or the empty string when it has none.
     def text: () -> String

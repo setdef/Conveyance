@@ -11,8 +11,9 @@ module Conveyance
       choice = Choice.new(session:, move:)
       language = choice.language
       root = choice.root
+      layout = choice.kind.layout
       report = session.report(root, quiet:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), language) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout:, report:, progress:), language) }
     rescue Unready => error
       session.refuse(error.message)
     end

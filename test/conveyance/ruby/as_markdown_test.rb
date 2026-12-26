@@ -8,14 +8,14 @@ class AsMarkdownTest < Minitest::Test
   # Where readers find what `comment` hid from them.
   def revealed(comment, markup = "rdoc")
     files = { "lib/shop.rb" => "x = 1\n#{comment}LIMIT = 5\n", "sig/shop.rbs" => "LIMIT: Integer\n", ".rdoc_options" => "markup: #{markup}\n" }
-    Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files)).moves.map { |move| move.comment.revealed }
+    Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files)).moves.map { |move| move.comment.revealed }
   end
 
   # What a run puts on the declaration of a method with `comment`, without the `# `.
   def moved(comment, markup = "rdoc")
     lib = "class Till\n#{comment.gsub(/^#/, '  #')}  def pay = 1\nend\n"
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => "class Till\n  def pay: () -> Integer\nend\n", ".rdoc_options" => "markup: #{markup}\n" }
-    plan = Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files))
+    plan = Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files))
 
     assert_empty plan.problems.map(&:to_s), comment
     plan.changes.fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join

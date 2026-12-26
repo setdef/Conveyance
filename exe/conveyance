@@ -6,7 +6,7 @@ require "conveyance/ruby"
 
 console = Conveyance::Console.new(out: $stdout, err: $stderr)
 status = Conveyance::Guard.new(console).run do
-  session = Conveyance::Session.new(console:, kind: Conveyance::Ruby, current: Dir.pwd)
+  session = Conveyance::Session.new(console:, kinds: [Conveyance::Ruby], current: Dir.pwd)
   Conveyance::CommandLine.new(ARGV).request.answer(session)
 end
 exit status

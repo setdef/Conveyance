@@ -2,13 +2,14 @@ module Conveyance
   # The work of a run on one project. A problem found before the first file is written
   # leaves every file as it is.
   class Work
-    @root: ProjectFolder
+    @project: Project
+    @layout: _Layout
     @report: Report
     @progress: Progress
 
-    # Makes the work on the project in `root`, which tells `report` how it ends
-    # and `progress` how far it has got.
-    def initialize: (root: ProjectFolder, report: Report, progress: Progress) -> void
+    # Makes the work on the files that `layout` finds in `project`, which tells
+    # `report` how it ends and `progress` how far it has got.
+    def initialize: (project: Project, layout: _Layout, report: Report, progress: Progress) -> void
 
     # Reports the doc comments that would move, and that `command` moves them.
     # Writes nothing. Returns `status`, or the exit status when nothing would move

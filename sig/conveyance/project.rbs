@@ -23,8 +23,8 @@ module Conveyance
     # file outside the project.
     def write: (Hash[String, String] texts, Sources read) { (String file) -> void } -> void
 
+    private def gather: (Array[Tree | ProjectFile] locations) -> Sources
     private def files: (Array[String] patterns) -> Array[ProjectFile]
     private def file_at: (String file) -> ProjectFile
-    private def tree_at: (String file) -> Tree
   end
 end

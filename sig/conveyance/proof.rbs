@@ -3,20 +3,20 @@ module Conveyance
   # it.
   class Proof < Data
     # The entries before, by their names.
-    attr_reader before: Hash[String, Entry]
+    attr_reader before: Hash[_Name, Entry]
 
     # The entries after.
-    attr_reader after: Hash[String, Entry]
+    attr_reader after: Hash[_Name, Entry]
 
     # Makes a comparison.
-    def self.new: (before: Hash[String, Entry], after: Hash[String, Entry]) -> instance
-    def initialize: (before: Hash[String, Entry], after: Hash[String, Entry]) -> void
+    def self.new: (before: Hash[_Name, Entry], after: Hash[_Name, Entry]) -> instance
+    def initialize: (before: Hash[_Name, Entry], after: Hash[_Name, Entry]) -> void
 
     # Each entry that reads differently, or is only in one of the two, by its name.
     # One that is in both is as it was before. Empty when a reader can't tell the two
     # apart.
-    def differences: () -> Hash[String, Entry]
+    def differences: () -> Hash[_Name, Entry]
 
-    private def same?: (String name) -> bool
+    private def same?: (_Name name) -> bool
   end
 end

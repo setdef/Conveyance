@@ -20,9 +20,12 @@ module Conveyance
     # LAYOUT.
     def self.layout: () -> Layout
 
+    # Settings that move them.
+    def self.example: () -> String
+
     # Ruby with its comments moving as `form`: `markdown` for AsMarkdown, or `written`
-    # for AsWritten. Raises `KeyError` for any other.
-    def self.language: (String form) -> Ruby
+    # for AsWritten. Raises `KeyError` for any other. The same for every `root`.
+    def self.language: (String form, ProjectFolder root) -> Ruby
 
     # The doc comments and declarations in `sources`, which have the files that
     # LAYOUT finds. Raises FileError when Ruby or RBS can't parse one that RDoc

@@ -6,7 +6,7 @@ require "conveyance/ruby"
 class RubyTest < Minitest::Test
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
-    Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new(files))
+    Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files))
   end
 
   def assert_moves(expected_lib, expected_sig, lib, sig, **others)
@@ -173,7 +173,7 @@ class RubyTest < Minitest::Test
     # Dir.glob lists a folder before the file named like it, and RDoc sorts.
     sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Second.\nmodule Shop\nend\n", "lib/shop.rb" => "# First.\nmodule Shop\nend\n" })
 
-    assert_match(/First.*Second/m, Conveyance::Ruby.language("markdown").render(sources).fetch("Shop").text)
+    assert_match(/First.*Second/m, Conveyance::Ruby.language("markdown", nil).render(sources).fetch("Shop").text)
   end
 
   def test_puts_the_comment_above_the_declarations_annotations
@@ -419,7 +419,7 @@ class RubyTest < Minitest::Test
     forms = %w[move check].map { |command| spec.cmd.subcommands.fetch(command).flags.find { |flag| flag.name == "as" }.arg.choices.choices }
 
     assert_equal [%w[markdown written]] * 2, forms
-    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.map { |form| Conveyance::Ruby.language(form).manner.class }
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
   end
 
   def test_a_startdoc_in_a_comment_still_counts_for_the_code_below_it

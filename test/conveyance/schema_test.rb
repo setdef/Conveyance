@@ -51,6 +51,10 @@ class SchemaTest < Minitest::Test
     assert_equal [Conveyance::Ruby.label], kinds.map(&:name)
   end
 
+  def test_the_example_of_a_kind_is_settings_that_list_it
+    [Conveyance::Ruby].each { |kind| assert_equal [kind.label], Conveyance::Settings.parse(kind.example).kinds }
+  end
+
   def test_the_command_line_takes_the_kinds_and_forms_that_the_settings_do
     USAGE.values_at("move", "check").each do |command|
       assert_equal kinds.map(&:name), command.args.first.choices.choices
@@ -59,6 +63,6 @@ class SchemaTest < Minitest::Test
   end
 
   def test_comments_can_move_in_each_form
-    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby.language(form).manner.class }
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
   end
 end

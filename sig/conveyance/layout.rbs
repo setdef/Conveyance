@@ -12,6 +12,12 @@ module Conveyance
     def self.new: (folders: Array[String], patterns: Array[String]) -> instance
     def initialize: (folders: Array[String], patterns: Array[String]) -> void
 
+    # Whether the folder `path` has every folder of the layout.
+    def root?: (String path) -> bool
+
+    # What Project#read finds in `project` with the patterns and the folders.
+    def read: (Project project) -> Sources
+
     # The folders as messages list them, such as `lib/ and sig/`.
     def to_s: () -> String
   end

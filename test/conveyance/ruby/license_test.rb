@@ -16,7 +16,7 @@ class LicenseTest < Minitest::Test
   #   src/till.rs:5
   RUBY
 
-  def plan(lib, sig = SIG) = Conveyance::Plan.new(Conveyance::Ruby.language("markdown"), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => sig))
+  def plan(lib, sig = SIG) = Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => sig))
 
   def assert_moves(expected_lib, expected_sig, lib)
     plan = plan(lib)

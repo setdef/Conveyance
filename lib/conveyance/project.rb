@@ -6,13 +6,15 @@ module Conveyance
       @root = root
     end
 
-    def read(*patterns, folders: [])
-      texts = {} #: Hash[String, String]
-      FileError.gather(folders.map { |folder| tree_at(folder) } + files(patterns)) { |location| location.read_into(texts) }
-      Sources.new(texts)
-    end
+    def read(*patterns, folders: []) = gather(folders.map { |file| Tree.new(root: @root, file:) } + files(patterns))
 
     def write(texts, read, &) = Overwrite.new(root: @root, texts:, read:).call(&)
+
+    private def gather(locations)
+      texts = {} #: Hash[String, String]
+      FileError.gather(locations) { |location| location.read_into(texts) }
+      Sources.new(texts)
+    end
 
     private def files(patterns)
       found = patterns.flat_map { |pattern| Dir.glob(pattern, base: @root) }
@@ -20,7 +22,5 @@ module Conveyance
     end
 
     private def file_at(file) = ProjectFile.new(root: @root, file:)
-
-    private def tree_at(file) = Tree.new(root: @root, file:)
   end
 end

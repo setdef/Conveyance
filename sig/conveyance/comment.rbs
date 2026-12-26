@@ -7,7 +7,7 @@ module Conveyance
     attr_reader place: Place
 
     # The name of what the comment documents, such as `Shop::Invoice#total`.
-    attr_reader name: String
+    attr_reader name: _Name
 
     # The license notice to put above the comment, one line to a line, or the empty
     # string. It isn't part of what the comment says.
@@ -32,8 +32,8 @@ module Conveyance
     attr_reader revealed: String
 
     # Makes a comment.
-    def self.new: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> instance
-    def initialize: (place: Place, name: String, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> void
+    def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> instance
+    def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> void
 
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, without the last period.

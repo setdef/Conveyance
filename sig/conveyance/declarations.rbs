@@ -1,7 +1,7 @@
 module Conveyance
   # The declarations of a project, found by name.
   class Declarations
-    @by_name: Hash[String, Array[_Declaration]]
+    @by_name: Hash[_Name, Array[_Declaration]]
 
     # Holds `declarations`, in the order they are read.
     def initialize: (Array[_Declaration] declarations) -> void

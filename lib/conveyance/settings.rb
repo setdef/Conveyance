@@ -21,8 +21,14 @@ module Conveyance
       new(forms: nodes.flat_map(&:nodes).to_h(&:setting))
     end
 
+    def kinds
+      raise FileError.about(FILE, "nothing in it says what to move, such as #{EXAMPLE}") if forms.empty?
+
+      forms.keys
+    end
+
     def form(kind, move)
-      listed = forms.fetch(kind) { raise FileError.about(FILE, "nothing in it says to move #{kind}, such as #{EXAMPLE}") }
+      listed = forms.fetch(kind.label) { raise FileError.about(FILE, "nothing in it says to move #{kind.label}, such as #{kind.example}") }
       move.form || listed
     end
   end

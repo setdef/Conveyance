@@ -4,35 +4,27 @@ module Conveyance
     # The folder's absolute path.
     attr_reader path: String
 
-    # What makes a folder without a settings file a project's root.
-    attr_reader layout: Layout
-
     # Makes a folder. It needn't exist.
-    def self.new: (path: String, layout: Layout) -> instance
-    def initialize: (path: String, layout: Layout) -> void
+    def self.new: (path: String) -> instance
+    def initialize: (path: String) -> void
 
     # The folder that `given` leads to from the folder `from`, with links
     # followed as the system follows them, and `~` as a folder's name. Its path
     # has no links in it, unless there is no such folder.
-    def self.at: (String given, from: String, layout: Layout) -> ProjectFolder
+    def self.at: (String given, from: String) -> ProjectFolder
 
     # The project whose files are under the folder.
     def project: () -> Project
 
-    # The files that the layout finds in the folder, as Project#read gives them.
-    def read: () -> Sources
-
     # Whether there is a folder at the path.
     def exist?: () -> bool
 
-    # Raises Unready unless the folder, which the command line gives as `given`, has
-    # what the layout asks of a project's root.
-    def confirm: (String given) -> void
+    # Raises Unready unless the folder, which the command line gives as `given`, can
+    # be a project's root by one of `layouts`.
+    def confirm: (String given, Layouts layouts) -> void
 
     # The path as it goes from the folder `current`, or the absolute path when
     # none does.
     def path_from: (String current) -> String
-
-    private def root?: () -> bool
   end
 end

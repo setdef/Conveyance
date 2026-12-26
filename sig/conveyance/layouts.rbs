@@ -1,0 +1,18 @@
+module Conveyance
+  # The layouts that a project can have, when the command line and the settings
+  # haven't said which kind of comment moves.
+  class Layouts < Data
+    # The layouts, at least one.
+    attr_reader layouts: Array[_Layout]
+
+    # Makes layouts.
+    def self.new: (layouts: Array[_Layout]) -> instance
+    def initialize: (layouts: Array[_Layout]) -> void
+
+    # Whether the folder `path` can be a root by one of them.
+    def root?: (String path) -> bool
+
+    # What a root has by each, such as `lib/ and sig/, or package.json`.
+    def to_s: () -> String
+  end
+end
