@@ -1,0 +1,3 @@
+// What Conveyance moves in this repository, and what rake conveyance checks. RDoc
+// builds the pages, so the comments are in Markdown.
+move { rdoc as=markdown }
