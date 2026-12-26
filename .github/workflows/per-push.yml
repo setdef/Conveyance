@@ -35,5 +35,5 @@ jobs:
   linux:
     uses: ./.github/workflows/linux.yml
     with:
-      # For check-linux alone.
+      # For the checks alone.
       retention-days: 1

@@ -89,7 +89,8 @@ jobs:
   gate:
     uses: ./.github/workflows/gate.yml
 
-  # The app for x86-64 Linux, and the check of its archive.
+  # The apps for x86-64 Linux, with glibc and with musl, and the checks of
+  # their archives.
   linux:
     uses: ./.github/workflows/linux.yml
 
