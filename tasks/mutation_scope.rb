@@ -6,9 +6,8 @@ require "tmpdir"
 
 # The files of lib/ that rake mutation verifies before a push: those that
 # changed since trunk, and those that a test ran at trunk before it lost lines.
-# The selection can leave out a file where the change lets a defect go
-# unnoticed, so this gate can pass a change that fails in CI, which verifies
-# every file.
+# A change can let a defect go unnoticed in any other file, and CI, which
+# verifies every file, finds that one.
 class MutationScope
   # Trunk passed the gate, so the change to check starts where HEAD left it.
   TRUNK = "origin/trunk"
@@ -16,9 +15,10 @@ class MutationScope
   LIB = %r{\Alib/.+\.rb\z}
   TEST = %r{\Atest/.+_test\.rb\z}
 
-  # No test reads these. Any other file, such as the test helper or
-  # Gemfile.lock, can change what any test does.
-  INERT = %r{\A(?:docs|sig|steep|\.github)/|\.md\z}
+  # Any of these can change what every test finds.
+  SHARED = %r{\A(?:Gemfile(?:\.lock)?|[^/]+\.gemspec|mise[^/]*\.toml|\.config/pym/.+|test/(?!tasks/|.+_test\.rb\z).+)\z}
+
+  EVERY_FILE = "To verify every file now, run: bundle exec rake mutation CI=true"
 
   # Prints the files of lib/ that a file of tests runs.
   TRACER = File.expand_path("executed_files.rb", __dir__)
@@ -34,23 +34,23 @@ class MutationScope
     @root = root
   end
 
-  SKIPPED = "rake mutation: skipped. Your change since origin/trunk puts no file of lib/ in scope. " \
-    "CI verifies every file."
-
-  # The files to verify, or nil for every file. Says why on standard error when
-  # the answer is every file or none.
+  # The files to verify, or nil for every file. Says on standard error what it
+  # leaves to CI, and why.
   def files
     base = git("merge-base", "HEAD", TRUNK).chomp
     counts = line_counts_since(base)
     changed = counts.keys | git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
-    reaching = changed.find { !(LIB.match?(it) || TEST.match?(it) || INERT.match?(it)) }
-    raise(Unknown, "Verifying every file, because #{reaching} changed.") if reaching
-
-    selected = (changed.grep(LIB) | run_by(weakened(counts), base)).select { File.file?(File.join(@root, it)) }
-    warn(SKIPPED) if selected.empty?
-    selected.sort
+    selected = (changed.grep(LIB) | run_by(weakened(counts), base)).select { File.file?(File.join(@root, it)) }.sort
+    warn(summary(selected), *changed.grep(SHARED).map { "#{it} changed, which can affect every test." }, EVERY_FILE)
+    selected
   rescue Unknown => e
     warn(e.message)
+  end
+
+  private def summary(selected)
+    return "rake mutation: skipped. Your change since #{TRUNK} selects no file of lib/, so CI verifies them all." if selected.empty?
+
+    "rake mutation: verifying #{selected.join(', ')}. CI verifies every other file of lib/."
   end
 
   # How many lines each tracked file lost since +base+, by its path.

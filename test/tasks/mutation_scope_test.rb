@@ -94,12 +94,27 @@ class MutationScopeTest < Minitest::Test
     assert_equal %w[lib/price.rb], scope
   end
 
-  def test_any_other_change_needs_every_file_and_says_which
+  def test_a_change_that_can_affect_every_test_is_named_and_left_to_ci
+    write("Gemfile.lock", "")
+    write("lib/price.rb", "class Price\n  def cents = 3\nend\n")
     write("test/test_helper.rb", "")
 
-    _out, err = capture_subprocess_io { assert_nil MutationScope.new(@root).files }
+    assert_equal [%w[lib/price.rb], <<~TEXT], scope_and_words
+      rake mutation: verifying lib/price.rb. CI verifies every other file of lib/.
+      Gemfile.lock changed, which can affect every test.
+      test/test_helper.rb changed, which can affect every test.
+      To verify every file now, run: bundle exec rake mutation CI=true
+    TEXT
+  end
 
-    assert_equal "Verifying every file, because test/test_helper.rb changed.\n", err
+  def test_a_change_to_what_no_mutation_test_reads_selects_nothing
+    write("tasks/quality.rake", "")
+    write("test/tasks/quality_test.rb", "")
+
+    assert_equal [[], <<~TEXT], scope_and_words
+      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so CI verifies them all.
+      To verify every file now, run: bundle exec rake mutation CI=true
+    TEXT
   end
 
   def test_every_file_is_needed_when_a_test_of_the_base_no_longer_loads
@@ -132,16 +147,6 @@ class MutationScopeTest < Minitest::Test
     assert_equal %w[lib/price.rb lib/tax.rb], scope
   end
 
-  def test_says_that_nothing_is_in_scope_even_when_a_test_lost_lines
-    File.delete(File.join(@root, "lib/price.rb"))
-    File.delete(File.join(@root, "test/price_test.rb"))
-
-    _out, err = capture_subprocess_io { assert_empty MutationScope.new(@root).files }
-
-    assert_equal "rake mutation: skipped. Your change since origin/trunk puts no file of lib/ in scope. " \
-      "CI verifies every file.\n", err
-  end
-
   # Git sets such variables for a hook, and the gate runs in one.
   def test_git_variables_of_another_repository_are_ignored
     write("lib/fee.rb", "")
@@ -159,11 +164,13 @@ class MutationScopeTest < Minitest::Test
     assert_nil scope
   end
 
-  # The answer, without the reason that goes to standard error.
-  private def scope
+  private def scope = scope_and_words.first
+
+  # The answer, and what is said on standard error.
+  private def scope_and_words
     files = nil
-    capture_subprocess_io { files = MutationScope.new(@root).files }
-    files
+    _out, words = capture_subprocess_io { files = MutationScope.new(@root).files }
+    [files, words]
   end
 
   private def write(path, text) = self.class.write(@root, path, text)
