@@ -27,6 +27,11 @@ class SourcesTest < Minitest::Test
     assert_equal "a\r\nx\r\nb\r\n", revise("a\r\nb\r\n", edit(line: 2, count: 0, lines: %w[x]))
   end
 
+  def test_a_byte_order_mark_stays_at_the_start_of_the_file
+    assert_equal "\uFEFFx\nb\n", revise("\uFEFFa\nb\n", edit(line: 1, count: 1, lines: %w[x]))
+    assert_equal "\uFEFFx\na\n", revise("\uFEFFa\n", edit(line: 1, count: 0, lines: %w[x]))
+  end
+
   def test_an_edit_given_twice_is_made_once
     twice = Array.new(2) { edit(line: 1, count: 0, lines: %w[x]) }
 

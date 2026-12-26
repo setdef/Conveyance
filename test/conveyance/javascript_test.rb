@@ -352,6 +352,11 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["module.exports#open 4 -> 2", "module.exports#close 7 -> 3"].sort, moves(js, "declare class Till {\n  open(): void;\n  close(): void;\n}\nexport = Till;\n", %w[cjs d.cts]).sort
   end
 
+  def test_a_declaration_file_can_start_with_a_byte_order_mark
+    assert_moved ["/** Pays. */\nexport function pay() {}\n", "\uFEFFexport function pay(): void;\n"],
+      ["export function pay() {}\n", "\uFEFF/** Pays. */\nexport function pay(): void;\n"]
+  end
+
   def test_pairs_each_kind_of_file_with_its_declarations
     [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
       assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first
@@ -629,7 +634,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_keeps_the_line_ends_and_the_byte_order_mark_of_a_file
-    assert_equal({ "lib/shop.d.ts" => "/** Pays.\r\n * Now. */\r\nexport function pay(): void;\r\n", "lib/shop.js" => "\uFEFF\r\nexport function pay() {}\r\n" }, plan("\uFEFF/** Pays.\r\n * Now. */\r\nexport function pay() {}\r\n", "export function pay(): void;\r\n").changes)
+    assert_equal({ "lib/shop.d.ts" => "/** Pays.\r\n * Now. */\r\nexport function pay(): void;\r\n", "lib/shop.js" => "\uFEFFexport function pay() {}\r\n" }, plan("\uFEFF/** Pays.\r\n * Now. */\r\nexport function pay() {}\r\n", "export function pay(): void;\r\n").changes)
   end
 
   def test_the_language_has_one_form

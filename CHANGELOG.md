@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The comment on a constant that an exported object only uses, such as `RATE` in `export const tax = { rate: RATE }`, stays on the constant. It used to be taken for the comment of `tax.rate`, so it moved there, or stopped the move of the whole project.
 - A comment about the file, with `@fileOverview` or another such tag in capitals, stays in the `.js` file, and so does a `/**` comment with only a `biome-ignore` directive. Both used to move onto the declaration below.
 - A comment goes above a `// @ts-ignore`, `// @ts-expect-error`, or `disable-next-line` line that is right above its declaration. It used to go between the two, out of the directive's reach.
+- A byte order mark at the start of a `.d.ts` file no longer stops the run with a message that the declaration on the first line is behind other code.
+- A move keeps the byte order mark of a file whose first line is a comment that moves.
 
 ## [0.2.3] - 2026-12-26
 
