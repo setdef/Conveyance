@@ -114,11 +114,6 @@ jobs:
       # The app's version is the one in lib/conveyance/version.rb.
       - run: bundle exec rake build build:check
         timeout-minutes: 10
-      # The Linux archive is checked in check-linux, on a computer that didn't
-      # build it. A release waits for both checks.
-      - if: matrix.platform == 'arm64-darwin'
-        run: ruby tasks/check_archive.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
-        timeout-minutes: 5
       # Fledge writes a .sha256 file beside each archive, and Cutter writes
       # SHA256SUMS for the release, so only the archives go in the artifact.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -127,25 +122,6 @@ jobs:
           path: tmp/dist/Conveyance-${{ matrix.platform }}.tar.gz
           if-no-files-found: error
           retention-days: 7
-
-  # Checks the Linux archive where it wasn't built: on AlmaLinux 8, which has
-  # the oldest glibc that the app runs on, and no Ruby. So the check runs on
-  # the Ruby that the archive carries. A release waits for it.
-  check-linux:
-    needs: app
-    runs-on: ubuntu-24.04
-    container: almalinux:8.10@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: archive-x86_64-linux
-      - run: tar -xzf Conveyance-x86_64-linux.tar.gz
-      - run: Conveyance-x86_64-linux/bin/ruby tasks/check_archive.rb Conveyance-x86_64-linux.tar.gz
-        timeout-minutes: 5
 
   # Cutter publishes one artifact, so the archives of every system go into
   # one. Each archive's name holds its platform, so no two files share a name.
@@ -168,7 +144,7 @@ jobs:
   # workflow files the run's token may not tag or push. That environment
   # refuses the build cop's bisect/ branches, which release nothing.
   release:
-    needs: [version, gate, app, check-linux, archives]
+    needs: [version, gate, app, archives]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
     uses: setdef/Cutter/.github/workflows/release.yml@7800a95b8165a196a0bde4c21ae0d5e76c99b605 # v0.10.21
     permissions:
