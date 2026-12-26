@@ -29,6 +29,24 @@ class ChecksTest < Minitest::Test
     assert_operator words.index("one"), :<, words.index("two")
   end
 
+  # One pipe, since a reader of two, such as a CI job's log, can mix them.
+  def test_says_which_failed_below_what_the_checks_print
+    passed = nil
+    words, errors = capture_subprocess_io { passed = Checks.new(PROGRAM).pass?(first: "", at_once: ["puts 'two'; exit 2", "puts 'three'", "abort 'four'"]) }
+
+    refute passed
+    assert_empty errors
+    assert_equal "The gate failed: puts 'two'; exit 2, abort 'four'. To run one check alone: bundle exec rake puts 'two'; exit 2", words.lines(chomp: true).last
+  end
+
+  def test_says_nothing_more_when_every_check_passes
+    passed = nil
+    words, = capture_subprocess_io { passed = Checks.new(PROGRAM).pass?(first: "", at_once: ["puts 'two'"]) }
+
+    assert passed
+    assert_equal "two", words.lines(chomp: true).last
+  end
+
   # What the checks wrote, and those that failed.
   private def run_checks(first: "", at_once: [])
     failed = nil

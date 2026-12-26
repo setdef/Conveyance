@@ -25,9 +25,9 @@ Dir.glob("tasks/**/*.rake").each { |r| import r }
 # alone, because it uses every processor and gives each mutant a time limit.
 desc "Run every check"
 task :default do
-  failed = Checks.new.failures(
+  passed = Checks.new.pass?(
     first: "mutation",
     at_once: %w[bundle:frozen test rubocop rubycritic steep rdoc:coverage conveyance reuse alibi crosslint cutter site]
   )
-  abort "\nThe gate failed: #{failed.join(', ')}. To run one check alone: bundle exec rake #{failed.first}" if failed.any?
+  exit 1 unless passed
 end

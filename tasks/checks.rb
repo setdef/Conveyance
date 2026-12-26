@@ -11,6 +11,17 @@ class Checks
     @rake = rake
   end
 
+  # Runs the checks as +failures+ does, and returns whether they all passed. The
+  # last line says which failed. It goes where the checks print, because a CI job's
+  # log can have what goes to standard error in the middle of a check's output.
+  def pass?(first:, at_once:)
+    failed = failures(first:, at_once:)
+    return true if failed.empty?
+
+    puts "\nThe gate failed: #{failed.join(', ')}. To run one check alone: bundle exec rake #{failed.first}"
+    false
+  end
+
   # Runs the first check alone, and then the others at once. Returns those that
   # failed, in the order given. Each of the others is printed whole as it ends,
   # so that no two mix.
@@ -26,7 +37,7 @@ class Checks
     success = $?.success?
     # One write, since another thread can write between two.
     $stdout.write("\n== #{check}: #{success ? 'passed' : 'FAILED'} in #{(now - start).round(1)} s\n#{words}")
-    # What the gate says last goes to standard error, which has no buffer.
+    # A pipe's reader sees each check as it ends.
     $stdout.flush
     success
   end
