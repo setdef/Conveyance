@@ -2,22 +2,22 @@ module Conveyance
   class JavaScript
     # A declaration in a declaration file.
     class Declaration < Data
-      # Where it starts, without its comment.
-      attr_reader place: Place
+      # Where it stands, without its comment.
+      attr_reader site: Site
 
       # Its names, at least one. A property has two: that of a getter and that of a
       # setter.
       attr_reader names: Array[Name]
 
-      # What is on its first line before it: its margin, or other code.
-      attr_reader before: String
-
       # The comments that document it.
       attr_reader comments: Array[SourceComment]
 
       # Makes a declaration.
-      def self.new: (place: Place, names: Array[Name], before: String, comments: Array[SourceComment]) -> instance
-      def initialize: (place: Place, names: Array[Name], before: String, comments: Array[SourceComment]) -> void
+      def self.new: (site: Site, names: Array[Name], comments: Array[SourceComment]) -> instance
+      def initialize: (site: Site, names: Array[Name], comments: Array[SourceComment]) -> void
+
+      # Where it starts, without its comment.
+      def place: () -> Place
 
       # What its comments say, or the empty string when it has none.
       def text: () -> String

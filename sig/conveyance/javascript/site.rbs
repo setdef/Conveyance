@@ -1,0 +1,23 @@
+module Conveyance
+  class JavaScript
+    # Where something stands in a file, and what a comment above it needs to know of
+    # that.
+    class Site < Data
+      # Where it starts.
+      attr_reader place: Place
+
+      # What is on that line before it: its margin, or other code.
+      attr_reader before: String
+
+      # Makes a site.
+      def self.new: (place: Place, before: String) -> instance
+      def initialize: (place: Place, before: String) -> void
+
+      # The edit that puts `lines` above it, in its margin.
+      def addition: (Array[String] lines) -> Edit
+
+      # Whether other code starts its line.
+      def behind_code?: () -> bool
+    end
+  end
+end

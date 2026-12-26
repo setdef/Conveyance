@@ -5,11 +5,8 @@ module Conveyance
       # Its names, at least one.
       attr_reader names: Array[Name]
 
-      # Where it starts.
-      attr_reader place: Place
-
-      # What is on that line before it.
-      attr_reader before: String
+      # Where it stands.
+      attr_reader site: Site
 
       # Whether it is a parameter of a function.
       attr_reader parameter: bool
@@ -22,8 +19,8 @@ module Conveyance
       def self.from: (String file, Reader::entry entry, home: String) -> Subject
 
       # Makes a subject.
-      def self.new: (names: Array[Name], place: Place, before: String, parameter: bool, comments: Array[SourceComment]) -> instance
-      def initialize: (names: Array[Name], place: Place, before: String, parameter: bool, comments: Array[SourceComment]) -> void
+      def self.new: (names: Array[Name], site: Site, parameter: bool, comments: Array[SourceComment]) -> instance
+      def initialize: (names: Array[Name], site: Site, parameter: bool, comments: Array[SourceComment]) -> void
 
       # The declaration that it is, in a declaration file.
       def declaration: () -> Declaration

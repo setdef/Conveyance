@@ -2,16 +2,18 @@
 
 module Conveyance
   class JavaScript
-    class Declaration < Data.define(:place, :names, :before, :comments)
+    class Declaration < Data.define(:site, :names, :comments)
+      def place = site.place
+
       def text = comments.map(&:words).join("\n")
 
-      def document(comment) = [Edit.new(place:, count: 0, lines: comment.lines.join("\n").gsub(/^(?=.)/, before).split("\n"))]
+      def document(comment) = [site.addition(comment.lines)]
 
       def undocument = comments.map { |comment| comment.span.removal }
 
       def objections
         # Above the line, a comment would be about the first thing on it.
-        return [] if comments.any? || !before.match?(/\S/)
+        return [] if comments.any? || !site.behind_code?
 
         [["is declared behind other code at ", place, ". Start a line with its declaration"]]
       end
