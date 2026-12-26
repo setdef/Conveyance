@@ -37,9 +37,3 @@ jobs:
     with:
       # For check-linux alone.
       retention-days: 1
-
-  windows-app:
-    uses: ./.github/workflows/windows-app.yml
-    with:
-      # Nothing here takes it.
-      retention-days: 1

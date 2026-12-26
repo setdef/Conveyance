@@ -131,33 +131,14 @@ class CiPlanTest < Minitest::Test
     assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.1.0", failed_jobs: ["linux / app"])
   end
 
-  def test_takes_windows_for_what_takes_a_mac_but_the_apps_gems
-    assert_empty windows({})
-    assert_empty windows("Gemfile.lock" => LOCK.sub("rbs (4.4.0)", "rbs (4.5.0)"), "fledge.kdl" => "name \"Other\"\n")
-    assert_equal ["the run would release 0.1.0"], windows({}, version: "0.1.0")
-    assert_equal ["the CI workflow changed"], windows(".github/workflows/ci.yml" => "on: push\n")
-    assert_match(%r{\Alib/door\.rb has trap}, windows("lib/door.rb" => "nil\n").first)
-  end
-
-  def test_takes_windows_when_the_tools_that_only_it_uses_change
-    assert_equal ["mise.windows.toml changed"], windows("mise.windows.toml" => "[tools]\n")
-    assert_empty reasons("mise.windows.toml" => "[tools]\n")
-  end
-
-  def test_the_build_cops_search_takes_windows_only_after_a_failure_there
-    assert_equal ["the job that failed ran on a Windows computer"], windows({}, failed_jobs: %w[windows])
-    assert_empty windows({ "lib/door.rb" => "nil\n" }, failed_jobs: ["macos", "windows-app / app"])
-  end
-
   def test_writes_what_the_workflow_reads_and_says_why
     in_repository do |root, base|
       commit(root, "lib/shop.rb" => "Signal.list\n")
 
       out, err = program(root, base)
-      assert_match(/\Amac=true\ngems_key=\h{64}\nbundle_key=\h{64}\nwindows=true\n\z/, out)
-      why = "lib/shop.rb has Signal (signals and processes are each system's own)"
-      assert_equal "macOS: #{why}\nWindows: #{why}\n", err
-      assert_equal "macOS: nothing here can differ there\nWindows: nothing here can differ there\n", program(root, "HEAD").last
+      assert_match(/\Amac=true\ngems_key=\h{64}\nbundle_key=\h{64}\n\z/, out)
+      assert_equal "macOS: lib/shop.rb has Signal (signals and processes are each system's own)\n", err
+      assert_equal "macOS: nothing here can differ there\n", program(root, "HEAD").last
     end
   end
 
@@ -171,14 +152,9 @@ class CiPlanTest < Minitest::Test
 
   # Why a commit that writes +files+ over PROJECT takes a Mac. A file that it
   # writes as nil, it deletes.
-  private def reasons(files, options = {}) = plan(CiPlan::Mac, files, options).reasons
-
-  # Why the same commit takes a Windows computer.
-  private def windows(files, options = {}) = plan(CiPlan::Windows, files, options).reasons
-
-  private def plan(kind, files, options)
+  private def reasons(files, options = {})
     head = PROJECT.merge(files).compact
-    kind.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options)
+    CiPlan::Mac.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options).reasons
   end
 
   private def in_repository
