@@ -3,7 +3,7 @@
 module Conveyance
   class JavaScript
     class Reader
-      PROGRAM = File.expand_path("reader.cjs", __dir__)
+      PROGRAM = File.expand_path("reader.mjs", __dir__)
 
       private_constant :PROGRAM
 

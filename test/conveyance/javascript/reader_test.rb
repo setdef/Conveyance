@@ -11,7 +11,7 @@ class ReaderTest < Minitest::Test
     def path = raise(Conveyance::Unready, "missing")
   end
 
-  # A file to run as if it was a program.
+  # A folder to read as if it was TypeScript's.
   Program = Data.define(:path)
 
   SOURCES = Conveyance::Sources.new("a.js" => "export {};\n")
@@ -70,9 +70,8 @@ class ReaderTest < Minitest::Test
 
   def test_a_program_that_ends_early_is_a_fault
     Dir.mktmpdir do |folder|
-      script = File.join(folder, "typescript.js")
-      File.write(script, "process.stdin.on('data', () => process.exit(1));")
-      error = assert_raises(RuntimeError) { reader(Program.new(path: script)).answers(SOURCES) }
+      File.write(File.join(folder, "index.js"), "process.stdin.on('data', () => process.exit(1)); module.exports = { ScriptTarget: {}, ModuleKind: {}, SyntaxKind: {} };")
+      error = assert_raises(RuntimeError) { reader(Program.new(path: folder)).answers(SOURCES) }
 
       assert_equal "Node.js ended without an answer", error.message
     end

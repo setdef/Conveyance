@@ -4,7 +4,7 @@ How JSDoc comments move from a project's `.js` files onto the declarations in th
 
 ## Who answers what
 
-**TypeScript says what a comment documents, and what a file declares.** `lib/conveyance/javascript/reader.cjs` runs in Node.js with the project's TypeScript and lists what it finds in each file. It is a thin layer: TypeScript's answers go to Ruby as they are, and Ruby decides what moves.
+**TypeScript says what a comment documents, and what a file declares.** `lib/conveyance/javascript/reader.mjs` runs in Node.js with the project's TypeScript and lists what it finds in each file. It is a thin layer: TypeScript's answers go to Ruby as they are, and Ruby decides what moves.
 
 **Names join the two files.** Nothing in TypeScript leads from something in a `.js` file to its declaration, so the reader starts at what each file exports and gives the same names on both sides: `Till`, `Till#pay` for what an instance has, `Till.open` for what a class or an object has. A name holds its module too, because two modules can export the same name.
 

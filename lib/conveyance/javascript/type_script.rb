@@ -5,7 +5,7 @@ module Conveyance
     class TypeScript < Data.define(:root)
       FOLDER = "node_modules/typescript"
 
-      # Those with the JavaScript API that reader.cjs uses.
+      # Those with the JavaScript API that reader.mjs uses.
       VERSIONS = Gem::Requirement.new(">= 4.9", "< 7.a")
 
       ADVICE = "Conveyance reads jsdoc comments with TypeScript 4.9 to 6.0. Install it there: npm install --save-dev typescript@6"
@@ -16,7 +16,7 @@ module Conveyance
         installed = version
         raise Unready, "TypeScript #{installed} is in the project's node_modules folder, and Conveyance can't use that version yet. #{ADVICE}" unless VERSIONS.satisfied_by?(Gem::Version.new(installed))
 
-        File.join(root, FOLDER, "lib", "typescript.js")
+        File.join(root, FOLDER)
       end
 
       private def version

@@ -30,7 +30,7 @@ class TypeScriptTest < Minitest::Test
     %w[4.9.5 5.9.3 6.0.3 6.1.0-beta].each do |version|
       install(version)
 
-      assert_equal File.join(@root, "node_modules/typescript/lib/typescript.js"), path, version
+      assert_equal File.join(@root, "node_modules/typescript"), path, version
     end
   end
 
@@ -57,6 +57,6 @@ class TypeScriptTest < Minitest::Test
     install("6.0.3", "shop/node_modules/.pnpm/typescript")
     File.symlink(".pnpm/typescript", File.join(@root, "node_modules/typescript"))
 
-    assert_equal File.join(@root, "node_modules/typescript/lib/typescript.js"), path
+    assert_equal File.join(@root, "node_modules/typescript"), path
   end
 end

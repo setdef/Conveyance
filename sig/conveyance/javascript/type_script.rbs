@@ -13,8 +13,8 @@ module Conveyance
       def self.new: (root: String) -> instance
       def initialize: (root: String) -> void
 
-      # The absolute path of its JavaScript API. Raises Unready, saying which version to
-      # install, when there is none inside the project, or one without that API.
+      # The absolute path of its folder. Raises Unready, saying which version to
+      # install, when there is none inside the project, or one without the JavaScript API.
       def path: () -> String
 
       private def version: () -> String

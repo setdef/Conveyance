@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = ">= 4.1.0"
 
-  spec.files = Dir["conveyance.schema.kdl", "conveyance.usage.kdl", "lib/**/*.{rb,cjs}", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
+  spec.files = Dir["conveyance.schema.kdl", "conveyance.usage.kdl", "lib/**/*.{rb,mjs}", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
   spec.bindir = "exe"
   spec.executables = ["conveyance"]
   spec.require_paths = ["lib"]

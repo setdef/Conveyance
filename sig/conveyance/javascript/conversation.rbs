@@ -1,6 +1,6 @@
 module Conveyance
   class JavaScript
-    # Questions to `reader.cjs`, and its answers. No environment variable makes Node.js
+    # Questions to `reader.mjs`, and its answers. No environment variable makes Node.js
     # or TypeScript run anything else.
     class Conversation
       MEDDLING: Regexp

@@ -7,7 +7,7 @@ require "timeout"
 module PinnedTypeScript
   FOLDER = IO.popen(%w[mise where http:typescript], &:read).chomp
 
-  def self.path = File.join(FOLDER, "lib", "typescript.js")
+  def self.path = FOLDER
 
   # A reader that a Node.js without an answer can't keep waiting.
   class Reader < Conveyance::JavaScript::Reader

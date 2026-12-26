@@ -1,11 +1,11 @@
 module Conveyance
   class JavaScript
-    # Asks a project's TypeScript what is in its files. `reader.cjs` asks it, in one
+    # Asks a project's TypeScript what is in its files. `reader.mjs` asks it, in one
     # Node.js for all questions. Nothing of the project runs but its TypeScript.
     class Reader
       # Where a program is.
       interface _Program
-        # The absolute path of the program's file. Raises Unready when there is none.
+        # The absolute path of the program's file or folder. Raises Unready when there is none.
         def path: () -> String
       end
 
