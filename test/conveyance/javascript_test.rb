@@ -201,6 +201,27 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexports.pay = () => {};\n", "export function pay(): void;\n", %w[cjs d.cts])
   end
 
+  def test_finds_what_an_object_or_a_function_has_that_a_common_js_module_exports
+    js = "/** Shops. */\nexports.shop = {\n  /** Pays. */\n  pay() {},\n};\n"
+    ts = "export const shop: {\n  pay(): void;\n};\n"
+
+    ["", "const shop = "].each { |start| assert_equal ["shop 1 -> 1", "shop.pay 3 -> 2"], moves(js.sub("exports", "#{start}exports"), ts, %w[cjs d.cts]), start }
+    assert_equal ["lib/shop.cjs:1: pay(amount) has a comment of its own. Write it as a @param tag in the comment of the function."], problems("exports.pay = function (/** How much. */ amount) {};\n", "export function pay(amount: number): void;\n", %w[cjs d.cts])
+  end
+
+  def test_a_function_that_is_its_prototypes_constructor_has_one_name
+    js = "/** A till. */\nfunction Till() {}\nTill.prototype.constructor = Till;\n/** Opens. */\nTill.prototype.open = function () {};\nexports.Till = Till;\n"
+
+    assert_equal ["Till 1 -> 1", "Till#open 4 -> 3"], moves(js, "export class Till {\n  constructor();\n  open(): void;\n}\n", %w[cjs d.cts])
+  end
+
+  def test_lists_the_comment_of_a_class_that_is_the_whole_module_once
+    js = "/** A till. */\nmodule.exports = class Till {\n  /** Opens. */\n  open() {}\n};\n"
+
+    assert_equal ["module.exports 1 -> 1", "module.exports#open 3 -> 2"], moves(js, "declare class Till {\n  open(): void;\n}\nexport = Till;\n", %w[cjs d.cts])
+    assert_equal ["default 1 -> 1"], moves("/** A till. */\nexport default (class {});\n", "export default class Till {}\n")
+  end
+
   def test_pairs_each_kind_of_file_with_its_declarations
     [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
       assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first
