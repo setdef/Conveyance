@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A project can write what moves in `.config/conveyance/config.kdl`, such as `move { rdoc as=markdown }`. `conveyance move` and `conveyance check` then need nothing more on the command line. What the command line gives counts in place of the settings for that run. A mistake in the file stops every run.
 - `conveyance init rdoc --as=markdown`, or `--as=written`, writes the settings file of a project that has none, and never changes one that is there.
+
+## [0.2.1] - 2026-12-26
+
+### Added
+
+- A project can write what moves in `.config/conveyance/config.kdl`, such as `move { rdoc as=markdown }`. `conveyance move` and `conveyance check` then need nothing more on the command line. What the command line gives counts in place of the settings for that run. A mistake in the file stops every run.
 - `conveyance.schema.kdl`, a KDL Schema, describes the settings file. The gem and the app contain it.
 - The app for Linux on x64 with musl 1.2.5 or later, such as Alpine 3.20 or later, runs on a computer without Ruby.
 
@@ -52,6 +57,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/setdef/Conveyance/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Conveyance/releases/tag/v0.2.0
 [0.1.0]: https://github.com/setdef/Conveyance/releases/tag/v0.1.0
