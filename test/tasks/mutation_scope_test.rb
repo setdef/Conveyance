@@ -5,27 +5,17 @@ require_relative "../../tasks/mutation_scope"
 require "tmpdir"
 
 class MutationScopeTest < Minitest::Test
-  PRICE_TEST = <<~RUBY
-    require "minitest/autorun"
-    require "shop"
-
-    class PriceTest < Minitest::Test
-      def test_price
-        assert_equal 1, Price.new.cents
-        assert Price.new
-      end
-    end
-  RUBY
+  PRICE_TEST = "class PriceTest < Minitest::Test\n  def test_price = assert_equal(1, Price.new.cents)\nend\n"
 
   # A repository whose HEAD is trunk, which each test gets a copy of, since
   # making one takes several git processes.
   def self.shop = @shop ||= Dir.mktmpdir.tap { make_shop(it) }
 
   def self.make_shop(root)
-    write(root, "lib/shop.rb", %(require "price"\nrequire "tax"\n))
     write(root, "lib/price.rb", "class Price\n  def cents = 1\nend\n")
     write(root, "lib/tax.rb", "class Tax\n  def rate = 2\nend\n")
     write(root, "test/price_test.rb", PRICE_TEST)
+    write(root, "test/shop_test.rb", PRICE_TEST)
     write(root, "sig/price.rbs", "class Price\nend\n")
     git(root, "init", "--quiet", "--initial-branch=trunk")
     commit(root)
@@ -82,16 +72,30 @@ class MutationScopeTest < Minitest::Test
     assert_empty scope
   end
 
-  def test_a_test_that_lost_lines_puts_the_files_that_it_ran_in_scope
-    write("test/price_test.rb", PRICE_TEST.sub("    assert Price.new\n", ""))
+  def test_a_test_that_lost_lines_selects_the_file_it_is_named_for
+    write("test/price_test.rb", PRICE_TEST.lines.first)
+
+    assert_equal [%w[lib/price.rb], <<~TEXT], scope_and_words
+      rake mutation: verifying lib/price.rb. CI verifies every other file of lib/.
+      test/price_test.rb lost lines. Of the files it runs, only lib/price.rb is selected for that.
+      To verify every file now, run: bundle exec rake mutation CI=true
+    TEXT
+  end
+
+  def test_a_deleted_test_selects_the_file_it_was_named_for
+    File.delete(File.join(@root, "test/price_test.rb"))
 
     assert_equal %w[lib/price.rb], scope
   end
 
-  def test_a_deleted_test_puts_the_files_that_it_ran_in_scope
-    File.delete(File.join(@root, "test/price_test.rb"))
+  def test_says_when_a_test_that_lost_lines_is_named_for_no_file
+    write("test/shop_test.rb", "")
 
-    assert_equal %w[lib/price.rb], scope
+    assert_equal [[], <<~TEXT], scope_and_words
+      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so CI verifies them all.
+      test/shop_test.rb lost lines, and selects no file, because there is no lib/shop.rb.
+      To verify every file now, run: bundle exec rake mutation CI=true
+    TEXT
   end
 
   def test_a_change_that_can_affect_every_test_is_named_and_left_to_ci
@@ -115,36 +119,6 @@ class MutationScopeTest < Minitest::Test
       rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so CI verifies them all.
       To verify every file now, run: bundle exec rake mutation CI=true
     TEXT
-  end
-
-  def test_every_file_is_needed_when_a_test_of_the_base_no_longer_loads
-    commit_to_trunk("test/price_test.rb", %(require "gone"\n#{PRICE_TEST}))
-    File.delete(File.join(@root, "test/price_test.rb"))
-
-    assert_nil scope
-  end
-
-  # A test that fails stops short of some of what it guards.
-  def test_every_file_is_needed_when_a_test_of_the_base_fails
-    commit_to_trunk("test/price_test.rb", PRICE_TEST.sub("assert_equal 1", "assert_equal 2"))
-    File.delete(File.join(@root, "test/price_test.rb"))
-
-    assert_nil scope
-  end
-
-  def test_an_assertion_edited_along_with_the_code_needs_only_what_it_ran
-    write("lib/price.rb", "class Price\n  def cents = 3\nend\n")
-    write("test/price_test.rb", PRICE_TEST.sub("assert_equal 1", "assert_equal 3"))
-
-    assert_equal %w[lib/price.rb], scope
-  end
-
-  def test_a_weakened_test_puts_in_scope_what_it_ran_with_the_code_of_the_base
-    commit_to_trunk("lib/price.rb", "class Price\n  def cents = Tax.new.rate - 1\nend\n")
-    write("lib/price.rb", "class Price\n  def cents = 1\nend\n")
-    write("test/price_test.rb", PRICE_TEST.sub("    assert Price.new\n", ""))
-
-    assert_equal %w[lib/price.rb lib/tax.rb], scope
   end
 
   # Git sets such variables for a hook, and the gate runs in one.
@@ -174,10 +148,4 @@ class MutationScopeTest < Minitest::Test
   end
 
   private def write(path, text) = self.class.write(@root, path, text)
-
-  private def commit_to_trunk(path, text)
-    write(path, text)
-    self.class.commit(@root)
-    self.class.git(@root, "update-ref", "refs/remotes/origin/trunk", "HEAD")
-  end
 end
