@@ -27,8 +27,5 @@ module Conveyance
     # The files the run changes, as Rewrite#changes has them. Empty when there is
     # a problem, so that a project moves whole or not at all.
     def changes: () -> Hash[String, String]
-
-    private def untakeable: (_Language language, Sources sources, Reading reading) -> Array[Problem]
-    private def differences: (_Language language) -> Array[Problem]
   end
 end

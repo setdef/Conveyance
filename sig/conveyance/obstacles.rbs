@@ -1,0 +1,22 @@
+module Conveyance
+  # Everything that stands in the way of the moves of a plan.
+  class Obstacles
+    @language: _Language
+    @sources: Sources
+    @pairing: Pairing
+    @reading: Reading
+
+    # Holds what stands in the way of the moves that `pairing` found in
+    # `reading`, which is `sources` as `language` reads them. Nothing is looked
+    # for yet.
+    def initialize: (_Language language, Sources sources, Pairing pairing, Reading reading) -> void
+
+    # What keeps `rewrite` from being written: each comment that can't be read,
+    # moved, or placed, or when there is none, each name whose documentation
+    # would read differently after it.
+    def before: (Rewrite rewrite) -> Array[Problem]
+
+    private def untakeable: () -> Array[Problem]
+    private def differences: (Rewrite rewrite) -> Array[Problem]
+  end
+end
