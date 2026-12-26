@@ -13,7 +13,7 @@ module Conveyance
 
       TO_WHAT_WOULD_MOVE = [
         Objection.new(Directives::EDITOR, "has a line for an editor in its comment. Put that line in another comment above this one, with a blank line between them"),
-        Objection.new(Directives::UNCLEAR, "has a line that looks like a directive for a tool, %<name>s. Put it below a line that is only #--, or reword it if it is documentation"),
+        Objection.new(Directives::UNCLEAR, "has a line that looks like a directive for a tool, %<name>s. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand"),
       ].freeze
 
       TORN_TYPE = "has a type for RBS that would read differently once the documentation is gone. Put the type below the documentation, under a line that is only #--"

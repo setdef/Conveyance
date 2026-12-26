@@ -9,7 +9,7 @@ class CommentBlockTest < Minitest::Test
   def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections
 
   def assert_asks_about(name, line)
-    expected = "has a line that looks like a directive for a tool, #{name}. Put it below a line that is only #--, or reword it if it is documentation"
+    expected = "has a line that looks like a directive for a tool, #{name}. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand"
 
     assert_equal [expected], objections("# Pays.\n#{line}\n"), line
     assert_empty objections("# Pays.\n#--\n#{line}\n"), line
@@ -30,7 +30,6 @@ class CommentBlockTest < Minitest::Test
       "zizmor" => "# zizmor: ignore[unpinned-uses]",
       "pragma" => "# pragma: allowlist secret",
       "i18n-tasks-use" => "# i18n-tasks-use t('pay')",
-      "@!visibility" => "# @!visibility private",
       "@type" => "# @type self: Till",
       "@sg-ignore" => "# @sg-ignore Needs a nil check",
       "@yard-skip" => "# @yard-skip",
@@ -52,7 +51,6 @@ class CommentBlockTest < Minitest::Test
       "[END" => "# [END pay]",
       "region" => "#region Paying",
       "endregion" => "# endregion",
-      "@abstract" => "# @abstract",
       "@override" => "# @override(allow_incompatible: true)",
       "@overridable" => "# @overridable",
       "@interface" => "# @interface",
@@ -160,6 +158,9 @@ class CommentBlockTest < Minitest::Test
       "# Emacs reads # -*- mode: ruby -*- there.",
       "# @param sum",
       "# @typed",
+      "# @abstract",
+      "# @!visibility private",
+      "# @!attribute [r] sum",
       "#   db:migrate",
       "# See rubocop:disable.",
     ].each { |line| assert_moves line }

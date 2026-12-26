@@ -4,7 +4,7 @@ module Conveyance
   class Ruby
     class ProgramProof
       # Ruby takes the encoding from a first line such as `# In encoding: UTF-8`.
-      READ_BY_RUBY = "has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or reword it if it is documentation"
+      READ_BY_RUBY = "has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or if it is documentation, write the setting in a comment of its own at the top of the file"
 
       private_constant :READ_BY_RUBY
 

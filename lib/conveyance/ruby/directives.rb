@@ -73,8 +73,8 @@ module Conveyance
         | (?i:noqa|nosonar|nolint|nosec)
         | pragma:[ ]
         | i18n-tasks-use\b
-        | @(?:!|(?:type|implements|dynamic)\b|requires_ancestor:)
-        | @(?:override|overridable|abstract|interface|final|sealed)(?:\(.*\))?[ \t]*$ # Sorbet reads these.
+        | @(?:(?:type|implements|dynamic)\b|requires_ancestor:)
+        | @(?:override|overridable|interface|final|sealed)(?:\(.*\))?[ \t]*$ # Sorbet reads these.
       }x
 
       ANYWHERE = /(?:REUSE-Ignore(?:Start|End)\b|(?<!\S)mutant:disable(?!\S)|@sg-ignore|\bnosem|:reek:\w)/i

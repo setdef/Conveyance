@@ -37,6 +37,8 @@ That comparison is of RDoc's HTML, without differences that a reader can't see o
 
 Conveyance stops at a line that may be a directive and may not, such as `# brakeman:ignore`, or `# rubocop:disable` with a sentence after it. Nobody can list every tool, so it goes by the form of the line. Asking is better than a guess, since the comparison can't show a wrong one. The directive of a tool stops working in an RBS file, and documentation that stays in `lib/` is missing from both sides of the comparison. Some tools, such as Reek and Solargraph, find a directive after other text too, so Conveyance also stops at theirs in the middle of a line. When the reason for a directive has text right below it that isn't indented, nothing shows whether that text is more of the reason, and Conveyance stops there too.
 
+YARD's tags and directives, such as `@param` and `@!visibility`, are written for the documentation, so they move with the comment. `@abstract` is one of them. Sorbet reads it too, and Conveyance doesn't ask which of the two it is for.
+
 For the types that RBS reads in comments, such as `# @rbs skip`, Conveyance doesn't rely on the form of the lines alone. It has RBS read the comment and then the lines that would stay, and stops when a type differs, because a type that loses its second line is often still a valid type.
 
 Conveyance refuses to move a comment with an `:include:` line. RDoc doesn't follow the line in an RBS file, and Conveyance keeps RDoc from opening the file, which can be outside the project.

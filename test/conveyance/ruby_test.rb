@@ -256,15 +256,21 @@ class RubyTest < Minitest::Test
   end
 
   def test_names_the_comment_that_may_be_for_a_tool
-    assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or reword it if it is documentation, then run conveyance again."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
+    assert_problems ["lib/shop.rb:1: LIMIT has a line that looks like a directive for a tool, brakeman:ignore. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand, then run conveyance again."], "# Most.\n# brakeman:ignore\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
   def test_names_the_comment_that_ruby_takes_a_setting_from
-    objection = "Till has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or reword it if it is documentation, then run conveyance again."
+    objection = "Till has a line in its comment that Ruby takes a setting for the file from, such as its encoding. Put that line in another comment above this one, with a blank line between them, or if it is documentation, write the setting in a comment of its own at the top of the file, then run conveyance again."
 
     assert_problems ["lib/shop.rb:1: #{objection}"], "# Reads in encoding: us-ascii first.\nclass Till\nend\n", "class Till\nend\n"
     assert_problems ["lib/shop.rb:2: #{objection}"], "#!/usr/bin/env ruby\n## coding: us-ascii\nclass Till\nend\n", "class Till\nend\n"
     assert_problems ["lib/shop.rb:1: #{objection}"], "# Adds:\n#\n#   frozen_string_literal: true\nclass Till\n  NAME = \"a\"\nend\n", "class Till\nend\n"
+  end
+
+  def test_a_setting_at_the_top_lets_a_comment_that_ruby_would_take_it_from_move
+    ["# encoding: us-ascii\n", "#!/usr/bin/env ruby\n# encoding: us-ascii\n"].each do |top|
+      assert_moves("#{top}\nclass Till\nend\n", "# Reads in encoding: us-ascii first.\nclass Till\nend\n", "#{top}\n# Reads in encoding: us-ascii first.\nclass Till\nend\n", "class Till\nend\n")
+    end
   end
 
   def test_names_the_comment_it_cannot_place
