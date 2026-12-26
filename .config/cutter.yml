@@ -10,3 +10,9 @@ version-files:
   - path: Gemfile.lock
     kind: Gemfile.lock
     name: conveyance
+
+# The build cop judges a red run of this workflow before one of CI. Cutter's
+# release workflow reads the name too, and starts the workflow on each commit
+# it pushes, so that the next push has a run of its parent to compare with.
+build-cop:
+  per-push-workflow: per-push.yml

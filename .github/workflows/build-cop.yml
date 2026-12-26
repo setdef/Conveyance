@@ -2,7 +2,7 @@ name: Build cop
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Per-push]
     types: [completed]
   schedule:
     - cron: "11,41 * * * *"
