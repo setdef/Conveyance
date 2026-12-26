@@ -4,13 +4,14 @@ module Conveyance
   class ParsedLine
     def initialize(output)
       @flags = GivenFlags.new(output)
+      @fault = FlagFault.new(output, @flags)
       @command = output.cmds[1]&.name
       @kinds = output.args.values.flat_map { |value| value.try_as_multi_string.to_a }.uniq
     end
 
     def request
-      fault = @flags.fault
-      return Mistake.new(message: fault, command: @command) if fault
+      fault = @fault.to_s
+      return Mistake.new(message: fault, command: @command) unless fault.empty?
       return VersionReport.new if @flags.set?("version")
 
       command = @command
