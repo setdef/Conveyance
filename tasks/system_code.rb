@@ -13,14 +13,14 @@ class SystemCode
   Group = Struct.new(:reason, :constants, :calls, :on)
 
   GROUPS = [
-    Group.new("signals and processes are each system's own", %w[Signal Process Open3 PTY],
+    Group.new("signals and processes are each system's own", %w[Signal SignalException Interrupt Process Open3 PTY],
       %w[trap spawn system exec fork popen `], {}),
+    Group.new("one failure has another error on each system", %w[Errno], [], {}),
     Group.new("it asks which system it is on", %w[RUBY_PLATFORM RbConfig Etc File::ALT_SEPARATOR File::PATH_SEPARATOR File::NULL],
       %w[win_platform?], {}),
     Group.new("links, permissions, and which names are one file differ",
       [], %w[symlink symlink? readlink realpath realdirpath lstat stat identical? chmod chown lchmod umask writable? readable? executable?], {}),
     Group.new("writing and replacing a file differ", %w[Tempfile], %w[rename fsync fdatasync flock truncate], {}),
-    # Trunk has failed on the order of a listing on one system alone (#40).
     Group.new("a folder lists its files in the system's order", %w[Find],
       %w[glob children each_child entries each_entry foreach], { "Dir" => %w[[] each] }),
     # macOS and Windows take two spellings of a name for one file (#46).
@@ -71,9 +71,14 @@ class SystemCode
     end
 
     def visit_call_node(node)
-      receiver = node.receiver
-      name = receiver.full_name if receiver.is_a?(Prism::ConstantReadNode) || receiver.is_a?(Prism::ConstantPathNode)
-      @found.call(node.name.to_s, name)
+      @found.call(node.name.to_s, name_of(node.receiver))
+      super
+    end
+
+    # In paths.map(&:realpath), the symbol names a method that is called.
+    def visit_block_argument_node(node)
+      method = node.expression
+      @found.call(method.unescaped, nil) if method.is_a?(Prism::SymbolNode)
       super
     end
 
@@ -83,7 +88,8 @@ class SystemCode
     end
 
     def visit_constant_path_node(node)
-      @found.constant(node.full_name)
+      name = name_of(node)
+      @found.constant(name) if name
       super
     end
 
@@ -95,6 +101,14 @@ class SystemCode
     def visit_interpolated_x_string_node(node)
       @found.call("`", nil)
       super
+    end
+
+    # The name of the constant that +node+ reads, or nil when it reads none or
+    # only the running code knows of what, as in self.class::LIMIT.
+    private def name_of(node)
+      node.full_name if node.is_a?(Prism::ConstantReadNode) || node.is_a?(Prism::ConstantPathNode)
+    rescue Prism::ConstantPathNode::DynamicPartsInConstantPathError
+      nil
     end
   end
 end

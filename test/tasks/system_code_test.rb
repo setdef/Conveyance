@@ -8,6 +8,10 @@ class SystemCodeTest < Minitest::Test
   DIFFERING = [
     "trap('INT') { stop }",
     "Process.kill(:INT, pid)",
+    "begin; work; rescue Interrupt; end",
+    "raise SignalException, 'TERM'",
+    "begin; work; rescue Errno::EPIPE; end",
+    "paths.map(&:realpath)",
     "Signal.signame(2)",
     "Open3.capture3('git')",
     "`uname`",
@@ -59,6 +63,11 @@ class SystemCodeTest < Minitest::Test
     ["rows.each { |row| row }", "words.join(' ')", "entries = []", "# Signal, Dir.glob\n'Process.kill'", "names[0]", "stack.pwd"].each do |line|
       assert_empty SystemCode.uses(line), line
     end
+  end
+
+  def test_reads_a_constant_of_something_that_only_the_running_code_knows
+    assert_empty SystemCode.uses("self.class::LIMIT\nshop::Invoice.new\n")
+    assert_match(/\AENV /, SystemCode.uses("shop(ENV)::LIMIT.size\n").first)
   end
 
   def test_tells_nothing_of_a_file_that_doesnt_parse
