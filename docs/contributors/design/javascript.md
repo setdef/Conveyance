@@ -37,6 +37,8 @@ The other ways to ask TypeScript that were weighed:
 
 A comment in an SPDX snippet stops the move, where a Ruby comment takes the snippet's notice along.
 
+Each of these is about one comment, so Conveyance finds them while it reads, and has nothing more to ask once it has chosen the comments that a run moves.
+
 ## What runs
 
 Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`.

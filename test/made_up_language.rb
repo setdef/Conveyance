@@ -25,6 +25,12 @@ class MadeUpLanguage
     Conveyance::Reading.new(comments: comments(sources), declarations: declarations(sources), problems: problems(sources))
   end
 
+  # A comment that starts with "Pinned." can be read, but not taken away.
+  def objections(_sources, comments)
+    pinned = comments.select { |comment| comment.text.start_with?("Pinned.") }
+    pinned.map { |comment| comment.problem(["is pinned"]) }
+  end
+
   def render(sources)
     commented = comments(sources).map { |comment| [comment.name, Conveyance::Entry.new(place: comment.place, text: comment.text)] }
     declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| declaration.with(text: comment.text + declaration.text) }

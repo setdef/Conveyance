@@ -36,6 +36,10 @@ module Conveyance
     # reads, or RDoc can't read the project's settings.
     def read: (Sources sources) -> Reading
 
+    # A problem for each file whose program Ruby would read differently without
+    # `comments`.
+    def objections: (Sources sources, Array[Comment] comments) -> Array[Problem]
+
     # The documentation RDoc makes of `sources`, as an entry under each name.
     def render: (Sources sources) -> Hash[String, Entry]
   end

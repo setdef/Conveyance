@@ -56,9 +56,15 @@ module Conveyance
     # in it, when the language's tools can't read some.
     def read: (Sources sources) -> Reading
 
+    # What taking `comments`, which are ones that `read` found in `sources`, out
+    # of the implementation would break, such as a program that reads one of
+    # them. A problem is at one of the comments. Called only when `read` found no
+    # problem with them.
+    def objections: (Sources sources, Array[Comment] comments) -> Array[Problem]
+
     # The documentation of `sources`, as an entry under each documented name.
-    # Called only for sources that were read without a problem, or for a
-    # revision of them.
+    # Called only for sources that were read and have no problem with a comment
+    # that moves, or for a revision of them.
     def render: (Sources sources) -> Hash[_Name, Entry]
   end
 

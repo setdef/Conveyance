@@ -4,7 +4,6 @@ module Conveyance
   class Ruby
     class Survey
       def initialize(sources, manner)
-        @sources = sources
         @files = Files.new(sources, manner)
       end
 
@@ -15,7 +14,7 @@ module Conveyance
         homes = Homes.new(left_out: @files.left_out, declarations:)
         lost = homes.lost(comments)
         objections = found.flat_map(&:problems) + lost.map { |comment| homes.problem(comment) }
-        Reading.new(comments: comments - lost, declarations:, problems: objections.empty? ? ProgramProof.new(@sources, comments).problems : objections)
+        Reading.new(comments: comments - lost, declarations:, problems: objections)
       end
     end
   end

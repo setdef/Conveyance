@@ -29,6 +29,9 @@ module Conveyance
     # there is no Node.js or no TypeScript to ask.
     def read: (Sources sources) -> Reading
 
+    # None, since `read` has what stops each comment.
+    def objections: (Sources sources, Array[Comment] comments) -> Array[Problem]
+
     # What each declaration in `sources` is documented with, by its first name: its own
     # comment, and those of the .js files on what it declares.
     def render: (Sources sources) -> Hash[_Name, Entry]

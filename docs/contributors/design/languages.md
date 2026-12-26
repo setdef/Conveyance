@@ -6,7 +6,9 @@ A *language*, here, is a way to write code, doc comments, and signatures: Ruby w
 
 **The core decides whether a move may happen, and makes it.** It pairs each comment with a declaration, collects what stands in the way, compares the documentation before the move with the documentation after it, and writes the files. Users can rely on the same behavior in every language because one copy of the code gives it to them.
 
-**A language answers two questions about some files.** Which doc comments and declarations are in them? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written.
+**A language answers three questions about some files.** Which doc comments and declarations are in them? What would taking some of those comments out of the implementation break? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written.
+
+The core chooses which comments the second question is about, so a language can't answer it while it reads.
 
 A language asks the tools of that language. It doesn't answer from a syntax tree, which can't show which comment documents what, or what a reader sees.
 
@@ -14,7 +16,7 @@ A language asks the tools of that language. It doesn't answer from a syntax tree
 
 1. The language reads the project into comments and declarations. A comment that documents two attributes is there twice, once under each name.
 2. The core gives each comment a declaration with its name. When several files have one, the comment goes to its *home*, the signature file that matches its file.
-3. The core makes every edit in memory, then has the language render the files as they were and as they would be. If the text under any name differs, the move stops. The core then has the language read the files as they would be. A comment that turns up only then was hidden by the one that moved, and the user has to choose between them.
+3. The core asks the language what taking the comments out would break, makes every edit in memory, then has the language render the files as they were and as they would be. If the text under any name differs, the move stops. The core then has the language read the files as they would be. A comment that turns up only then was hidden by the one that moved, and the user has to choose between them.
 4. Only then does the core write, signature files first. A run that stops leaves a comment in both places, never in neither.
 
 A comment that is in both places already, with the same text, needs only to leave the implementation. That is how the next run finishes a move that stopped. To compare documentation then, the core renders the project without the copies on the declarations, since a tool prints both.

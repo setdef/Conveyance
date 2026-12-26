@@ -43,6 +43,12 @@ class PlanTest < Minitest::Test
     assert_equal [[], [], {}], [moves(files), problems(files), changes(files)]
   end
 
+  def test_stops_at_a_comment_that_the_language_cannot_take_away
+    files = { "lib/a.txt" => "pay: Pinned. Keep.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:1: pay is pinned."], problems(files)
+  end
+
   def test_the_documentation_is_not_rendered_when_nothing_moves
     language = MadeUpLanguage.new
     def language.render(_sources) = raise("rendered")

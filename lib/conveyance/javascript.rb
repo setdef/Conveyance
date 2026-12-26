@@ -16,6 +16,8 @@ module Conveyance
 
     def read(sources) = Survey.new(reader.answers(sources)).reading
 
+    def objections(_sources, _comments) = []
+
     def render(sources) = Documentation.new(read(sources)).entries
   end
 end

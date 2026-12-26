@@ -29,6 +29,8 @@ module Conveyance
 
     def read(sources) = Survey.new(sources, manner).reading
 
+    def objections(sources, comments) = ProgramProof.new(sources, comments).problems
+
     def render(sources) = Files.new(sources, manner).entries
   end
 end
