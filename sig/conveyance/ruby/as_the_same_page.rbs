@@ -1,0 +1,8 @@
+module Conveyance
+  class Ruby
+    # Moves each comment as Markdown that RDoc prints the same way.
+    class AsTheSamePage
+      include _Manner
+    end
+  end
+end

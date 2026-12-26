@@ -3,9 +3,9 @@
 module Conveyance
   class Ruby
     class Survey
-      def initialize(sources)
+      def initialize(sources, manner)
         @sources = sources
-        @files = Files.new(sources)
+        @files = Files.new(sources, manner)
       end
 
       def reading

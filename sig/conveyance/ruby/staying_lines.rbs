@@ -3,6 +3,8 @@ module Conveyance
     # The lines that stand in a comment's place once its documentation has moved:
     # what RDoc follows or hides, and what another tool reads.
     class StayingLines
+      FOLLOWED: Regexp
+
       @parts: CommentParts
       @comment: String
       @above: TextAbove

@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # What RDoc reads in a comment and doesn't print.
+    module HiddenLines
+      # Matches a type for RBS that has one line. RDoc doesn't print it.
+      ONE_TYPE: Regexp
+
+      # Matches what is before the directive in a line that makes RDoc print another file.
+      INCLUDE: Regexp
+
+      # Matches a section that RDoc doesn't print, from its `#--` to its `#++` or to
+      # the end of the comment.
+      PRIVATE: Regexp
+
+      # Matches a section that RDoc hides, or a directive that it follows, such as
+      # `:category:`, with every line it has.
+      HIDDEN: Regexp
+    end
+  end
+end

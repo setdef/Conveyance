@@ -2,6 +2,9 @@ module Conveyance
   class Ruby
     # A comment as it stands in a Ruby file.
     class CommentBlock < Data
+      # Where it starts.
+      attr_reader place: Place
+
       # What is above it.
       attr_reader above: TextAbove
 
@@ -15,8 +18,8 @@ module Conveyance
       attr_reader snippet: Snippet
 
       # Makes a comment block.
-      def self.new: (above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> instance
-      def initialize: (above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> void
+      def self.new: (place: Place, above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> instance
+      def initialize: (place: Place, above: TextAbove, parts: CommentParts, below: String, snippet: Snippet) -> void
 
       # Its lines.
       def text: () -> String
@@ -28,10 +31,18 @@ module Conveyance
       # What keeps the comment from moving, as Objections has it.
       def objections: () -> Array[String]
 
-      # The edit that takes the documentation out of the file, where the comment
-      # starts at `place`, and leaves the lines of StayingLines there.
-      def removal: (Place place) -> Edit
+      # The edit that takes the documentation out of the file, and leaves the lines of StayingLines there.
+      def removal: () -> Edit
 
+      # What goes to the signature file when the comment, which RDoc reads as `comment`,
+      # moves in `manner`. The mark that ends its snippet is at the end.
+      def carried: (RDoc::Comment comment, _Manner manner) -> RbsComment
+
+      # The comment that moves, as the documentation of `name`, when `carried` is what
+      # goes to the signature file.
+      def comment_on: (String name, RbsComment carried) -> Comment
+
+      private def home: () -> String
       private def staying: () -> Array[String]
     end
   end

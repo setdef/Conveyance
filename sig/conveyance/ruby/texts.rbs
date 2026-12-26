@@ -5,12 +5,15 @@ module Conveyance
       # The Ruby files, by their paths.
       attr_reader implementation: Hash[String, RubyText]
 
-      # The RBS files.
-      attr_reader signatures: Array[RbsText]
+      # The RBS files, by their paths.
+      attr_reader signatures: Hash[String, RbsText]
 
       # Makes texts.
-      def self.new: (implementation: Hash[String, RubyText], signatures: Array[RbsText]) -> instance
-      def initialize: (implementation: Hash[String, RubyText], signatures: Array[RbsText]) -> void
+      def self.new: (implementation: Hash[String, RubyText], signatures: Hash[String, RbsText]) -> instance
+      def initialize: (implementation: Hash[String, RubyText], signatures: Hash[String, RbsText]) -> void
+
+      # Makes texts of `documented`, whose comments move in `manner`.
+      def self.of: (DocumentedFiles documented, _Manner manner) -> Texts
 
       # All of them, the Ruby files first.
       def to_a: () -> Array[Documentation::_Text]
@@ -18,6 +21,12 @@ module Conveyance
       # Every declaration that a comment can move onto, file by file. Raises one
       # FileError for all the files that Ruby or RBS can't parse.
       def declarations: () -> Array[Declaration]
+
+      # What `comment`, from one of the files, says once it is in a signature file,
+      # where it goes in `manner`.
+      def words: (RDoc::Comment comment, _Manner manner) -> String
+
+      private def all: () -> Hash[String, RubyText | RbsText]
     end
   end
 end

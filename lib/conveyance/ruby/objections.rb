@@ -4,9 +4,9 @@ module Conveyance
   class Ruby
     class Objections
       TO_ANY_LINE = [
-        Objection.new(Directives::INCLUDE, "has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes"),
-        Objection.new(Directives::COPYRIGHT, "has a copyright notice in its comment. Put the notice in another comment, with a blank line below it"),
-        Objection.new(Directives::SPLIT, "has a comment that an SPDX snippet starts or ends in. Move that mark out of the comment"),
+        Objection.new(HiddenLines::INCLUDE, "has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes"),
+        Objection.new(Notices::COPYRIGHT, "has a copyright notice in its comment. Put the notice in another comment, with a blank line below it"),
+        Objection.new(Notices::SPLIT, "has a comment that an SPDX snippet starts or ends in. Move that mark out of the comment"),
       ].freeze
 
       RUN_ON = Objection.new(Directives::RUN_ON, "has text right below the reason for a directive, %<name>s, that may be more of the reason. Indent that text if it is, or put a line that is only # above it if it is documentation")
@@ -28,10 +28,10 @@ module Conveyance
       def to_a = to_lines + to_types
 
       private def to_lines
-        found = TO_ANY_LINE.map { |objection| objection.to(@parts.text) }
-        found << RUN_ON.to(@parts.printed)
-        found.concat(TO_WHAT_WOULD_MOVE.map { |objection| objection.to(@parts.documentation) }).compact
+        found_in(@parts.text, TO_ANY_LINE) + found_in(@parts.printed, [RUN_ON]) + found_in(@parts.documentation, TO_WHAT_WOULD_MOVE)
       end
+
+      private def found_in(text, objections) = objections.filter_map { |objection| objection.to(text) }
 
       private def to_types
         before = InlineTypes.new(comment: @parts.text)

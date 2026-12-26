@@ -2,23 +2,28 @@ module Conveyance
   class Ruby
     # The lines of a comment, by who reads them.
     class CommentParts < Data
+      BLANK_END: Regexp
+
       # The comment's lines, each with its newline.
       attr_reader text: String
+
+      # Matches the lines that stay as they are.
+      attr_reader unprinted: Regexp
 
       # Matches the directives of other tools that count where the comment is.
       attr_reader directives: Regexp
 
       # Makes the parts.
-      def self.new: (text: String, directives: Regexp) -> instance
-      def initialize: (text: String, directives: Regexp) -> void
+      def self.new: (text: String, unprinted: Regexp, directives: Regexp) -> instance
+      def initialize: (text: String, unprinted: Regexp, directives: Regexp) -> void
 
       # How many lines it has.
       def height: () -> Integer
 
-      # What RDoc follows or hides, in the order it has.
+      # What stays as it is, in the order it has.
       def hidden: () -> Array[String]
 
-      # Everything else, which RDoc prints.
+      # Everything else.
       def printed: () -> String
 
       # What other tools read of that.
@@ -26,6 +31,9 @@ module Conveyance
 
       # The rest of it, which moves, or keeps the comment from moving.
       def documentation: () -> String
+
+      # What moves, without the blank lines that a directive leaves at an end.
+      def moving: () -> String
     end
   end
 end

@@ -13,7 +13,9 @@ module Conveyance
         @subjects = store.all_classes_and_modules.reject(&:is_alias_for).flat_map { |object| Namespace.new(object).subjects }
       end
 
-      def entries = subjects.group_by(&:name).transform_values { |named| named.map(&:entry).reduce(:+) }
+      def entries(&seen)
+        subjects.group_by(&:name).transform_values { |named| named.map { |subject| subject.entry(&seen) }.reduce(:+) }
+      end
     end
   end
 end

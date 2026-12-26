@@ -3,12 +3,13 @@ module Conveyance
     # The files of a Ruby project that say something about its documentation.
     class Files
       @options: RDoc::Options
+      @manner: _Manner
       @documented: DocumentedFiles
       @texts: Texts
 
-      # Sorts `sources`, which have the files that Ruby::LAYOUT finds. Raises
-      # FileError when RDoc can't read the project's settings.
-      def initialize: (Sources sources) -> void
+      # Sorts `sources`, which have the files that Ruby::LAYOUT finds.
+      # `manner` is how their comments move. Raises FileError when RDoc can't read the project's settings.
+      def initialize: (Sources sources, _Manner manner) -> void
 
       # The files that RDoc doesn't read. The other methods pass over them.
       def left_out: () -> Array[String]
@@ -20,8 +21,8 @@ module Conveyance
       # The doc comments in the Ruby files, once for each name one documents.
       def comments: () -> Array[DocComment]
 
-      # The documentation of all the files that RDoc reads.
-      def documentation: () -> Documentation
+      # What the documentation of all the files that RDoc reads says under each name.
+      def entries: () -> Hash[String, Entry]
     end
   end
 end

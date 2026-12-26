@@ -1,17 +1,30 @@
 module Conveyance
   class Ruby
-    # Text as a comment in an RBS file.
+    # A comment in an RBS file.
     class RbsComment < Data
-      # The text.
+      BLOCK: Regexp
+      TEXT: Regexp
+
+      # What is after the `#` of each line, the space there included, without a newline
+      # at the end.
       attr_reader text: String
 
       # Makes a comment.
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
 
-      # A line for each line of the text, without its newline, with `margin` before
-      # the `#`. None for the empty string.
-      def lines: (String margin) -> Array[String]
+      # The comment with the lines of `comment`, which is from a Ruby file. Each line has what it has there after its `#`. The lines between `=begin` and
+      # `=end` have a space in front, but for the marks of a hidden section.
+      def self.of: (String comment) -> RbsComment
+
+      # The comment that RBS reads as `words`.
+      def self.saying: (String words) -> RbsComment
+
+      # What RBS reads the comment as.
+      def words: () -> String
+
+      # What is after the `#` of each line. None when the text is empty.
+      def lines: () -> Array[String]
     end
   end
 end

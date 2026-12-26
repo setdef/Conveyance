@@ -7,7 +7,7 @@ class ProgramProofTest < Minitest::Test
   # A comment of one line, which leaves its file.
   def comment(name, file, line)
     place = Conveyance::Place.new(file:, line:)
-    Conveyance::Comment.new(place:, name:, notice: "", text: "", home: "", removal: Conveyance::Edit.new(place:, count: 1, lines: []))
+    Conveyance::Comment.new(place:, name:, notice: "", text: "", lines: [], home: "", removal: Conveyance::Edit.new(place:, count: 1, lines: []))
   end
 
   def test_names_each_file_that_ruby_would_read_differently_at_its_first_comment

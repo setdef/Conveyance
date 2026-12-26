@@ -13,7 +13,10 @@ module Conveyance
         @texts = texts.except(*left_out).sort.to_h
       end
 
-      def ending_in(ending) = @texts.select { |file, _text| file.end_with?(ending) }
+      def ending_in(ending)
+        found = @texts.select { |file, _text| file.end_with?(ending) }
+        found.to_h { |file, text| [file, yield(file, text)] }
+      end
     end
   end
 end

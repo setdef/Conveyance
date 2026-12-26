@@ -14,6 +14,10 @@ How the comments that RDoc prints move from a project's `lib/**/*.rb` onto the d
 
 ## Text
 
+A comment can move in more than one way, and one object for each says what goes, what stays, and how to tell that the comment arrived. A run moves each comment as Markdown for the same page (`AsTheSamePage`), which the rest of this section is about.
+
+**A comment can also move as it is written** (`AsWritten`). RDoc then misreads every comment that isn't in Markdown, so comparing two pages would prove nothing. Conveyance compares the text of each entry's comment, as RDoc has it, with the text that was to go there. That still shows a comment under the wrong name, one that RDoc drops, and one that another comment hid. RDoc's directives and hidden sections move too. A hidden section with nothing but other tools' directives in it stays, since that is the form in which Conveyance leaves them.
+
 RDoc reads a comment in an RBS file as Markdown, whatever the project writes in Ruby, and doesn't follow directives there. So a comment moves as Markdown, unless it is Markdown already.
 
 **A comment keeps its lines.** RDoc prints a paragraph without its line breaks, but people read the comment in the signature file too, where YARD tags mean nothing once they are joined. RDoc's parser keeps the lines of a paragraph, so each becomes a line of Markdown, however long, and each item of a list keeps its bullet or number. What changes is what Markdown writes differently, such as `+code+`, and the indentation of code and of a list in a list. A blank line is added between two blocks that have none, since a list or a block of code right below a paragraph is part of the paragraph in RDoc's Markdown. Only a list in an item can be right below the item's text.
@@ -30,7 +34,7 @@ That comparison is of RDoc's HTML, without differences that a reader can't see o
 
 ## What stays in the Ruby file
 
-- **Directives that RDoc follows,** such as `:category:` and `:call-seq:`, and sections it hides, from `#--` to `#++`. They have no effect in an RBS file.
+- **Directives that RDoc follows,** such as `:category:` and `:call-seq:`, and sections it hides, from `#--` to `#++`, unless the comment moves as it is written. They have no effect in an RBS file.
 - **Directives for other tools,** such as RuboCop's. RDoc prints these as documentation, so they stay below a `#--`, and Conveyance leaves them out of what RDoc reads. A line counts only when all of it is in the form that the tool reads: `# typed: true` stays, and `# typed: whether to cast` is documentation. The lines that a directive goes on in, indented more, stay with it.
 - **Magic comments.** Ruby reads `frozen_string_literal` only above a file's code, so below the code it is documentation. Ruby finds an encoding anywhere in the first line, even in a sentence, so Conveyance doesn't rely on the form of a line alone. It compares each file's code before and after the move, as Prism reads it, and stops when they differ.
 - **A `#--` alone, below another comment.** RDoc gives code the nearest comment above it, even across blank lines. When a class's comment leaves, a license header above it would become the documentation of the class. RDoc reads the `#--` as an empty comment, so the header stays a header. A bare `#` would do the same, but RuboCop's `Layout/EmptyComment` removes it.
@@ -41,7 +45,7 @@ YARD's tags and directives, such as `@param` and `@!visibility`, are written for
 
 For the types that RBS reads in comments, such as `# @rbs skip`, Conveyance doesn't rely on the form of the lines alone. It has RBS read the comment and then the lines that would stay, and stops when a type differs, because a type that loses its second line is often still a valid type.
 
-Conveyance refuses to move a comment with an `:include:` line. RDoc doesn't follow the line in an RBS file, and Conveyance keeps RDoc from opening the file, which can be outside the project.
+RDoc opens the file that an `:include:` line names, which can be outside the project. Conveyance puts a backslash in front of the line in what RDoc reads, so that RDoc takes it for text. Conveyance refuses to move the comment, since RDoc doesn't follow the line in an RBS file.
 
 ## Licenses
 

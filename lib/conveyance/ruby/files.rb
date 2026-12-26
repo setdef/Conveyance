@@ -3,14 +3,12 @@
 module Conveyance
   class Ruby
     class Files
-      def initialize(sources)
+      def initialize(sources, manner)
         texts = sources.to_h
+        @manner = manner
         @options = Settings.new(yaml: texts.fetch(OPTIONS, "")).to_options
         @documented = DocumentedFiles.new(texts, @options.exclude)
-        @texts = Texts.new(
-          implementation: @documented.ending_in(".rb").to_h { |file, text| [file, RubyText.new(file, text)] },
-          signatures: @documented.ending_in(".rbs").map { |file, text| RbsText.new(file:, text:) }
-        )
+        @texts = Texts.of(@documented, manner)
       end
 
       def left_out = @documented.left_out
@@ -19,10 +17,10 @@ module Conveyance
 
       def comments
         implementation = @texts.implementation
-        Documentation.new(@options, implementation.values).subjects.flat_map { |subject| subject.doc_comments(implementation) }.reject(&:header?)
+        Documentation.new(@options, implementation.values).subjects.flat_map { |subject| subject.doc_comments(implementation, @manner) }.reject(&:header?)
       end
 
-      def documentation = Documentation.new(@options, @texts.to_a)
+      def entries = Documentation.new(@options, @texts.to_a).entries { |subject| @manner.seen(subject, @texts) }
     end
   end
 end

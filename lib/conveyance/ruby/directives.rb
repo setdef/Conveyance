@@ -84,21 +84,6 @@ module Conveyance
         | [ \t]?(?=#{FORM})
         | .*(?=#{ANYWHERE})
       )(?<name>[:\[]?[\w@!-]+(?::[\w-]+)*)/x
-
-      COPYRIGHT = /^[ \t]*#*[^\w\n#©]*(?:©|\(c\) ?\d|(?i:copyright)\b[^\w\n]*(?:[A-Z\d©]|\(c\)))/
-
-      SPLIT = /^[^\w\n]*(?!SPDX-)\w.*\n(?:.*\n)*?[^\w\n]*SPDX-Snippet(?:Begin|End)\b/
-
-      INCLUDE = /^[ \t]*#*[ \t]*:include:.*\n/
-
-      PRIVATE = /^[ \t]*\#*-{2,}\n (?:.*\n)*? (?:[ \t]*\#*\+\+\n | \z)/x
-
-      HIDDEN = /
-        #{PRIVATE}
-        | ^(?<lead>[ \t]*\#*[ \t]*):?call-seq:.*\n (?:(?:[ \t]*\#*[ \t]*\n)* \k<lead>[ \t]+\S.*\n)*
-        | ^[ \t]*\#*[ \t]*:[\w-]+:(?!:).*\n
-        | ^[ \t]*\#:[ \t].*\n (?!#{MORE_TYPE}) # RDoc leaves out the line of a type, but no more than one.
-      /x
     end
   end
 end

@@ -1,8 +1,15 @@
 module Conveyance
   # Ruby with RDoc comments, and RBS signatures. It is a language that Plan can
   # read a project with.
-  class Ruby
+  class Ruby < Data
     OPTIONS: String
+
+    # How the comments move.
+    attr_reader manner: _Manner
+
+    # Makes the language. Without a `manner`, a comment moves as AsTheSamePage has it.
+    def self.new: (?manner: _Manner) -> instance
+    def initialize: (manner: _Manner) -> void
 
     # Where a Ruby project keeps the files that Ruby reads.
     LAYOUT: Layout

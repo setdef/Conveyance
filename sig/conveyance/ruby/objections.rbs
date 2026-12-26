@@ -19,6 +19,7 @@ module Conveyance
       def to_a: () -> Array[String]
 
       private def to_lines: () -> Array[String]
+      private def found_in: (String text, Array[Objection] objections) -> Array[String]
       private def to_types: () -> Array[String]
     end
   end

@@ -1,0 +1,12 @@
+module Conveyance
+  class Ruby
+    # The license notices that a comment can have in it.
+    module Notices
+      # Matches a copyright notice that has no SPDX tag.
+      COPYRIGHT: Regexp
+
+      # Matches text with the mark that starts or ends a snippet below it.
+      SPLIT: Regexp
+    end
+  end
+end

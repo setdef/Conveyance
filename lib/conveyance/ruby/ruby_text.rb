@@ -12,13 +12,13 @@ module Conveyance
 
       attr_reader :file, :loaded
 
-      def initialize(file, text)
+      def initialize(file, text, unprinted = HiddenLines::HIDDEN)
         @file = file
         @loaded = LoadedText.new(text: text.delete_prefix(BYTE_ORDER_MARK))
         # RDoc drops these too, then takes the file's markup from the first comment
         # that is left.
         @text = @loaded.gap + ::RDoc::Encoding.remove_magic_comment(@loaded.below)
-        @blocks = CommentBlocks.new(@text)
+        @blocks = CommentBlocks.new(file, @text, unprinted)
       end
 
       def read_into(_declarations)
@@ -32,6 +32,12 @@ module Conveyance
       def readable = ReadableText.new(text: @text).to_s
 
       def block_at(line) = @blocks.at(line)
+
+      def words(comment, manner)
+        words = block_at(comment.line).carried(comment, manner).words
+        # As RDoc has the text of a comment that it reads.
+        ::RDoc::Comment.new(words).normalize.text
+      end
     end
   end
 end

@@ -40,27 +40,30 @@ class DocumentationTest < Minitest::Test
     assert_equal({ "Till" => ["Pays.", "Pays again."], "Till::LIMIT" => ["Most."], "Till#pay" => [], "Till#cash" => ["Two."], "Till#card" => ["Two."] }, comments(code))
   end
 
-  def test_has_each_subject_once_when_a_class_has_another_name
-    documentation = documentation({ "lib/shop.rb" => "class Till\n  # Takes it.\n  def pay = 1\nend\n# Old name.\nRegister = Till\n" })
+  # The text of each entry in `files`, by its name, as the names and comments of its subjects.
+  def entries(files) = documentation(files).entries { |subject| "#{subject.name}: #{subject.comments.map(&:text).join}" }
 
-    assert_equal ["Object", "Register", "Till", "Till#pay"], documentation.subjects.map(&:name).sort
-    assert_equal "<p>Old name.</p>", documentation.entries.fetch("Register").text
+  def test_has_each_subject_once_when_a_class_has_another_name
+    files = { "lib/shop.rb" => "class Till\n  # Takes it.\n  def pay = 1\nend\n# Old name.\nRegister = Till\n" }
+
+    assert_equal ["Object", "Register", "Till", "Till#pay"], documentation(files).subjects.map(&:name).sort
+    assert_equal "Register: Old name.", entries(files).fetch("Register").text
   end
 
   def test_an_entry_has_what_the_code_and_its_signature_say
-    entries = documentation({ "lib/shop.rb" => "\n# Pays.\nclass Till\n  # Takes it.\n  def pay = 1\n  def take = 1\nend\n", "sig/shop.rbs" => "class Till\n  # Gives `it`.\n  def take: () -> void\nend\n" }).entries
+    entries = entries({ "lib/shop.rb" => "\n# Pays.\nclass Till\n  # Takes it.\n  def pay = 1\n  def take = 1\nend\n", "sig/shop.rbs" => "class Till\n  # Gives `it`.\n  def take: () -> void\nend\n" })
 
-    assert_equal ["<p>Pays.</p>", "<p>Takes it.</p>", "<p>Gives <code>it</code>.</p>"], entries.fetch_values("Till", "Till#pay", "Till#take").map(&:text)
+    assert_equal ["Till: Pays.", "Till#pay: Takes it.", "Till#take: Gives `it`."], entries.fetch_values("Till", "Till#pay", "Till#take").map(&:text)
     assert_equal ["sig/shop.rbs:1", "lib/shop.rb:5"], entries.fetch_values("Till", "Till#pay").map { |entry| entry.place.to_s }
   end
 
   def test_a_constant_that_a_signature_declares_as_a_class_is_one_entry
-    entries = documentation({ "lib/shop.rb" => "# Money.\nCoin = Data.define(:size)\n", "sig/shop.rbs" => "# Round.\nclass Coin < Data\nend\n" }).entries
+    entries = entries({ "lib/shop.rb" => "# Money.\nCoin = Data.define(:size)\n", "sig/shop.rbs" => "# Round.\nclass Coin < Data\nend\n" })
 
-    assert_equal "<p>Money.</p>\n<p>Round.</p>", entries.fetch("Coin").text.lines.sort.join.gsub("</p><", "</p>\n<")
+    assert_equal ["Coin: Money.", "Coin: Round."], entries.fetch("Coin").text.lines(chomp: true).sort
   end
 
   def test_a_module_that_no_file_opens_has_an_entry_without_a_place
-    assert_equal ":0", documentation({ "lib/shop.rb" => "class Shop::Till\nend\n" }).entries.fetch("Shop").place.to_s
+    assert_equal ":0", entries({ "lib/shop.rb" => "class Shop::Till\nend\n" }).fetch("Shop").place.to_s
   end
 end

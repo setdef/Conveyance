@@ -6,8 +6,8 @@ module Conveyance
       @files: Files
 
       # Makes a survey of `sources`, which have the files that Ruby::LAYOUT finds.
-      # Raises FileError when RDoc can't read the project's settings.
-      def initialize: (Sources sources) -> void
+      # `manner` is how its comments move. Raises FileError when RDoc can't read the project's settings.
+      def initialize: (Sources sources, _Manner manner) -> void
 
       # What the survey finds. A comment whose signature file RDoc leaves out is there
       # as a problem alone. Raises FileError when Ruby or RBS can't

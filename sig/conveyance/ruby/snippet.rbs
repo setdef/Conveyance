@@ -16,9 +16,9 @@ module Conveyance
       def self.new: (notice: String) -> instance
       def initialize: (notice: String) -> void
 
-      # `markdown`, with the mark that ends the snippet after it, which RDoc doesn't
-      # print. The same `markdown` for NONE.
-      def cover: (String markdown) -> String
+      # `comment`, with the mark that ends the snippet after it, which RDoc doesn't
+      # print. The same `comment` for NONE.
+      def cover: (RbsComment comment) -> RbsComment
     end
   end
 end

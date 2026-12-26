@@ -1,0 +1,14 @@
+module Conveyance
+  class Ruby
+    # The parts of a comment that RDoc doesn't print, and that only another tool reads.
+    module ToolSection
+      # Matches a line that is for another tool, or may be, with every line it has, or
+      # a line with only a `#`.
+      LINES: Regexp
+
+      # Matches a section that RDoc hides and that has nothing but LINES, or a type for
+      # RBS that has one line.
+      ALL: Regexp
+    end
+  end
+end

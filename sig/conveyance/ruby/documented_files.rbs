@@ -12,9 +12,9 @@ module Conveyance
       # exclude, or is nil for none.
       def initialize: (Hash[String, String] texts, Regexp? exclude) -> void
 
-      # The files with a path that ends in `ending`, each with its text, in the
-      # order of their paths.
-      def ending_in: (String ending) -> Hash[String, String]
+      # What the block makes of each file with a path that ends in `ending`, in the order
+      # of their paths. The block takes the path and the text.
+      def ending_in: [T] (String ending) { (String file, String text) -> T } -> Hash[String, T]
     end
   end
 end

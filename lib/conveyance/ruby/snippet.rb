@@ -5,11 +5,11 @@ module Conveyance
     class Snippet < Data.define(:notice)
       # Markdown that RDoc doesn't print. The usual comment can't stand between a
       # comment and its declaration, since RBS would read it as documentation.
-      STOP = "\n\n[SPDX-SnippetEnd]: #"
+      STOP = "\n\n [SPDX-SnippetEnd]: #"
 
       private_constant :STOP
 
-      def cover(markdown) = notice.empty? ? markdown : markdown + STOP
+      def cover(comment) = notice.empty? ? comment : comment.with(text: comment.text + STOP)
 
       NONE = new(notice: "")
     end

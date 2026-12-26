@@ -6,16 +6,18 @@ require "rbs"
 require "rdoc"
 
 module Conveyance
-  class Ruby
+  class Ruby < Data.define(:manner)
     OPTIONS = ".rdoc_options"
 
     LAYOUT = Layout.new(folders: %w[lib sig], patterns: ["lib/**/*.rb", "sig/**/*.rbs", OPTIONS, ".document", "lib/**/.document", "sig/**/.document"])
 
     private_constant :OPTIONS
 
-    def read(sources) = Survey.new(sources).reading
+    def self.new(manner: AsTheSamePage.new) = super
 
-    def render(sources) = Files.new(sources).documentation.entries
+    def read(sources) = Survey.new(sources, manner).reading
+
+    def render(sources) = Files.new(sources, manner).entries
   end
 end
 
@@ -40,6 +42,9 @@ require_relative "ruby/markdown_comment"
 require_relative "ruby/marked_comment"
 require_relative "ruby/markdown"
 require_relative "ruby/directives"
+require_relative "ruby/hidden_lines"
+require_relative "ruby/notices"
+require_relative "ruby/tool_section"
 require_relative "ruby/readable_text"
 require_relative "ruby/comment_parts"
 require_relative "ruby/staying_lines"
@@ -47,6 +52,8 @@ require_relative "ruby/snippet"
 require_relative "ruby/snippets"
 require_relative "ruby/text_above"
 require_relative "ruby/objection"
+require_relative "ruby/as_written"
+require_relative "ruby/as_the_same_page"
 require_relative "ruby/inline_types"
 require_relative "ruby/objections"
 require_relative "ruby/comment_block"

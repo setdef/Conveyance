@@ -5,7 +5,7 @@ module Conveyance
     class Member < Subject
       def file = @object.file.relative_name
 
-      def comments
+      private def attached
         comment = @object.comment
         return [] unless comment.is_a?(::RDoc::Comment)
 

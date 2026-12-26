@@ -3,6 +3,11 @@
 module Conveyance
   class Ruby
     class StayingLines
+      # RDoc follows some directives only in a comment that starts with ##.
+      FOLLOWED = /:[\w-]+:/
+
+      private_constant :FOLLOWED
+
       def initialize(parts, above)
         @parts = parts
         @comment = parts.text
@@ -16,8 +21,7 @@ module Conveyance
         @above.exposed? ? [mark] : []
       end
 
-      # RDoc follows some directives only in a comment that starts with ##.
-      private def framed(staying) = [@comment[/\A(?:\s*##|=begin.*)\n/], staying, @comment[/^=end.*/]].join
+      private def framed(staying) = [@comment[staying.match?(FOLLOWED) ? /\A(?:\s*##|=begin.*)\n/ : /\A=begin.*\n/], staying, @comment[/^=end.*/]].join
 
       private def tools
         found = @parts.tools

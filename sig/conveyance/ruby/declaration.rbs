@@ -27,6 +27,8 @@ module Conveyance
 
       # The edit that removes the comment above the declaration.
       def undocument: () -> Array[Edit]
+
+      private def commented: (Array[String] lines) -> Array[String]
     end
   end
 end

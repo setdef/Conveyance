@@ -20,9 +20,9 @@ module Conveyance
       # can't be parsed.
       def initialize: (RDoc::Options options, Array[_Text] texts) -> void
 
-      # What a reader sees under each name. A class that is also a constant, as
+      # What there is under each name, where the block gives the text of a subject. A class that is also a constant, as
       # `Coin = Data.define(:size)` can be in a signature file, is one entry.
-      def entries: () -> Hash[String, Entry]
+      def entries: () { (Namespace | Constant | Method subject) -> String } -> Hash[String, Entry]
     end
   end
 end

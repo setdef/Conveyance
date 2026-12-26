@@ -13,16 +13,20 @@ module Conveyance
       # The last file that defines it, or the empty string when none does.
       def file: () -> String
 
-      # RDoc's comments on it, of which some may be empty.
+      # RDoc's comments on it that say something.
       def comments: () -> Array[RDoc::Comment]
 
-      # The comments that say something. `texts` has the file of each, by its path.
-      def doc_comments: (Hash[String, RubyText] texts) -> Array[DocComment]
+      # The same for a move. `texts` has the file of each, by its path, and
+      # `manner` is how they move.
+      def doc_comments: (Hash[String, RubyText] texts, _Manner manner) -> Array[DocComment]
 
-      # What a reader sees of it.
-      def entry: () -> Entry
+      # Its entry, with the text that the block gives for it.
+      def entry: () { (self subject) -> String } -> Entry
 
-      private def html: () -> String
+      # What RDoc prints for its comments, with each fence and table in them as one.
+      def html: () -> String
+
+      private def attached: () -> Array[RDoc::Comment]
     end
   end
 end

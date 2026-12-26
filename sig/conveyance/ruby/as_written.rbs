@@ -1,0 +1,8 @@
+module Conveyance
+  class Ruby
+    # Moves each comment as it is, whatever markup it is in.
+    class AsWritten
+      include _Manner
+    end
+  end
+end

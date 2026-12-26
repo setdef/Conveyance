@@ -71,23 +71,6 @@ module Conveyance
       # in a form it doesn't, or can be documentation. `name` is the start of it.
       # Says nothing about lines that TOOL matches.
       UNCLEAR: Regexp
-
-      # Matches a copyright notice that has no SPDX tag.
-      COPYRIGHT: Regexp
-
-      # Matches text with the mark that starts or ends a snippet below it.
-      SPLIT: Regexp
-
-      # Matches a line that makes RDoc print another file.
-      INCLUDE: Regexp
-
-      # Matches a section that RDoc doesn't print, from its `#--` to its `#++` or to
-      # the end of the comment.
-      PRIVATE: Regexp
-
-      # Matches such a section, or a directive that RDoc follows, such as
-      # `:category:`, with every line it has.
-      HIDDEN: Regexp
     end
   end
 end

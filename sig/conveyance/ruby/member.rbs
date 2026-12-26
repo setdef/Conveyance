@@ -5,9 +5,7 @@ module Conveyance
       # The last file that defines it.
       def file: () -> String
 
-      # RDoc's comment on it, if there is one.
-      def comments: () -> Array[RDoc::Comment]
-
+      private def attached: () -> Array[RDoc::Comment]
       private def scope: () -> String
     end
   end
