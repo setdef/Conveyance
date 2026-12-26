@@ -2,6 +2,11 @@
 # leave out, read from RDoc 8.2.0.
 module RDoc
   class Markup
+    # Reads the comments that a Parser finds.
+    class PreProcess
+      def parse_comment: (String text, Integer line_no, Symbol type) -> [String, Hash[String, [String?, Integer]]]
+    end
+
     class Document
       def initialize: (*Element parts) -> void
       def parts: () -> Array[Element]
@@ -136,6 +141,8 @@ module RDoc
   end
 
   class Parser
+    @preprocess: Markup::PreProcess
+
     def self.remove_modeline: (String content) -> String
     def self.use_markup: (String content) -> singleton(Parser)?
     def initialize: (TopLevel top_level, String content, Options options, Stats stats) -> void

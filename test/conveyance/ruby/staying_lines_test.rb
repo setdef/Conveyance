@@ -195,12 +195,7 @@ class StayingLinesTest < Minitest::Test
       # Pays.
         # SPDX-FileType: SOURCE
         #   more
-        ##:include: ../secret
       def pay = 1 # standard:disable B
-      # See :include: here.
-      =begin
-      :include: ../secret
-      =end
     RUBY
 
     assert_equal <<~RUBY, Conveyance::Ruby::RubyText.new("lib/a.rb", text).readable
@@ -208,12 +203,7 @@ class StayingLinesTest < Minitest::Test
       # Pays.
       #
       #
-        ##\\:include: ../secret
       def pay = 1 # standard:disable B
-      # See :include: here.
-      =begin
-      \\:include: ../secret
-      =end
     RUBY
   end
 end

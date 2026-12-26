@@ -12,7 +12,7 @@ module Conveyance
 
       def for?(parser)
         # A `markup:` near the top can name another language, such as C.
-        [nil, parser].include?(::RDoc::Parser.use_markup(text))
+        [nil, *parser.ancestors].include?(::RDoc::Parser.use_markup(text))
       end
     end
   end

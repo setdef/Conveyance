@@ -1,0 +1,9 @@
+module Conveyance
+  class Ruby
+    # RDoc's parser of Ruby, which reads comments as UnopenedFiles does.
+    class RubyParser < RDoc::Parser::Ruby
+      # Makes a parser, as RDoc makes its own.
+      def initialize: (RDoc::TopLevel top_level, String content, RDoc::Options options, RDoc::Stats stats) -> void
+    end
+  end
+end

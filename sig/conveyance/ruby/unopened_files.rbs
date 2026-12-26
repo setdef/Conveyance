@@ -1,0 +1,13 @@
+module Conveyance
+  class Ruby
+    # RDoc's reader of comments, when it opens no file that a comment includes, wherever
+    # the comment is.
+    module UnopenedFiles : RDoc::Markup::PreProcess
+      INCLUDE: Regexp
+
+      # What `text`, the comment that starts on `line`, says, and its directives. A line
+      # that includes a file is text.
+      def parse_comment: (String text, Integer line, Symbol type) -> [String, Hash[String, [String?, Integer]]]
+    end
+  end
+end

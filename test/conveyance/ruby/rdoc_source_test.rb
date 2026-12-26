@@ -67,6 +67,15 @@ class RdocSourceTest < Minitest::Test
     end
   end
 
+  # RDoc warns when it looks for a file that isn't there.
+  def test_looks_for_no_file_that_a_comment_includes
+    lines = ["# :include: gone.txt\n", "#\f:include: gone.txt\n", "##:INCLUDE: gone.txt\n", "=begin\n\v:include: gone.txt\n=end\n"]
+    texts = lines.map { |line| "x = 1\n#{line}class Till\nend\n" } + ["class Till # :include: gone.txt\n  def pay = 1 # :Include: gone.txt\nend\n"]
+
+    texts.each { |text| assert_silent { read_by_conveyance(Conveyance::Ruby::RubyText.new("till.rb", text)) } }
+    assert_match(/:include: gone\.txt/, read_by_conveyance(Conveyance::Ruby::RubyText.new("till.rb", texts.fetch(1))).first)
+  end
+
   def test_documents_nothing_in_a_signature_file_that_rdoc_reads_as_another_language
     assert_empty read_by_conveyance(Conveyance::Ruby::RbsText.new(file: "till.rbs", text: "# In markup: rd.\nclass Till\nend\n"))
   end

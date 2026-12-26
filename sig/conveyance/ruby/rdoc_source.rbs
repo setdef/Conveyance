@@ -18,7 +18,7 @@ module Conveyance
       end
 
       # Adds what the file documents to `store`, by the options of the store. RDoc
-      # parses the file and never runs it. Adds nothing for a file that RDoc gives to
+      # parses the file, never runs it, and opens no other. Adds nothing for a file that RDoc gives to
       # another parser.
       def document_in: (RDoc::Store store) -> void
 

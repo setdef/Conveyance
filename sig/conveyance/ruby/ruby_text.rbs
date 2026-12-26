@@ -22,7 +22,7 @@ module Conveyance
       # line, when Ruby can't parse the text.
       def read_into: (Array[Declaration] declarations) -> void
 
-      # RDoc's parser of Ruby.
+      # RubyParser.
       def parser: () -> singleton(RDoc::Parser)
 
       # The text as ReadableText has it.

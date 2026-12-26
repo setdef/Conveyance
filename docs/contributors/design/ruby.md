@@ -54,7 +54,7 @@ YARD's tags and directives, such as `@param` and `@!visibility`, are written for
 
 For the types that RBS reads in comments, such as `# @rbs skip`, Conveyance doesn't rely on the form of the lines alone. It has RBS read the comment and then the lines that would stay, and stops when a type differs, because a type that loses its second line is often still a valid type.
 
-RDoc opens the file in an `:include:` line, which can be outside the project, so RDoc never gets such a line. Conveyance puts a backslash in front of the directive, so that RDoc takes the line for text.
+RDoc opens the file in an `:include:` line as it takes a comment apart, and the file can be outside the project. Conveyance puts a backslash in front of the directive in each comment right before RDoc does that, so that RDoc takes the line for text. RDoc's parser finds the comments, so one behind code on the same line is safe too.
 
 ## Licenses
 

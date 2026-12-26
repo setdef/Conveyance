@@ -27,7 +27,7 @@ module Conveyance
         refuse(error.location, "Ruby (#{error.message}). Correct it, or have RDoc leave it out in .rdoc_options or a .document file") if error
       end
 
-      def parser = ::RDoc::Parser::Ruby
+      def parser = RubyParser
 
       def readable = ReadableText.new(text: @text).to_s
 

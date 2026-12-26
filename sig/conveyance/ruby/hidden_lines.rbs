@@ -4,9 +4,6 @@ module Conveyance
     module HiddenLines
       # Matches a type for RBS that has one line. RDoc doesn't print it.
       ONE_TYPE: Regexp
-
-      # Matches what is before the directive in a line that makes RDoc print another file.
-      INCLUDE: Regexp
     end
   end
 end
