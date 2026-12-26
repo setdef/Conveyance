@@ -7,6 +7,8 @@ module Conveyance
 
       private_constant :INCLUDE
 
+      def without_files(text) = text.gsub(/#{HiddenLines::INCLUDE}.*/, "#")
+
       def objections(comment) = [INCLUDE.to(comment)].compact
 
       def unprinted = HiddenLines::HIDDEN

@@ -231,11 +231,11 @@ class StayingLinesTest < Minitest::Test
       # Pays.
       #
       #
-        ##\\:include: ../secret
+      #
       def pay = 1 # standard:disable B
       # See :include: here.
       =begin
-      \\:include: ../secret
+      #
       =end
     RUBY
   end

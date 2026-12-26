@@ -299,6 +299,10 @@ class RubyTest < Minitest::Test
     assert_problems ["lib/shop.rb:1: LIMIT has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes, then run conveyance again."], "# Most.\n# :include: ../../secret\nLIMIT = 5\n", "LIMIT: Integer\n"
   end
 
+  def test_leaves_alone_a_comment_that_only_includes_a_file
+    assert_equal [[], []], [plan("# :include: a.txt\nLIMIT = 5\n", "LIMIT: Integer\n").moves, plan("# :include: a.txt\nLIMIT = 5\n", "LIMIT: Integer\n").problems]
+  end
+
   def test_moves_text_that_only_starts_like_a_directive
     [
       "encoding: the one to read it in",

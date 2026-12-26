@@ -22,9 +22,8 @@ module Conveyance
       # FileError for all the files that Ruby or RBS can't parse.
       def declarations: () -> Array[Declaration]
 
-      # What `comment`, from one of the files, says once it is in a signature file,
-      # where it goes in `manner`.
-      def words: (RDoc::Comment comment, _Manner manner) -> String
+      # What `comment`, from one of the files, says once it is in a signature file.
+      def words: (RDoc::Comment comment) -> String
 
       private def all: () -> Hash[String, RubyText | RbsText]
     end

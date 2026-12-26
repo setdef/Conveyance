@@ -75,7 +75,7 @@ class AsMarkdownTest < Minitest::Test
   end
 
   def test_a_line_that_includes_a_file_is_text
-    assert_moves "Pays.\n:include: ../../secret\n", "# Pays.\n# :include: ../../secret\n"
+    assert_moves "Pays.\n:include: ../../secret\n:include: a.txt\n", "# Pays.\n# :include: ../../secret\n# :include: a.txt\n"
     assert_moves "Pays.\n:include: ../../secret\n", "##\n# Pays.\n# :include: ../../secret\n", "markdown"
   end
 

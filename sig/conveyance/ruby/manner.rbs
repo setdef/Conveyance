@@ -7,6 +7,10 @@ module Conveyance
       # no other mark.
       def unprinted: () -> Regexp
 
+      # `text`, which is all of a Ruby file, with as many lines and nothing that makes
+      # RDoc open another file.
+      def without_files: (String text) -> String
+
       # What keeps `comment`, as its lines are in the Ruby file, from moving in this
       # manner. Empty when nothing does.
       def objections: (String comment) -> Array[String]

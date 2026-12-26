@@ -31,7 +31,7 @@ module Conveyance
       def declarations: () -> Array[Declaration]
 
       # What `comment`, which RDoc read here, says.
-      def words: (RDoc::Comment comment, _Manner manner) -> String
+      def words: (RDoc::Comment comment) -> String
 
       private def nodes: () -> Array[RBS::AST::Declarations::t]
     end

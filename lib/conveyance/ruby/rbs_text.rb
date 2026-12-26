@@ -17,7 +17,7 @@ module Conveyance
 
       def declarations = Signature.new(file).tap { |signature| signature.visit_all(nodes) }.declarations
 
-      def words(comment, _manner) = comment.text
+      def words(comment) = comment.text
 
       private def nodes
         ::RBS::Parser.parse_signature(text).last
