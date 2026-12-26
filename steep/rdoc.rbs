@@ -172,9 +172,3 @@ module RDoc
     def empty?: () -> bool
   end
 end
-
-# What RDoc's parser of RD raises, in the racc gem.
-module Racc
-  class ParseError < StandardError
-  end
-end
