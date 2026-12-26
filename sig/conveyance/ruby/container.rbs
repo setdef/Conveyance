@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # A place in a parsed comment where RDoc's Markdown can read a code fence or a table:
+    # the comment itself, or an item of a list. A labeled list isn't one, since RDoc's
+    # Markdown reads only paragraphs in its items, and neither is a quotation.
+    class Container < Data
+      LISTS: Array[Symbol]
+
+      # What is in it.
+      attr_reader parts: Array[RDoc::Markup::Element]
+
+      # Makes a container.
+      def self.new: (parts: Array[RDoc::Markup::Element]) -> instance
+      def initialize: (parts: Array[RDoc::Markup::Element]) -> void
+
+      # The one that has `parts`, and each in the lists there.
+      def self.all_in: (Array[RDoc::Markup::Element] parts) -> Array[Container]
+
+      # The marks in its paragraphs, without those of the containers in it.
+      def marks: () -> Array[BlockMark]
+
+      # Changes `parts`: each block goes where its mark is.
+      def fill: () -> void
+    end
+  end
+end

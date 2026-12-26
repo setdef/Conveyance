@@ -17,7 +17,12 @@ module RDoc
       def parts: () -> Array[String]
     end
 
+    class Table < Element
+    end
+
     class Paragraph < Element
+      def initialize: (*String parts) -> void
+      def text: () -> String
       def parts: () -> Array[String]
     end
 
@@ -76,7 +81,22 @@ module RDoc
 end
 
 module RDoc
+  class Markdown
+    def self.parse: (String markdown) -> Markup::Document
+    def parse_table_cells: (Markup::Table table) -> Markup::Table
+  end
+
+  class RD
+    def self.parse: (String rd) -> Markup::Document
+  end
+
   module Text
+    # Parses text in one markup.
+    interface _Parser
+      def parse: (String text) -> Markup::Document
+    end
+
+    MARKUP_FORMAT: Hash[String, _Parser]
     SPACE_SEPARATED_LETTER_CLASS: Regexp
   end
 
@@ -144,6 +164,7 @@ module RDoc
 
   class Comment
     attr_accessor line: Integer
+    attr_writer document: Markup::Document
     def location: () -> TopLevel
                 | ...
     attr_reader text: String

@@ -1,0 +1,24 @@
+module Conveyance
+  class Ruby
+    # The text of a comment that can have code fences and tables in it.
+    class MarkedText < Data
+      FENCE: Regexp
+      TABLE: Regexp
+      BLOCK: Regexp
+
+      # The text.
+      attr_reader text: String
+
+      # The comment's markup, by RDoc's name for it.
+      attr_reader format: String
+
+      # Makes a text.
+      def self.new: (text: String, format: String) -> instance
+      def initialize: (text: String, format: String) -> void
+
+      # The text with a BlockMark in place of each block whose number is in `numbers`. A
+      # fence or a table that RDoc's Markdown doesn't read as one stays.
+      def mark: (Range[Integer] | Array[Integer] numbers) -> String
+    end
+  end
+end

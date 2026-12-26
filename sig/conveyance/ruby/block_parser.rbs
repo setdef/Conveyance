@@ -1,0 +1,21 @@
+module Conveyance
+  class Ruby
+    # Parses comments as RDoc would if it knew Markdown's code fences and tables in every
+    # markup.
+    class BlockParser < Data
+      PARSERS: Hash[String, RDoc::Text::_Parser]
+
+      # The comment's markup, by RDoc's name for it.
+      attr_reader format: String
+
+      # Makes a parser.
+      def self.new: (format: String) -> instance
+      def initialize: (format: String) -> void
+
+      # The document, with a BlockMark for each fence and table whose number is in
+      # `numbers`. One in a place where RDoc's Markdown can't read it, such as an indented
+      # example, stays text.
+      def parse: (String text, ?Range[Integer] | Array[Integer] numbers) -> RDoc::Markup::Document
+    end
+  end
+end

@@ -87,6 +87,18 @@ class RubyTest < Minitest::Test
     RBS
   end
 
+  def test_moves_code_fences_and_tables_as_they_were_written
+    text = "# Pays:\n# ```ruby\n# till.pay # => 5\n# ```\n#\n# | Coin | Sum |\n# |------|----:|\n# | Cent | 1 |\n"
+
+    [nil, "rdoc", "tomdoc", "markdown"].each do |markup|
+      assert_moves "class Till\nend\n", "#{text}class Till\nend\n", "#{text}class Till\nend\n", "class Till\nend\n", ".rdoc_options": markup ? "markup: #{markup}\n" : ""
+    end
+  end
+
+  def test_names_a_comment_with_a_fence_whose_other_text_would_change
+    assert_problems ["lib/shop.rb:1: LIMIT would read differently in the documentation after the move. Write its comment in simpler markup, then run conveyance again."], "# [dry run] Most.\n#\n# ```\n# a\n# ```\nLIMIT = 5\n", "LIMIT: Integer\n"
+  end
+
   def test_moves_a_methods_comment
     assert_moves_member "def pay = 1\n", "def pay: () -> Integer"
     assert_moves_member "def self.pay = 1\n", "def self.pay: () -> Integer"

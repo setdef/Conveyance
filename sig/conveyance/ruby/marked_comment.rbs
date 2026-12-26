@@ -1,0 +1,34 @@
+module Conveyance
+  class Ruby
+    # A comment in any markup but Markdown. A code fence or a table in it is code or a
+    # table.
+    class MarkedComment
+      # A comment as Conveyance reads it.
+      interface _Comment
+        # The Markdown that RDoc prints the same way.
+        def to_markdown: () -> String
+
+        # What RDoc prints, for its formatters.
+        def to_document: () -> RDoc::Markup::Document
+      end
+
+      @comment: RDoc::Comment
+
+      # The comment, by its markup.
+      def self.of: (RDoc::Comment comment) -> _Comment
+
+      # Makes a marked comment.
+      def initialize: (RDoc::Comment comment) -> void
+
+      # The Markdown for the comment, with its fences and tables as they were written.
+      # Some comments have none that prints the same way, such as one with a labeled list
+      # whose items have several paragraphs, so compare the two readings.
+      def to_markdown: () -> String
+
+      # The parsed comment, with its fences as blocks of code and its tables as tables.
+      def to_document: () -> RDoc::Markup::Document
+
+      private def document: () -> RDoc::Markup::Document
+    end
+  end
+end

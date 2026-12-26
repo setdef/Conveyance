@@ -4,13 +4,19 @@ module Conveyance
     # was written in. RDoc's converter joins the lines of a paragraph, marks every item
     # of a list the same way, and leaves out blank lines that Markdown needs.
     class Markdown < InlineMarkdown
+      # A part of a paragraph's text.
+      interface _Piece
+        # What RDoc has it as.
+        def parts: () -> Array[RDoc::Markup::Element]
+
+        # Its Markdown, with a newline at the end. `mark` goes in front of the first
+        # line, and `margin` is the indentation of the item that the piece is in.
+        def to_markdown: (mark: String, margin: String) -> String
+      end
+
       LABELED: Array[Symbol]
 
       @res: SpacedText
-
-      # The Markdown for `comment`, in whichever markup it is. One in Markdown stays as
-      # it is.
-      def self.of: (RDoc::Comment comment) -> String
 
       # The Markdown for `document`, with a line for each line the comment has. Some
       # documents have none that prints the same way, such as a labeled list whose
@@ -45,6 +51,7 @@ module Conveyance
       # Adds the lines of a paragraph, which `text` has as LineEnds.join gives them.
       def wrap: (String text) -> void
 
+      private def add: (_Piece piece) -> void
       private def labeled?: () -> bool
       private def margin: () -> String
     end

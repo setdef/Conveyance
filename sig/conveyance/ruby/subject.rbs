@@ -21,6 +21,8 @@ module Conveyance
 
       # What a reader sees of it.
       def entry: () -> Entry
+
+      private def html: () -> String
     end
   end
 end

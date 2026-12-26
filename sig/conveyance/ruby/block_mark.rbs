@@ -1,0 +1,36 @@
+module Conveyance
+  class Ruby
+    # A word that stands in for a code fence or a table while RDoc parses the text
+    # around it. RDoc would read the lines of the block as its own markup, such as a
+    # list where some code has a `*`. The word has the whole block in it.
+    class BlockMark < Data
+      EDGE: String
+      FORM: Regexp
+      BREAK: Regexp
+      SPLIT: Regexp
+
+      # Which block of the comment it is, counted from 0.
+      attr_reader number: Integer
+
+      # The block, without its indentation.
+      attr_reader source: String
+
+      # Makes a mark.
+      def self.new: (number: Integer, source: String) -> instance
+      def initialize: (number: Integer, source: String) -> void
+
+      # What the text of a paragraph has in it, in its order: a block for each mark, and
+      # the text between them. Empty for the empty string.
+      def self.pieces: (String text) -> Array[Markdown::_Piece]
+
+      # The marks in `text`.
+      def self.all_in: (String text) -> Array[BlockMark]
+
+      # The block that it stands in for.
+      def block: () -> (CodeFence | Table)
+
+      # The word.
+      def to_s: () -> String
+    end
+  end
+end

@@ -13,7 +13,8 @@ module Conveyance
       end
 
       def <<(part)
-        @parts << part unless part == "\n" && blank?
+        part = part.delete_prefix("\n") if blank?
+        @parts << part unless part.empty?
         self
       end
 

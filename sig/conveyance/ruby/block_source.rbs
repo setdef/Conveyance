@@ -1,0 +1,29 @@
+module Conveyance
+  class Ruby
+    # A block of Markdown as it stands in a comment, from the start of its first line.
+    class BlockSource < Data
+      # Matches what is in front of a block on its first line: spaces, and the mark of
+      # an item that starts with the block.
+      LEAD: Regexp
+
+      # The lines of the block.
+      attr_reader text: String
+
+      # Makes a source.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # What is in front of the block on its first line.
+      def lead: () -> String
+
+      # The block without its indentation.
+      def to_s: () -> String
+
+      # Whether every line with text on it is indented as far as the first. A line that
+      # isn't ends the item that the block is in.
+      def whole?: () -> bool
+
+      private def margin: () -> String
+    end
+  end
+end

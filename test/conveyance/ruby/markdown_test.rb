@@ -138,12 +138,8 @@ class MarkdownTest < Minitest::Test
     assert_converts "a\\<Till@example.com>", "a<Till@example.com>"
   end
 
-  def test_a_code_fence_that_rdoc_reads_as_text_keeps_its_lines
-    assert_converts "\\`\\`\\`ruby\ntill.pay\n\\`\\`\\`", "```ruby\ntill.pay\n```"
-  end
-
-  def test_a_table_that_rdoc_reads_as_text_keeps_its_lines
-    assert_converts "| Coin | Sum |\n\\|------|----:|\n| Cent | 1 |", "| Coin | Sum |\n|------|----:|\n| Cent | 1 |"
+  def test_a_fence_and_a_table_in_forms_that_markdown_does_not_know_keep_their_lines
+    assert_converts "\\`\\`\\`\\`ruby\ntill\n\\`\\`\\`\\`", "````ruby\ntill\n````"
     assert_converts "Coin | Sum\n\\:--- | ---\nCent | 1", "Coin | Sum\n:--- | ---\nCent | 1"
   end
 

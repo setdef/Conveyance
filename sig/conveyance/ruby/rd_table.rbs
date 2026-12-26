@@ -1,0 +1,17 @@
+module Conveyance
+  class Ruby
+    # A Markdown table in a comment that is in RD. RDoc's parser of RD makes RDoc's
+    # inline markup of RD's while it reads a line. Its other parsers don't change one.
+    class RdTable < Data
+      # The lines of the table.
+      attr_reader source: String
+
+      # Makes a table.
+      def self.new: (source: String) -> instance
+      def initialize: (source: String) -> void
+
+      # The table, with RDoc's inline markup in its cells.
+      def to_s: () -> String
+    end
+  end
+end

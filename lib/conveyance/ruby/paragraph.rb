@@ -3,6 +3,8 @@
 module Conveyance
   class Ruby
     class Paragraph < Data.define(:text)
+      def parts = [::RDoc::Markup::Paragraph.new(text)]
+
       def to_markdown(mark:, margin:)
         first, *others = LineEnds.split(text)
         hang = " " * mark[/.*\z/].to_s.size

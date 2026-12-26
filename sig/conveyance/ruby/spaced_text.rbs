@@ -12,8 +12,8 @@ module Conveyance
       # Makes an empty text.
       def initialize: () -> void
 
-      # Adds `part`, and returns the text. A newline alone is a blank line, and is left
-      # out below another or at the top.
+      # Adds `part`, and returns the text. A newline at the start of `part` is a blank
+      # line, and is left out below another or at the top.
       def <<: (String part) -> self
 
       # All of it. A list in an item can still be without its blank line until

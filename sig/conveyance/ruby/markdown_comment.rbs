@@ -1,0 +1,17 @@
+module Conveyance
+  class Ruby
+    # A comment in Markdown, which RDoc reads as it should.
+    class MarkdownComment
+      @comment: RDoc::Comment
+
+      # Makes a comment.
+      def initialize: (RDoc::Comment comment) -> void
+
+      # Its text.
+      def to_markdown: () -> String
+
+      # The parsed comment.
+      def to_document: () -> RDoc::Markup::Document
+    end
+  end
+end

@@ -1,0 +1,19 @@
+module Conveyance
+  class Ruby
+    # A Markdown code fence.
+    class CodeFence < Data
+      # The lines of the fence, marks and all.
+      attr_reader source: String
+
+      # Makes a fence.
+      def self.new: (source: String) -> instance
+      def initialize: (source: String) -> void
+
+      # What RDoc's Markdown has it as.
+      def parts: () -> Array[RDoc::Markup::Element]
+
+      # Its lines, as they were written, after `mark` and `margin`.
+      def to_markdown: (mark: String, margin: String) -> String
+    end
+  end
+end

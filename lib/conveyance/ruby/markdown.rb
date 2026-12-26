@@ -7,15 +7,6 @@ module Conveyance
 
       private_constant :LABELED
 
-      def self.of(comment)
-        text = comment.text
-        case comment.format
-        when "markdown" then text
-        when "rdoc" then from(MarkupParser.parse(text))
-        else from(comment.parse)
-        end
-      end
-
       def self.from(document) = document.accept(new).rstrip
 
       def start_accepting
@@ -61,8 +52,12 @@ module Conveyance
 
       def wrap(text)
         @res.apart unless @prefix
+        BlockMark.pieces(text).each { |piece| add(piece) }
+      end
+
+      private def add(piece)
         # RDoc doesn't take the margin off the lines of an item that has a label.
-        @res << Paragraph.new(text:).to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
+        @res << piece.to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
         @prefix = nil
       end
 

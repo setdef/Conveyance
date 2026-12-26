@@ -1,13 +1,16 @@
 module Conveyance
   class Ruby
-    # A paragraph of Markdown, in the lines it was written in.
+    # A paragraph, with the ends of its lines as LineEnds has them.
     class Paragraph < Data
-      # The paragraph's Markdown, with the ends of its lines as LineEnds has them.
+      # What it says, in Markdown or in RDoc's inline markup.
       attr_reader text: String
 
       # Makes a paragraph.
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
+
+      # The same as an RDoc paragraph.
+      def parts: () -> Array[RDoc::Markup::Element]
 
       # The lines, each with a newline, none of which starts like a block of another
       # kind. `mark` goes in front of the first, such as the mark of an item, and the

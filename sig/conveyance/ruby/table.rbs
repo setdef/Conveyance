@@ -1,0 +1,32 @@
+module Conveyance
+  class Ruby
+    # A Markdown table in a comment that is in another markup. The cells are in RDoc's
+    # inline markup, like the paragraphs around the table.
+    class Table < Data
+      # RDoc's parser of Markdown, but the cells stay in the comment's markup.
+      class Parser < RDoc::Markdown
+        # Returns `table`.
+        def parse_table_cells: (RDoc::Markup::Table table) -> RDoc::Markup::Table
+      end
+
+      CELL: Regexp
+
+      # The lines of the table.
+      attr_reader source: String
+
+      # Makes a table.
+      def self.new: (source: String) -> instance
+      def initialize: (source: String) -> void
+
+      # What RDoc has it as.
+      def parts: () -> Array[RDoc::Markup::Element]
+
+      # Its lines, after `mark` and `margin`. What Markdown writes differently in a cell
+      # is converted, such as `+code+`. A blank line is on each side: RDoc's Markdown
+      # reads a table right below a paragraph as part of it.
+      def to_markdown: (mark: String, margin: String) -> String
+
+      private def convert: (String cell) -> String
+    end
+  end
+end

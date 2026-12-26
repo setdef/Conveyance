@@ -1,0 +1,28 @@
+module Conveyance
+  class Ruby
+    # Some lines of a comment that look like a code fence or a table.
+    class FoundBlock < Data
+      READ: Array[Array[Class]]
+
+      # Which one of the comment they are, counted from 0.
+      attr_reader number: Integer
+
+      # The lines.
+      attr_reader text: String
+
+      # The comment's markup, by RDoc's name for it.
+      attr_reader format: String
+
+      # Makes a found block.
+      def self.new: (number: Integer, text: String, format: String) -> instance
+      def initialize: (number: Integer, text: String, format: String) -> void
+
+      # A BlockMark, after what is in front of the block. The lines themselves when
+      # RDoc's Markdown reads them as something else.
+      def to_s: () -> String
+
+      private def source: () -> BlockSource
+      private def mark: () -> BlockMark
+    end
+  end
+end
