@@ -9,8 +9,8 @@ gemspec
 # it from its release tag, and compiles its Rust extension.
 gem "ferro-usage_lib", git: "https://github.com/setdef/Ferro", tag: "ferro-usage_lib/v0.12.0", glob: "gems/usage_lib/*.gemspec"
 
-# For contributors only. The Fledge build leaves these groups out of the
-# app (tasks/build.rake), so the app carries only what the gemspec lists.
+# For contributors only. The app that Fledge builds has the gems of none of
+# these groups.
 group :development do
   gem "irb"
   gem "rake", "~> 13.0"

@@ -8,11 +8,8 @@ BUILD_OUT = File.expand_path("../tmp/dist", __dir__)
 desc "Build the app for this computer with Fledge, into tmp/dist"
 task :build do
   # fledge runs on its own Ruby, so it takes nothing of the bundle that
-  # `bundle exec rake` put in the environment. BUNDLE_WITHOUT leaves the
-  # contributors' groups out of the app.
-  Bundler.with_unbundled_env do
-    sh({ "BUNDLE_WITHOUT" => "development:test:check" }, "fledge", "build", "--out", BUILD_OUT)
-  end
+  # `bundle exec rake` put in the environment.
+  Bundler.with_unbundled_env { sh "fledge", "build", "--out", BUILD_OUT }
 end
 
 desc "Run the built app with nothing on PATH, and check that its --help is that of exe/conveyance"
