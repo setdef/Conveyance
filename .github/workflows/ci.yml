@@ -70,7 +70,7 @@ jobs:
   # file needs the glibc it was compiled against or a newer one. So the Linux
   # leg runs in PyPA's manylinux_2_28 image, whose glibc 2.28 is the oldest
   # that the x86-64 Ruby in Fledge's app runs on. The digest is the one that
-  # runtime/sources.yml of Fledge v0.31.0 pins for building that Ruby's
+  # runtime/sources.yml of Fledge v0.34.0 pins for building that Ruby's
   # runtime. GitHub runs every step of the leg in the image, so build:check
   # fails there on an app that needs a newer glibc to start.
   app:
@@ -83,7 +83,7 @@ jobs:
             # mise.toml lists these for Linux and Windows alone, and mise
             # fails when it's asked for one on macOS.
             libclang: http:libclang http:clang-headers
-            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.19-1@sha256:70ef1f19865cfe172f19bc340a8937d119f29a00822803ae3f1880a6e5ae4de7
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.26-1@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a
           - os: macos-26
             platform: arm64-darwin
     runs-on: ${{ matrix.os }}

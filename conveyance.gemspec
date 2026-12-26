@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = spec.summary
   spec.license = "MIT"
 
-  spec.required_ruby_version = ">= 4.1.0.a"
+  spec.required_ruby_version = ">= 4.1.0"
 
   spec.files = Dir["conveyance.usage.kdl", "lib/**/*.rb", "sig/**/*.rbs", "exe/*", "README.md", "CHANGELOG.md", "AGENTS.md", "LICENSES/*"]
   spec.bindir = "exe"
