@@ -325,7 +325,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_leaves_what_is_about_the_file
-    ["@module shop", "The shop.\n * @packageDocumentation", "@file Sells.", "@fileoverview Sells.", "@overview Sells."].each do |text|
+    ["@module shop", "The shop.\n * @packageDocumentation", "@file Sells.", "@fileoverview Sells.", "@fileOverview Sells.", "@overview Sells."].each do |text|
       assert_stays "/**\n * #{text}\n */\nexport function pay() {}\n"
     end
   end
@@ -342,7 +342,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_leaves_the_directives_of_tools
-    ["@ts-nocheck", "@jsx h", "@jsxImportSource preact", "@jest-environment jsdom", "@vitest-environment jsdom", "@flow", "@format", "prettier-ignore", "eslint-disable no-alert", "istanbul ignore next", "c8 ignore start", "@__PURE__", "tslint:disable", "webpackChunkName: \"shop\"", "@ts-check\n * @jsx h"].each do |directive|
+    ["@ts-nocheck", "@jsx h", "@jsxImportSource preact", "@jest-environment jsdom", "@vitest-environment jsdom", "@flow", "@format", "prettier-ignore", "eslint-disable no-alert", "biome-ignore lint/style/useConst: later", "biome-ignore-all format: by hand", "istanbul ignore next", "c8 ignore start", "@__PURE__", "tslint:disable", "webpackChunkName: \"shop\"", "@ts-check\n * @jsx h"].each do |directive|
       assert_stays "/** #{directive} */\nexport function pay() {}\n"
       assert_problem "1: pay has a directive for a tool in its comment. Put the directive in another comment, which starts with // or /*.", "/** Pays.\n * #{directive} */\nexport function pay() {}\n", "export function pay(): void;\n"
     end

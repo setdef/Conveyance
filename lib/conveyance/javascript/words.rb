@@ -5,8 +5,9 @@ module Conveyance
     class Words < Data.define(:text)
       MARKS = /^[ \t]*(?:\*[ \t]?)?|[ \t]+$/
 
-      # What is about the file, whatever TypeScript finds below it.
-      FILE = /^@(?:module|packageDocumentation|file|fileoverview|overview)\b/
+      # What is about the file, whatever TypeScript finds below it. JSDoc's tags can have
+      # any capitals, and `@fileOverview` is a common one.
+      FILE = /^@(?:module|packageDocumentation|file|fileoverview|overview)\b/i
 
       NOTICE = /#{Copyright::NOTICE}|^@(?:licen[sc]e|copyright|preserve)\b|\bSPDX-/
 
@@ -16,6 +17,7 @@ module Conveyance
         | [@\#]__\w+__
         | [\w-]+-(?:ignore|disable|enable)[\w-]*(?:$|[:\[(].*)
         | eslint-(?:disable|enable|env)\b.*
+        | biome-ignore[\w-]*[ ].*
         | (?:istanbul|c8|v8)[ ]ignore\b.*
         | (?:tslint|jshint|jslint|node:coverage|webpack\w+)(?::|[ ]).*
       )$/x
