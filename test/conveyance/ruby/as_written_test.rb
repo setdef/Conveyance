@@ -50,6 +50,8 @@ class AsWrittenTest < Minitest::Test
   def test_moves_a_line_that_includes_a_file_and_opens_none
     assert_moves_whole "  # Pays.\n  # :include: ../../../../../../../../../../../../etc/hosts\n"
     assert_moves_whole "  # :include: gone.txt\n"
+    assert_moves_whole "  ##:INCLUDE: gone.txt\n"
+    assert_moves "    # :include: gone.txt\n", "=begin\n:include: gone.txt\n=end\n"
   end
 
   def test_gives_each_line_of_a_block_comment_a_hash

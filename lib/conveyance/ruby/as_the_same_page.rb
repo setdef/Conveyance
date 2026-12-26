@@ -3,11 +3,13 @@
 module Conveyance
   class Ruby
     class AsTheSamePage
-      INCLUDE = Objection.new(HiddenLines::INCLUDE, "has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes")
+      LINE = /^[ \t]*#*[ \t]*(?=:include:)/
 
-      private_constant :INCLUDE
+      INCLUDE = Objection.new(LINE, "has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes")
 
-      def without_files(text) = text.gsub(/#{HiddenLines::INCLUDE}.*/, "#")
+      private_constant :LINE, :INCLUDE
+
+      def without_files(text) = text.gsub(/#{LINE}.*/, "#")
 
       def misreading(_comments) = ""
 

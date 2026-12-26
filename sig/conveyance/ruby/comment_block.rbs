@@ -28,8 +28,8 @@ module Conveyance
       # is below it.
       def header?: () -> bool
 
-      # What keeps the comment from moving, as Objections has it.
-      def objections: () -> Array[String]
+      # What keeps the comment from moving in `manner`, as Objections has it.
+      def objections: (_Manner manner) -> Array[String]
 
       # The edit that takes the documentation out of the file, and leaves the lines of StayingLines there.
       def removal: () -> Edit

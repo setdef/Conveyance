@@ -11,7 +11,7 @@ module Conveyance
         below.strip.empty? && text.match?(Notices::COPYRIGHT)
       end
 
-      def objections = Objections.new(parts, staying).to_a
+      def objections(manner) = manner.objections(text) + Objections.new(parts, staying).to_a
 
       def carried(comment, manner) = snippet.cover(manner.carry(parts, comment))
 

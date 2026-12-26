@@ -9,7 +9,7 @@ module Conveyance
 
       def markings = block.parts.markings(comment)
 
-      def problems = (manner.objections(block.text) + block.objections).map { |objection| to_comment.problem([objection]) }
+      def problems = block.objections(manner).map { |objection| to_comment.problem([objection]) }
 
       def to_comment = block.comment_on(name, block.carried(comment, manner))
     end

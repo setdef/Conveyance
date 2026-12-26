@@ -2,6 +2,7 @@ module Conveyance
   class Ruby
     # Moves each comment as Markdown that RDoc prints the same way.
     class AsTheSamePage
+      LINE: Regexp
       INCLUDE: Objection
 
       include _Manner

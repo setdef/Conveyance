@@ -6,8 +6,11 @@ module Conveyance
       def carry(parts, comment)
         markings = parts.markings(comment)
         markings.misread? ? RbsComment.saying(markings.around(MarkedComment.of(comment).to_markdown)) : super
-      rescue ::Racc::ParseError
-        # RDoc can't print a comment with a mistake in its RD, so no Markdown is nearer.
+      rescue ::Racc::ParseError, NoMethodError
+        # RDoc can't print RD with a mistake in it, a file that it includes, or a footnote
+        # at its start, so no Markdown is nearer.
+        raise unless comment.format == "rd"
+
         super
       end
     end

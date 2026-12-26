@@ -2,6 +2,7 @@
 
 require_relative "../../test_helper"
 require "conveyance/ruby"
+require "minitest/mock"
 
 class AsMarkdownTest < Minitest::Test
   # What a run puts on the declaration of a method with `comment`, without the `# `.
@@ -105,7 +106,13 @@ class AsMarkdownTest < Minitest::Test
 
   def test_markup_that_markdown_lacks_does_not_stop_the_run
     assert_includes moved("# [a b] c\n#\n#       d\n"), "a b"
-    assert_equal "((<b\n", moved("# ((<b\n", "rd")
+    ["((<b", "((-a-)) b", "<<< a"].each { |text| assert_moves "#{text}\n", "# #{text}\n", "rd" }
+  end
+
+  def test_does_not_hide_a_fault_in_another_markup
+    fault = -> (_comment) { raise NoMethodError }
+
+    Conveyance::Ruby::MarkedComment.stub(:of, fault) { assert_raises(NoMethodError) { moved("# Pays.\n") } }
   end
 
   def test_leaves_another_tools_directive

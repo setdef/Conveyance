@@ -5,7 +5,7 @@ module Conveyance
     module HiddenLines
       ONE_TYPE = /^[ \t]*\#:[ \t].*\n (?!#{Directives::MORE_TYPE})/x # RDoc leaves out the line of a type, but no more than one.
 
-      INCLUDE = /^[ \t]*#*[ \t]*(?=:include:)/
+      INCLUDE = /^[ \t]*#*[ \t]*(?=:include:)/i
 
       PRIVATE = /^[ \t]*\#*-{2,}\n (?:.*\n)*? (?:[ \t]*\#*\+\+\n | \z)/x
 

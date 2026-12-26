@@ -6,7 +6,7 @@ require "conveyance/ruby"
 # The notices below are examples. REUSE-IgnoreStart
 class CommentBlockTest < Minitest::Test
   # What keeps `comment` from moving, when it is below some code.
-  def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections
+  def objections(comment) = Conveyance::Ruby::RubyText.new("lib/a.rb", "a = 1\n#{comment}def pay = 1\n").block_at(2).objections(Conveyance::Ruby::AsWritten.new)
 
   def assert_asks_about(name, line)
     expected = "has a line that looks like a directive for a tool, #{name}. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand"
