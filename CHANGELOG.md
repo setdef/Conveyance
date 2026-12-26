@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - With `--as=markdown`, a hidden section with `--!>` in it stays hidden on RDoc's pages. The text after that mark used to show.
+- A section that starts with `##--` is hidden too, as RDoc has it. With `--as=markdown`, its text used to be lost: it was in neither file after the move. With `--as=written`, no message said that RDoc's pages show it.
 
 ## [0.2.0] - 2026-12-26
 

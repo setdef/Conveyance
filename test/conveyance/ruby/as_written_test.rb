@@ -46,7 +46,7 @@ class AsWrittenTest < Minitest::Test
   def test_says_that_hidden_text_shows
     shown = "RDoc's pages show the text between #-- and #++ of %s, once it is in a signature file"
 
-    { "# Pays.\n#--\n# Ask.\n" => shown, "# Pays.\n# :category: Money\n" => "", "# Pays.\n#--\n# standard:disable A\n" => "" }.each do |comment, revealed|
+    { "# Pays.\n#--\n# Ask.\n" => shown, "# Pays.\n##--\n# Ask.\n" => shown, "# Pays.\n# :category: Money\n" => "", "# Pays.\n#--\n# standard:disable A\n" => "" }.each do |comment, revealed|
       assert_equal [revealed], plan("#{comment}LIMIT = 5\n", "LIMIT: Integer\n").moves.map { |move| move.comment.revealed }, comment
     end
   end

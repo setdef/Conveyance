@@ -3,7 +3,8 @@
 module Conveyance
   class Ruby
     class HiddenSections < Data.define(:text)
-      SECTION = /^-{2,}\n(?<inside>(?:.*\n)*?)(?:\+\+$|\z)/
+      # RDoc drops every hash at the start of a line before it looks for a mark.
+      SECTION = /^#*-{2,}\n(?<inside>(?:.*\n)*?)(?:#*\+\+$|\z)/
 
       private_constant :SECTION
 

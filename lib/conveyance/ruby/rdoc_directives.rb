@@ -9,7 +9,7 @@ module Conveyance
 
       def initialize(text, comment)
         @included = []
-        _said, @found = QuietComment.parse(text, comment.location.relative_name, comment.line, :ruby) { |file| @included << file and file }
+        _said, @found = QuietComment.parse(text.gsub(/^#+/, ""), comment.location.relative_name, comment.line, :ruby) { |file| @included << file and file }
       end
 
       def any? = [@found, @included].any?(&:any?)

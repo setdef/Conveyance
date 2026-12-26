@@ -64,6 +64,10 @@ class AsMarkdownTest < Minitest::Test
     assert_moves "Pays.\n\n<!--\na --!&gt; b --&gt; c --!\n-->\n", "# Pays.\n#--\n# a --!> b --> c --!\n#++\n"
   end
 
+  def test_a_section_is_hidden_with_any_number_of_hashes_as_rdoc_has_it
+    assert_moves "Pays.\nThen.\n\n<!--\nAsk.\n:category: C#\n-->\n", "# Pays.\n##--\n# Ask.\n###++\n# Then.\n## :category: C#\n"
+  end
+
   def test_says_that_hidden_text_is_in_the_source_of_the_page
     source = "the source of RDoc's pages has the text between #-- and #++ of %s, once it is in a signature file, and ri prints it"
 
