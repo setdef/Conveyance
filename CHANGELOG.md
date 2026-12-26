@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The app for Windows 11 on x64 runs on a computer without Ruby.
+
 ### Fixed
 
 - With `--as=markdown`, a hidden section with `--!>` in it stays hidden on RDoc's pages. The text after that mark used to show.
