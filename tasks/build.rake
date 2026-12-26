@@ -21,9 +21,9 @@ task "build:check" do
   expected = IO.popen([RbConfig.ruby, "exe/conveyance", "--help"], err: %i[child out], &:read)
   expected_status = $?.exitstatus
   Dir.mktmpdir do |empty|
-    # An empty PATH hides Ruby from a lookup through PATH only, so the
-    # app that falls back on a Ruby outside itself fails on a computer
-    # that has none: CI's smoke test runs the archive on one.
+    # An empty PATH hides Ruby from a lookup through PATH only, and the
+    # computer that built the app has more that the app could lean on.
+    # tasks/check_archive.rb checks an archive on one that didn't.
     Bundler.with_unbundled_env do
       actual = IO.popen({ "PATH" => empty }, [File.expand_path(app), "--help"], err: %i[child out], &:read)
       abort "rake build:check: #{app} exited with #{$?.exitstatus}, not #{expected_status}:\n#{actual}" unless $?.exitstatus == expected_status

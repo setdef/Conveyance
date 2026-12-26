@@ -1,0 +1,103 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require "rbconfig"
+require_relative "../../tasks/app_check"
+
+class AppCheckTest < Minitest::Test
+  ROOT = File.expand_path("../..", __dir__)
+  MOVED = AppCheck::PROJECT.transform_values(&:last)
+  STOPPED = ["", "conveyance: stopping\n", "SIGINT"].freeze
+
+  # Stands for an app, and answers as Conveyance does, except where a test
+  # says otherwise.
+  class App
+    def initialize(version: nil, check: nil, move: nil, writes: MOVED, check_writes: {})
+      @version = version || ["conveyance 1.2.3\nruby 9\n", "", 0]
+      @check = check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run conveyance\n", 1]
+      @move = move || [AppCheck::MOVES, "conveyance: moved 2 doc comments\n", 0]
+      @writes = writes
+      @check_writes = check_writes
+    end
+
+    def call(root, word = nil)
+      return @version if word == "--version"
+
+      write(root, word ? @check_writes : @writes)
+      word ? @check : @move
+    end
+
+    private def write(root, files) = files.each { |path, text| File.binwrite(File.join(root, path), text) }
+  end
+
+  def check(app: App.new, stop: -> (*) { STOPPED }, interrupted: "SIGINT", version: "1.2.3", ruby: "ruby 9")
+    AppCheck.new(app:, stop:, interrupted:, version:, ruby:).call
+  end
+
+  def assert_fails(start, **)
+    failure = assert_raises(AppCheck::Failure) { check(**) }
+
+    assert_operator failure.message, :start_with?, start
+  end
+
+  def test_passes_an_app_that_answers_as_conveyance_does
+    assert_silent { check }
+  end
+
+  def test_passes_exe_conveyance_and_gives_it_more_to_print_than_a_pipe_holds
+    app = AppCheck::Run.new([RbConfig.ruby, "-I#{File.join(ROOT, 'lib')}", File.join(ROOT, "exe", "conveyance")])
+    printed = nil
+    stop = lambda do |root, *words|
+      printed = app.call(root, *words).first.bytesize
+      STOPPED
+    end
+
+    check(app:, stop:, version: Conveyance::VERSION, ruby: RUBY_DESCRIPTION)
+
+    assert_operator printed, :>, 2 * 65_536
+  end
+
+  def test_passes_an_app_that_exits_at_ctrl_c_where_that_is_how_it_ends
+    assert_silent { check(stop: -> (*) { ["", "conveyance: stopping\n", 130] }, interrupted: 130) }
+  end
+
+  def test_fails_an_app_of_another_version
+    assert_fails("--version:", version: "1.2.4")
+  end
+
+  def test_fails_an_app_on_another_ruby
+    assert_fails("--version:", ruby: "ruby 10")
+  end
+
+  def test_fails_a_check_that_passes
+    assert_fails("--check:", app: App.new(check: [AppCheck::MOVES, "", 0]))
+  end
+
+  def test_fails_a_check_that_writes
+    assert_fails("--check: lib/shop/invoice.rb:", app: App.new(check_writes: MOVED))
+  end
+
+  def test_fails_an_app_that_prints_no_move
+    assert_fails("a run:", app: App.new(move: ["", "conveyance: moved 2 doc comments\n", 0]))
+  end
+
+  def test_fails_an_app_that_leaves_the_comments_where_they_were
+    assert_fails("a run: lib/shop/invoice.rb:", app: App.new(writes: {}))
+  end
+
+  def test_fails_an_app_that_drops_the_comments
+    assert_fails("a run: sig/shop/invoice.rbs:", app: App.new(writes: MOVED.slice("lib/shop/invoice.rb")))
+  end
+
+  def test_fails_an_app_that_runs_on_through_ctrl_c
+    assert_fails("Ctrl-C:", stop: -> (*) { ["", "", 1] })
+  end
+
+  def test_fails_an_app_that_exits_instead_of_ending_by_the_signal
+    assert_fails("Ctrl-C:", stop: -> (*) { ["", "conveyance: stopping\n", 130] })
+  end
+
+  def test_fails_an_app_that_stops_without_saying_so
+    assert_fails("Ctrl-C:", stop: -> (*) { ["", "", "SIGINT"] })
+  end
+end
