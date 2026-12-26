@@ -381,6 +381,14 @@ class JavaScriptTest < Minitest::Test
     end
   end
 
+  def test_a_file_whose_types_overflow_typescript_moves_all_but_parameter_tags
+    js = "/** Makes. */\nexport const make = (name, value) => ({\n  toJSON() { return { [name]: this[value] }; },\n  toString() { return show(this[value]); },\n});\n"
+    ts = "export const make: (name: string, value: string) => object;\n"
+
+    assert_equal ["make 1 -> 1"], moves(js, ts)
+    assert_problem "1: make #{CHECKED}.", js.sub("Makes.", "Makes.\n * @param name The name."), ts
+  end
+
   def test_exporting_a_function_does_not_use_it
     js = "/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\n"
     ts = "export function pay(amount: number): void;\n"
