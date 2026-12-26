@@ -10,9 +10,12 @@ module Conveyance
     # The current folder, which relative paths start from.
     attr_reader current: String
 
+    # What asks the person who runs the command.
+    attr_reader prompt: _Prompt
+
     # Makes a session.
-    def self.new: (console: Console, kinds: Kinds, current: String) -> instance
-    def initialize: (console: Console, kinds: Kinds, current: String) -> void
+    def self.new: (console: Console, kinds: Kinds, current: String, prompt: _Prompt) -> instance
+    def initialize: (console: Console, kinds: Kinds, current: String, prompt: _Prompt) -> void
 
     # The folder that `given` leads to from the current one, as ProjectFolder.at
     # finds it.

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Session < Data.define(:console, :kinds, :current)
+  class Session < Data.define(:console, :kinds, :current, :prompt)
     def project_folder(given) = ProjectFolder.at(given, from: current)
 
     def path_to(folder) = folder.path_from(current)

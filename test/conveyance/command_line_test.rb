@@ -45,14 +45,15 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("dry-run", form: nil), request("move", "rdoc", "-n")
   end
 
-  def init_of(kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false)
-    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
+  def init_of(kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false, asks: true)
+    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:, asks:)
   end
 
   def test_reads_what_init_is_to_write
     assert_equal init_of, request("init", "rdoc", "--as=markdown")
     assert_equal init_of(form: "written", folder: "gems/shop", quiet: true), request("-qC", "gems/shop", "init", "--as", "written", "rdoc")
     assert_equal init_of(kinds: [], form: nil), request("init")
+    assert_equal init_of(kinds: [], form: nil, asks: false), request("init", "--no-input")
     assert_equal init_of(kinds: ["jsdoc"], form: nil), request("init", "jsdoc")
     assert_mistake "init has no --dry-run flag", "help init", "init", "rdoc", "--as=markdown", "--dry-run"
     assert_mistake "--as needs a kind of comment: conveyance init rdoc --as=written", "help init", "init", "--as=written"
@@ -110,7 +111,7 @@ class CommandLineTest < Minitest::Test
     status, page, error = answer("--help")
 
     assert_equal [0, ""], [status, error]
-    ["conveyance check", "conveyance init rdoc --as=markdown", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    ["conveyance check", "conveyance init\n", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
   end
 

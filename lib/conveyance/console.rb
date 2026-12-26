@@ -15,8 +15,12 @@ module Conveyance
     def say(text) = write(@err, "#{escape(text)}\n")
 
     def note(text)
-      say(text) if @err.tty?
+      say(text) if tty?
     end
+
+    def prompt(question) = write(@err, "#{question} ")
+
+    def tty? = @err.tty?
 
     # A file's name is bytes from outside, which can hold terminal codes.
     private def escape(text) = text.scrub.gsub(/[[:cntrl:]]/) { |control| control.dump[1...-1] }

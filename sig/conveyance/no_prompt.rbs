@@ -1,0 +1,7 @@
+module Conveyance
+  # Stands for a prompt where nothing may be asked, as with `--no-input`.
+  class NoPrompt
+    # Nil, whatever the question.
+    def ask: (String question, Hash[String, String] answers) -> nil
+  end
+end

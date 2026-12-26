@@ -11,7 +11,7 @@ class RunTest < Minitest::Test
 
   SETTINGS = ".config/conveyance/config.kdl"
 
-  UNSAID = "conveyance: this project hasn't said what to move. Write it in .config/conveyance/config.kdl, such as move { rdoc as=markdown } or move { jsdoc }, or give it after the command: rdoc --as=markdown, or jsdoc\n"
+  UNSAID = "conveyance: this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, or jsdoc\n"
 
   # A kind of comment that takes the settings' forms, and "plain". It keeps those
   # that a run asked for.
@@ -55,7 +55,7 @@ class RunTest < Minitest::Test
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
     @kind = Kind.new(language)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [@kind]), current:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [@kind]), current:, prompt: nil)
     status = request(action, **).answer(session)
     [status, out.string, err.string]
   end
@@ -90,7 +90,7 @@ class RunTest < Minitest::Test
   def test_says_each_step_of_a_long_run_on_a_terminal
     err = StringIO.new
     err.define_singleton_method(:tty?) { true }
-    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root)
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root, prompt: nil)
 
     asked = []
     over = -> (seconds:) do
@@ -157,7 +157,7 @@ class RunTest < Minitest::Test
   def run_of_two(current = @root, **)
     err = StringIO.new
     kinds = Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new)])
-    [request("check", **).answer(Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds:, current:)), err.string]
+    [request("check", **).answer(Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds:, current:, prompt: nil)), err.string]
   end
 
   def test_a_run_is_about_the_kind_that_the_command_line_gives
@@ -357,7 +357,7 @@ class RunTest < Minitest::Test
 
   def run_on(out)
     console = Conveyance::Console.new(out:, err: StringIO.new)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root, prompt: nil)
     request.answer(session)
   end
 
@@ -422,7 +422,7 @@ class RunTest < Minitest::Test
   end
 
   def test_a_folder_it_cannot_follow_keeps_the_path_it_was_given
-    session = Conveyance::Session.new(console: nil, kinds: Conveyance::Kinds.new(all: []), current: @root)
+    session = Conveyance::Session.new(console: nil, kinds: Conveyance::Kinds.new(all: []), current: @root, prompt: nil)
     gone = File.join(@folder, "gone")
 
     assert_equal [gone, File.join(@root, "gone")], [session.project_folder(gone).path, session.project_folder("gone").path]

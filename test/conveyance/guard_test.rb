@@ -16,6 +16,8 @@ class GuardTest < Minitest::Test
 
     def kill(number, pid) = @asked << [:kill, number, pid]
 
+    def exit!(status) = @asked << [:exit!, status]
+
     def pid = 42
   end
 
@@ -27,6 +29,12 @@ class GuardTest < Minitest::Test
   def guard(windows: false)
     console = Conveyance::Console.new(out: StringIO.new, err: @err)
     Conveyance::Guard.new(console, windows:, signals: @system, processes: @system)
+  end
+
+  def test_leaves_without_waiting_for_a_thread_that_still_reads
+    guard.leave(2)
+
+    assert_equal [[:exit!, 2]], @system.asked
   end
 
   def test_returns_what_the_run_returns

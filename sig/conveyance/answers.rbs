@@ -1,5 +1,6 @@
 module Conveyance
-  # What `init` would ask, as the command line answers it.
+  # What `init` is to write, as the command line says it, or else the person who
+  # runs it.
   class Answers < Data
     # What the run works with.
     attr_reader session: Session
@@ -7,15 +8,21 @@ module Conveyance
     # What the command line gives.
     attr_reader command: CommandText
 
+    # What asks what the command line leaves open.
+    attr_reader prompt: _Prompt
+
     # Makes answers.
-    def self.new: (session: Session, command: CommandText) -> instance
-    def initialize: (session: Session, command: CommandText) -> void
+    def self.new: (session: Session, command: CommandText, prompt: _Prompt) -> instance
+    def initialize: (session: Session, command: CommandText, prompt: _Prompt) -> void
 
-    # The settings that the answers make. Raises Unready when the command line
-    # has more than one kind, and, with the command to type, when it doesn't say what
-    # moves or how.
-    def settings: () -> Settings
+    # The settings for the project in `root`. When the kind isn't on the command
+    # line, asks about each kind that the folder can be a root for, until one is
+    # to move, since a run moves one kind. Raises Unready when the command line
+    # has more than one kind, when the answer is that nothing moves, and, with
+    # the command to type, when a question isn't answered.
+    def settings: (ProjectFolder root) -> Settings
 
-    private def formless?: () -> bool
+    private def named: () -> _Kind?
+    private def asked: (Interview interview, ProjectFolder root) -> _Kind
   end
 end

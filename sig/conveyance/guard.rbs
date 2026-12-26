@@ -17,6 +17,10 @@ module Conveyance
     # ExitStatus::PROBLEM.
     def run: () { () -> Integer } -> Integer
 
+    # Ends the program with `status`, at once, whatever its threads are doing.
+    # No `ensure` or `at_exit` block runs.
+    def leave: (Integer status) -> bot
+
     private def stop: (SignalException signal) -> Integer
     private def die: (Integer number) -> Integer
     private def report: (Exception fault) -> Integer

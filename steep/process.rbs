@@ -1,0 +1,4 @@
+# What lib/ calls on Process that the signatures Ruby ships with leave out.
+module Process
+  def self.exit!: (?Integer status) -> bot
+end

@@ -91,6 +91,8 @@ class AppCheck
 
   WROTE = "conveyance: wrote .config/conveyance/config.kdl:\nmove { rdoc as=markdown }\n"
 
+  UNANSWERED = "conveyance: wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc\n"
+
   # Methods whose move lines, about 250 bytes each, fill more than any pipe
   # holds before a writer has to wait: 64 KiB on Linux and macOS.
   LONG_NAMES = (1..1000).map { |number| "total_#{number}_#{'x' * 200}" }.freeze
@@ -123,6 +125,8 @@ class AppCheck
   end
 
   private def writes_the_settings(root)
+    # Nobody is there to answer, since the app's input isn't a terminal.
+    expect("init without an answer", @app.call(root, "init"), ["", UNANSWERED, 2])
     expect("init", @app.call(root, "init", *COMMENTS), ["", WROTE, 0])
     expect_files("init", root, SETTINGS)
   end

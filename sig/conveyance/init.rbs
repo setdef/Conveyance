@@ -7,13 +7,18 @@ module Conveyance
     # Whether to leave out what it wrote.
     attr_reader quiet: bool
 
+    # Whether it may ask what the command line leaves open.
+    attr_reader asks: bool
+
     # Makes a request.
-    def self.new: (command: CommandText, quiet: bool) -> instance
-    def initialize: (command: CommandText, quiet: bool) -> void
+    def self.new: (command: CommandText, quiet: bool, asks: bool) -> instance
+    def initialize: (command: CommandText, quiet: bool, asks: bool) -> void
 
     # Writes the settings file, says what it wrote on standard error, and returns
     # ExitStatus::DONE. It leaves every file as it is, and returns
     # ExitStatus::PROBLEM, when NewSettings#write_in raises Unready.
     def answer: (Session session) -> Integer
+
+    private def prompt: (Session session) -> _Prompt
   end
 end

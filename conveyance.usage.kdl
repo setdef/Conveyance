@@ -66,14 +66,15 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
 }
 cmd "init" effect="write" help="Write the project's settings file" {
-  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. Give the kind, and --as for rdoc."
+  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. In a terminal, asks what the command line leaves open. Without a terminal, or with --no-input, says what is missing."
   arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }
   use "form"
-  example "conveyance init rdoc --as=markdown" header="For pages that RDoc builds"
-  example "conveyance init rdoc --as=written" header="For pages that YARD builds"
-  example "conveyance init jsdoc" header="For a JavaScript project"
+  example "conveyance init" header="Answer questions"
+  example "conveyance init rdoc --as=markdown" header="Ask nothing, for pages that RDoc builds"
+  example "conveyance init rdoc --as=written" header="Ask nothing, for pages that YARD builds"
+  example "conveyance init jsdoc" header="Ask nothing, for a JavaScript project"
 }
 cmd "help" effect="read" help="Print this help, or a command's" {
   arg "[command]" help="A command, such as move" {
@@ -81,7 +82,7 @@ cmd "help" effect="read" help="Print this help, or a command's" {
   }
 }
 
-example "conveyance init rdoc --as=markdown" header="Write down what this project moves"
+example "conveyance init" header="Choose what moves, and how"
 example "conveyance move --dry-run" header="Look first"
 example "conveyance move" header="Move the comments that the settings list"
 example "conveyance move rdoc --as=markdown" header="Move them in a project without settings"

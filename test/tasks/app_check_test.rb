@@ -24,7 +24,10 @@ class AppCheckTest < Minitest::Test
 
     def call(root, word, *words)
       return @version if word == "--version"
-      return initialized(root) if word == "init"
+      if word == "init"
+        @asked = words.any?
+        return initialized(root)
+      end
 
       check = word == "check"
       write(root, check ? @check_writes : @writes)
@@ -32,6 +35,8 @@ class AppCheckTest < Minitest::Test
     end
 
     private def initialized(root)
+      return ["", AppCheck::UNANSWERED, 2] unless @asked
+
       @settings.each do |path, text|
         FileUtils.mkdir_p(File.dirname(File.join(root, path)))
         File.binwrite(File.join(root, path), text)
@@ -108,7 +113,7 @@ class AppCheckTest < Minitest::Test
 
   # An app that does what the command line says and doesn't read the settings.
   class Unsettled < App
-    def call(root, word, *words) = (words.empty? && word != "--version") ? ["", "conveyance: this project hasn't said what to move\n", 2] : super
+    def call(root, word, *words) = (words.empty? && %w[check move].include?(word)) ? ["", "conveyance: this project hasn't said what to move\n", 2] : super
   end
 
   def test_fails_an_app_that_does_not_read_the_settings
@@ -117,6 +122,15 @@ class AppCheckTest < Minitest::Test
 
   def test_fails_an_init_that_writes_something_else
     assert_fails("init:", app: App.new(settings: AppCheck::SETTINGS.transform_values { "move\n" }))
+  end
+
+  # An app that writes a file when nothing answers its questions.
+  class Guessing < App
+    def call(root, word, *words) = (word == "init" && words.empty?) ? super(root, word, "rdoc") : super
+  end
+
+  def test_fails_an_init_that_guesses_what_to_write
+    assert_fails("init without an answer:", app: Guessing.new)
   end
 
   def test_fails_an_app_that_drops_the_comments

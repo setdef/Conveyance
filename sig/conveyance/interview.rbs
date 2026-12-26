@@ -1,0 +1,30 @@
+module Conveyance
+  # The questions that `init` asks. Each raises Unready, with the command to
+  # type, when it isn't answered.
+  class Interview < Data
+    MOVES: Hash[String, String]
+
+    FORM: String
+
+    YES_NO: Hash[String, String]
+
+    # What the command line gives.
+    attr_reader command: CommandText
+
+    # What asks.
+    attr_reader prompt: _Prompt
+
+    # Makes an interview. Nothing is asked yet.
+    def self.new: (command: CommandText, prompt: _Prompt) -> instance
+    def initialize: (command: CommandText, prompt: _Prompt) -> void
+
+    # Whether the comments of `kind` are to move.
+    def moves?: (_Kind kind) -> bool
+
+    # The form that the comments of `kind` are to move in, or nil, without a
+    # question, when the kind has none.
+    def form: (_Kind kind) -> String?
+
+    private def answer: (String question, Hash[String, String] answers) -> String
+  end
+end

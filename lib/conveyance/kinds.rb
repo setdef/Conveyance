@@ -6,7 +6,7 @@ module Conveyance
 
     def only(labels)
       first, *others = labels
-      raise Unready, "this project hasn't said what to move. Write it in #{Settings::FILE}, such as #{Settings::EXAMPLES}, or give it after the command: rdoc --as=markdown, or jsdoc" unless first
+      raise Unready, "this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, or jsdoc" unless first
       raise Unready, "one run can't move #{labels.join(' and ')} together yet. Give one of them after the command" if others.any?
 
       named(first)

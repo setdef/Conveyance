@@ -27,19 +27,42 @@ class InitTest < Minitest::Test
   # Every name below the folder, the drafts' dot names among them.
   def names = Dir.glob("**/*", File::FNM_DOTMATCH, base: @folder).sort
 
+  # Answers each question with the next of its words, and remembers what it was
+  # asked.
+  class Person
+    attr_reader :asked
+
+    def initialize(*words)
+      @words = words
+      @asked = []
+    end
+
+    def ask(question, answers)
+      asked << question
+      answers[@words.shift]
+    end
+  end
+
   # The status and both streams of the answer to a request in the folder
   # `current`.
-  def answer(request, current = @root)
+  def answer(request, current = @root, prompt: Conveyance::NoPrompt.new)
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new), RunTest::Other.new(MadeUpLanguage.new)]), current:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new), RunTest::Other.new(MadeUpLanguage.new)]), current:, prompt:)
     status = request.answer(session)
     [status, out.string, err.string]
   end
 
-  def init(current = @root, kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false)
-    answer(Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:), current)
+  def init(current = @root, kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false, asks: true, **)
+    answer(Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:, asks:), current, **)
+  end
+
+  # A run of `init` in which a person answers with `words`, and whose command
+  # line says nothing about the move unless `kinds` does.
+  def ask(*words, kinds: [], **)
+    @person = Person.new(*words)
+    init(kinds:, form: nil, prompt: @person, **)
   end
 
   def move
@@ -137,6 +160,100 @@ class InitTest < Minitest::Test
 
   def test_the_command_that_it_says_to_type_has_the_folder
     assert_includes init(@folder, kinds: [], form: nil, folder: "shop")[2], ": conveyance init rdoc --as=markdown -C shop, for pages"
+  end
+
+  def test_asks_what_the_command_line_leaves_open
+    assert_equal 0, ask("y", "written").first
+    assert_equal "move { rdoc as=written }\n", settings
+    assert_equal ["Move the comments that RDoc documents, from lib/ to sig/? [y/n]", <<~QUESTION.chomp], @person.asked
+      RDoc hides what is between #-- and #++ in lib/, and not in sig/. Moved as written, that text is on RDoc's pages. Moved as markdown, it is in a page's source, and ri prints it.
+      As markdown, for pages that RDoc builds, or as written, for pages that YARD builds?
+    QUESTION
+  end
+
+  def test_takes_yes_and_no_in_full
+    assert_equal [2, 0], [ask("no", "written").first, ask("yes", "written").first]
+  end
+
+  def test_asks_only_how_when_the_command_line_gives_the_kind
+    assert_equal 0, ask("markdown", kinds: ["rdoc"]).first
+    assert_equal 1, @person.asked.size
+    assert_equal "#{WRITTEN}\n", settings
+  end
+
+  def test_asks_about_each_kind_that_the_folder_has_until_one_is_to_move
+    keep("src/a.txt", "")
+
+    assert_equal 0, ask("n", "y").first
+    assert_equal "move { jsdoc }\n", settings
+    assert_equal ["Move the comments that RDoc documents, from lib/ to sig/? [y/n]", "Move the JSDoc comments in .js files onto the .d.ts files beside them? [y/n]"], @person.asked
+  end
+
+  def test_asks_no_more_once_a_kind_is_to_move
+    keep("src/a.txt", "")
+    ask("y", "markdown")
+
+    assert_equal 2, @person.asked.size
+    assert_equal "#{WRITTEN}\n", settings
+  end
+
+  def test_asks_only_about_the_kinds_that_the_folder_has
+    FileUtils.remove_entry(File.join(@root, "sig"))
+    keep("src/a.txt", "")
+
+    assert_equal 0, ask("y").first
+    assert_equal "move { jsdoc }\n", settings
+    assert_equal 1, @person.asked.size
+  end
+
+  def test_asks_nothing_when_the_command_line_says_it_all
+    person = Person.new
+
+    init(prompt: person)
+
+    assert_empty person.asked
+  end
+
+  def test_writes_nothing_when_nothing_is_to_move
+    before = names
+
+    assert_equal [2, "", said("wrote no settings file: with nothing to move, there is nothing to write")], ask("n")
+    assert_equal before, names
+    assert_equal 1, @person.asked.size
+  end
+
+  def test_a_run_that_gets_no_answer_writes_nothing_and_says_what_to_type
+    message = said("wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc")
+    before = names
+
+    [[], ["y"]].each { |words| assert_equal [2, "", message], ask(*words), words.join(" ") }
+    assert_equal before, names
+  end
+
+  def test_asks_nothing_with_no_input
+    assert_equal 2, ask("y", "markdown", asks: false).first
+    assert_empty @person.asked
+  end
+
+  def test_asks_nothing_when_a_file_is_there
+    keep(SETTINGS, "// Ours")
+
+    ask("y", "markdown")
+
+    assert_empty @person.asked
+  end
+
+  def test_keeps_a_file_that_appears_while_it_asks
+    meanwhile = Person.new("markdown")
+    path = File.join(@root, SETTINGS)
+    meanwhile.define_singleton_method(:ask) do |question, answers|
+      FileUtils.mkdir_p(File.dirname(path))
+      File.binwrite(path, "// Saved meanwhile")
+      super(question, answers)
+    end
+
+    assert_equal 2, init(form: nil, prompt: meanwhile).first
+    assert_equal "// Saved meanwhile", settings
   end
 
   def test_writes_only_in_a_projects_root

@@ -6,9 +6,11 @@ require "conveyance/ruby"
 require "conveyance/javascript"
 
 console = Conveyance::Console.new(out: $stdout, err: $stderr)
-status = Conveyance::Guard.new(console).run do
+guard = Conveyance::Guard.new(console)
+status = guard.run do
   kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby, Conveyance::JavaScript])
-  session = Conveyance::Session.new(console:, kinds:, current: Dir.pwd)
+  prompt = Conveyance::Prompt.new(input: $stdin, console:)
+  session = Conveyance::Session.new(console:, kinds:, current: Dir.pwd, prompt:)
   Conveyance::CommandLine.new(ARGV).request.answer(session)
 end
-exit status
+guard.leave(status)

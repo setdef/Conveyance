@@ -19,6 +19,13 @@ module Conveyance
       report(fault)
     end
 
+    def leave(status)
+      # Ruby's own exit waits for every thread to end, and on Windows a thread
+      # that reads half a line from a console ends only with the line. Nothing is
+      # left to flush: each stream writes at once.
+      @processes.exit!(status)
+    end
+
     private def stop(signal)
       @console.say(signal.is_a?(Unfinished) ? "conveyance: stopping. Running the same command again finishes the move" : "conveyance: stopping")
       die(signal.signo)

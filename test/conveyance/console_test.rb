@@ -23,6 +23,16 @@ class ConsoleTest < Minitest::Test
     assert_equal "lib/é\\t.rb\n", @err.string
   end
 
+  def test_a_question_ends_in_a_space_and_waits_for_the_answer
+    @console.prompt("Move? [y/n]")
+
+    assert_equal ["", "Move? [y/n] "], [@out.string, @err.string]
+  end
+
+  def test_asks_standard_error_whether_it_is_a_terminal
+    assert_equal false, @console.tty?
+  end
+
   def test_prints_a_name_that_is_not_utf_8
     @console.line("a\xFF.rb")
 

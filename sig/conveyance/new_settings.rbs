@@ -7,13 +7,16 @@ module Conveyance
     # What the command line gives.
     attr_reader command: CommandText
 
+    # What asks what the command line leaves open.
+    attr_reader prompt: _Prompt
+
     # Makes new settings.
-    def self.new: (session: Session, command: CommandText) -> instance
-    def initialize: (session: Session, command: CommandText) -> void
+    def self.new: (session: Session, command: CommandText, prompt: _Prompt) -> instance
+    def initialize: (session: Session, command: CommandText, prompt: _Prompt) -> void
 
     # Writes the settings file in `root`, and returns the settings. Raises Unready
-    # when there is a file already, the folder isn't a project's root, the command
-    # line doesn't say how the comments move, or the file can't be written inside
+    # when there is a file already, the folder isn't a project's root, Answers#settings
+    # raises it, or the file can't be written inside
     # the project.
     def write_in: (ProjectFolder root) -> Settings
 

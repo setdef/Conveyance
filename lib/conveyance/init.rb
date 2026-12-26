@@ -1,12 +1,14 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Init < Data.define(:command, :quiet)
+  class Init < Data.define(:command, :quiet, :asks)
     def answer(session)
       root = session.project_folder(command.folder)
-      session.report(root, quiet:).wrote(NewSettings.new(session:, command:).write_in(root))
+      session.report(root, quiet:).wrote(NewSettings.new(session:, command:, prompt: prompt(session)).write_in(root))
     rescue Unready => error
       session.refuse(error.message)
     end
+
+    private def prompt(session) = asks ? session.prompt : NoPrompt.new
   end
 end
