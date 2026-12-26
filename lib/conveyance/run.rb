@@ -10,10 +10,11 @@ module Conveyance
     def answer(session)
       folder = move.folder
       root = session.project_folder(folder)
-      return session.misplaced(root, folder) unless root.root?
-
+      root.confirm(folder)
       report = session.report(root, quiet:)
       session.progress(quiet:).watch { |progress| carry_out(Work.new(root:, report:, progress:), session.kind.language(move.form)) }
+    rescue Unready => error
+      session.refuse(error.message)
     end
 
     private def carry_out(work, language)

@@ -17,6 +17,6 @@ module Conveyance
     # The command, with the folder quoted for a POSIX shell.
     def to_s: () -> String
 
-    private def place: () -> String?
+    private def place: () -> Array[String]
   end
 end

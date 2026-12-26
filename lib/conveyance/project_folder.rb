@@ -10,8 +10,12 @@ module Conveyance
 
     def exist? = File.directory?(path)
 
-    def root? = layout.folders.all? { |folder| File.directory?(File.join(path, folder)) }
+    def confirm(given)
+      raise Unready, Misplacement.new(folder: self, given:).to_s unless root?
+    end
 
     def path_from(current) = Route.new(from: current, to: path).to_s
+
+    private def root? = layout.folders.all? { |folder| File.directory?(File.join(path, folder)) }
   end
 end

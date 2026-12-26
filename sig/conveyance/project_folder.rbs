@@ -25,11 +25,14 @@ module Conveyance
     # Whether there is a folder at the path.
     def exist?: () -> bool
 
-    # Whether the folder is a project's root.
-    def root?: () -> bool
+    # Raises Unready unless the folder, which the command line gives as `given`, is
+    # a project's root.
+    def confirm: (String given) -> void
 
     # The path as it goes from the folder `current`, or the absolute path when
     # none does.
     def path_from: (String current) -> String
+
+    private def root?: () -> bool
   end
 end

@@ -4,10 +4,8 @@ require "shellwords"
 
 module Conveyance
   class CommandText < Data.define(:kinds, :form, :folder)
-    def to_s = "conveyance move #{kinds.join(' ')} --as=#{form}#{place}"
+    def to_s = ["conveyance move", *kinds, "--as=#{form}", *place].join(" ")
 
-    private def place
-      " -C #{Shellwords.escape(folder)}" unless folder == "."
-    end
+    private def place = (folder == ".") ? [] : ["-C", Shellwords.escape(folder)]
   end
 end
