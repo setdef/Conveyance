@@ -29,6 +29,9 @@ module Conveyance
       # Adds a block of code.
       def accept_verbatim: (RDoc::Markup::Verbatim verbatim) -> void
 
+      # Adds text that is Markdown already.
+      def accept_raw: (RDoc::Markup::Raw raw) -> void
+
       # Adds a quotation.
       def accept_block_quote: (RDoc::Markup::Element block_quote) -> void
 

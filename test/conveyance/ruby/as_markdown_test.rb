@@ -137,6 +137,21 @@ class AsMarkdownTest < Minitest::Test
     assert_moves "Pays.\n\n  Examples\n", "# Pays.\n#\n#   Examples\n", "tomdoc"
   end
 
+  def test_a_comment_line_of_rd_is_still_in_the_project
+    assert_includes moved("# Pays.\n#\n# # Ask the bank.\n", "rd"), "Ask the bank."
+  end
+
+  def test_the_comment_lines_of_rd_are_in_the_page_unseen
+    assert_moves "Pays C# now. More.\n\n<!--\nAsk the bank:\n#   #now\n-->\n\n<!--\nHide.\n:category: Money\n-->\n", "# Pays C# now.\n# # Ask the bank:\n# #\n# ##   #now\n# More.\n#--\n# Hide.\n#++\n# :category: Money\n", "rd"
+    assert_equal "\n<p>Pays.</p>\n<!--\nAsk.\n-->", page(moved("# Pays.\n# # Ask.\n", "rd")).chomp
+  end
+
+  def test_only_a_line_that_rd_takes_for_a_comment_is_one
+    assert_moves "\\# Pays.\n", "# # Pays.\n"
+    assert_moves "Pays.\n\n    # till\n\n```\n# code\n```\n", "# Pays.\n#\n#   # till\n#\n# ```\n# # code\n# ```\n", "rd"
+    assert_includes moved("# : a\n#   ```\n# # Ask.\n#   ```\n", "rd"), "<!--\nAsk.\n-->"
+  end
+
   def test_does_not_hide_a_fault_in_another_markup
     fault = -> (_comment) { raise NoMethodError }
 

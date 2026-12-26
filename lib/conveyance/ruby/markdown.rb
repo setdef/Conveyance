@@ -19,6 +19,11 @@ module Conveyance
         super
       end
 
+      def accept_raw(_raw)
+        @res.apart
+        super
+      end
+
       def accept_block_quote(_block_quote)
         use_prefix
         super

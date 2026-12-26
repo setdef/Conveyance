@@ -1,0 +1,12 @@
+module Conveyance
+  class Ruby
+    # RDoc's parser of RD, which also keeps the lines that are a comment to RD: those that
+    # start with a `#` after the one that Ruby reads. RDoc leaves them out of the document.
+    class RdParser < RDoc::RD
+      REMARK: Regexp
+
+      # The document for `text`. What those lines say comes last, in a HiddenNote.
+      def self.parse: (String text) -> RDoc::Markup::Document
+    end
+  end
+end

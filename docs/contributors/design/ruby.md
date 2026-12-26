@@ -26,6 +26,7 @@ The person who runs Conveyance chooses one of two forms for every comment, and o
 
 - A call sequence becomes code above the rest, since RDoc prints it in place of the method's name.
 - Hidden sections and the other directives go into one HTML comment at the end. In their place, the comment would split a paragraph or a list that RDoc reads as one. An HTML page has them in its source alone, but `ri` prints them. A link reference such as `[hidden]: # (text)` would hide them from `ri` too, but it can't have a blank line in it.
+- A line that is a comment to RD, such as `# # Ask the bank.`, goes into an HTML comment of its own above that one. RDoc's parser drops the line, so a parser built on it keeps the line. Conveyance can't look for these lines before it parses the comment, since a line with a `#` in a code fence is code.
 - A label of several words is in bold. RDoc's Markdown takes a line for a label only when it is one word or all in one piece of markup, and the list would be lost otherwise. Conveyance has RDoc parse each label to find out.
 - An `:include:` line stays as text, since the file can be outside the project.
 - A comment in RD or TomDoc that RDoc can't print moves as it is written, such as one in RD with a `<<<` line, or one in TomDoc with an indented line of only `Examples`.

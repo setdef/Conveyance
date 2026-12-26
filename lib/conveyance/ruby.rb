@@ -26,6 +26,8 @@ module Conveyance
 end
 
 require_relative "ruby/markup_parser"
+require_relative "ruby/hidden_note"
+require_relative "ruby/rd_parser"
 require_relative "ruby/line_ends"
 require_relative "ruby/rd_table"
 require_relative "ruby/block_source"
@@ -62,7 +64,6 @@ require_relative "ruby/objection"
 require_relative "ruby/hidden_sections"
 require_relative "ruby/rdoc_directives"
 require_relative "ruby/rdoc_markings"
-require_relative "ruby/hidden_note"
 require_relative "ruby/as_written"
 require_relative "ruby/as_markdown"
 require_relative "ruby/inline_types"

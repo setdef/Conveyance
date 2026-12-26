@@ -25,6 +25,10 @@ module RDoc
     class Table < Element
     end
 
+    class Raw < Element
+      def initialize: (*String parts) -> void
+    end
+
     class Paragraph < Element
       def initialize: (*String parts) -> void
       def text: () -> String
@@ -71,6 +75,7 @@ module RDoc
       def start_accepting: () -> void
       def use_prefix: () -> String?
       def accept_verbatim: (Verbatim verbatim) -> void
+      def accept_raw: (Raw raw) -> void
       def accept_block_quote: (Element block_quote) -> void
       def accept_list_start: (List list) -> void
       def accept_list_end: (List list) -> void

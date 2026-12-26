@@ -3,7 +3,7 @@
 module Conveyance
   class Ruby
     class BlockParser < Data.define(:format)
-      PARSERS = ::RDoc::Text::MARKUP_FORMAT.merge("rdoc" => MarkupParser).freeze
+      PARSERS = ::RDoc::Text::MARKUP_FORMAT.merge("rdoc" => MarkupParser, "rd" => RdParser).freeze
 
       private_constant :PARSERS
 
