@@ -155,7 +155,6 @@ class RubyTest < Minitest::Test
     assert_moves("class Till\n  def pay = 1\nend\nRegister = Till\n", "# Pays.\nclass Till\n  # Takes it.\n  def pay: () -> Integer\nend\n# Old name.\nRegister: singleton(Till)\n", lib, sig)
   end
 
-  # What a reader sees of `lib` under the name LIMIT.
   def test_a_comment_rdoc_hides_from_readers_stays
     # A constant and the class declared for it are separate objects to RDoc,
     # so moving the comment would publish it.
