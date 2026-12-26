@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With `--as=markdown`, a hidden section with `--!>` in it stays hidden on RDoc's pages. The text after that mark used to show.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

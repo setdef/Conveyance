@@ -3,7 +3,7 @@ module Conveyance
     # Text in Markdown that a page doesn't show, though it is in the page's source and
     # `ri` prints it.
     class HiddenNote < Data
-      STOP: String
+      STOP: Regexp
 
       # The text.
       attr_reader text: String

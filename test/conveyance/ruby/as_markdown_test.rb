@@ -59,6 +59,11 @@ class AsMarkdownTest < Minitest::Test
     assert_moves "Pays.\nMore.\n\n<!--\na --&gt; b --&gt;\nc\n-->\n", "# Pays.\n#---\n# a --> b -->\n#++\n# More.\n#--\n# c\n#++\n"
   end
 
+  def test_no_text_in_a_hidden_section_ends_the_html_comment_around_it
+    # Browsers end a comment at --!> too.
+    assert_moves "Pays.\n\n<!--\na --!&gt; b --&gt; c --!\n-->\n", "# Pays.\n#--\n# a --!> b --> c --!\n#++\n"
+  end
+
   def test_says_that_hidden_text_is_in_the_source_of_the_page
     source = "the source of RDoc's pages has the text between #-- and #++ of %s, once it is in a signature file, and ri prints it"
 
