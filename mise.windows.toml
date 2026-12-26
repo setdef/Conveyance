@@ -26,4 +26,8 @@ _.path = [
 # The MSYS2 that fledge compiles gems with (rake build).
 MSYS2_PATH = { value = '{{ tools["http:msys2"].path }}', tools = true }
 LIBCLANG_PATH = { value = '{{ tools["http:libclang"].path }}/libclang-{{ tools["http:libclang"].version }}.data/platlib/clang/native', tools = true }
-BINDGEN_EXTRA_CLANG_ARGS = { value = '--target={% if arch() == "arm64" %}aarch64{% else %}x86_64{% endif %}-pc-windows-gnu --sysroot="{{ tools["http:msys2"].path | replace(from="\\", to="/") }}/{% if arch() == "arm64" %}clangarm64{% else %}ucrt64{% endif %}" -isystem "{{ tools["http:clang-headers"].path | replace(from="\\", to="/") }}/lib/Headers"', tools = true }
+# bindgen asks a clang that it finds on PATH, as on GitHub's runners, where to
+# look for headers. With -nostdinc, the answer is only the folders given here:
+# the headers of libclang's version, then MSYS2's. A second set of clang's
+# headers would hide MSYS2's stdint.h, so int64_t would never be declared.
+BINDGEN_EXTRA_CLANG_ARGS = { value = '--target={% if arch() == "arm64" %}aarch64{% else %}x86_64{% endif %}-pc-windows-gnu -nostdinc -isystem "{{ tools["http:clang-headers"].path | replace(from="\\", to="/") }}/lib/Headers" -isystem "{{ tools["http:msys2"].path | replace(from="\\", to="/") }}/{% if arch() == "arm64" %}clangarm64{% else %}ucrt64{% endif %}/include"', tools = true }
