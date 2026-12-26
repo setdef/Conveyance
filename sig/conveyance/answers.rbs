@@ -11,8 +11,11 @@ module Conveyance
     def self.new: (session: Session, command: CommandText) -> instance
     def initialize: (session: Session, command: CommandText) -> void
 
-    # The settings that the answers make. Raises Unready, with the command to
-    # type, when the command line doesn't say how the comments move.
+    # The settings that the answers make. Raises Unready when the command line
+    # has more than one kind, and, with the command to type, when it doesn't say what
+    # moves or how.
     def settings: () -> Settings
+
+    private def formless?: () -> bool
   end
 end

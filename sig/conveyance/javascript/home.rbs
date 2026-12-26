@@ -1,0 +1,20 @@
+module Conveyance
+  class JavaScript
+    # The declarations of a module, where its comments go.
+    class Home < Data
+      # The declarations, in the order TypeScript finds them.
+      attr_reader declarations: Array[Declaration]
+
+      # Makes a home.
+      def self.new: (declarations: Array[Declaration]) -> instance
+      def initialize: (declarations: Array[Declaration]) -> void
+
+      # Where a comment goes on something that has all of `names`: an address for each
+      # declaration that they lead to, under the first name that does. When none does,
+      # the address of the first name.
+      def addresses: (Array[Name] names) -> Array[Address]
+
+      private def address: (Name name) -> Address
+    end
+  end
+end

@@ -1,0 +1,49 @@
+module Conveyance
+  class JavaScript
+    # Asks a project's TypeScript what is in its files. `reader.cjs` asks it, in one
+    # Node.js for all questions. Nothing of the project runs but its TypeScript.
+    class Reader
+      # Where a program is.
+      interface _Program
+        # The absolute path of the program's file. Raises Unready when there is none.
+        def path: () -> String
+      end
+
+      # The line where TypeScript gives up on a file, and what it says.
+      type mistake = { line: Integer, message: String }
+
+      # A comment of the form `/** ... */`: the line it starts on, its text, what is on
+      # its first line before it and on its last line after it, whether a blank line is
+      # right below it, whether it is in an SPDX snippet, whether TypeScript's check of
+      # the file can need it, and the names that its links lead to and the file knows.
+      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, checked: bool, links: Array[String] }
+
+      # Something documented or declared: its names, such as `Till#pay`, whether it is a
+      # function's parameter, the line it starts on, what is there before it, and the
+      # comments that TypeScript takes for its documentation.
+      type entry = { names: Array[String], parameter: bool, line: Integer, before: String, comments: Array[comment] }
+
+      # What is in a file: its path, the first mistake that keeps TypeScript from parsing it,
+      # whether TypeScript takes it for a module, the names it knows at its top, and what
+      # it documents or, in a declaration file, declares.
+      type facts = { file: String, mistakes: Array[mistake], module: bool, scope: Array[String], entries: Array[entry] }
+
+      PROGRAM: String
+
+      @typescript: _Program
+      @node: _Program
+      @conversation: Conversation?
+
+      # Asks the TypeScript at `typescript` with the Node.js at `node`. It isn't started
+      # yet.
+      def initialize: (_Program typescript, ?node: _Program) -> void
+
+      # What TypeScript finds in each file of `sources`. Raises FileError, with every
+      # such file in it, when it can't parse some, and Unready when a program isn't
+      # there. Without files, neither has to be.
+      def answers: (Sources sources) -> Array[Answer]
+
+      private def conversation: () -> Conversation
+    end
+  end
+end

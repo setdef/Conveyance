@@ -1,6 +1,6 @@
 # How Conveyance takes a language
 
-A *language*, here, is a way to write code, doc comments, and signatures: Ruby with RDoc comments and RBS signatures is one. Conveyance divides in two: a core that is the same for every language, and an object for each language that reads and renders projects as that language's tools do.
+A *language*, here, is a way to write code, doc comments, and signatures: Ruby with RDoc comments and RBS signatures is one, and JavaScript with JSDoc comments and declaration files is another. Conveyance divides in two: a core that is the same for every language, and an object for each language that reads and renders projects as that language's tools do.
 
 ## What each side answers
 
@@ -31,6 +31,7 @@ The other ways to take a language that were weighed:
 
 - **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
 - **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move.
-- **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. The core passes the form on without knowing what it means.
-- **The boundary has had one language to shape it.** Expect a second, above all one whose tools run as a separate program, to change it.
+- **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. A kind without forms gets none. The kind's layout recognizes the projects that have it and reads their files. The core passes the form on without knowing what it means.
+- **A name is whatever the language makes it.** The core compares names and prints them. JavaScript's have the module in them, because two modules can export the same name.
+- **A run moves one kind of comment.** `Kinds` refuses more than one.
 - **Adding a language takes a change to Conveyance and a release.** Nobody can add one for their project alone.

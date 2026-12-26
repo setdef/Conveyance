@@ -1,0 +1,36 @@
+module Conveyance
+  class JavaScript
+    # A declaration in a declaration file.
+    class Declaration < Data
+      # Where it starts, without its comment.
+      attr_reader place: Place
+
+      # Its names, at least one. A property has two: that of a getter and that of a
+      # setter.
+      attr_reader names: Array[Name]
+
+      # What is on its first line before it: its margin, or other code.
+      attr_reader before: String
+
+      # The comments that document it.
+      attr_reader comments: Array[SourceComment]
+
+      # Makes a declaration.
+      def self.new: (place: Place, names: Array[Name], before: String, comments: Array[SourceComment]) -> instance
+      def initialize: (place: Place, names: Array[Name], before: String, comments: Array[SourceComment]) -> void
+
+      # What its comments say, or the empty string when it has none.
+      def text: () -> String
+
+      # The edit that puts `comment` above it, in its margin.
+      def document: (Comment comment) -> Array[Edit]
+
+      # The edits that take its comments off it.
+      def undocument: () -> Array[Edit]
+
+      # The objection to giving it a comment when it has none and other code starts its
+      # line. It is as Comment#problem takes it.
+      def objections: () -> Array[parts]
+    end
+  end
+end

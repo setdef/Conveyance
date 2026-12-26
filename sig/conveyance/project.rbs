@@ -13,6 +13,11 @@ module Conveyance
     # them, that can't be listed or is a link to a folder outside the project.
     def read: (*String patterns, ?folders: Array[String]) -> Sources
 
+    # The text of every file that a tree of the class `kind` finds from the root, by
+    # path. Raises FileError, naming every file and folder that can't be read or that
+    # leads out of the project.
+    def read_tree: (singleton(Tree) kind) -> Sources
+
     # Writes each file of `texts` in turn, and yields its path once it is
     # written. `read` has what each file said when it was read; when one no
     # longer says that, raises FileError before writing any. Each new text is on

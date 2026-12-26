@@ -1,0 +1,25 @@
+module Conveyance
+  class JavaScript
+    # A name, and the declarations that have it.
+    class Address < Data
+      # The name.
+      attr_reader name: Name
+
+      # Every declaration that has it, in the order TypeScript finds them.
+      attr_reader declarations: Array[Declaration]
+
+      # Makes an address.
+      def self.new: (name: Name, declarations: Array[Declaration]) -> instance
+      def initialize: (name: Name, declarations: Array[Declaration]) -> void
+
+      # Whether there is a declaration.
+      def known?: () -> bool
+
+      # The objections to sending a comment there: that there are several declarations,
+      # and those that each of them has. Each is as Comment#problem takes it.
+      def objections: () -> Array[parts]
+
+      private def overloads: () -> Array[parts]
+    end
+  end
+end

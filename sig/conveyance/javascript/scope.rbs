@@ -1,0 +1,20 @@
+module Conveyance
+  class JavaScript
+    # The names that mean something at the top of a declaration file.
+    class Scope < Data
+      # The file's path.
+      attr_reader file: String
+
+      # The names.
+      attr_reader names: Array[String]
+
+      # Makes a scope.
+      def self.new: (file: String, names: Array[String]) -> instance
+      def initialize: (file: String, names: Array[String]) -> void
+
+      # An objection for each name in `links` that means nothing here, since a link to it
+      # would lead nowhere. Each is as Comment#problem takes it.
+      def objections: (Array[String] links) -> Array[parts]
+    end
+  end
+end

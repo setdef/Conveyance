@@ -2,10 +2,10 @@ module Conveyance
   # Stands for the settings of a project that has no settings file, so that the
   # command line has to say what moves.
   class NoSettings
-    # Raises Unready, since only a settings file could list the kinds.
-    def kinds: () -> bot
+    # Empty, since only a settings file lists kinds.
+    def kinds: () -> Array[String]
 
-    # The form in `move` for `kind`. Raises Unready when there is none.
-    def form: (_Kind kind, CommandText move) -> String
+    # The form in `move`, or nil when it has none. The same for every `kind`.
+    def form: (_Kind kind, CommandText move) -> String?
   end
 end

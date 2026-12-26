@@ -1,0 +1,34 @@
+module Conveyance
+  class JavaScript
+    # What TypeScript finds in one file.
+    class Answer < Data
+      # What is in it.
+      attr_reader facts: Reader::facts
+
+      # Makes an answer.
+      def self.new: (facts: Reader::facts) -> instance
+      def initialize: (facts: Reader::facts) -> void
+
+      # The file's path.
+      def file: () -> String
+
+      # The declaration file of the file's module: the file itself, or the one beside it.
+      def home: () -> String
+
+      # Whether the file is a declaration file.
+      def home?: () -> bool
+
+      # Whether TypeScript takes the file for a module, and not for a script.
+      def module?: () -> bool
+
+      # What keeps TypeScript from parsing the file, or nothing.
+      def problems: () -> Array[FileProblem]
+
+      # The names that mean something at the top of the file.
+      def scope: () -> Scope
+
+      # What the file documents or declares.
+      def subjects: () -> Array[Subject]
+    end
+  end
+end

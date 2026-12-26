@@ -1,0 +1,25 @@
+module Conveyance
+  class JavaScript
+    # A comment on a parameter of a function that a module exports. It can't move, since
+    # a declaration's comment is about the whole function.
+    class ParameterFinding < Data
+      OBJECTION: String
+
+      # The function's name and the parameter's, such as `pay(amount)`.
+      attr_reader name: Name
+
+      # The comment.
+      attr_reader comment: SourceComment
+
+      # Makes a finding.
+      def self.new: (name: Name, comment: SourceComment) -> instance
+      def initialize: (name: Name, comment: SourceComment) -> void
+
+      # Empty, since the comment doesn't go anywhere.
+      def comments: () -> Array[Comment]
+
+      # What to do instead, whatever `scope` is.
+      def problems: (Scope scope) -> Array[Problem]
+    end
+  end
+end

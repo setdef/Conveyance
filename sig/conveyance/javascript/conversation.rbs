@@ -1,0 +1,21 @@
+module Conveyance
+  class JavaScript
+    # Questions to `reader.cjs`, and its answers. No environment variable makes Node.js
+    # or TypeScript run anything else.
+    class Conversation
+      MEDDLING: Regexp
+
+      @command: Array[String]
+      @program: IO?
+
+      # Holds the program to run and its arguments. It starts at the first question.
+      def initialize: (Array[String] command) -> void
+
+      # The facts about each file, from its path and its text. Raises `RuntimeError` when
+      # the program ends instead of answering.
+      def ask: (Array[[String, String]] question) -> Array[Reader::facts]
+
+      private def program: () -> IO
+    end
+  end
+end

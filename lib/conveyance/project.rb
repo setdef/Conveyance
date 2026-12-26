@@ -8,6 +8,8 @@ module Conveyance
 
     def read(*patterns, folders: []) = gather(folders.map { |file| Tree.new(root: @root, file:) } + files(patterns))
 
+    def read_tree(kind) = gather([kind.new(root: @root, file: ".")])
+
     def write(texts, read, &) = Overwrite.new(root: @root, texts:, read:).call(&)
 
     private def gather(locations)

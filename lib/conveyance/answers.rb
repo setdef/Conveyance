@@ -3,9 +3,12 @@
 module Conveyance
   class Answers < Data.define(:session, :command)
     def settings
-      kind = session.kinds.only(command.kinds).label
-      form = command.form || raise(Unready, Unanswered.new(command:, kind:).to_s)
-      Settings.new(forms: { kind => form })
+      form = command.form
+      raise Unready, Unanswered.new(command:).to_s unless form || formless?
+
+      Settings.new(forms: { session.kinds.only(command.kinds).label => form })
     end
+
+    private def formless? = command.kinds.any? { |label| session.kinds.named(label).forms.empty? }
   end
 end

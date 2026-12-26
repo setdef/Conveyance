@@ -20,7 +20,15 @@ class SettingsTest < Minitest::Test
     ["", "// Later", "move", "move {}", "move {\n    /- rdoc as=markdown\n}"].each { |text| assert_empty forms(text), text }
   end
 
-  def test_the_example_is_one
+  def test_reads_a_kind_that_has_no_forms
+    assert_equal({ "jsdoc" => nil }, forms("move { jsdoc }"))
+    assert_equal({ "rdoc" => "written", "jsdoc" => nil }, forms("move { rdoc as=written; jsdoc; }"))
+    assert_mistake "jsdoc can't have as=markdown", "move { jsdoc as=markdown }"
+    assert_mistake "jsdoc can't have from", 'move { jsdoc { from "src"; }; }'
+  end
+
+  def test_each_example_is_one
+    assert_equal [{ "rdoc" => "markdown" }, { "jsdoc" => nil }], Conveyance::Settings::EXAMPLES.split(" or ").map { |example| forms(example) }
     assert_equal({ "rdoc" => "markdown" }, forms(Conveyance::Settings::EXAMPLE))
   end
 
@@ -31,13 +39,13 @@ class SettingsTest < Minitest::Test
 
   def test_refuses_a_word_it_does_not_know
     assert_mistake "the file can't have leave, only move", 'leave "lib/shop/vendor"'
-    assert_mistake "move can't have jsdoc, only rdoc", "move { jsdoc; }"
+    assert_mistake "move can't have doxygen, only rdoc or jsdoc", "move { doxygen; }"
     assert_mistake "rdoc can't have markup=tomdoc, only as=markdown or as=written", "move { rdoc markup=tomdoc }"
     assert_mistake "rdoc can't have from, only as=markdown or as=written", 'move { rdoc as=markdown { from "app"; }; }'
   end
 
   def test_refuses_a_word_in_the_wrong_place
-    assert_mistake "move can't have rdoc outside braces, only rdoc", "move rdoc as=markdown"
+    assert_mistake "move can't have rdoc outside braces, only rdoc or jsdoc", "move rdoc as=markdown"
     assert_mistake "the file can't have rdoc, only move", "rdoc as=markdown"
     assert_mistake "rdoc can't have markdown outside braces, only as=markdown or as=written", "move { rdoc markdown }"
     assert_mistake "rdoc can't have as, only as=markdown or as=written", "move { rdoc { as markdown; }; }"
@@ -67,8 +75,18 @@ class SettingsTest < Minitest::Test
     assert_equal [], Conveyance::SettingsEntry.new(entry).words
   end
 
+  def test_the_setting_of_a_node_is_its_first_value
+    node = Conveyance::SettingsNode.all(Ferro::Kdl::KdlDocument.parse("rdoc as=written as=markdown")).first
+
+    assert_equal %w[rdoc written], node.setting
+  end
+
+  def test_a_project_without_settings_lists_nothing
+    assert_equal [], Conveyance::NoSettings.new.kinds
+  end
+
   def test_no_node_has_to_be_there
-    assert_equal false, Conveyance::Settings::RULE.missing?([])
+    assert_equal [false, false], [Conveyance::Settings::RULE, Conveyance::SettingsName.new(name: "jsdoc")].map { |rule| rule.missing?([]) }
   end
 
   def test_gives_the_first_mistake_in_the_file_alone

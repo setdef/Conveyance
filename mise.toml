@@ -28,6 +28,11 @@ pre-commit = "4.7.0"
 uv = "0.14.0"
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 
+# The tests read JavaScript projects with these. TypeScript is the archive that npm
+# installs, so it needs no npm.
+node = "24.22.3"
+"http:typescript" = { version = "6.0.3", url = "https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz", checksum = "sha256:33cd0ee1beaa8c9e9d15a9da836c62ddea4c34a42d7c2d349dbc80d94165d22a", strip_components = 1 }
+
 # Cutter's command line, which checks its settings and the changelog (rake
 # cutter). Keep its version the one the workflows in .github/workflows pin, so
 # that both check by the same rules. Cutter has no build for Intel Macs, or

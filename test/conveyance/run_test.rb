@@ -11,6 +11,8 @@ class RunTest < Minitest::Test
 
   SETTINGS = ".config/conveyance/config.kdl"
 
+  UNSAID = "conveyance: this project hasn't said what to move. Write it in .config/conveyance/config.kdl, such as move { rdoc as=markdown } or move { jsdoc }, or give it after the command: rdoc --as=markdown, or jsdoc\n"
+
   # A kind of comment that takes the settings' forms, and "plain". It keeps those
   # that a run asked for.
   class Kind < Data.define(:made, :asked)
@@ -21,6 +23,8 @@ class RunTest < Minitest::Test
     def layout = LAYOUT
 
     def example = "move { rdoc as=markdown }"
+
+    def forms = %w[markdown written]
 
     def language(form, _root)
       asked << form
@@ -71,6 +75,7 @@ class RunTest < Minitest::Test
   def test_moves_each_comment_and_lists_the_moves
     assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("moved 1 doc comment")], run_in
     assert_equal ["", "pay: Takes it.\n"], texts
+    assert_equal ["plain"], @kind.asked
     assert_equal [0, "", said("every doc comment is on its declaration")], run_in
   end
 
@@ -143,6 +148,8 @@ class RunTest < Minitest::Test
 
     def example = "move { jsdoc }"
 
+    def forms = []
+
     def language(_form, root) = root.path.end_with?("shop") && made
   end
 
@@ -196,7 +203,7 @@ class RunTest < Minitest::Test
   def test_settings_that_list_nothing_move_nothing
     keep(SETTINGS, "")
 
-    assert_equal [2, "", said(".config/conveyance/config.kdl: nothing in it says what to move, such as move { rdoc as=markdown }.")], run_by_settings
+    assert_equal [2, "", UNSAID], run_by_settings
     assert_equal [2, "", said(".config/conveyance/config.kdl: nothing in it says to move rdoc, such as move { rdoc as=markdown }.")], run_by_settings(kinds: ["rdoc"], form: "markdown")
   end
 
@@ -208,8 +215,10 @@ class RunTest < Minitest::Test
   end
 
   def test_asks_for_what_neither_the_settings_nor_the_command_line_say
-    assert_equal [2, "", said("this project hasn't said what to move. Write it in .config/conveyance/config.kdl, such as move { rdoc as=markdown }, or give it after the command: rdoc --as=markdown")], run_by_settings
-    assert_equal [2, "", said("say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds")], run_by_settings(kinds: ["rdoc"])
+    assert_equal [2, "", UNSAID], run_by_settings
+    run_by_settings(kinds: ["rdoc"])
+
+    assert_equal [nil], @kind.asked
   end
 
   def test_reads_the_settings_of_no_folder_but_the_root

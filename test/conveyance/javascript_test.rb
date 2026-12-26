@@ -1,0 +1,460 @@
+# frozen_string_literal: true
+
+require_relative "../test_helper"
+require_relative "../typescript"
+
+class JavaScriptTest < Minitest::Test
+  LANGUAGE = PinnedTypeScript::LANGUAGE
+
+  # What Conveyance finds in one module, `lib/shop.js` unless the ending says
+  # otherwise.
+  def plan(implementation, declarations, endings = %w[js d.ts])
+    Conveyance::Plan.new(LANGUAGE, sources(implementation, declarations, endings))
+  end
+
+  def sources(implementation, declarations, endings = %w[js d.ts])
+    Conveyance::Sources.new(["lib/shop."].product(endings).map(&:join).zip([implementation, declarations]).to_h)
+  end
+
+  # Each move of a module without problems, as the lines it goes from and to.
+  def moves(...)
+    found = plan(...)
+
+    assert_empty found.problems.map(&:to_s)
+    found.moves.map { |move| "#{move.comment.name} #{move.comment.place.line} -> #{move.declaration.place.line}" }
+  end
+
+  def problems(...) = plan(...).problems.map(&:to_s)
+
+  # Asserts that a move makes the files into these, and that a second one has nothing
+  # to do.
+  def assert_moved(before, after)
+    moved = plan(*before)
+
+    assert_empty moved.problems.map(&:to_s)
+    assert_equal after, sources(*before).to_a.to_h { |file, text| [file, moved.changes.fetch(file, text)] }.values
+    assert_empty plan(*after).moves + plan(*after).problems
+  end
+
+  def assert_problem(message, implementation, declarations)
+    assert_equal ["lib/shop.js:#{message}"], problems(implementation, declarations)
+  end
+
+  # What stays where it is, and is no problem.
+  def assert_stays(implementation, declarations = "export function pay(amount: number): void;\n")
+    found = plan(implementation, declarations)
+
+    assert_empty found.moves.map(&:to_s) + found.problems.map(&:to_s), implementation
+  end
+
+  def test_a_comment_moves_whole_and_takes_the_margin_of_its_declaration
+    assert_moved [<<~JS, <<~TS], [<<~MOVED_JS, <<~MOVED_TS]
+      import { round } from "./round.js";
+
+      /** The rate, as a {@link Till} has it. */
+      export const rate = 1;
+
+      /**
+       * A till.
+       *
+       *     new Till().pay(1);
+       *
+       * @deprecated Use a card.
+       */
+      export class Till {
+      \t/**
+      \t * Pays.
+      \t *   Indented.
+      \t */
+      \tpay(amount) {
+      \t\t/** Not of the contract. */
+      \t\tconst paid = round(amount);
+      \t\treturn paid;
+      \t}
+      }
+    JS
+      export const rate: number;
+      export class Till {
+          pay(amount: number): number;
+      }
+    TS
+      import { round } from "./round.js";
+
+      export const rate = 1;
+
+      export class Till {
+      \tpay(amount) {
+      \t\t/** Not of the contract. */
+      \t\tconst paid = round(amount);
+      \t\treturn paid;
+      \t}
+      }
+    MOVED_JS
+      /** The rate, as a {@link Till} has it. */
+      export const rate: number;
+      /**
+       * A till.
+       *
+       *     new Till().pay(1);
+       *
+       * @deprecated Use a card.
+       */
+      export class Till {
+          /**
+           * Pays.
+           *   Indented.
+           */
+          pay(amount: number): number;
+      }
+    MOVED_TS
+  end
+
+  def test_a_comment_with_code_on_its_lines_leaves_the_code
+    assert_moved ["export class Till {\n  /** The total. */ total = 0;\n}\n/* eslint quotes: 0 */ /** Pays.\n */ export function pay() {}\n", "export class Till {\n  total: number;\n}\nexport function pay(): void;\n"],
+      ["export class Till {\n  total = 0;\n}\n/* eslint quotes: 0 */ \nexport function pay() {}\n", "export class Till {\n  /** The total. */\n  total: number;\n}\n/** Pays.\n */\nexport function pay(): void;\n"]
+  end
+
+  def test_an_empty_line_in_a_comment_gets_no_margin
+    assert_moved ["export class Till {\n  /**\n   * Pays.\n\n   Then rests. */\n  pay() {}\n}\n", "export class Till {\n    pay(): void;\n}\n"],
+      ["export class Till {\n  pay() {}\n}\n", "export class Till {\n    /**\n     * Pays.\n\n     Then rests. */\n    pay(): void;\n}\n"]
+  end
+
+  def test_finds_what_a_module_exports_under_each_form_of_its_name
+    js = <<~JS
+      /** A. */
+      export const rate = 1;
+      /** B. */
+      function pay() {}
+      /** C. */
+      export default class Till {
+        /** D. */
+        constructor() {
+          /** E. */
+          this.total = 0;
+        }
+        /** F. */
+        static open() {}
+        /** G. */
+        [Symbol.iterator]() {}
+        /** H. */
+        "two words"() {}
+      }
+      /** I. */
+      Till.count = 1;
+      /** J. */
+      export const tax = {
+        /** K. */
+        rate: 1,
+        /** L. */
+        nested: Object.freeze({
+          /** M. */
+          deep() {},
+        }),
+      };
+      export { pay as settle };
+    JS
+    ts = <<~TS
+      export const rate: number;
+      declare function pay(): void;
+      export default class Till {
+        constructor();
+        total: number;
+        static open(): void;
+        [Symbol.iterator](): Iterator<number>;
+        "two words"(): void;
+        static count: number;
+      }
+      export const tax: {
+        rate: number;
+        nested: {
+          deep(): void;
+        };
+      };
+      export { pay as settle };
+    TS
+
+    assert_equal ["rate 1 -> 1", "tax 21 -> 11", "tax.rate 23 -> 12", "tax.nested 25 -> 13", "tax.nested.deep 27 -> 14", "settle 3 -> 2", "default 5 -> 3", "default#constructor 7 -> 4", "default.open 12 -> 6", "default#[Symbol.iterator] 14 -> 7", "default#two words 16 -> 8", "default#total 9 -> 5", "default.count 19 -> 9"].sort, moves(js, ts).sort
+  end
+
+  def test_finds_what_a_common_js_module_exports
+    js = <<~JS
+      /** A. */
+      function pay() {}
+      /** B. */
+      function Till() {}
+      /** C. */
+      Till.prototype.open = function () {};
+      module.exports = {
+        pay,
+        Till,
+        settle: pay,
+        /** D. */
+        rate: 1,
+      };
+      /** E. */
+      module.exports.tax = 2;
+    JS
+    ts = "export function pay(): void;\nexport class Till {\n  open(): void;\n}\nexport const rate: number;\nexport const tax: number;\n"
+
+    assert_equal ["Till 3 -> 2", "Till#open 5 -> 3", "pay 1 -> 1", "rate 11 -> 5", "tax 14 -> 6"], moves(js, ts, %w[cjs d.cts]).sort
+    assert_equal ["module.exports 1 -> 1", "fast 3 -> 3"], moves("/** Makes. */\nmodule.exports = function () {};\n/** Fast. */\nmodule.exports.fast = 1;\n", "declare function make(): void;\ndeclare namespace make {\n  let fast: number;\n}\nexport = make;\n", %w[cjs d.cts])
+    assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexports.pay = () => {};\n", "export function pay(): void;\n", %w[cjs d.cts])
+  end
+
+  def test_pairs_each_kind_of_file_with_its_declarations
+    [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
+      assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first
+    end
+  end
+
+  def test_finds_a_declaration_through_the_type_of_what_is_exported
+    js = "export const shop = {\n  /** Pays. */\n  pay() {},\n};\n/** Till. */\nexport class Till {\n  /** Opens. */\n  open() {}\n}\n"
+    ts = "export interface Shop {\n  pay(): void;\n  parent: Shop;\n}\nexport const shop: Shop;\nexport interface Till {\n  open(): void;\n}\nexport const Till: { new (): Till };\n"
+
+    assert_equal ["shop.pay 2 -> 2", "Till 5 -> 9", "Till#open 7 -> 7"], moves(js, ts)
+  end
+
+  def test_two_modules_can_export_the_same_name
+    files = { "a.js" => "/** One. */\nexport default 1;\n", "a.d.ts" => "declare const one: number;\nexport default one;\n", "b.js" => "/** Two. */\nexport default 2;\n", "b.d.ts" => "export {};\n" }
+    plan = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files))
+
+    assert_equal ["b.js:1: default has no declaration. Declare it in b.d.ts."], plan.problems.map(&:to_s)
+    assert_equal ["a.js:1: default -> a.d.ts:1"], plan.moves.map(&:to_s)
+  end
+
+  def test_two_scripts_can_declare_the_same_name
+    files = { "a.js" => "/** One. */\nfunction pay() {}\n", "a.d.ts" => "declare function pay(): void;\n", "b.js" => "/** Two. */\nfunction pay() {}\n", "b.d.ts" => "declare function pay(): void;\n" }
+
+    assert_equal ["a.js:1: pay -> a.d.ts:1", "b.js:1: pay -> b.d.ts:1"], Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files)).moves.map(&:to_s)
+  end
+
+  def test_a_script_beside_the_declarations_of_a_module_exports_nothing
+    assert_stays "/** Pays. */\nfunction pay() {}\n"
+  end
+
+  def test_two_files_can_have_one_declaration_file
+    files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.jsx" => "/** Two. */\nexport const two = 2;\n", "a.d.ts" => "export const one: number;\nexport const two: number;\n" }
+    plan = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files))
+
+    assert_equal [["a.js:1: one -> a.d.ts:1", "a.jsx:1: two -> a.d.ts:2"], []], [plan.moves.map(&:to_s), plan.problems]
+  end
+
+  def test_a_comment_that_two_names_lead_to_is_listed_once_for_each_declaration
+    js = "/** A till. */\nclass Till {\n  /** Opens. */\n  open() {}\n}\nexport default Till;\nexport { Till };\n"
+
+    assert_equal ["Till 1 -> 1", "Till#open 3 -> 2"], moves(js, "export class Till {\n  open(): void;\n}\nexport default Till;\n")
+    assert_equal ["default 1 -> 1", "default#open 3 -> 2"], moves(js, "export default class Till {\n  open(): void;\n}\n")
+    assert_equal ["Till 1 -> 1", "default 1 -> 2"], moves("/** A till. */\nclass Till {}\nexport default Till;\nexport { Till };\n", "export class Till {}\nexport default class Other {}\n")
+  end
+
+  def test_a_getter_and_a_setter_each_have_a_comment
+    js = "export class Till {\n  /** Reads. */\n  get total() { return 1; }\n  /** Writes. */\n  set total(total) {}\n}\n"
+
+    assert_equal ["Till#total 2 -> 2", "set Till#total 4 -> 3"], moves(js, "export class Till {\n  get total(): number;\n  set total(total: number);\n}\n")
+    assert_equal ["lib/shop.js:4: set Till#total gets a different comment at lib/shop.js:2 for the same declaration, lib/shop.d.ts:2. Make the two the same."], problems(js, "export class Till {\n  total: number;\n}\n")
+    assert_equal ["Till#total 2 -> 2", "set Till#total 4 -> 2"], moves(js.sub("Writes", "Reads"), "export class Till {\n  total: number;\n}\n")
+  end
+
+  def test_leaves_what_documents_nothing_that_the_module_exports
+    assert_stays <<~JS
+      /** Helps. */
+      function help() {}
+
+      export class Till {
+        /** Slots. */
+        #slots = 3;
+        /**
+         * The drawer.
+         * @private
+         */
+        drawer = 1;
+        open() { /** Pays. */ help(); }
+      }
+      export * from "./other.js";
+      /** At the end. */
+    JS
+  end
+
+  def test_leaves_what_is_about_the_file
+    ["@module shop", "The shop.\n * @packageDocumentation", "@file Sells.", "@fileoverview Sells.", "@overview Sells."].each do |text|
+      assert_stays "/**\n * #{text}\n */\nexport function pay() {}\n"
+    end
+  end
+
+  def test_leaves_an_empty_comment
+    ["/** */", "/***/", "/**\n *\n */"].each { |comment| assert_stays "#{comment}\nexport function pay() {}\n" }
+  end
+
+  def test_leaves_a_notice_that_a_blank_line_is_below
+    ["Copyright 2026 Shop", "@license MIT", "@licence MIT", "@copyright Shop", "@preserve Shop", "SPDX-License-Identifier: MIT"].each do |notice|
+      assert_stays "/** #{notice} */\n \nexport function pay() {}\n"
+      assert_problem "1: pay has a license or copyright notice in its comment. Put the notice in another comment, with a blank line below it.", "/** Pays.\n * #{notice} */\nexport function pay() {}\n", "export function pay(): void;\n"
+    end
+  end
+
+  def test_leaves_the_directives_of_tools
+    ["@ts-nocheck", "@jsx h", "@jsxImportSource preact", "@jest-environment jsdom", "@vitest-environment jsdom", "@flow", "@format", "prettier-ignore", "eslint-disable no-alert", "istanbul ignore next", "c8 ignore start", "@__PURE__", "tslint:disable", "webpackChunkName: \"shop\"", "@ts-check\n * @jsx h"].each do |directive|
+      assert_stays "/** #{directive} */\nexport function pay() {}\n"
+      assert_problem "1: pay has a directive for a tool in its comment. Put the directive in another comment, which starts with // or /*.", "/** Pays.\n * #{directive} */\nexport function pay() {}\n", "export function pay(): void;\n"
+    end
+  end
+
+  def test_words_that_only_look_like_a_directive_are_documentation
+    ["Uses node:fs.", "node:fs is what it reads with.", "auto-enable the till.", "A file, a module, or a @module.", "eslint reads this."].each do |text|
+      assert_equal ["pay 1 -> 1"], moves("/** #{text} */\nexport function pay() {}\n", "export function pay(): void;\n"), text
+    end
+  end
+
+  def test_a_comment_that_declares_a_type_documents_nothing_else
+    assert_moved ["/** @typedef {number} Cents A price. */\n\n/** Pays. */\nexport function pay() {}\n", "export type Cents = number;\nexport function pay(): void;\n"],
+      ["/** @typedef {number} Cents A price. */\n\nexport function pay() {}\n", "export type Cents = number;\n/** Pays. */\nexport function pay(): void;\n"]
+    assert_stays "/** @callback Paid */\nexport function pay() {}\n"
+    assert_stays "/** @import { Till } from \"./till.js\" */\nexport function pay() {}\n"
+  end
+
+  CHECKED = "has types in its comment, or tags that TypeScript's check of the file uses, and Conveyance can't tell yet whether the check needs them. Take them out if the declaration has the types, or move the comment by hand"
+
+  def test_stops_at_what_typescripts_check_of_the_file_can_need
+    ["@param {number} amount How much.", "@returns {void}", "@type {() => void}", "@template T", "@this {Till}", "@class", "@throws {Error} If closed.", "@typedef {number} Cents\n * @param amount How much."].each do |tag|
+      assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * #{tag} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
+    end
+    assert_problem "2: Till#total #{CHECKED}.", "export class Till {\n  /** The total.\n   * @readonly */\n  total = 1;\n}\n", "export class Till {\n  readonly total: number;\n}\n"
+  end
+
+  def test_tags_without_types_move_unless_the_file_uses_the_function
+    js = "/** Pays.\n * @param amount How much.\n * @returns The rest.\n * @see Till\n * @author Shop\n * @example pay(1)\n * @throws When closed. */\nexport function pay(amount) {}\n"
+    ts = "export function pay(amount: number): void;\n"
+
+    assert_equal ["pay 1 -> 1"], moves(js, ts)
+    assert_problem "1: pay #{CHECKED}.", "#{js}pay(1);\n", ts
+    assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay(amount) {}\npay(1);\n", ts)
+  end
+
+  def test_a_call_of_a_function_with_another_form_counts_too
+    ts = "export const pay: (amount: number) => void;\n"
+
+    assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * @param amount How much. */\nexport const pay = (amount) => {};\npay(1);\n", ts
+    assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\nconst paying = pay;\n", ts
+    assert_problem "2: Till#pay #{CHECKED}.", "export class Till {\n  /** Pays.\n   * @param amount How much. */\n  pay(amount) {}\n  all() { [1].map(this.pay); }\n}\n", "export class Till {\n  pay(amount: number): void;\n  all(): void;\n}\n"
+    assert_problem "2: Till#constructor #{CHECKED}.", "export class Till {\n  /** Makes.\n   * @param total The total. */\n  constructor(total) {}\n}\nnew Till(1);\n", "export class Till {\n  constructor(total: number);\n}\n"
+  end
+
+  def test_a_function_in_an_object_that_the_file_uses_is_used
+    js = "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\n"
+
+    ["run({ pay });", "run({ on: { settle: (pay) } });", "const shop = { pay };", "function all() { return { pay }; }", "let paying;\npaying = pay;", "pay || all;"].each do |line|
+      assert_problem "1: pay #{CHECKED}.", "#{js}#{line}\n", "export function pay(amount: number): void;\n"
+    end
+  end
+
+  def test_exporting_a_function_does_not_use_it
+    js = "/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\n"
+    ts = "export function pay(amount: number): void;\n"
+
+    ["export { pay };", "export default pay;\nexport { pay };", "export { pay };\nexport const shop = { pay, on: { settle: pay } };"].each { |line| assert_equal ["pay 1 -> 1"], moves("#{js}#{line}\n", ts), line }
+    ["module.exports = { pay };", "module.exports = { pay: pay, rate: 1 };", "exports.pay = pay;", "module.exports.pay = pay;"].each { |line| assert_equal ["pay 1 -> 1"], moves("#{js}#{line}\n", ts, %w[cjs d.cts]), line }
+    assert_equal ["Till#pay 4 -> 2"], moves("function Till() {}\nmodule.exports = { Till };\n// Below.\n/** Pays.\n * @param amount How much. */\nTill.prototype.pay = function (amount) {};\n", "export class Till {\n  pay(amount: number): void;\n}\n", %w[cjs d.cts])
+  end
+
+  def test_stops_at_a_comment_on_a_parameter
+    assert_problem "2: pay(amount) has a comment of its own. Write it as a @param tag in the comment of the function.", "export function pay(\n  /** How much. */\n  amount) {}\n", "export function pay(amount: number): void;\n"
+  end
+
+  def test_stops_at_a_comment_in_an_spdx_snippet
+    marks = %w[Begin End].map { |mark| "// SPDX-Snippet#{mark}\n" }
+    js = "/** Pays. */\nexport function pay() {}\n"
+    ts = "export function pay(): void;\n"
+
+    assert_problem "2: pay is in an SPDX snippet, and its comment would leave the license there. Move the comment by hand, with the snippet's notice.", marks.first + js, ts
+    assert_equal ["pay 3 -> 1"], moves(marks.join + js, ts)
+  end
+
+  def test_stops_at_a_link_that_would_lead_nowhere
+    js = "import { Drawer } from \"./drawer.js\";\nfunction help() {}\n/** Pays. See {@link help}, {@link Drawer.open the drawer}, {@link Nothing}, and {@link help}. */\nexport function pay() {}\n"
+    ts = "export function pay(): void;\n"
+
+    assert_equal %w[help Drawer].map { |name| "lib/shop.js:3: pay links to #{name}, which lib/shop.d.ts doesn't have. Declare or import it there." }, problems(js, ts)
+    assert_equal ["pay 3 -> 3"], moves(js, "import { Drawer } from \"./drawer.js\";\ndeclare function help(): void;\n#{ts}")
+    assert_problem "2: pay links to help, which lib/shop.d.ts doesn't have. Declare or import it there.", "function help() {}\n/** Pays.\n * @returns Like {@link help}. */\nexport function pay() {}\n", ts
+  end
+
+  def test_stops_at_a_function_that_is_declared_more_than_once
+    assert_problem "1: pay is declared more than once, at lib/shop.d.ts:1 and lib/shop.d.ts:2 and lib/shop.d.ts:3. Move its comment by hand onto the one that it documents.", "/** Pays. */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\nexport function pay(amount: string): void;\nexport function pay(): void;\n"
+  end
+
+  def test_a_function_and_the_namespace_that_adds_to_it_are_one_declaration
+    assert_equal ["pay 1 -> 1", "pay.fast 3 -> 3"], moves("/** Pays. */\nexport function pay() {}\n/** Fast. */\npay.fast = 1;\n", "export function pay(): void;\nexport namespace pay {\n  let fast: number;\n}\n")
+    assert_equal ["tax 1 -> 1"], moves("/** Taxes. */\nexport const tax = {};\n", "export namespace tax {}\n")
+  end
+
+  def test_stops_at_a_declaration_behind_other_code
+    js = "export const tax = {\n  /** The rate. */\n  rate: 1,\n};\n"
+
+    assert_problem "2: tax.rate is declared behind other code at lib/shop.d.ts:1. Start a line with its declaration.", js, "export const tax: { rate: number };\n"
+  end
+
+  def test_a_name_that_only_a_type_has_is_not_declared
+    assert_problem "1: Till has no declaration. Declare it in lib/shop.d.ts.", "/** A till. */\nexport class Till {}\n", "export interface Till {}\n"
+  end
+
+  def test_finishes_a_move_that_stopped
+    assert_moved ["/** Pays.\n *  Twice. */\nexport function pay() {}\n", "  /**\n   * Pays.\n   *  Twice.\n   */\n  export function pay(): void;\n"],
+      ["export function pay() {}\n", "  /**\n   * Pays.\n   *  Twice.\n   */\n  export function pay(): void;\n"]
+  end
+
+  def test_a_declaration_with_the_same_words_has_the_comment
+    js = "/** Pays.  \n *  Twice. */\nexport const pay = 1;\n"
+
+    assert_equal ["pay 1 -> 4"], moves(js, "/**\n * Pays.\n *  Twice. */\nexport const pay: number;\n")
+  end
+
+  def test_the_documentation_has_what_either_file_says_about_each_declaration
+    js = "export class Till {\n  /** Reads. */\n  get total() { return 1; }\n  /** Writes. */\n  set total(total) {}\n}\n"
+    said = LANGUAGE.render(sources(js, "/** A till. */\nexport class Till {\n  /** The total. */\n  total: number;\n  open(): void;\n}\n"))
+
+    assert_equal({ "Till" => "A till.", "Till#total" => "Reads.\nWrites.\nThe total.", "Till#open" => "" }, said.to_h { |name, entry| [name.to_s, entry.text] })
+    assert_equal "Reads.", LANGUAGE.render(sources(js.sub("Writes", "Reads"), "export class Till {\n  total: number;\n}\n")).values.last.text
+    assert_equal %w[lib/shop.d.ts:2 lib/shop.d.ts:4 lib/shop.d.ts:5], said.values.map { |entry| entry.place.to_s }
+  end
+
+  def test_a_comment_takes_no_notice_along_and_reveals_nothing
+    comment = plan("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n").moves.first.comment
+
+    assert_equal ["", ""], [comment.notice, comment.revealed]
+  end
+
+  def test_two_comments_on_one_declaration_are_read_as_one
+    assert_equal ["rate 1 -> 2"], moves("/** In percent.\n * The rate. */\nexport const rate = 1;\n", "/** The rate. */\nexport const /** In percent. */ rate: number;\n")
+  end
+
+  def test_a_declaration_with_another_comment_stops_the_move
+    assert_problem "1: pay has a different comment on its declaration, lib/shop.d.ts:2. Keep one of the two.", "/** Pays. */\nexport function pay() {}\n", "/** Charges. */\nexport function pay(): void;\n"
+  end
+
+  def test_a_comment_that_another_one_hid_stops_the_move
+    assert_problem "1: pay has another comment at lib/shop.js:2. Keep one of the two.", "/** Old. */\n/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n"
+    assert_problem "1: pay has another comment at lib/shop.js:2. Keep one of the two.", "/** Pays. */\n/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n"
+  end
+
+  def test_names_every_file_that_typescript_cannot_read
+    error = assert_raises(Conveyance::FileError) { plan("\nexport function pay( {\n", "export function;\n") }
+
+    assert_equal ["lib/shop.js:2", "lib/shop.d.ts:1"], error.problems.map { |problem| problem.path.to_s }
+    assert_match(%r{\Alib/shop\.js:2: TypeScript can't read this \(.+\)\. Correct it\.$}, error.message)
+  end
+
+  def test_counts_only_the_lines_that_conveyance_does
+    assert_equal ["pay 2 -> 2"], moves("const line = \"\u2028é𝒳\";\n/** Pays. */\nexport function pay() {}\n", "// \u2028\nexport function pay(): void;\n")
+  end
+
+  def test_keeps_the_line_ends_and_the_byte_order_mark_of_a_file
+    assert_equal({ "lib/shop.d.ts" => "/** Pays.\r\n * Now. */\r\nexport function pay(): void;\r\n", "lib/shop.js" => "\uFEFF\r\nexport function pay() {}\r\n" }, plan("\uFEFF/** Pays.\r\n * Now. */\r\nexport function pay() {}\r\n", "export function pay(): void;\r\n").changes)
+  end
+
+  def test_the_language_has_one_form
+    root = Conveyance::ProjectFolder.new(path: "/shop", given: "/shop")
+
+    assert_equal ["jsdoc", "package.json"], [Conveyance::JavaScript.label, Conveyance::JavaScript.layout.to_s]
+    assert_instance_of Conveyance::JavaScript, Conveyance::JavaScript.language(nil, root)
+  end
+end

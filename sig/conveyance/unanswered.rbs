@@ -5,15 +5,15 @@ module Conveyance
     # What the command line gives.
     attr_reader command: CommandText
 
-    # The kind that the example moves.
-    attr_reader kind: String
-
     # Makes the reason.
-    def self.new: (command: CommandText, kind: String) -> instance
-    def initialize: (command: CommandText, kind: String) -> void
+    def self.new: (command: CommandText) -> instance
+    def initialize: (command: CommandText) -> void
 
     # The reason, without a period, with every form there is and a command to
-    # run.
+    # run. For a command without a kind, it has a command for each.
     def to_s: () -> String
+
+    private def others: () -> String?
+    private def example: (String kind, String? form) -> String
   end
 end

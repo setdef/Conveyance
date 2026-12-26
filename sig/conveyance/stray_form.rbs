@@ -1,0 +1,17 @@
+module Conveyance
+  # Why a command line can't have the form that it gives.
+  class StrayForm < Data
+    # The command's name.
+    attr_reader command: String
+
+    # The kinds, none of which has forms, and the form.
+    attr_reader words: CommandText
+
+    # Makes the reason.
+    def self.new: (command: String, words: CommandText) -> instance
+    def initialize: (command: String, words: CommandText) -> void
+
+    # The reason and what to do about it, without a period.
+    def to_s: () -> String
+  end
+end

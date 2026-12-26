@@ -37,10 +37,14 @@ module Conveyance
     # A settings file that moves it, for a message.
     def example: () -> String
 
+    # The forms that its comments can move in, or none when they have only one way.
+    def forms: () -> Array[String]
+
     # The language, with its comments moving as `form`, which is a value that `--as`
-    # and the settings take, in the project whose folder is `root`. Raises `KeyError`
-    # for any other form.
-    def language: (String form, ProjectFolder root) -> _Language
+    # and the settings take, or nil when neither gives one, in the project whose folder
+    # is `root`. Raises Unready when the kind has forms and gets none, and `KeyError` for a
+    # form that it doesn't have.
+    def language: (String? form, ProjectFolder root) -> _Language
   end
 
   # Reads and renders a project's files as one language's tools do, so that

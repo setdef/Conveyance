@@ -4,7 +4,7 @@ How Conveyance reads what a project moves from `.config/conveyance/config.kdl`, 
 
 ## How a run learns what moves
 
-The command line says what one run is about, and the settings what every run is about. `Choice` takes the two and gives the run a language. A project without a settings file has `NoSettings`, which finds nothing to add to the command line and says what is missing. So the rest of the run never asks where an answer came from.
+The command line says what one run is about, and the settings what every run is about. `Choice` takes the two and gives the run a language. A project without a settings file has `NoSettings`, which has nothing to add to the command line. So the rest of the run never asks where an answer came from.
 
 Conveyance reads the settings before it reads the project, since a mistake in them stops the run whatever the command line gives. A run that passed over a mistake could report that all is well while a comment that the project meant to move stays.
 
@@ -17,9 +17,9 @@ Conveyance reads the settings before it reads the project, since a mistake in th
 
 ## Adding a word
 
-Add it to the schema and to `Settings::RULE` in one commit. `Settings#to_s`, which `init` writes a file with, puts each kind on one line with its form, so change it with them. The rules have only what the schema uses: a node that can be there once, the nodes in it, and a property that has to be there and has a list of values. For anything else, such as a node with arguments, extend the rules and the test that reads the schema.
+Add it to the schema and to `Settings::RULE` in one commit. `Settings#to_s`, which `init` writes a file with, puts each kind on one line with its form, so change it with them. The rules have only what the schema uses: a node that can be there once, the nodes in it, a node with nothing in it, and a property that has to be there and has a list of values. For anything else, such as a node with arguments, extend the rules and the test that reads the schema.
 
-`Settings.parse` takes every node inside `move` for a kind with one property, its form. A kind without a form, or with nodes in it, changes that.
+`Settings.parse` takes every node inside `move` for a kind with one property, its form, or with none. A kind with nodes in it changes that.
 
 ## Traps
 

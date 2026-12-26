@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+require "json"
+
+module Conveyance
+  class JavaScript < Data.define(:reader)
+    def self.label = "jsdoc"
+
+    def self.layout = PackageLayout.new
+
+    def self.example = "move { jsdoc }"
+
+    def self.forms = []
+
+    def self.language(_form, root) = new(reader: Reader.new(TypeScript.new(root: root.path)))
+
+    def read(sources) = Survey.new(reader.answers(sources)).reading
+
+    def render(sources) = Documentation.new(read(sources)).entries
+  end
+end
+
+require_relative "javascript/pair_name"
+require_relative "javascript/package_tree"
+require_relative "javascript/package_layout"
+require_relative "javascript/node_program"
+require_relative "javascript/type_script"
+require_relative "javascript/conversation"
+require_relative "javascript/reader"
+require_relative "javascript/name"
+require_relative "javascript/words"
+require_relative "javascript/span"
+require_relative "javascript/source_comment"
+require_relative "javascript/declaration"
+require_relative "javascript/subject"
+require_relative "javascript/answer"
+require_relative "javascript/objections"
+require_relative "javascript/scope"
+require_relative "javascript/finding"
+require_relative "javascript/parameter_finding"
+require_relative "javascript/address"
+require_relative "javascript/home"
+require_relative "javascript/pair"
+require_relative "javascript/survey"
+require_relative "javascript/documentation"

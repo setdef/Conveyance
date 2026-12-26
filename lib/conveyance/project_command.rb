@@ -3,8 +3,7 @@
 module Conveyance
   class ProjectCommand < Data.define(:command, :words, :flags)
     def request
-      form = words.form
-      return Mistake.new(message: "--as needs a kind of comment: conveyance #{command} rdoc --as=#{form}", command:) if form && words.kinds.empty?
+      return Mistake.new(message: StrayForm.new(command:, words:).to_s, command:) if words.form && !words.kinds.include?("rdoc")
 
       (command == "init") ? Init.new(command: words, quiet:) : run
     end

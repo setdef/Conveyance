@@ -30,7 +30,8 @@ module Conveyance
     # The nodes in this one.
     def nodes: () -> Array[SettingsNode]
 
-    # The name of the node, and the value of the one property that it has.
-    def setting: () -> [String, String]
+    # The name of the node, and the value of the one property that it can have, or nil
+    # without it.
+    def setting: () -> [String, String?]
   end
 end

@@ -1,0 +1,22 @@
+module Conveyance
+  class JavaScript
+    # The name of something that a module exports. Two modules can export the same name,
+    # so the module is part of it, and only its text is shown.
+    class Name < Data
+      # The declaration file of the module.
+      attr_reader file: String
+
+      # The name in the module, such as `Till#pay` for what an instance has, `Till.open`
+      # for what a class or an object has, `set Till#total` for a setter, `default`, or
+      # `module.exports`.
+      attr_reader text: String
+
+      # Makes a name.
+      def self.new: (file: String, text: String) -> instance
+      def initialize: (file: String, text: String) -> void
+
+      # Its text.
+      def to_s: () -> String
+    end
+  end
+end

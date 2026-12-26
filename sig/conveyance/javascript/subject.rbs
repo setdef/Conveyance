@@ -1,0 +1,37 @@
+module Conveyance
+  class JavaScript
+    # Something that a file documents or declares, as Reader::entry has it.
+    class Subject < Data
+      # Its names, at least one.
+      attr_reader names: Array[Name]
+
+      # Where it starts.
+      attr_reader place: Place
+
+      # What is on that line before it.
+      attr_reader before: String
+
+      # Whether it is a parameter of a function.
+      attr_reader parameter: bool
+
+      # The comments that document it.
+      attr_reader comments: Array[SourceComment]
+
+      # The one in `file` that `entry` is about, whose module has the declaration file
+      # `home`.
+      def self.from: (String file, Reader::entry entry, home: String) -> Subject
+
+      # Makes a subject.
+      def self.new: (names: Array[Name], place: Place, before: String, parameter: bool, comments: Array[SourceComment]) -> instance
+      def initialize: (names: Array[Name], place: Place, before: String, parameter: bool, comments: Array[SourceComment]) -> void
+
+      # The declaration that it is, in a declaration file.
+      def declaration: () -> Declaration
+
+      # A finding for each of its comments, which go to `home`.
+      def findings: (Home home) -> Array[Finding | ParameterFinding]
+
+      private def name: () -> Name
+    end
+  end
+end

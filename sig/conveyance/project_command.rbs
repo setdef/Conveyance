@@ -15,7 +15,7 @@ module Conveyance
     def self.new: (command: String, words: CommandText, flags: GivenFlags) -> instance
     def initialize: (command: String, words: CommandText, flags: GivenFlags) -> void
 
-    # An Init or a Run, or the Mistake of giving a form without a kind.
+    # An Init or a Run, or the Mistake of giving a form without a kind that has forms.
     def request: () -> (Init | Run | Mistake)
 
     private def run: () -> Run

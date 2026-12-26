@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require "conveyance/ruby"
+require "conveyance/javascript"
 
 # conveyance.schema.kdl, against what Conveyance accepts.
 class SchemaTest < Minitest::Test
@@ -25,7 +26,8 @@ class SchemaTest < Minitest::Test
       assert_equal %w[node], words_in(children).uniq, label(node)
       inside(children, "node")
     end
-    Conveyance::SettingsRule.new(name: label(node), parts: inside(node, "prop").map { |property| property_rule(property) } + nodes.map { |child| rule(child) })
+    parts = inside(node, "prop").map { |property| property_rule(property) } + nodes.map { |child| rule(child) }
+    parts.empty? ? Conveyance::SettingsName.new(name: label(node)) : Conveyance::SettingsRule.new(name: label(node), parts:)
   end
 
   def property_rule(property)
@@ -47,12 +49,14 @@ class SchemaTest < Minitest::Test
 
   def forms = kinds.first.parts.first.values
 
-  def test_the_settings_have_the_name_of_the_kind_that_the_program_moves
-    assert_equal [Conveyance::Ruby.label], kinds.map(&:name)
+  PROGRAM = [Conveyance::Ruby, Conveyance::JavaScript].freeze
+
+  def test_the_settings_have_the_names_of_the_kinds_that_the_program_moves
+    assert_equal PROGRAM.map(&:label), kinds.map(&:name)
   end
 
   def test_the_example_of_a_kind_is_settings_that_list_it
-    [Conveyance::Ruby].each { |kind| assert_equal [kind.label], Conveyance::Settings.parse(kind.example).kinds }
+    PROGRAM.each { |kind| assert_equal [kind.label], Conveyance::Settings.parse(kind.example).kinds }
   end
 
   def test_the_command_line_takes_the_kinds_and_forms_that_the_settings_do
@@ -62,7 +66,12 @@ class SchemaTest < Minitest::Test
     end
   end
 
+  def test_each_kind_has_the_forms_that_its_settings_do
+    assert_equal kinds.map { |kind| kind.is_a?(Conveyance::SettingsRule) ? kind.parts.first.values : [] }, PROGRAM.map(&:forms)
+  end
+
   def test_comments_can_move_in_each_form
+    assert_equal "say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds", assert_raises(Conveyance::Unready) { Conveyance::Ruby.language(nil, nil) }.message
     assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
   end
 end

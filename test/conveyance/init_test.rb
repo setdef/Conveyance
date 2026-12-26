@@ -33,7 +33,7 @@ class InitTest < Minitest::Test
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new)]), current:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new), RunTest::Other.new(MadeUpLanguage.new)]), current:)
     status = request.answer(session)
     [status, out.string, err.string]
   end
@@ -73,6 +73,17 @@ class InitTest < Minitest::Test
     init(form: "written")
 
     assert_equal "move { rdoc as=written }\n", settings
+  end
+
+  def test_writes_a_kind_without_forms
+    keep("src/a.txt", "")
+
+    assert_equal [0, "", "#{said("wrote #{SETTINGS}:")}move { jsdoc }\n"], init(kinds: ["jsdoc"], form: nil)
+    assert_equal({ "jsdoc" => nil }, Conveyance::Settings.parse(settings).forms)
+  end
+
+  def test_writes_one_kind_at_a_time
+    assert_refused "one run can't move rdoc and jsdoc together yet. Give one of them after the command", kinds: %w[rdoc jsdoc]
   end
 
   def test_writes_in_the_folder_it_is_given_and_shows_the_path_to_it
@@ -121,7 +132,7 @@ class InitTest < Minitest::Test
     message = "wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds"
 
     assert_refused message, form: nil
-    assert_refused message, kinds: [], form: nil
+    assert_refused "#{message}. For JSDoc comments: conveyance init jsdoc", kinds: [], form: nil
   end
 
   def test_the_command_that_it_says_to_type_has_the_folder

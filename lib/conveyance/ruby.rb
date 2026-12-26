@@ -19,7 +19,13 @@ module Conveyance
 
     def self.example = "move { rdoc as=markdown }"
 
-    def self.language(form, _root) = new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)
+    def self.forms = %w[markdown written]
+
+    def self.language(form, _root)
+      raise Unready, "say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds" unless form
+
+      new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)
+    end
 
     def read(sources) = Survey.new(sources, manner).reading
 

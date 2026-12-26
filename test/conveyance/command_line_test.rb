@@ -35,6 +35,8 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("check"), request("check", "--as=markdown", "rdoc")
     assert_equal run_of("dry-run"), request(*MOVE, "--dry-run")
     assert_equal run_of("dry-run"), request(*MOVE, "-n")
+    assert_equal run_of(kinds: ["jsdoc"], form: nil), request("move", "jsdoc")
+    assert_equal run_of("check", kinds: %w[rdoc jsdoc]), request("check", "rdoc", "jsdoc", "--as=markdown")
   end
 
   def test_leaves_what_the_words_do_not_say_to_the_settings
@@ -51,6 +53,7 @@ class CommandLineTest < Minitest::Test
     assert_equal init_of, request("init", "rdoc", "--as=markdown")
     assert_equal init_of(form: "written", folder: "gems/shop", quiet: true), request("-qC", "gems/shop", "init", "--as", "written", "rdoc")
     assert_equal init_of(kinds: [], form: nil), request("init")
+    assert_equal init_of(kinds: ["jsdoc"], form: nil), request("init", "jsdoc")
     assert_mistake "init has no --dry-run flag", "help init", "init", "rdoc", "--as=markdown", "--dry-run"
     assert_mistake "--as needs a kind of comment: conveyance init rdoc --as=written", "help init", "init", "--as=written"
   end
@@ -107,7 +110,7 @@ class CommandLineTest < Minitest::Test
     status, page, error = answer("--help")
 
     assert_equal [0, ""], [status, error]
-    ["conveyance check", "conveyance init rdoc --as=markdown", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    ["conveyance check", "conveyance init rdoc --as=markdown", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
   end
 
@@ -149,9 +152,9 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_names_an_unknown_kind_and_lists_those_there_are
-    assert_mistake "ruby isn't a kind of comment. The kinds: rdoc", "help move", "move", "ruby", "--as=markdown"
-    assert_mistake "lib/a.rb isn't a kind of comment. The kinds: rdoc", "help check", "check", "rdoc", "lib/a.rb"
-    assert_mistake "help isn't a kind of comment. The kinds: rdoc", "help move", "move", "help"
+    assert_mistake "ruby isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "ruby", "--as=markdown"
+    assert_mistake "lib/a.rb isn't a kind of comment. The kinds: rdoc, jsdoc", "help check", "check", "rdoc", "lib/a.rb"
+    assert_mistake "help isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "help"
   end
 
   def test_names_an_unknown_form_and_lists_those_there_are
@@ -163,6 +166,7 @@ class CommandLineTest < Minitest::Test
     assert_mistake "conveyance has no --wat flag", "help", "--wat"
     assert_mistake "conveyance has no -qx flag", "help", "-qx"
     assert_mistake "move has no --wat flag", "help move", *MOVE, "--wat"
+    assert_mistake "move has no --wat flag", "help move", "move", "jsdoc", "--wat"
     assert_mistake "move has no --qui flag", "help move", *MOVE, "--qui"
     assert_mistake "check has no -n flag", "help check", "check", "rdoc", "--as=written", "-n"
   end
@@ -174,7 +178,7 @@ class CommandLineTest < Minitest::Test
 
   def test_names_an_empty_word
     assert_mistake "an empty word isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as="
-    assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc", "help move", "move", "", "--as=markdown"
+    assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "", "--as=markdown"
     assert_mistake "an empty word isn't a command. The commands: move, check, init, help", "help", ""
   end
 
@@ -189,6 +193,11 @@ class CommandLineTest < Minitest::Test
   def test_a_form_needs_its_kind
     assert_mistake "--as needs a kind of comment: conveyance move rdoc --as=written", "help move", "move", "--as=written"
     assert_mistake "--as needs a kind of comment: conveyance check rdoc --as=markdown", "help check", "check", "--as", "markdown"
+  end
+
+  def test_a_kind_without_forms_takes_none
+    assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "--as=markdown"
+    assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help init", "init", "jsdoc", "--as=written"
   end
 
   def test_refuses_a_flag_for_the_form_without_one

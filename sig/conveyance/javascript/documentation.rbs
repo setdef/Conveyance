@@ -1,0 +1,18 @@
+module Conveyance
+  class JavaScript
+    # What people read about each declaration, in either file.
+    class Documentation
+      @declarations: Array[_Declaration]
+      @comments: Hash[_Name, Array[Comment]]
+
+      # Holds the comments and the declarations of `reading`.
+      def initialize: (Reading reading) -> void
+
+      # What each declaration is documented with, by its first name: the comments on what
+      # it declares, and its own.
+      def entries: () -> Hash[_Name, Entry]
+
+      private def texts: (_Declaration declaration) -> Array[String]
+    end
+  end
+end

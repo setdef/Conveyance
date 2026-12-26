@@ -1,0 +1,13 @@
+module Conveyance
+  class JavaScript
+    # A folder of a JavaScript project, and every JavaScript file below it that has a
+    # declaration file beside it. It leaves out names that start with a dot,
+    # `node_modules`, and each folder with a `package.json`, which is another project.
+    class PackageTree < Tree
+      # The file that a project's root has.
+      MANIFEST: String
+
+      INSTALLED: String
+    end
+  end
+end

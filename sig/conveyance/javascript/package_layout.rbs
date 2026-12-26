@@ -1,0 +1,16 @@
+module Conveyance
+  class JavaScript
+    # Where a JavaScript project keeps its files: anywhere below its `package.json`.
+    class PackageLayout
+      # Whether the folder `path` has a `package.json`.
+      def root?: (String path) -> bool
+
+      # The files of `project` that PackageTree finds. Raises FileError as
+      # Project#read_tree does.
+      def read: (Project project) -> Sources
+
+      # The name of the file that the root has.
+      def to_s: () -> String
+    end
+  end
+end

@@ -1,0 +1,35 @@
+module Conveyance
+  class JavaScript
+    # What a JSDoc comment says, without the marks of a comment. Two comments with the
+    # same words can be indented differently.
+    class Words < Data
+      MARKS: Regexp
+      FILE: Regexp
+      NOTICE: Regexp
+      DIRECTIVE: Regexp
+
+      # The words.
+      attr_reader text: String
+
+      # The words of `comment`, which goes from `/**` to `*/`.
+      def self.in: (String comment) -> Words
+
+      # Makes words.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # Whether they can document code. They can't when they are about the file, or have
+      # nothing but directives for tools.
+      def documentation?: () -> bool
+
+      # The words.
+      def to_s: () -> String
+
+      # Whether a license or copyright notice is among them.
+      def notice?: () -> bool
+
+      # Whether a line of them is a directive for a tool, such as `@ts-nocheck`.
+      def directive?: () -> bool
+    end
+  end
+end

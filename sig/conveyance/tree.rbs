@@ -4,7 +4,7 @@ module Conveyance
   class Tree < Folder
     # Goes through the tree. Raises FileError, naming every folder below that can't be
     # listed and every link to a folder outside the project. The folder can be such a
-    # link itself. It adds no text to `texts`.
+    # link itself. It adds no text to `texts`, which is for a subclass that chooses files.
     def read_into: (Hash[String, String] texts) -> void
 
     # A copy for another path in the same project.
@@ -13,6 +13,7 @@ module Conveyance
     # Does the same for a listed name, which can be a folder, a link, or a file.
     def read_entry_into: (Hash[String, String] texts) -> void
 
+    private def read_file_into: (Hash[String, String] texts) -> void
     private def names: () -> Array[String]
   end
 end

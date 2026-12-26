@@ -44,34 +44,36 @@ flagset "form" {
 }
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
-  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
-    choices "rdoc"
+  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. One run moves one kind. For jsdoc, the project needs TypeScript 4.9 to 6.0 in its node_modules folder, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+    choices "rdoc" "jsdoc"
   }
   use "form"
   flag "-n --dry-run" help="Write nothing; print what would move"
   example "conveyance move" header="Move what the settings list"
   example "conveyance move rdoc --as=markdown" header="Without settings, for pages that RDoc builds"
   example "conveyance move rdoc --as=written" header="Without settings, for pages that YARD builds"
+  example "conveyance move jsdoc" header="Move a JavaScript project's comments onto its .d.ts files"
   example "conveyance move -C gems/shop" header="Move the comments of one gem of a monorepo"
 }
 cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   long_help "Writes nothing, prints what `conveyance move` would move, and exits with 1 if that is anything, for CI and pre-commit hooks."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
-    choices "rdoc"
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+    choices "rdoc" "jsdoc"
   }
   use "form"
   example "conveyance check" header="In CI"
   example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
 }
 cmd "init" effect="write" help="Write the project's settings file" {
-  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. Give the kind and --as."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
-    choices "rdoc"
+  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. Give the kind, and --as for rdoc."
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+    choices "rdoc" "jsdoc"
   }
   use "form"
   example "conveyance init rdoc --as=markdown" header="For pages that RDoc builds"
   example "conveyance init rdoc --as=written" header="For pages that YARD builds"
+  example "conveyance init jsdoc" header="For a JavaScript project"
 }
 cmd "help" effect="read" help="Print this help, or a command's" {
   arg "[command]" help="A command, such as move" {
@@ -106,12 +108,17 @@ help_template #"""
 {{after_help}}
 
 Kinds of comment:
-  rdoc  What RDoc documents, from lib/ onto the RBS in sig/
+  rdoc   What RDoc documents, from lib/ onto the RBS in sig/
+  jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
 
 Settings:
   .config/conveyance/config.kdl, in the project. For example:
 
     move { rdoc as=markdown }
+
+  In a JavaScript project:
+
+    move { jsdoc }
 
 Exit status:
   0         Done. After check: no doc comment would move

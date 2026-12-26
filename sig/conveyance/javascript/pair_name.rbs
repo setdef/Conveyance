@@ -1,0 +1,22 @@
+module Conveyance
+  class JavaScript
+    # The path of a file, by which TypeScript pairs JavaScript with its declarations.
+    class PairName < Data
+      ENDINGS: Hash[String, String]
+
+      # The file's path.
+      attr_reader file: String
+
+      # Holds a path.
+      def self.new: (file: String) -> instance
+      def initialize: (file: String) -> void
+
+      # The path of the declaration file beside it: `till.d.ts` for `till.js` and
+      # `till.jsx`, `till.d.mts` for `till.mjs`, and `till.d.cts` for `till.cjs`. The path
+      # itself for a file that isn't JavaScript.
+      def home: () -> String
+
+      private def ending: () -> String
+    end
+  end
+end

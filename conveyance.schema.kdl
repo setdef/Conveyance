@@ -17,6 +17,9 @@ document {
                     enum markdown written
                 }
             }
+            node jsdoc description="JSDoc comments, as TypeScript reads them, onto the declaration files beside their .js files." {
+                max 1
+            }
         }
     }
 }

@@ -11,13 +11,11 @@ module Conveyance
     # The kind named `label`. Raises `KeyError` when there is none.
     def named: (String label) -> _Kind
 
-    # The one kind that is named in `labels`, or of every kind when it is empty.
-    # Raises Unready for more, since a run moves one kind.
+    # The one kind that is named in `labels`. Raises Unready, saying what to do, when
+    # they are more than one or none, since a run moves one kind.
     def only: (Array[String] labels) -> _Kind
 
     # The layouts of the kinds named in `labels`, or of every kind when it is empty.
     def layouts: (Array[String] labels) -> Layouts
-
-    private def among: (Array[String] labels) -> Array[_Kind]
   end
 end

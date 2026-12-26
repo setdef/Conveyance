@@ -17,6 +17,6 @@ module Conveyance
 
     def nodes = @node.children&.then { |document| self.class.all(document) }.to_a
 
-    def setting = [name, @entries.fetch(0).value]
+    def setting = [name, @entries.first&.value]
   end
 end

@@ -3,10 +3,12 @@
 
 require "conveyance"
 require "conveyance/ruby"
+require "conveyance/javascript"
 
 console = Conveyance::Console.new(out: $stdout, err: $stderr)
 status = Conveyance::Guard.new(console).run do
-  session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Conveyance::Ruby]), current: Dir.pwd)
+  kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby, Conveyance::JavaScript])
+  session = Conveyance::Session.new(console:, kinds:, current: Dir.pwd)
   Conveyance::CommandLine.new(ARGV).request.answer(session)
 end
 exit status

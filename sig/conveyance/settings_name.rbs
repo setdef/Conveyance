@@ -1,0 +1,13 @@
+module Conveyance
+  # A name in the settings file that stands alone, with nothing in it.
+  class SettingsName < Data
+    # The name.
+    attr_reader name: String
+
+    # Makes a rule.
+    def self.new: (name: String) -> instance
+    def initialize: (name: String) -> void
+
+    include _SettingsPart
+  end
+end

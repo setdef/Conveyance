@@ -13,7 +13,11 @@ module Conveyance
       return read_into(texts) if explaining { File.lstat(full) }.directory?
 
       # Only a link can be a folder here.
-      confined("a folder") if File.directory?(full)
+      File.directory?(full) ? confined("a folder") : read_file_into(texts)
+    end
+
+    private def read_file_into(_texts)
+      # The patterns of a Layout find the files.
     end
 
     private def names = explaining { Dir.children(full) }.reject { |name| name.start_with?(".") }

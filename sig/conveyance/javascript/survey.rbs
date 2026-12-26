@@ -1,0 +1,14 @@
+module Conveyance
+  class JavaScript
+    # What a project's files document and declare.
+    class Survey
+      @pairs: Array[Pair]
+
+      # Holds what TypeScript finds in each file.
+      def initialize: (Array[Answer] answers) -> void
+
+      # The comments, the declarations, and what keeps a comment where it is.
+      def reading: () -> Reading
+    end
+  end
+end

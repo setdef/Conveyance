@@ -1,0 +1,36 @@
+module Conveyance
+  # JavaScript with JSDoc comments, as TypeScript reads them, and declaration files. It
+  # is a language that Plan can read a project with.
+  class JavaScript < Data
+    # What asks TypeScript.
+    attr_reader reader: Reader
+
+    # Makes the language.
+    def self.new: (reader: Reader) -> instance
+    def initialize: (reader: Reader) -> void
+
+    # The name of JSDoc comments, `jsdoc`.
+    def self.label: () -> String
+
+    # Where a JavaScript project keeps its files.
+    def self.layout: () -> PackageLayout
+
+    # Settings that move them.
+    def self.example: () -> String
+
+    # None, since a comment always moves as it is written.
+    def self.forms: () -> Array[String]
+
+    # JavaScript as the TypeScript of the project in `root` reads it, whatever `form` is.
+    def self.language: (String? form, ProjectFolder root) -> JavaScript
+
+    # The doc comments and declarations in `sources`, which have the files that the
+    # layout finds. Raises FileError when TypeScript can't parse some, and Unready when
+    # there is no Node.js or no TypeScript to ask.
+    def read: (Sources sources) -> Reading
+
+    # What each declaration in `sources` is documented with, by its first name: its own
+    # comment, and those of the .js files on what it declares.
+    def render: (Sources sources) -> Hash[_Name, Entry]
+  end
+end

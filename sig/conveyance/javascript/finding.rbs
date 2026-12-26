@@ -1,0 +1,25 @@
+module Conveyance
+  class JavaScript
+    # A comment on something that a module exports, and where it goes.
+    class Finding < Data
+      # The first name of what it documents.
+      attr_reader name: Name
+
+      # The comment.
+      attr_reader comment: SourceComment
+
+      # Where it goes, as Home#addresses has it.
+      attr_reader addresses: Array[Address]
+
+      # Makes a finding.
+      def self.new: (name: Name, comment: SourceComment, addresses: Array[Address]) -> instance
+      def initialize: (name: Name, comment: SourceComment, addresses: Array[Address]) -> void
+
+      # The comment, once for each address.
+      def comments: () -> Array[Comment]
+
+      # What keeps the comment from moving to a file with `scope`.
+      def problems: (Scope scope) -> Array[Problem]
+    end
+  end
+end

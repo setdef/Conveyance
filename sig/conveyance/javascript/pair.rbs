@@ -1,0 +1,21 @@
+module Conveyance
+  class JavaScript
+    # A declaration file, and the JavaScript that it declares.
+    class Pair
+      @scope: Scope
+
+      # The declarations.
+      attr_reader declarations: Array[Declaration]
+
+      # The comments on what the JavaScript exports.
+      attr_reader findings: Array[Finding | ParameterFinding]
+
+      # Holds what TypeScript finds in a declaration file and in the JavaScript files that
+      # have it, one answer for each file.
+      def initialize: (Array[Answer] answers) -> void
+
+      # What keeps a comment where it is, apart from a lack of declarations.
+      def problems: () -> Array[Problem]
+    end
+  end
+end
