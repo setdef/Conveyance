@@ -83,6 +83,26 @@ class AsMarkdownTest < Minitest::Test
     assert_moves "Pays.\n:a:: b\n\\:c: d\n", "# Pays.\n# :a:: b\n# \\:c: d\n", "markdown"
   end
 
+  def test_a_label_of_several_words_is_bold_so_that_the_list_stays_a_list
+    markdown = "**dry run**\n:   Prints the moves.\n\nquiet\n:   Prints less.\n"
+
+    assert_moves markdown, "# [dry run] Prints the moves.\n# [quiet] Prints less.\n"
+    assert_moves markdown, "# dry run:: Prints the moves.\n# quiet:: Prints less.\n"
+    assert_equal 2, page(markdown).scan("<dt>").size
+  end
+
+  def test_each_label_of_an_item_is_bold
+    markdown = "**a b**\n**c d**\n:   e\n"
+
+    assert_moves markdown, "# [a b]\n# [c d] e\n"
+    assert_equal 2, page(markdown).scan("<strong>").size
+  end
+
+  def test_only_a_label_that_markdown_would_not_read_is_bold
+    assert_moves "`a b`\n:   c\n\n*a b*\n:   c\n\n:a\n:   c\n", "# [<tt>a b</tt>] c\n# [<em>a b</em>] c\n# [:a] c\n"
+    assert_moves "**a b `c`**\n:   d\n", "# [*a* b +c+] d\n"
+  end
+
   def test_markup_that_markdown_lacks_does_not_stop_the_run
     assert_includes moved("# [a b] c\n#\n#       d\n"), "a b"
     assert_equal "((<b\n", moved("# ((<b\n", "rd")

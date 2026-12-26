@@ -41,7 +41,7 @@ module Conveyance
         above = @prefix || margin
         super
         mark = list_item.label
-        @prefix = "#{above}#{mark}" if mark && !labeled?
+        @prefix = labeled? ? terms : "#{above}#{mark}" if mark
       end
 
       def use_prefix
@@ -60,6 +60,8 @@ module Conveyance
         @res << piece.to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
         @prefix = nil
       end
+
+      private def terms = @prefix.to_s.gsub(/\S.*(?=\n)/) { |term| Term.new(text: term).to_s }
 
       private def labeled? = LABELED.include?(@list_type.last)
 

@@ -22,6 +22,7 @@ A comment can move in more than one way, and one object for each says what goes,
 
 - A call sequence becomes code above the rest, since RDoc prints it in place of the method's name.
 - Hidden sections and the other directives go into one HTML comment at the end. In their place, the comment would split a paragraph or a list that RDoc reads as one. An HTML page has them in its source alone, but `ri` prints them. A link reference such as `[hidden]: # (text)` would hide them from `ri` too, but it can't have a blank line in it.
+- A label of several words is in bold. RDoc's Markdown takes a line for a label only when it is one word or all in one piece of markup, and the list would be lost otherwise. Conveyance has RDoc parse each label to find out. The bold shows on the page, so a comment that has to keep the same page still can't have such a label.
 - An `:include:` line stays as text, since the file can be outside the project.
 - A comment with a mistake in its RD moves as it is written. RDoc can't parse it to print it either.
 

@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # The label of an item in a labeled list, as Markdown has it on a line above the
+    # item's text.
+    class Term < Data
+      STRONG: String
+
+      # The label, in Markdown.
+      attr_reader text: String
+
+      # Makes a term.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # The label in a form that RDoc's Markdown takes for a term: as it is, or in bold
+      # when it has a space in it, for one.
+      def to_s: () -> String
+
+      private def read?: () -> bool
+    end
+  end
+end
