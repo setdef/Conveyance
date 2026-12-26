@@ -222,6 +222,12 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["default 1 -> 1"], moves("/** A till. */\nexport default (class {});\n", "export default class Till {}\n")
   end
 
+  def test_finds_the_methods_in_an_object_that_is_the_prototype
+    js = "function Till() {}\nTill.prototype = {\n  constructor: Till,\n  /** Opens. */\n  open() {},\n};\n/** Closes. */\nTill.prototype.close = function () {};\nmodule.exports = Till;\n"
+
+    assert_equal ["module.exports#open 4 -> 2", "module.exports#close 7 -> 3"].sort, moves(js, "declare class Till {\n  open(): void;\n  close(): void;\n}\nexport = Till;\n", %w[cjs d.cts]).sort
+  end
+
   def test_pairs_each_kind_of_file_with_its_declarations
     [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
       assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first
