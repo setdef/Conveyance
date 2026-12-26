@@ -46,6 +46,7 @@ class SystemCodeTest < Minitest::Test
     "ENV['LANG']",
     "text.force_encoding('UTF-8')",
     "name.encoding",
+    "Fiddle.dlopen(name)",
   ].freeze
 
   def test_finds_each_construct_that_can_differ

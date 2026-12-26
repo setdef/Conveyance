@@ -15,6 +15,7 @@ class SystemCode
   GROUPS = [
     Group.new("signals and processes are each system's own", %w[Signal SignalException Interrupt Process Open3 PTY],
       %w[trap spawn system exec fork popen `], {}),
+    Group.new("it calls the system's own libraries", %w[Fiddle], [], {}),
     Group.new("one failure has another error on each system", %w[Errno], [], {}),
     Group.new("it asks which system it is on", %w[RUBY_PLATFORM RbConfig Etc File::ALT_SEPARATOR File::PATH_SEPARATOR File::NULL],
       %w[win_platform?], {}),

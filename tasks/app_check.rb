@@ -13,6 +13,8 @@ class AppCheck
 
   # Runs a command in a project's root. +options+ are Process.spawn's.
   class Run
+    attr_reader :command
+
     def initialize(command, environment: {}, **options)
       @command = command
       @environment = environment
