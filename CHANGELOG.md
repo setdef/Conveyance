@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, and in an object that is a prototype, as in `Till.prototype = { ... }`. Those comments used to stay in the `.js` file, and no message said so.
+- `conveyance` lists the comment above `module.exports = class Till {}` once, not twice.
+- A valid file on which TypeScript 6.0 overflows its stack no longer ends the run in a report of a fault. In such a file, a comment with a `@param` tag stops the move.
+- The comment on a constant that an exported object only uses, such as `RATE` in `export const tax = { rate: RATE }`, stays on the constant. It used to be taken for the comment of `tax.rate`, so it moved there, or stopped the move of the whole project.
+- A comment about the file, with `@fileOverview` or another such tag in capitals, stays in the `.js` file, and so does a `/**` comment with only a `biome-ignore` directive. Both used to move onto the declaration below.
+- A comment goes above a `// @ts-ignore`, `// @ts-expect-error`, or `disable-next-line` line that is right above its declaration. It used to go between the two, out of the directive's reach.
+
 ## [0.2.3] - 2026-12-26
 
 ### Added
