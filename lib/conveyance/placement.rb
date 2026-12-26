@@ -7,6 +7,10 @@ module Conveyance
       Move.new(comment:, declaration:) if declaration
     end
 
+    def place = comment.place
+
+    def within?(selection) = [place, *candidates.reach].any? { |spot| selection.include?(spot.file) }
+
     def problem = comment.problem(objection.to_a)
 
     def objection

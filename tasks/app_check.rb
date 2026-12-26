@@ -137,9 +137,17 @@ class AppCheck
       summary = "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *words].join(' ')}\n"
       expect("a check", @app.call(root, "check", *words), [MOVES, summary, 1])
       expect_files("a check", root, before)
+      lists_one_file(root, *words)
       expect("a move", @app.call(root, "move", *words), [MOVES, "conveyance: moved 2 doc comments\n", 0])
       expect_files("a move", root, PROJECT.transform_values(&:last))
     end
+  end
+
+  # As a commit hook does, with the names of the files.
+  private def lists_one_file(root, *words)
+    only = [*words, "--only", "sig/shop/invoice.rbs"]
+    summary = "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *only].join(' ')}\n"
+    expect("a check of one file", @app.call(root, "check", *only), [MOVES, summary, 1])
   end
 
   # With nobody reading its output, the app is still printing when Ctrl-C

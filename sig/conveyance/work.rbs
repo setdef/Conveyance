@@ -4,12 +4,14 @@ module Conveyance
   class Work
     @project: Project
     @layout: _Layout
+    @selection: _Selection
     @report: Report
     @progress: Progress
 
-    # Makes the work on the files that `layout` finds in `project`, which tells
-    # `report` how it ends and `progress` how far it has got.
-    def initialize: (project: Project, layout: _Layout, report: Report, progress: Progress) -> void
+    # Makes the work on the files that `layout` finds in `project`, about the
+    # comments that have a file in `selection`, which tells `report` how it ends
+    # and `progress` how far it has got.
+    def initialize: (project: Project, layout: _Layout, selection: _Selection, report: Report, progress: Progress) -> void
 
     # Reports the doc comments that would move, and that `command` moves them.
     # Writes nothing. Returns `status`, or the exit status when nothing would move

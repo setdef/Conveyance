@@ -214,6 +214,19 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["shop.pay 2 -> 2", "Till 5 -> 9", "Till#open 7 -> 7"], moves(js, ts)
   end
 
+  # The files that a run is about, as --only chooses them.
+  Only = Data.define(:files) do
+    def include?(file) = files.include?(file)
+  end
+
+  def test_a_run_about_one_file_moves_its_comments_and_passes_over_a_problem_elsewhere
+    files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.d.ts" => "export const one: number;\n", "b.js" => "/** Two. */\nexport const two = 2;\n", "b.d.ts" => "export {};\n" }
+    plan = -> (chosen) { Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files), selection: Only.new(files: [chosen])) }
+
+    ["a.js", "a.d.ts"].each { |chosen| assert_equal [["a.js:1: one -> a.d.ts:1"], []], [plan.(chosen).moves.map(&:to_s), plan.(chosen).problems], chosen }
+    assert_equal ["b.js:1: two has no declaration. Declare it in b.d.ts."], plan.("b.js").problems.map(&:to_s)
+  end
+
   def test_two_modules_can_export_the_same_name
     files = { "a.js" => "/** One. */\nexport default 1;\n", "a.d.ts" => "declare const one: number;\nexport default one;\n", "b.js" => "/** Two. */\nexport default 2;\n", "b.d.ts" => "export {};\n" }
     plan = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files))

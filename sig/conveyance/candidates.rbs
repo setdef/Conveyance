@@ -18,6 +18,9 @@ module Conveyance
     # Where each is.
     def places: () -> Array[Place]
 
+    # Where the nearest declaration is, or each of them when none is nearest.
+    def reach: () -> Array[Place]
+
     private def by_file: () -> Hash[String, Array[_Declaration]]
   end
 end

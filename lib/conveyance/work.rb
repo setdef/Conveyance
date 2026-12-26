@@ -2,9 +2,10 @@
 
 module Conveyance
   class Work
-    def initialize(project:, layout:, report:, progress:)
+    def initialize(project:, layout:, selection:, report:, progress:)
       @project = project
       @layout = layout
+      @selection = selection
       @report = report
       @progress = progress
     end
@@ -21,7 +22,7 @@ module Conveyance
     private def planned(language)
       sources = @layout.read(@project)
       @progress.doing("working out the moves")
-      plan = Plan.new(language, sources)
+      plan = Plan.new(language, sources, selection: @selection)
       plan.problems.empty? ? yield(plan, sources) : @report.refused(plan)
     rescue FileError => error
       @report.refused(error)

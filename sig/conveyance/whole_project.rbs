@@ -1,0 +1,10 @@
+module Conveyance
+  # What a run without `--only` is about: every file of the project.
+  class WholeProject
+    # True for every file.
+    def include?: (String file) -> bool
+
+    # The empty string.
+    def to_s: () -> String
+  end
+end

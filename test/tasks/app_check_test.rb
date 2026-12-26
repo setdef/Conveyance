@@ -61,6 +61,13 @@ class AppCheckTest < Minitest::Test
     assert_operator failure.message, :start_with?, start
   end
 
+  def test_fails_an_app_that_cannot_check_one_file
+    app = App.new
+    def app.call(root, word, *words) = words.include?("--only") ? ["", "conveyance: check has no --only flag\n", 2] : super
+
+    assert_fails("a check of one file", app:)
+  end
+
   def test_passes_an_app_that_answers_as_conveyance_does
     assert_silent { check }
   end

@@ -6,7 +6,11 @@ module Conveyance
 
     def path_to(folder) = folder.path_from(current)
 
-    def report(folder, quiet:) = Report.new(listing: Listing.new(console:, from: path_to(folder)), quiet:)
+    def selection(paths, folder) = paths.empty? ? WholeProject.new : Selection.new(paths, root: folder.path, from: current)
+
+    def report(folder, quiet:, selection: WholeProject.new)
+      Report.new(listing: Listing.new(console:, from: path_to(folder)), selection:, quiet:)
+    end
 
     def progress(quiet:) = Progress.new(console:, delay: Delay.new(seconds: 1), shown: !quiet)
 

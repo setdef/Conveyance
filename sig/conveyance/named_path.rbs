@@ -1,0 +1,18 @@
+module Conveyance
+  # A path that `--only` names.
+  class NamedPath < Data
+    # The path, as the command line gives it.
+    attr_reader given: String
+
+    # The folder that it starts from unless it is absolute.
+    attr_reader from: String
+
+    # Makes a named path.
+    def self.new: (given: String, from: String) -> instance
+    def initialize: (given: String, from: String) -> void
+
+    # Which file or folder it leads to, through links. Raises Unready when it
+    # leads nowhere or can't be reached.
+    def identity: () -> FileIdentity
+  end
+end

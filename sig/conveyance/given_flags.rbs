@@ -1,6 +1,9 @@
 module Conveyance
   # The flags that a command line gives, each by its name in the spec.
   class GivenFlags
+    # The files and folders that `--only` names, or none.
+    attr_reader paths: Array[String]
+
     @values: Hash[String, String]
 
     # Reads the flags in what usage-lib made of the command line.

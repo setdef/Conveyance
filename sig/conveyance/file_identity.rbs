@@ -1,0 +1,20 @@
+module Conveyance
+  # Which file or folder on disk a path leads to. It is the same for every name
+  # of one: a link to it, or other capitals on a system that doesn't tell them
+  # apart.
+  class FileIdentity < Data
+    # The device it is on.
+    attr_reader device: Integer
+
+    # Its number on that device.
+    attr_reader inode: Integer
+
+    # Makes an identity.
+    def self.new: (device: Integer, inode: Integer) -> instance
+    def initialize: (device: Integer, inode: Integer) -> void
+
+    # That of what `path` leads to. Raises SystemCallError when there is nothing,
+    # or it can't be reached.
+    def self.of: (String | Pathname path) -> FileIdentity
+  end
+end

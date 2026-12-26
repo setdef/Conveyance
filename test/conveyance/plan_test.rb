@@ -49,6 +49,86 @@ class PlanTest < Minitest::Test
     assert_equal ["lib/a.txt:1: pay is pinned."], problems(files)
   end
 
+  # The files that a run is about, as --only chooses them.
+  Only = Data.define(:files) do
+    def include?(file) = files.include?(file)
+  end
+
+  def only(*chosen, files:) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), selection: Only.new(files: chosen))
+
+  SPREAD = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay\n", "sig/c.txt" => "refund\n" }.freeze
+
+  def test_a_comment_is_in_the_run_when_its_file_is
+    assert_equal({ "sig/a.txt" => "pay: Takes it.\n", "lib/a.txt" => "" }, only("lib/a.txt", files: SPREAD).changes)
+  end
+
+  def test_a_comment_is_in_the_run_when_its_declarations_file_is
+    assert_equal ["lib/b.txt:1: refund -> sig/c.txt:1"], only("sig/c.txt", files: SPREAD).moves.map(&:to_s)
+  end
+
+  def test_no_comment_is_in_a_run_about_files_without_one
+    plan = only("README.md", files: SPREAD)
+
+    assert_equal [[], [], {}], [plan.moves, plan.problems, plan.changes]
+  end
+
+  def test_a_comment_on_two_names_moves_whole
+    files = { "lib/a.txt" => "pay,refund: Settles.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "refund\n" }
+
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1", "lib/a.txt:1: refund -> sig/b.txt:1"], only("sig/b.txt", files:).moves.map(&:to_s)
+  end
+
+  def test_only_the_problems_of_the_comments_in_the_run_count
+    files = SPREAD.merge("lib/d.txt" => "void: Voids it.\ncancel: Pinned. Keep.\n!unreadable\n", "sig/d.txt" => "cancel\n")
+    plan = only("lib/a.txt", files:)
+
+    assert_equal [[], ["sig/a.txt", "lib/a.txt"]], [plan.problems, plan.changes.keys]
+    assert_equal ["lib/d.txt:1: void has no declaration. Declare it in sig/d.txt.", "lib/d.txt:3: unreadable"], only("lib/d.txt", files:).problems.map(&:to_s).reject { it.include?("pinned") }
+  end
+
+  def test_a_comment_in_the_run_that_the_language_cannot_take_away_stops_it
+    files = SPREAD.merge("lib/d.txt" => "cancel: Pinned. Keep.\n", "sig/d.txt" => "cancel\n")
+
+    assert_equal ["lib/d.txt:1: cancel is pinned."], only("sig/d.txt", files:).problems.map(&:to_s)
+  end
+
+  def test_a_problem_outside_does_not_keep_the_language_from_judging_those_inside
+    files = { "lib/a.txt" => "!unreadable\n", "lib/d.txt" => "cancel: Pinned. Keep.\n", "sig/d.txt" => "cancel\n" }
+
+    assert_equal ["lib/d.txt:1: cancel is pinned."], only("lib/d.txt", files:).problems.map(&:to_s)
+  end
+
+  def test_a_comment_is_in_the_run_when_one_of_the_files_that_declare_it_is
+    files = { "lib/a.txt" => "pay: Takes it.\n", "sig/b.txt" => "pay\n", "sig/c.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:1: pay is declared at sig/b.txt:1 and sig/c.txt:1. Keep one of them, or move it to sig/a.txt."], only("sig/c.txt", files:).problems.map(&:to_s)
+    assert_empty only("sig/a.txt", files:).problems
+  end
+
+  def test_a_comment_outside_that_wants_the_same_declaration_is_a_problem_of_the_one_inside
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Gives it.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/b.txt:1: pay has another comment at lib/a.txt:1. Keep one of the two."], only("lib/a.txt", files:).problems.map(&:to_s)
+  end
+
+  def test_a_comment_outside_with_another_name_on_the_same_declaration_is_a_problem_too
+    files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it.\n", "sig/a.txt" => "pay,refund\n" }
+
+    assert_equal ["lib/b.txt:1: refund gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same."], only("lib/a.txt", files:).problems.map(&:to_s)
+  end
+
+  def test_a_declaration_that_a_comment_does_not_go_onto_does_not_put_it_in_the_run
+    files = { "lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n" }
+
+    assert_empty only("sig/b.txt", files:).moves
+  end
+
+  def test_the_shortfall_counts_the_comments_of_the_run
+    files = SPREAD.merge("lib/d.txt" => "void: Voids it.\n")
+
+    assert_equal "1 of 1 doc comment can't be placed", only("lib/d.txt", files:).shortfall.to_s
+  end
+
   def test_the_documentation_is_not_rendered_when_nothing_moves
     language = MadeUpLanguage.new
     def language.render(_sources) = raise("rendered")

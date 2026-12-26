@@ -1,20 +1,29 @@
 module Conveyance
   # Finds the declaration each comment moves onto.
   class Pairing
-    # A move for each comment that has a place to go, in the order
-    # the comments are read.
-    attr_reader moves: Array[Move]
+    # The comments that the run is about.
+    attr_reader scope: Scope
 
-    @refused: Array[Placement]
+    @placements: Array[Placement]
 
-    # Pairs the comments and declarations of `reading`.
-    def initialize: (Reading reading) -> void
+    # Pairs the comments and declarations of `reading`, for a run about the
+    # comments that have a file in `selection`.
+    def initialize: (Reading reading, _Selection selection) -> void
 
-    # The declarations that comments move onto, each with its moves.
+    # A move for each comment of the run that has a place to go, in the order they are
+    # read.
+    def moves: () -> Array[Move]
+
+    # The declarations that comments of the run move onto, each with its moves.
     def destinations: () -> Array[Destination]
 
-    # A problem for each comment without a place to go, and for each one whose
-    # declaration takes another text.
+    # A problem for each comment of the run without a place to go, and for each
+    # one whose declaration takes another text, also when the other comment
+    # that wants it isn't in the run.
     def problems: () -> Array[Problem]
+
+    private def movable: (Array[Placement] placements) -> Array[Move]
+
+    private def contested: () -> Array[Destination]
   end
 end

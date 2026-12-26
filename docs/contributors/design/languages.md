@@ -8,14 +8,14 @@ A *language*, here, is a way to write code, doc comments, and signatures: Ruby w
 
 **A language answers three questions about some files.** Which doc comments and declarations are in them? What would taking some of those comments out of the implementation break? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written.
 
-The core chooses which comments the second question is about, so a language can't answer it while it reads.
+The core chooses which comments the second question is about, so a language can't answer it while it reads. With `--only`, they are [some of those in the project](#how-a-move-goes).
 
 A language asks the tools of that language. It doesn't answer from a syntax tree, which can't show which comment documents what, or what a reader sees.
 
 ## How a move goes
 
 1. The language reads the project into comments and declarations. A comment that documents two attributes is there twice, once under each name.
-2. The core gives each comment a declaration with its name. When several files have one, the comment goes to its *home*, the signature file that matches its file.
+2. The core gives each comment a declaration with its name. When several files have one, the comment goes to its *home*, the signature file that matches its file. Then it chooses the comments that the run is about. `--only` can name either of a comment's two files, so this can't happen before a comment has a declaration, and reading less of the project would change what each comment documents. A comment that isn't chosen can still want the declaration of one that is, so the core looks for such clashes among all of them.
 3. The core asks the language what taking the comments out would break, makes every edit in memory, then has the language render the files as they were and as they would be. If the text under any name differs, the move stops. The core then has the language read the files as they would be. A comment that turns up only then was hidden by the one that moved, and the user has to choose between them.
 4. Only then does the core write, signature files first. A run that stops leaves a comment in both places, never in neither.
 

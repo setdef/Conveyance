@@ -21,8 +21,8 @@ class CommandLineTest < Minitest::Test
     [status, out.string, err.string]
   end
 
-  def run_of(action = "move", kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
+  def run_of(action = "move", kinds: ["rdoc"], form: "markdown", folder: ".", paths: [], quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:, paths:), quiet:)
   end
 
   def assert_mistake(message, help, *words)
@@ -46,7 +46,28 @@ class CommandLineTest < Minitest::Test
   end
 
   def init_of(kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false, asks: true)
-    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:, asks:)
+    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:, paths: []), quiet:, asks:)
+  end
+
+  def test_reads_the_files_and_folders_that_only_names
+    assert_equal run_of(paths: ["lib/a.rb", "lib/shop"]), request(*MOVE, "--only", "lib/a.rb", "lib/shop")
+    assert_equal run_of("check", paths: ["a", "b"], quiet: true), request("check", "--only", "a", "-q", "rdoc", "--as=markdown", "--only=b")
+    assert_equal run_of(kinds: [], form: nil, paths: ["lib", "rdoc", "help"]), request("move", "--only", "lib", "rdoc", "help")
+  end
+
+  def test_only_needs_a_path
+    ["", nil].each { |path| assert_mistake "--only needs a file or folder after it", "help move", *MOVE, "--only", *path }
+    assert_mistake "--only needs a file or folder after it", "help check", "check", "--only", "-q"
+    assert_mistake "--only needs a file or folder after it", "help check", "check", "--only", "lib", "--only"
+  end
+
+  def test_init_has_no_only
+    assert_mistake "init has no --only flag", "help init", "init", "rdoc", "--as=markdown", "--only", "lib"
+  end
+
+  def test_the_help_of_move_and_check_has_only
+    %w[move check].each { |command| assert_includes answer("help", command)[1], "--only <path>" }
+    refute_includes answer("help", "init")[1], "--only"
   end
 
   def test_reads_what_init_is_to_write

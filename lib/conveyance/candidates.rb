@@ -6,6 +6,8 @@ module Conveyance
 
     def places = declarations.map(&:place)
 
+    def reach = (one = nearest) ? [one.place] : places
+
     private def by_file = declarations.group_by { |declaration| declaration.place.file }
   end
 end

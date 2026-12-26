@@ -10,8 +10,9 @@ module Conveyance
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output, GivenFlags flags) -> void
 
     # The first thing that is wrong, without a period: a value for a flag that
-    # takes none, a `-C` without a folder or with an empty one, or an `--as`
-    # without a form. Empty when nothing is.
+    # takes none, a `-C` without a folder or with an empty one, an `--only`
+    # without a path or with an empty one, or an `--as` without a form. Empty
+    # when nothing is.
     def to_s: () -> String
   end
 end

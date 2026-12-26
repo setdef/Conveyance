@@ -1,0 +1,29 @@
+module Conveyance
+  # The comments that a run is about.
+  class Scope
+    # Each of those comments, with where it could go.
+    attr_reader placements: Array[Placement]
+
+    # Where each of them starts.
+    attr_reader places: Set[Place]
+
+    @selection: _Selection
+
+    # Takes each comment that has a file in `selection`, as `placements` pair
+    # them with declarations. A comment that documents two names is taken under
+    # both when either is.
+    def initialize: (_Selection selection, Array[Placement] placements) -> void
+
+    # The comments, in the order they are read.
+    def comments: () -> Array[Comment]
+
+    # Whether one of `comments` is one of them.
+    def cover_any?: (Array[Comment] comments) -> bool
+
+    # Those of `found` that count: each at one of the comments, or in a file of
+    # the selection. When none does, what the block returns for the comments.
+    def objections: (Array[Problem] found) { (Array[Comment] comments) -> Array[Problem] } -> Array[Problem]
+
+    private def concerns?: (Place place) -> bool
+  end
+end

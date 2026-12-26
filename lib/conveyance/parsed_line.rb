@@ -17,7 +17,7 @@ module Conveyance
       command = @command
       return Introduction.new unless command
 
-      ProjectCommand.new(command:, words: CommandText.new(kinds: @kinds, form: @flags.form, folder: @flags.folder), flags: @flags).request
+      ProjectCommand.new(command:, words: CommandText.new(kinds: @kinds, form: @flags.form, folder: @flags.folder, paths: @flags.paths), flags: @flags).request
     end
   end
 end

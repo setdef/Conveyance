@@ -2,11 +2,8 @@
 
 module Conveyance
   class Report
-    ALL_MOVED = "every doc comment is on its declaration"
-
-    private_constant :ALL_MOVED
-
-    def initialize(listing:, quiet:)
+    def initialize(listing:, selection:, quiet:)
+      @selection = selection
       @summary = Summary.new(console: listing.console, quiet:)
       @listing = listing
       @quiet = quiet
@@ -14,7 +11,7 @@ module Conveyance
 
     def moved(moves)
       detail(moves)
-      @summary.say(moves.empty? ? ALL_MOVED : "moved #{Tally.comments(moves)}")
+      @summary.say(moves.empty? ? "every doc comment#{@selection} is on its declaration" : "moved #{Tally.comments(moves)}")
       ExitStatus::DONE
     end
 

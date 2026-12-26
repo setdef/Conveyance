@@ -3,21 +3,22 @@ module Conveyance
   # doesn't change a file.
   class Plan
     @rewrite: Rewrite
-    @places: Array[Place]
+    @places: Set[Place]
 
-    # Plans the moves in `sources`, read as `language` reads them. When there is a
-    # move to make and nothing else stops it, renders the documentation twice. When
-    # that reads differently, reads the files again as they would be.
-    def initialize: (_Language language, Sources sources) -> void
+    # Plans the moves in `sources`, read as `language` reads them, of the comments
+    # that have a file in `selection`. When there is a move to make and nothing
+    # else stops it, renders the documentation twice. When that reads differently,
+    # reads the files again as they would be.
+    def initialize: (_Language language, Sources sources, ?selection: _Selection) -> void
 
-    # Every comment that has a declaration to move onto, in the order they are
-    # read. Empty when each comment is already on
-    # its declaration.
+    # Every comment of the run that has a declaration to move onto, in the order
+    # they are read. Empty when each comment is already on its declaration.
     attr_reader moves: Array[Move]
 
-    # Everything that stops the run, sorted by place: what couldn't be read,
-    # each comment without one place to go, and, when neither happens, each
-    # name whose documentation would read differently after the move.
+    # Everything about the comments of the run that stops it, sorted by place:
+    # what couldn't be read, each comment without one place to go, and, when
+    # neither happens, each name whose documentation would read differently
+    # after the move.
     attr_reader problems: Array[Problem]
 
     # How many doc comments the problems are about, for a summary. A comment

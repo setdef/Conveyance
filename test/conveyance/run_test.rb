@@ -60,8 +60,8 @@ class RunTest < Minitest::Test
     [status, out.string, err.string]
   end
 
-  def request(action = "move", kinds: ["rdoc"], form: "plain", folder: ".", quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
+  def request(action = "move", kinds: ["rdoc"], form: "plain", folder: ".", paths: [], quiet: false)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:, paths:), quiet:)
   end
 
   # A run whose command line leaves both out.
@@ -77,6 +77,44 @@ class RunTest < Minitest::Test
     assert_equal ["", "pay: Takes it.\n"], texts
     assert_equal ["plain"], @kind.asked
     assert_equal [0, "", said("every doc comment is on its declaration")], run_in
+  end
+
+  def keep_two
+    keep("lib/b.txt", "refund: Gives it back.\n")
+    keep("sig/b.txt", "refund\n")
+  end
+
+  def test_moves_only_the_comments_that_only_names
+    keep_two
+
+    assert_equal [0, "lib/b.txt:1: refund -> sig/b.txt:1\n", said("moved 1 doc comment")], run_in(paths: ["sig/b.txt"])
+    assert_equal ["pay: Takes it.\n", "pay\n"], texts
+    assert_equal [0, "", said("every doc comment that --only names is on its declaration")], run_in(paths: ["sig/b.txt"])
+  end
+
+  def test_a_check_of_only_some_files_says_how_to_move_those
+    keep_two
+
+    assert_equal [1, "lib/b.txt:1: refund -> sig/b.txt:1\n", said("1 doc comment would move. #{remedy(' --only lib/b.txt')}")], run_in(@root, "check", paths: ["lib/b.txt"])
+  end
+
+  def test_the_command_to_copy_quotes_each_path
+    keep("lib/my c.txt", "")
+
+    assert_includes run_in(@root, "check", paths: ["lib/a.txt", "lib/my c.txt"])[2], remedy(" --only lib/a.txt lib/my\\ c.txt")
+  end
+
+  def test_takes_the_paths_of_only_from_the_current_folder
+    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. #{remedy(' -C shop --only shop/lib')}")], run_in(@folder, "check", folder: "shop", paths: ["shop/lib"])
+  end
+
+  def test_a_path_that_is_not_there_stops_a_check_before_it_reads_the_project
+    keep("lib/a.txt", "\xFF")
+
+    status, out, err = run_in(@root, "check", paths: ["lib/gone.txt"])
+
+    assert_equal [2, ""], [status, out]
+    assert_match(%r{\Aconveyance: --only can't find lib/gone.txt: .+\n\z}, err)
   end
 
   # A delay that is over before the work starts.

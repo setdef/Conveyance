@@ -15,6 +15,13 @@ module Conveyance
     # The move onto the nearest declaration. Nil when no declaration is nearest.
     def move: () -> Move?
 
+    # Where the comment starts.
+    def place: () -> Place
+
+    # Whether `selection` has the comment's file, or that of its declaration, or
+    # of one that it could go onto when none is nearest.
+    def within?: (_Selection selection) -> bool
+
     # The objection, at the comment.
     def problem: () -> Problem
 

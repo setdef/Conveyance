@@ -55,7 +55,7 @@ class InitTest < Minitest::Test
   end
 
   def init(current = @root, kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false, asks: true, **)
-    answer(Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:, asks:), current, **)
+    answer(Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:, paths: []), quiet:, asks:), current, **)
   end
 
   # A run of `init` in which a person answers with `words`, and whose command
@@ -66,7 +66,7 @@ class InitTest < Minitest::Test
   end
 
   def move
-    command = Conveyance::CommandText.new(kinds: [], form: nil, folder: ".")
+    command = Conveyance::CommandText.new(kinds: [], form: nil, folder: ".", paths: [])
     answer(Conveyance::Run.new(action: "move", move: command, quiet: true))
   end
 

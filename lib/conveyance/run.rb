@@ -9,11 +9,14 @@ module Conveyance
 
     def answer(session)
       choice = Choice.new(session:, move:)
-      language = choice.language
       root = choice.root
+      # A path that isn't there is a mistake on the command line, which stops the
+      # run before the project is read.
+      selection = session.selection(move.paths, root)
+      language = choice.language
       layout = choice.kind.layout
-      report = session.report(root, quiet:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout:, report:, progress:), language) }
+      report = session.report(root, quiet:, selection:)
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout:, selection:, report:, progress:), language) }
     rescue Unready => error
       session.refuse(error.message)
     end

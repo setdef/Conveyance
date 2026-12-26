@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - In a terminal, `conveyance init` asks what moves, and how, and writes it in the settings file. With the kind on the command line, and `--as` for `rdoc`, it asks nothing.
 - `conveyance move jsdoc` moves the JSDoc comments of a JavaScript project onto the `.d.ts` files beside its `.js` files, as they are written, and `conveyance check jsdoc` checks them. `move { jsdoc }` in the settings does the same, and `conveyance init jsdoc` writes it. It reads the comments with TypeScript 4.9 to 6.0 from the project's `node_modules` folder, and needs Node.js. A comment with types in it stops the move, and one run moves either `rdoc` comments or `jsdoc` comments.
+- `conveyance move --only <path>...` and `conveyance check --only <path>...` leave alone every comment outside those files and folders. A comment is inside when its file or its declaration's file is, and only the problems of those comments stop the run. A commit hook can give the names of the staged files.
 
 ## [0.2.2] - 2026-12-26
 

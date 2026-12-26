@@ -12,11 +12,14 @@ module Conveyance
     # The project's folder, as the command line gives it, or `.`.
     attr_reader folder: String
 
-    # Makes a command.
-    def self.new: (kinds: Array[String], form: String?, folder: String) -> instance
-    def initialize: (kinds: Array[String], form: String?, folder: String) -> void
+    # The files and folders that `--only` names, or none for the whole project.
+    attr_reader paths: Array[String]
 
-    # The command that moves them, with the folder quoted for a POSIX shell.
+    # Makes a command.
+    def self.new: (kinds: Array[String], form: String?, folder: String, paths: Array[String]) -> instance
+    def initialize: (kinds: Array[String], form: String?, folder: String, paths: Array[String]) -> void
+
+    # The command that moves them, with the folder and paths quoted for a POSIX shell.
     def to_s: () -> String
 
     # The command that writes them in the settings file, quoted the same way.
@@ -25,6 +28,7 @@ module Conveyance
     private def written: (String command) -> String
 
     private def manner: () -> String?
+    private def only: () -> Array[String]?
     private def place: () -> String?
   end
 end

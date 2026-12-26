@@ -11,14 +11,14 @@ module Conveyance
       def shortfall: () -> (Shortfall | Tally)
     end
 
-    ALL_MOVED: String
-
     @summary: Summary
     @listing: Listing
     @quiet: bool
+    @selection: _Selection
 
-    # Reports with `listing`, and leaves out what `-q` leaves out when `quiet`.
-    def initialize: (listing: Listing, quiet: bool) -> void
+    # Reports on the comments in `selection` with `listing`, and leaves out what
+    # `-q` leaves out when `quiet`.
+    def initialize: (listing: Listing, selection: _Selection, quiet: bool) -> void
 
     # The moves a run made. ExitStatus::DONE.
     def moved: (Array[Move] moves) -> Integer

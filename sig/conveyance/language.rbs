@@ -26,6 +26,16 @@ module Conveyance
     def to_s: () -> String
   end
 
+  # The files that a run is about.
+  interface _Selection
+    # Whether the run is about `file`, a path from the project's root.
+    def include?: (String file) -> bool
+
+    # What a message adds after `every doc comment` for them, or the empty string
+    # when the run is about all.
+    def to_s: () -> String
+  end
+
   # A kind of comment that a person can ask for by name, such as `rdoc`.
   interface _Kind
     # Its name on the command line and in the settings.

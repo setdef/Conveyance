@@ -11,6 +11,9 @@ module Conveyance
     def self.new: (declaration: _Declaration, comments: Array[Comment]) -> instance
     def initialize: (declaration: _Declaration, comments: Array[Comment]) -> void
 
+    # The declarations that `moves` go onto, each with the comments of its moves.
+    def self.among: (Array[Move] moves) -> Array[Destination]
+
     # What keeps the declaration from getting one comment for all of them, as
     # Claims#problems tells.
     def problems: () -> Array[Problem]

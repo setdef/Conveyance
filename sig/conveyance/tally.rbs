@@ -1,6 +1,12 @@
 module Conveyance
   # A number of things, as a summary says it, such as `2 doc comments`.
   class Tally < Data
+    # Things that can be counted.
+    interface _Sized
+      # How many there are.
+      def size: () -> Integer
+    end
+
     # How many there are.
     attr_reader number: Integer
 
@@ -12,7 +18,7 @@ module Conveyance
     def initialize: (number: Integer, noun: String) -> void
 
     # The number of `things`, one of which is called `noun`.
-    def self.of: [T] (String noun, Array[T] things) -> Tally
+    def self.of: (String noun, _Sized things) -> Tally
 
     # The doc comments that `moves` take from the implementation.
     def self.comments: (Array[Move] moves) -> Tally

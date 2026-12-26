@@ -1,0 +1,21 @@
+module Conveyance
+  # The files and folders that `--only` names, which a run is about. It is about
+  # a comment when its file or its declaration's file is one of them, or is in
+  # one of them.
+  class Selection
+    @root: Pathname
+    @named: Set[FileIdentity]
+
+    # Takes `paths`, each from the folder `from` unless it is absolute, for a
+    # project whose root is `root`. A path is what it leads to, through links.
+    # Raises Unready for one that leads nowhere or can't be reached.
+    def initialize: (Array[String] paths, root: String, from: String) -> void
+
+    # Whether `file`, a path from the project's root to a file that is there, is
+    # one of them or is in one of them.
+    def include?: (String file) -> bool
+
+    # What a message adds after `every doc comment` for them.
+    def to_s: () -> String
+  end
+end
