@@ -67,6 +67,7 @@ jobs:
       # cop's search, on a bisect/ branch, takes a Mac only when the job that
       # failed on trunk ran on one, or when GitHub can't say.
       - id: plan
+        timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.version.outputs.version }}
@@ -96,7 +97,8 @@ jobs:
 
   # Builds the Mac app on Linux, from the gems that a Mac compiled before, when
   # the Actions cache has them for this commit. When it doesn't, the macos job
-  # builds the app.
+  # builds the app. The build cop's search always builds it, since this job may
+  # be the one that failed, and it passes when it does nothing.
   app-macos-on-linux:
     needs: plan
     runs-on: ubuntu-24.04
@@ -108,7 +110,7 @@ jobs:
         with:
           persist-credentials: false
       - id: gems
-        if: needs.plan.outputs.mac == 'true'
+        if: needs.plan.outputs.mac == 'true' || startsWith(github.ref, 'refs/heads/bisect/')
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor/fledge
@@ -207,7 +209,7 @@ jobs:
         run: bundle exec rake build
         timeout-minutes: 10
       # The archive that Linux built, to check below.
-      - if: needs.app-macos-on-linux.outputs.built == 'true'
+      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: archive-arm64-darwin
