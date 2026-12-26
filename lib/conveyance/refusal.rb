@@ -24,7 +24,7 @@ module Conveyance
       return "--check is a command now: conveyance check rdoc --as=markdown" if word[/[^=]*/] == "--check"
       return "#{command || 'conveyance'} has no #{word} flag" if word.start_with?("-")
 
-      "#{shown(word)} isn't a command. The commands: move, check, help"
+      "#{shown(word)} isn't a command. The commands: move, check, init, help"
     end
   end
 end

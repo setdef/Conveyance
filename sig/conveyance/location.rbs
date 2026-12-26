@@ -11,6 +11,10 @@ module Conveyance
     def self.new: (root: String, file: String) -> instance
     def initialize: (root: String, file: String) -> void
 
+    # Whether there is anything at the path, such as a link that leads nowhere.
+    # Raises FileError when the system doesn't let Conveyance look.
+    def exist?: () -> bool
+
     private def full: () -> String
     private def explaining: [T] () { () -> T } -> T
     private def confined: (String kind) -> String

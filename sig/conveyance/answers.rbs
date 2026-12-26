@@ -1,0 +1,18 @@
+module Conveyance
+  # What `init` would ask, as the command line answers it.
+  class Answers < Data
+    # What the run works with.
+    attr_reader session: Session
+
+    # What the command line gives.
+    attr_reader command: CommandText
+
+    # Makes answers.
+    def self.new: (session: Session, command: CommandText) -> instance
+    def initialize: (session: Session, command: CommandText) -> void
+
+    # The settings that the answers make. Raises Unready, with the command to
+    # type, when the command line doesn't say how the comments move.
+    def settings: () -> Settings
+  end
+end

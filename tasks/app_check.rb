@@ -86,8 +86,10 @@ class AppCheck
   # What each command moves, and how.
   COMMENTS = %w[rdoc --as=markdown].freeze
 
-  # The same in a project's settings file.
+  # The same in a project's settings file, as `init` writes it.
   SETTINGS = { ".config/conveyance/config.kdl" => "move { rdoc as=markdown }\n" }.freeze
+
+  WROTE = "conveyance: wrote .config/conveyance/config.kdl:\nmove { rdoc as=markdown }\n"
 
   # Methods whose move lines, about 250 bytes each, fill more than any pipe
   # holds before a writer has to wait: 64 KiB on Linux and macOS.
@@ -110,7 +112,7 @@ class AppCheck
   def call
     reports_its_version
     lists_and_moves(before, *COMMENTS)
-    lists_and_moves(before.merge(SETTINGS))
+    lists_and_moves(before) { |root| writes_the_settings(root) }
     stops_at_ctrl_c
   end
 
@@ -120,8 +122,14 @@ class AppCheck
     end
   end
 
+  private def writes_the_settings(root)
+    expect("init", @app.call(root, "init", *COMMENTS), ["", WROTE, 0])
+    expect_files("init", root, SETTINGS)
+  end
+
   private def lists_and_moves(files, *words)
     in_project(files) do |root|
+      yield root if block_given?
       summary = "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *words].join(' ')}\n"
       expect("a check", @app.call(root, "check", *words), [MOVES, summary, 1])
       expect_files("a check", root, before)

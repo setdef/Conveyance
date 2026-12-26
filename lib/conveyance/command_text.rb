@@ -4,7 +4,11 @@ require "shellwords"
 
 module Conveyance
   class CommandText < Data.define(:kinds, :form, :folder)
-    def to_s = ["conveyance move", *kinds, manner, place].compact.join(" ")
+    def to_s = written("move")
+
+    def init = written("init")
+
+    private def written(command) = ["conveyance", command, *kinds, manner, place].compact.join(" ")
 
     private def manner = ("--as=#{form}" if form)
 

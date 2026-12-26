@@ -2,6 +2,16 @@
 
 module Conveyance
   class Location < Data.define(:root, :file)
+    def exist?
+      explaining do
+        # Sees a link that leads nowhere, too.
+        File.lstat(full)
+        true
+      rescue Errno::ENOENT, Errno::ENOTDIR
+        false
+      end
+    end
+
     private def full = File.join(root, file)
 
     private def explaining

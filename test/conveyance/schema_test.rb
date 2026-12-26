@@ -56,7 +56,7 @@ class SchemaTest < Minitest::Test
   end
 
   def test_the_command_line_takes_the_kinds_and_forms_that_the_settings_do
-    USAGE.values_at("move", "check").each do |command|
+    USAGE.values_at("move", "check", "init").each do |command|
       assert_equal kinds.map(&:name), command.args.first.choices.choices
       assert_equal forms, command.flags.find { |flag| flag.name == "as" }.arg.choices.choices
     end

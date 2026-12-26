@@ -2,7 +2,7 @@ module Conveyance
   # The words after `conveyance`, read by `conveyance.usage.kdl`.
   class CommandLine
     # A request that a command line can make.
-    type request = Help | VersionReport | Introduction | Run | Mistake
+    type request = Help | VersionReport | Introduction | Run | Init | Mistake
 
     GRAMMAR: Grammar
 

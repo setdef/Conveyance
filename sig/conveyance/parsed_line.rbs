@@ -10,10 +10,7 @@ module Conveyance
 
     # What the words ask for. What GivenFlags finds wrong is a Mistake.
     # `--version` otherwise asks for the version, and words without a command for
-    # the Introduction. Anything else is a Run, or the Mistake of giving a form
-    # without a kind.
-    def request: () -> (VersionReport | Introduction | Run | Mistake)
-
-    private def run: (String command) -> (Run | Mistake)
+    # the Introduction. Anything else is as ProjectCommand#request has it.
+    def request: () -> (VersionReport | Introduction | Run | Init | Mistake)
   end
 end

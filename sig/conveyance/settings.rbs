@@ -27,6 +27,9 @@ module Conveyance
     # list any.
     def kinds: () -> Array[String]
 
+    # The settings as a file says them, on one line.
+    def to_s: () -> String
+
     # The form that the comments of `kind` go in: the one in `move`, or
     # else the one that the file has. Raises FileError when the file doesn't list the
     # kind.

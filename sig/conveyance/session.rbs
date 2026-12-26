@@ -17,8 +17,8 @@ module Conveyance
     # The kind named `label`. Raises `KeyError` when there is none.
     def kind: (String? label) -> _Kind
 
-    # The one kind that is named in `labels`, which has at least one name. Raises
-    # Unready for more, since a run moves one kind.
+    # The one kind that is named in `labels`, or of every kind when it is empty.
+    # Raises Unready for more, since a run moves one kind.
     def kind_among: (Array[String] labels) -> _Kind
 
     # The layouts of the kinds named in `labels`, or of every kind when it is empty.
@@ -45,5 +45,8 @@ module Conveyance
     # Says `message`, which is why a run can't start, and returns
     # ExitStatus::PROBLEM.
     def refuse: (String message) -> Integer
+
+    # The kinds named in `labels`, or every kind when it names none.
+    private def named: (Array[String] labels) -> Array[_Kind]
   end
 end

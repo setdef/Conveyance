@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require "fileutils"
 require "rbconfig"
 require_relative "../../tasks/app_check"
 
@@ -12,7 +13,8 @@ class AppCheckTest < Minitest::Test
   # Stands for an app, and answers as Conveyance does, except where a test
   # says otherwise.
   class App
-    def initialize(version: nil, check: nil, move: nil, writes: MOVED, check_writes: {})
+    def initialize(version: nil, check: nil, move: nil, writes: MOVED, check_writes: {}, settings: AppCheck::SETTINGS)
+      @settings = settings
       @version = version || ["conveyance 1.2.3\nruby 9\n", "", 0]
       @check = check
       @move = move || [AppCheck::MOVES, "conveyance: moved 2 doc comments\n", 0]
@@ -22,10 +24,19 @@ class AppCheckTest < Minitest::Test
 
     def call(root, word, *words)
       return @version if word == "--version"
+      return initialized(root) if word == "init"
 
       check = word == "check"
       write(root, check ? @check_writes : @writes)
       check ? checked(words) : @move
+    end
+
+    private def initialized(root)
+      @settings.each do |path, text|
+        FileUtils.mkdir_p(File.dirname(File.join(root, path)))
+        File.binwrite(File.join(root, path), text)
+      end
+      ["", AppCheck::WROTE, 0]
     end
 
     private def checked(words)
@@ -102,6 +113,10 @@ class AppCheckTest < Minitest::Test
 
   def test_fails_an_app_that_does_not_read_the_settings
     assert_fails("a check:", app: Unsettled.new)
+  end
+
+  def test_fails_an_init_that_writes_something_else
+    assert_fails("init:", app: App.new(settings: AppCheck::SETTINGS.transform_values { "move\n" }))
   end
 
   def test_fails_an_app_that_drops_the_comments

@@ -17,7 +17,7 @@ Conveyance reads the settings before it reads the project, since a mistake in th
 
 ## Adding a word
 
-Add it to the schema and to `Settings::RULE` in one commit. The rules have only what the schema uses: a node that can be there once, the nodes in it, and a property that has to be there and has a list of values. For anything else, such as a node with arguments, extend the rules and the test that reads the schema.
+Add it to the schema and to `Settings::RULE` in one commit. `Settings#to_s`, which `init` writes a file with, puts each kind on one line with its form, so change it with them. The rules have only what the schema uses: a node that can be there once, the nodes in it, and a property that has to be there and has a list of values. For anything else, such as a node with arguments, extend the rules and the test that reads the schema.
 
 `Settings.parse` takes every node inside `move` for a kind with one property, its form. A kind without a form, or with nodes in it, changes that.
 

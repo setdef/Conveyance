@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Tree < Location
+  class Tree < Folder
     def read_into(texts)
       # Dir.glob passes over a folder it can't list, and a link to a folder,
       # without a word.

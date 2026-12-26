@@ -1,5 +1,6 @@
 module Conveyance
-  # The command that moves some comments of a project, for a person to copy.
+  # What a command line says about some comments of a project, and the commands
+  # that say the same, for a person to copy.
   class CommandText < Data
     # The kinds of comment, such as `rdoc`. None stands for those that the
     # project's settings list.
@@ -15,8 +16,13 @@ module Conveyance
     def self.new: (kinds: Array[String], form: String?, folder: String) -> instance
     def initialize: (kinds: Array[String], form: String?, folder: String) -> void
 
-    # The command, with the folder quoted for a POSIX shell.
+    # The command that moves them, with the folder quoted for a POSIX shell.
     def to_s: () -> String
+
+    # The command that writes them in the settings file, quoted the same way.
+    def init: () -> String
+
+    private def written: (String command) -> String
 
     private def manner: () -> String?
     private def place: () -> String?

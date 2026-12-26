@@ -43,6 +43,18 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("dry-run", form: nil), request("move", "rdoc", "-n")
   end
 
+  def init_of(kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false)
+    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:), quiet:)
+  end
+
+  def test_reads_what_init_is_to_write
+    assert_equal init_of, request("init", "rdoc", "--as=markdown")
+    assert_equal init_of(form: "written", folder: "gems/shop", quiet: true), request("-qC", "gems/shop", "init", "--as", "written", "rdoc")
+    assert_equal init_of(kinds: [], form: nil), request("init")
+    assert_mistake "init has no --dry-run flag", "help init", "init", "rdoc", "--as=markdown", "--dry-run"
+    assert_mistake "--as needs a kind of comment: conveyance init rdoc --as=written", "help init", "init", "--as=written"
+  end
+
   def test_reads_the_flags_of_every_command_before_and_after_it
     expected = run_of(folder: "gems/shop", quiet: true)
 
@@ -75,11 +87,9 @@ class CommandLineTest < Minitest::Test
     introduction = <<~TEXT
       Conveyance moves each doc comment onto the signature it documents, and keeps it there.
 
+        conveyance init   writes down what this project moves
         conveyance move   moves the comments
         conveyance check  lists those that would move, and exits with 1 if there are any
-
-      Write what moves in .config/conveyance/config.kdl, such as move { rdoc as=markdown }.
-      For one run, give it on the command line: conveyance move rdoc --as=markdown
 
       Every command and flag: conveyance --help
     TEXT
@@ -97,16 +107,16 @@ class CommandLineTest < Minitest::Test
     status, page, error = answer("--help")
 
     assert_equal [0, ""], [status, error]
-    ["conveyance check", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    ["conveyance check", "conveyance init rdoc --as=markdown", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "Kinds of comment:\n  rdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
   end
 
   def test_each_help_page_fits_in_80_columns
-    [[], ["move"], ["check"]].each { |command| assert_operator answer("help", *command)[1].lines(chomp: true).map(&:size).max, :<=, 80 }
+    [[], ["move"], ["check"], ["init"]].each { |command| assert_operator answer("help", *command)[1].lines(chomp: true).map(&:size).max, :<=, 80 }
   end
 
   def test_the_help_of_a_form_says_what_becomes_of_hidden_text
-    %w[move check].each do |command|
+    %w[move check init].each do |command|
       page = answer("help", command)[1].squeeze(" \n").tr("\n", " ").squeeze(" ")
 
       assert_includes page, "RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file."
@@ -127,14 +137,15 @@ class CommandLineTest < Minitest::Test
       assert_equal page, answer(*words), words.join(" ")
     end
     assert_match(/^Usage: conveyance check /, answer("help", "check")[1])
+    assert_match(/^Usage: conveyance init /, answer("init", "-h")[1])
   end
 
   def test_names_an_unknown_command_and_lists_those_there_are
     grammar = Conveyance::Grammar.new(SPEC)
 
-    assert_mistake "lib/a.rb isn't a command. The commands: move, check, help", "help", "lib/a.rb"
-    assert_mistake "Invalid choice for arg kind: a, expected one of b isn't a command. The commands: move, check, help", "help", "Invalid choice for arg kind: a, expected one of b"
-    assert_equal %w[move check help], %w[move init check help jsdoc].select { |word| grammar.command?(word) }
+    assert_mistake "lib/a.rb isn't a command. The commands: move, check, init, help", "help", "lib/a.rb"
+    assert_mistake "Invalid choice for arg kind: a, expected one of b isn't a command. The commands: move, check, init, help", "help", "Invalid choice for arg kind: a, expected one of b"
+    assert_equal %w[move init check help], %w[move init check help jsdoc].select { |word| grammar.command?(word) }
   end
 
   def test_names_an_unknown_kind_and_lists_those_there_are
@@ -164,7 +175,7 @@ class CommandLineTest < Minitest::Test
   def test_names_an_empty_word
     assert_mistake "an empty word isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as="
     assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc", "help move", "move", "", "--as=markdown"
-    assert_mistake "an empty word isn't a command. The commands: move, check, help", "help", ""
+    assert_mistake "an empty word isn't a command. The commands: move, check, init, help", "help", ""
   end
 
   def test_gives_the_command_that_does_what_check_did_in_0_1_0

@@ -1,0 +1,22 @@
+module Conveyance
+  # The settings file that a command line asks `init` to write.
+  class NewSettings < Data
+    # What the run works with.
+    attr_reader session: Session
+
+    # What the command line gives.
+    attr_reader command: CommandText
+
+    # Makes new settings.
+    def self.new: (session: Session, command: CommandText) -> instance
+    def initialize: (session: Session, command: CommandText) -> void
+
+    # Writes the settings file in `root`, and returns the settings. Raises Unready
+    # when there is a file already, the folder isn't a project's root, the command
+    # line doesn't say how the comments move, or the file can't be written inside
+    # the project.
+    def write_in: (ProjectFolder root) -> Settings
+
+    private def write: (NewFile file, ProjectFolder root) -> Settings
+  end
+end

@@ -1,0 +1,24 @@
+module Conveyance
+  # A command about a project, `move`, `check`, or `init`, with what its command
+  # line says.
+  class ProjectCommand < Data
+    # The command's name.
+    attr_reader command: String
+
+    # The kinds, the form, and the folder.
+    attr_reader words: CommandText
+
+    # The flags.
+    attr_reader flags: GivenFlags
+
+    # Makes a command.
+    def self.new: (command: String, words: CommandText, flags: GivenFlags) -> instance
+    def initialize: (command: String, words: CommandText, flags: GivenFlags) -> void
+
+    # An Init or a Run, or the Mistake of giving a form without a kind.
+    def request: () -> (Init | Run | Mistake)
+
+    private def run: () -> Run
+    private def quiet: () -> bool
+  end
+end

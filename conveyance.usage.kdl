@@ -33,11 +33,11 @@ flag "--no-input" global=#true help="Never ask a question; say what is missing i
 flag "-h --help" global=#true help="Print help, or a command's help after its name"
 flag "-V --version" help="Print the version, and the Ruby it runs on"
 
-// How comments move, for move and check. Parse.parse_partial, which
+// How comments move, for move, check, and init. Parse.parse_partial, which
 // Conveyance calls, doesn't check `requires`, so Conveyance does.
 flagset "form" {
   flag "--as <form>" help="Move rdoc comments as markdown, or as written" {
-    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. A form given here counts in place of the project's settings, for this run."
+    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. For a run of move or check, a form given here counts in place of the project's settings."
     choices "markdown" "written"
     requires "kind"
   }
@@ -64,12 +64,22 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   example "conveyance check" header="In CI"
   example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
 }
+cmd "init" effect="write" help="Write the project's settings file" {
+  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. Give the kind and --as."
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/" {
+    choices "rdoc"
+  }
+  use "form"
+  example "conveyance init rdoc --as=markdown" header="For pages that RDoc builds"
+  example "conveyance init rdoc --as=written" header="For pages that YARD builds"
+}
 cmd "help" effect="read" help="Print this help, or a command's" {
   arg "[command]" help="A command, such as move" {
-    choices "move" "check"
+    choices "move" "check" "init"
   }
 }
 
+example "conveyance init rdoc --as=markdown" header="Write down what this project moves"
 example "conveyance move --dry-run" header="Look first"
 example "conveyance move" header="Move the comments that the settings list"
 example "conveyance move rdoc --as=markdown" header="Move them in a project without settings"

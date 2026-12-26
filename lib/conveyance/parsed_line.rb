@@ -13,14 +13,10 @@ module Conveyance
       return Mistake.new(message: fault, command: @command) if fault
       return VersionReport.new if @flags.set?("version")
 
-      @command&.then { |command| run(command) } || Introduction.new
-    end
+      command = @command
+      return Introduction.new unless command
 
-    private def run(command)
-      form = @flags.form
-      return Mistake.new(message: "--as needs a kind of comment: conveyance #{command} rdoc --as=#{form}", command:) if form && @kinds.empty?
-
-      Run.new(action: @flags.set?("dry-run") ? "dry-run" : command, move: CommandText.new(kinds: @kinds, form:, folder: @flags.folder), quiet: @flags.set?("quiet"))
+      ProjectCommand.new(command:, words: CommandText.new(kinds: @kinds, form: @flags.form, folder: @flags.folder), flags: @flags).request
     end
   end
 end

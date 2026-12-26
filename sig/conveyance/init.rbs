@@ -1,0 +1,19 @@
+module Conveyance
+  # A request to write a project's settings file.
+  class Init < Data
+    # The kinds, the form, and the folder that the command line gives.
+    attr_reader command: CommandText
+
+    # Whether to leave out what it wrote.
+    attr_reader quiet: bool
+
+    # Makes a request.
+    def self.new: (command: CommandText, quiet: bool) -> instance
+    def initialize: (command: CommandText, quiet: bool) -> void
+
+    # Writes the settings file, says what it wrote on standard error, and returns
+    # ExitStatus::DONE. It leaves every file as it is, and returns
+    # ExitStatus::PROBLEM, when NewSettings#write_in raises Unready.
+    def answer: (Session session) -> Integer
+  end
+end

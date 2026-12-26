@@ -1,0 +1,15 @@
+module Conveyance
+  # A path in a project where a file is to be made. Its methods raise FileError,
+  # naming the file, when there is a file already, when the system doesn't let
+  # Conveyance make it, or when a folder on the way is a link out of the project.
+  class NewFile < Location
+    # Raises FileError when there is anything at the path.
+    def expect_none: () -> void
+
+    # Makes the file with `text`, and makes its folders. Stopped at any point, it
+    # leaves the whole file or none.
+    def create: (String text) -> void
+
+    private def put: (Draft draft, String text) -> void
+  end
+end

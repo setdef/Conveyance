@@ -1,0 +1,19 @@
+module Conveyance
+  # Why `init` wrote nothing when something was left open, and the command that
+  # says it.
+  class Unanswered < Data
+    # What the command line gives.
+    attr_reader command: CommandText
+
+    # The kind that the example moves.
+    attr_reader kind: String
+
+    # Makes the reason.
+    def self.new: (command: CommandText, kind: String) -> instance
+    def initialize: (command: CommandText, kind: String) -> void
+
+    # The reason, without a period, with every form there is and a command to
+    # run.
+    def to_s: () -> String
+  end
+end

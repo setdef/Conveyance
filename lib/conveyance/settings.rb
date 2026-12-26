@@ -27,6 +27,8 @@ module Conveyance
       forms.keys
     end
 
+    def to_s = "move { #{forms.map { |kind_and_form| kind_and_form.join(' as=') }.join('; ')} }"
+
     def form(kind, move)
       listed = forms.fetch(kind.label) { raise FileError.about(FILE, "nothing in it says to move #{kind.label}, such as #{kind.example}") }
       move.form || listed

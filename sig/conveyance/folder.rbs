@@ -1,0 +1,8 @@
+module Conveyance
+  # A folder of a project. Its methods raise FileError, naming the folder, when
+  # the system doesn't let Conveyance make it, or it is a link out of the project.
+  class Folder < Location
+    # Makes the folder when there is none, in a folder that there is.
+    def make: () -> void
+  end
+end

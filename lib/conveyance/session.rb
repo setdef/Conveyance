@@ -5,13 +5,13 @@ module Conveyance
     def kind(label) = kinds.find { |kind| kind.label == label } || raise(KeyError, "no kind #{label}")
 
     def kind_among(labels)
-      first, *others = labels
-      raise Unready, "one run can't move #{labels.join(' and ')} together yet. Give one of them after the command" if others.any?
+      among = named(labels)
+      raise Unready, "one run can't move #{among.map(&:label).join(' and ')} together yet. Give one of them after the command" if among.size > 1
 
-      kind(first)
+      among.fetch(0)
     end
 
-    def layouts(labels) = Layouts.new(layouts: (labels.empty? ? kinds : labels.map { |label| kind(label) }).map(&:layout))
+    def layouts(labels) = Layouts.new(layouts: named(labels).map(&:layout))
 
     def project_folder(given) = ProjectFolder.at(given, from: current)
 
@@ -31,5 +31,7 @@ module Conveyance
       console.say("conveyance: #{message}")
       ExitStatus::PROBLEM
     end
+
+    private def named(labels) = labels.empty? ? kinds : labels.map { |label| kind(label) }
   end
 end
