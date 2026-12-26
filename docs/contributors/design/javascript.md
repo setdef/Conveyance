@@ -49,6 +49,7 @@ Conveyance doesn't run a project's code, and the project's TypeScript is the one
 ## Traps
 
 - **When a comment leaves, the one above it takes its place.** TypeScript takes the last comment above something for its documentation. The comparison of the documentation finds this, and the move stops.
+- **A doc comment is the next line to a tool.** `// @ts-expect-error` and `// eslint-disable-next-line` are about the line below them, so a comment that moves goes above them.
 - **TypeScript ends a line at more characters than Conveyance does,** such as U+2028. The reader counts lines by newlines alone.
 - **TypeScript takes a file without imports and exports for a script,** whose functions every file can use. Beside the declarations of a module, such a file exports nothing.
 - **`file.symbol` and `node.symbol` aren't in TypeScript's published types.** The checker gives nothing for a CommonJS module, and nothing for a class without a name.

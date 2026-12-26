@@ -6,14 +6,18 @@ module Conveyance
       # Where it starts.
       attr_reader place: Place
 
-      # What is on that line before it: its margin, or other code.
+      # The line that a comment on it goes above: its own, or the first of the directives
+      # right above it that tools take for being about the next line.
+      attr_reader top: Integer
+
+      # What is on its own line before it: its margin, or other code.
       attr_reader before: String
 
       # Makes a site.
-      def self.new: (place: Place, before: String) -> instance
-      def initialize: (place: Place, before: String) -> void
+      def self.new: (place: Place, top: Integer, before: String) -> instance
+      def initialize: (place: Place, top: Integer, before: String) -> void
 
-      # The edit that puts `lines` above it, in its margin.
+      # The edit that puts `lines` above it and those directives, in its margin.
       def addition: (Array[String] lines) -> Edit
 
       # Whether other code starts its line.

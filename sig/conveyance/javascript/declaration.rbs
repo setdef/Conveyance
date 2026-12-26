@@ -22,7 +22,7 @@ module Conveyance
       # What its comments say, or the empty string when it has none.
       def text: () -> String
 
-      # The edit that puts `comment` above it, in its margin.
+      # The edit that puts `comment` above it and the directives about it, in its margin.
       def document: (Comment comment) -> Array[Edit]
 
       # The edits that take its comments off it.

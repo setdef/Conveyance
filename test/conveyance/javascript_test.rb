@@ -114,6 +114,15 @@ class JavaScriptTest < Minitest::Test
       ["export class Till {\n  total = 0;\n}\n/* eslint quotes: 0 */ \nexport function pay() {}\n", "export class Till {\n  /** The total. */\n  total: number;\n}\n/** Pays.\n */\nexport function pay(): void;\n"]
   end
 
+  def test_a_comment_goes_above_the_directives_about_the_next_line
+    ["// @ts-ignore", "// @ts-expect-error: later", "// eslint-disable-next-line no-explicit-any", "/* oxlint-disable-next-line */"].each do |directive|
+      assert_moved ["/** Pays. */\nexport function pay() {}\n", "// Shop.\n// @ts-ignore\n#{directive}\nexport function pay(): void;\n"],
+        ["export function pay() {}\n", "// Shop.\n/** Pays. */\n// @ts-ignore\n#{directive}\nexport function pay(): void;\n"]
+    end
+    assert_moved ["/** Pays. */\nexport function pay() {}\n", "// @ts-ignore\nexport function pay(): void;\n"], ["export function pay() {}\n", "/** Pays. */\n// @ts-ignore\nexport function pay(): void;\n"]
+    assert_equal ["pay 1 -> 2"], moves("/** Pays. */\nexport function pay() {}\n", "// @ts-ignore\nexport function pay(): void;\n")
+  end
+
   def test_an_empty_line_in_a_comment_gets_no_margin
     assert_moved ["export class Till {\n  /**\n   * Pays.\n\n   Then rests. */\n  pay() {}\n}\n", "export class Till {\n    pay(): void;\n}\n"],
       ["export class Till {\n  pay() {}\n}\n", "export class Till {\n    /**\n     * Pays.\n\n     Then rests. */\n    pay(): void;\n}\n"]
