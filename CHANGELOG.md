@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, and in an object that is a prototype, as in `Till.prototype = { ... }`. Those comments used to stay in the `.js` file, and no message said so.
+- `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, in an object that is a prototype, as in `Till.prototype = { ... }`, and on what a file adds, as in `shop.tills.count = ...` and `Object.defineProperty(shop, "rate", ...)`. Those comments used to stay in the `.js` file, and no message said so.
 - `conveyance` lists the comment above `module.exports = class Till {}` once, not twice.
 - A valid file on which TypeScript 6.0 overflows its stack no longer ends the run in a report of a fault. In such a file, a comment with a `@param` tag stops the move.
 - The comment on a constant that an exported object only uses, such as `RATE` in `export const tax = { rate: RATE }`, stays on the constant. It used to be taken for the comment of `tax.rate`, so it moved there, or stopped the move of the whole project.

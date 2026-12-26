@@ -218,6 +218,84 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["lib/shop.cjs:1: pay(amount) has a comment of its own. Write it as a @param tag in the comment of the function."], problems("exports.pay = function (/** How much. */ amount) {};\n", "export function pay(amount: number): void;\n", %w[cjs d.cts])
   end
 
+  def test_finds_what_a_function_gives_its_instances
+    js = <<~JS
+      /** A till. */
+      function Till() {
+        /** The total. */
+        this.total = 0;
+        const later = () => {
+          /** The last sale. */
+          this.last = 1;
+        };
+      }
+      /** Opens. */
+      Till.prototype.open = function () {
+        /** Whether it is open. */
+        this.opened = true;
+        function help() {
+          /** Not of a till. */
+          this.helped = true;
+        }
+      };
+      Till.prototype.sell = { handle() { /** Not of a till. */
+        this.sold = 1;
+      } };
+      Object.defineProperty(Till.prototype, "rate", { value: 1 });
+      /** The tax. */
+      Object.defineProperty(Till.prototype, "tax", { value: 1 });
+      Object.defineProperty(Till.prototype, name, { value: 1 });
+      exports.Till = Till;
+      function Drawer() {}
+      Drawer.prototype = {
+        /** Shuts. */
+        shut() {},
+      };
+      exports.Drawer = Drawer;
+    JS
+    ts = <<~TS
+      export class Till {
+        total: number;
+        last: number;
+        open(): void;
+        opened: boolean;
+        rate: number;
+        tax: number;
+      }
+      export class Drawer {
+        shut(): void;
+      }
+    TS
+
+    assert_equal ["Drawer#shut 29 -> 10", "Till 1 -> 1", "Till#last 6 -> 3", "Till#open 10 -> 4", "Till#opened 12 -> 5", "Till#tax 23 -> 7", "Till#total 3 -> 2"], moves(js, ts, %w[cjs d.cts]).sort
+  end
+
+  def test_finds_what_an_object_gets_later
+    js = <<~JS
+      const shop = {};
+      /** Its tills. */
+      shop.tills = {};
+      /** Counts them. */
+      shop.tills.count = () => 1;
+      function open() {
+        /** Not of the contract. */
+        shop.tills.opened = true;
+      }
+      exports.shop = shop;
+      /** The rate. */
+      Object.defineProperty(exports, "rate", { value: 1 });
+    JS
+    ts = "export namespace shop {\n  namespace tills {\n    function count(): number;\n  }\n}\nexport const rate: number;\n"
+
+    assert_equal ["rate 11 -> 6", "shop.tills 2 -> 2", "shop.tills.count 4 -> 3"], moves(js, ts, %w[cjs d.cts]).sort
+  end
+
+  def test_the_mark_that_a_compiler_leaves_in_a_module_is_no_export
+    js = "/** The shop. */\nObject.defineProperty(exports, \"__esModule\", { value: true });\n/** Pays. */\nexports.pay = () => {};\n"
+
+    assert_equal ["pay 3 -> 1"], moves(js, "export function pay(): void;\n", %w[cjs d.cts])
+  end
+
   def test_a_function_that_is_its_prototypes_constructor_has_one_name
     js = "/** A till. */\nfunction Till() {}\nTill.prototype.constructor = Till;\n/** Opens. */\nTill.prototype.open = function () {};\nexports.Till = Till;\n"
 
