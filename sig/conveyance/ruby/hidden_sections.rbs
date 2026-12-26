@@ -1,0 +1,21 @@
+module Conveyance
+  class Ruby
+    # The sections of a comment that RDoc hides, from `#--` to `#++` or to the end.
+    class HiddenSections < Data
+      SECTION: Regexp
+
+      # What is after the `#` of each line of the comment, with a newline after each.
+      attr_reader text: String
+
+      # Makes the sections.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # Whether there is one.
+      def any?: () -> bool
+
+      # What is in each, without its marks and without a newline at the end.
+      def to_a: () -> Array[String]
+    end
+  end
+end

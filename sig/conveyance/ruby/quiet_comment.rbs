@@ -1,0 +1,9 @@
+module Conveyance
+  class Ruby
+    # RDoc's reader of a comment, for one that RDoc has read before.
+    class QuietComment < RDoc::Comment
+      # Prints nothing.
+      def self.warn: (String message) -> void
+    end
+  end
+end

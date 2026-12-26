@@ -18,6 +18,13 @@ A comment can move in more than one way, and one object for each says what goes,
 
 **A comment can also move as it is written** (`AsWritten`). RDoc then misreads every comment that isn't in Markdown, so comparing two pages would prove nothing. Conveyance compares the text of each entry's comment, as RDoc has it, with the text that was to go there. That still shows a comment under the wrong name, one that RDoc drops, and one that another comment hid. RDoc's directives and hidden sections move too. A hidden section with nothing but other tools' directives in it stays, since that is the form in which Conveyance leaves them.
 
+**A comment can be converted, whatever it has in it** (`AsMarkdown`). It is compared like a comment that moves as written, so markup never stops the move, and nothing in a run shows that a conversion prints badly. Only a comment that RDoc misreads in a signature file is converted: one in another markup, or one with a directive of RDoc's, a hidden section, or a first line of only `##`, which RDoc takes for the mark of a comment and RBS doesn't. RDoc's own reader of comments says which directives there are.
+
+- A call sequence becomes code above the rest, since RDoc prints it in place of the method's name.
+- Hidden sections and the other directives go into one HTML comment at the end. In their place, the comment would split a paragraph or a list that RDoc reads as one. An HTML page has them in its source alone, but `ri` prints them. A link reference such as `[hidden]: # (text)` would hide them from `ri` too, but it can't have a blank line in it.
+- An `:include:` line stays as text, since the file can be outside the project.
+- A comment with a mistake in its RD moves as it is written. RDoc can't parse it to print it either.
+
 RDoc reads a comment in an RBS file as Markdown, whatever the project writes in Ruby, and doesn't follow directives there. So a comment moves as Markdown, unless it is Markdown already.
 
 **A comment keeps its lines.** RDoc prints a paragraph without its line breaks, but people read the comment in the signature file too, where YARD tags mean nothing once they are joined. RDoc's parser keeps the lines of a paragraph, so each becomes a line of Markdown, however long, and each item of a list keeps its bullet or number. What changes is what Markdown writes differently, such as `+code+`, and the indentation of code and of a list in a list. A blank line is added between two blocks that have none, since a list or a block of code right below a paragraph is part of the paragraph in RDoc's Markdown. Only a list in an item can be right below the item's text.

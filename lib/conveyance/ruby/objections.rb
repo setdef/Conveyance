@@ -4,7 +4,6 @@ module Conveyance
   class Ruby
     class Objections
       TO_ANY_LINE = [
-        Objection.new(HiddenLines::INCLUDE, "has an :include: line, which RDoc doesn't follow in a signature file. Write out the text it includes"),
         Objection.new(Notices::COPYRIGHT, "has a copyright notice in its comment. Put the notice in another comment, with a blank line below it"),
         Objection.new(Notices::SPLIT, "has a comment that an SPDX snippet starts or ends in. Move that mark out of the comment"),
       ].freeze

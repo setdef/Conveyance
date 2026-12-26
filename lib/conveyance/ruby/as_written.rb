@@ -3,6 +3,8 @@
 module Conveyance
   class Ruby
     class AsWritten
+      def objections(_comment) = []
+
       def unprinted = ToolSection::ALL
 
       def carry(parts, _comment) = RbsComment.of(parts.moving)

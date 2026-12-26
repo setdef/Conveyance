@@ -1,0 +1,37 @@
+module Conveyance
+  class Ruby
+    # What RDoc doesn't take for text in a comment in a Ruby file, and does in a
+    # signature file.
+    class RdocMarkings
+      OPENER: Regexp
+      CALLS: String
+
+      @text: String
+      @format: String
+      @hidden: HiddenSections
+      @included: Array[String]
+      @directives: Hash[String, [String?, Integer]]
+
+      # Finds the markings in `text`, which is as RbsComment has it. `comment` is what
+      # RDoc reads the text as in its Ruby file. Doesn't open the file of an
+      # `:include:` line.
+      def initialize: (String text, RDoc::Comment comment) -> void
+
+      # Whether RDoc reads the comment differently in a signature file, where it takes
+      # every comment for Markdown: when the comment is in another markup, or has a
+      # directive of RDoc's, a hidden section, or a first line of only `##`.
+      def misread?: () -> bool
+
+      # The lines below `:call-seq:`, or the empty string.
+      def calls: () -> String
+
+      # What RDoc doesn't print anywhere: the hidden sections, without their marks, and
+      # then the directives. A directive of a kind that the comment has twice is
+      # there once, as RDoc follows only the last. Without CALLS and `:include:`, which
+      # RDoc prints. Empty when there is nothing.
+      def unprinted: () -> String
+
+      private def directives: () -> Array[String]
+    end
+  end
+end

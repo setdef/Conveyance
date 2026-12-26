@@ -1,0 +1,19 @@
+module Conveyance
+  class Ruby
+    # Text in Markdown that a page doesn't show, though it is in the page's source and
+    # `ri` prints it.
+    class HiddenNote < Data
+      STOP: String
+
+      # The text.
+      attr_reader text: String
+
+      # Makes a note.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # An HTML comment with the text, or the empty string when there is none.
+      def to_s: () -> String
+    end
+  end
+end

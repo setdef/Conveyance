@@ -5,7 +5,7 @@ module Conveyance
     class DocComment < Data.define(:name, :comment, :block, :manner)
       def header? = block.header?
 
-      def problems = block.objections.map { |objection| to_comment.problem([objection]) }
+      def problems = (manner.objections(block.text) + block.objections).map { |objection| to_comment.problem([objection]) }
 
       def to_comment = block.comment_on(name, block.carried(comment, manner))
     end

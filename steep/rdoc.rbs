@@ -168,6 +168,13 @@ module RDoc
     def location: () -> TopLevel
                 | ...
     attr_reader text: String
+    def self.parse: (String text, String filename, Integer line_no, Symbol type) { (String filename, String indent) -> String } -> [String, Hash[String, [String?, Integer]]]
     def empty?: () -> bool
+  end
+end
+
+# What RDoc's parser of RD raises, in the racc gem.
+module Racc
+  class ParseError < StandardError
   end
 end

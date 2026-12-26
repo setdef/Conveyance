@@ -1,0 +1,94 @@
+# frozen_string_literal: true
+
+require_relative "../../test_helper"
+require "conveyance/ruby"
+
+class AsMarkdownTest < Minitest::Test
+  # What a run puts on the declaration of a method with `comment`, without the `# `.
+  def moved(comment, markup = "rdoc")
+    lib = "class Till\n#{comment.gsub(/^#/, '  #')}  def pay = 1\nend\n"
+    files = { "lib/shop.rb" => lib, "sig/shop.rbs" => "class Till\n  def pay: () -> Integer\nend\n", ".rdoc_options" => "markup: #{markup}\n" }
+    plan = Conveyance::Plan.new(Conveyance::Ruby.new(manner: Conveyance::Ruby::AsMarkdown.new), Conveyance::Sources.new(files))
+
+    assert_empty plan.problems.map(&:to_s), comment
+    plan.changes.fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join
+  end
+
+  def assert_moves(markdown, comment, markup = "rdoc") = assert_equal(markdown, moved(comment, markup))
+
+  # What RDoc prints for some Markdown.
+  def page(markdown)
+    comment = RDoc::Comment.new(markdown)
+    comment.format = "markdown"
+    comment.parse.accept(RDoc::Markup::ToHtml.new)
+  end
+
+  def test_converts_a_comment_in_any_other_markup
+    assert_moves "Takes `it`.\n", "# Takes +it+.\n"
+    assert_moves "Takes `it`.\n", "# Takes (({it})).\n", "rd"
+    assert_moves "Takes `it`.\n", "# Public: Takes +it+.\n", "tomdoc"
+  end
+
+  def test_leaves_out_a_first_line_of_only_hashes
+    assert_moves "Takes `it`.\n", "##\n# Takes +it+.\n"
+    assert_moves "Takes `it`.\n", "##\n# Takes `it`.\n", "markdown"
+  end
+
+  def test_a_comment_that_rdoc_reads_right_moves_as_it_is
+    comment = "#  Takes `it`,\n# now\n#and *then*.  \n#\n# + a\n#\n# ## B\n#\n"
+
+    assert_moves comment.gsub(/^# ?/, ""), comment, "markdown"
+  end
+
+  def test_a_hidden_section_is_in_the_page_unseen
+    note = "<!--\nAsk the *bank*:\n\n  now\n-->"
+
+    assert_moves "Takes `it`.\nThen.\n\n#{note}\n", "# Takes +it+.\n#--\n# Ask the *bank*:\n#\n#   now\n#++\n# Then.\n"
+    assert_moves "Takes `it`.\n\n#{note}\n", "# Takes `it`.\n#\n#--\n# Ask the *bank*:\n#\n#   now\n", "markdown"
+    assert_equal "\n<p>Pays.</p>\n#{note}", page("Pays.\n\n#{note}").chomp
+  end
+
+  def test_hidden_sections_are_together_and_cannot_end_early
+    assert_moves "Pays.\nMore.\n\n<!--\na --&gt; b --&gt;\nc\n-->\n", "# Pays.\n#---\n# a --> b -->\n#++\n# More.\n#--\n# c\n#++\n"
+  end
+
+  def test_directives_go_where_a_page_would_not_show_them
+    assert_moves "Pays.\n\n<!--\nAsk.\n:category: Money\n:yields:\n-->\n", "# Pays.\n#\n# :category: Money\n# :yields:\n#--\n# Ask.\n#++\n"
+    assert_moves "Pays `it`.\n\n<!--\n:category: Money\n-->\n", "# Pays `it`.\n#\n# :category: Money\n", "markdown"
+  end
+
+  def test_a_call_sequence_comes_first_as_code
+    assert_moves "    pay(sum) -> true\n      pay(sum, *b)\n\n    pay\n\nPays.\n", "# Pays.\n#\n# :call-seq:\n#   pay(sum) -> true\n#     pay(sum, *b)\n#\n#   pay\n"
+    assert_moves "    pay(sum)\n\nPays.\n", "# call-seq: pay(sum)\n#\n# Pays.\n", "markdown"
+  end
+
+  def test_reading_a_comment_again_repeats_no_warning_of_rdocs
+    comment = RDoc::Comment.new("Pays.", RDoc::TopLevel.new("lib/shop.rb"))
+    comment.line = 1
+
+    assert_silent { assert_equal "pay", Conveyance::Ruby::RdocMarkings.new(" call-seq:\n   pay\n Pays.", comment).calls }
+  end
+
+  def test_what_only_looks_like_a_mark_of_a_hidden_section_is_text
+    assert_moves "Pays --\nMore.\n", "# Pays --\n# More.\n", "markdown"
+    assert_moves "Pays.\n\n<!--\n++i\n-->\n", "# Pays.\n#--\n#++i\n"
+  end
+
+  def test_a_line_that_includes_a_file_is_text
+    assert_moves "Pays.\n:include: ../../secret\n", "# Pays.\n# :include: ../../secret\n"
+    assert_moves "Pays.\n:include: ../../secret\n", "##\n# Pays.\n# :include: ../../secret\n", "markdown"
+  end
+
+  def test_what_only_looks_like_a_directive_stays_text
+    assert_moves "Pays.\n:a:: b\n\\:c: d\n", "# Pays.\n# :a:: b\n# \\:c: d\n", "markdown"
+  end
+
+  def test_markup_that_markdown_lacks_does_not_stop_the_run
+    assert_includes moved("# [a b] c\n#\n#       d\n"), "a b"
+    assert_equal "((<b\n", moved("# ((<b\n", "rd")
+  end
+
+  def test_leaves_another_tools_directive
+    assert_moves "Pays `it`.\n\n<!--\nAsk.\n-->\n", "# Pays +it+.\n# standard:disable A\n#--\n# Ask.\n# standard:disable B\n"
+  end
+end

@@ -47,6 +47,11 @@ class AsWrittenTest < Minitest::Test
     assert_moves_whole "  # Pays.\n  # @param sum [Array<Integer>] the sum\n  # @!visibility private\n  # @abstract\n"
   end
 
+  def test_moves_a_line_that_includes_a_file_and_opens_none
+    assert_moves_whole "  # Pays.\n  # :include: ../../../../../../../../../../../../etc/hosts\n"
+    assert_moves_whole "  # :include: gone.txt\n"
+  end
+
   def test_gives_each_line_of_a_block_comment_a_hash
     assert_moves "    # Pays:\n    #\n    #   till.pay\n    #--\n    # Ask.\n    #++\n    # Then.\n    # -- a\n    # ++i\n    # now\n", "=begin rdoc\nPays:\n\n  till.pay\n--\nAsk.\n++\nThen.\n-- a\n++i\nnow\n=end\n"
   end
