@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "mutation_run"
 require_relative "mutation_scope"
 
 desc "Rate the code with RubyCritic, and fail on a score below the floor"
@@ -46,6 +47,6 @@ task :mutation do
       sh "gem", "install", "--local", "--no-document", File.join(download, "pym.gem")
     end
     scope = files.to_a.flat_map { ["--scope", it] }
-    sh({ "BUNDLE_PATH" => bundle_path }, "pym", "_#{version}_", "verify", *scope)
+    abort unless MutationRun.new(Dir.pwd).pass?({ "BUNDLE_PATH" => bundle_path }, "pym", "_#{version}_", "verify", *scope)
   end
 end
