@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `conveyance move jsdoc` and `conveyance check jsdoc` read a project that has TypeScript 7.1 or a later 7, and give it the same moves and messages as with TypeScript 6. TypeScript 7 needs Node.js 20.16 or later. TypeScript 7.0 has another API, so a project that has it needs a newer one.
+
 ### Fixed
 
 - `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, in an object that is a prototype, as in `Till.prototype = { ... }`, and on what a file adds, as in `shop.tills.count = ...` and `Object.defineProperty(shop, "rate", ...)`. Those comments used to stay in the `.js` file, and no message said so.

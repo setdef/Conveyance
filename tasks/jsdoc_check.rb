@@ -45,7 +45,7 @@ class JsdocCheck
     AFTER
   }.freeze
 
-  # +app+ is the path of the app, +typescript+ the folder of a TypeScript, and
+  # +app+ is the path of the app, +typescript+ the TypeScriptPackages to use, and
   # +node+ the folder that Node.js is in.
   def initialize(app:, typescript:, node:)
     @app = app
@@ -68,9 +68,7 @@ class JsdocCheck
       FileUtils.mkdir_p(File.dirname(File.join(root, path)))
       File.binwrite(File.join(root, path), before)
     end
-    FileUtils.mkdir_p(File.join(root, "node_modules"))
-    # Conveyance refuses a TypeScript that a link outside the project leads to.
-    FileUtils.cp_r(@typescript, File.join(root, "node_modules", "typescript"))
+    @typescript.install(root)
   end
 
   private def expect(path, actual, expected)

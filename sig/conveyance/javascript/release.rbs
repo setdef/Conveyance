@@ -1,0 +1,24 @@
+module Conveyance
+  class JavaScript
+    # A release of TypeScript.
+    class Release < Data
+      READABLE: Array[Gem::Requirement]
+
+      # Which releases Conveyance reads with, and how to get one.
+      ADVICE: String
+
+      # Its version, such as `7.1.2`.
+      attr_reader version: String
+
+      # Makes one.
+      def self.new: (version: String) -> instance
+      def initialize: (version: String) -> void
+
+      # Whether `reader.mjs` can ask it.
+      def readable?: () -> bool
+
+      # Its name and version.
+      def to_s: () -> String
+    end
+  end
+end

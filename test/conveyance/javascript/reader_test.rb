@@ -23,7 +23,7 @@ class ReaderTest < Minitest::Test
   end
 
   def test_needs_both_programs_for_a_file
-    assert_raises(Conveyance::Unready) { reader(PinnedTypeScript, node: Missing.new).answers(SOURCES) }
+    assert_raises(Conveyance::Unready) { reader(PinnedTypeScript::SIX, node: Missing.new).answers(SOURCES) }
     assert_raises(Conveyance::Unready) { reader(Missing.new).answers(SOURCES) }
   end
 
@@ -35,7 +35,7 @@ class ReaderTest < Minitest::Test
       variables = { "NODE_OPTIONS" => "--require #{script.to_json}", "TS_ETW_MODULE_PATH" => script }
       ENV.stub(:keys, ENV.keys + variables.keys) do
         variables.each { |name, value| ENV[name] = value }
-        assert_equal ["a.js"], reader(PinnedTypeScript).answers(SOURCES).map(&:file)
+        [PinnedTypeScript::SIX, PinnedTypeScript::SEVEN].each { |typescript| assert_equal ["a.js"], reader(typescript).answers(SOURCES).map(&:file) }
       ensure
         variables.each_key { |name| ENV.delete(name) }
       end
@@ -56,7 +56,7 @@ class ReaderTest < Minitest::Test
 
   def test_one_node_answers_every_question
     node = Counted.new
-    reader = reader(PinnedTypeScript, node:)
+    reader = reader(PinnedTypeScript::SIX, node:)
     3.times { reader.answers(SOURCES) }
 
     assert_equal 1, node.starts
@@ -65,15 +65,29 @@ class ReaderTest < Minitest::Test
   def test_answers_about_more_text_than_a_pipe_holds
     text = "// #{'é' * 200_000}\nexport {};\n"
 
-    assert_equal [true], reader(PinnedTypeScript).answers(Conveyance::Sources.new("a.js" => text)).map(&:module?)
+    [PinnedTypeScript::SIX, PinnedTypeScript::SEVEN].each { |typescript| assert_equal [true], reader(typescript).answers(Conveyance::Sources.new("a.js" => text)).map(&:module?) }
   end
 
   def test_a_program_that_ends_early_is_a_fault
     Dir.mktmpdir do |folder|
+      File.write(File.join(folder, "package.json"), '{ "version": "6.0.3" }')
       File.write(File.join(folder, "index.js"), "process.stdin.on('data', () => process.exit(1)); module.exports = { ScriptTarget: {}, ModuleKind: {}, SyntaxKind: {} };")
       error = assert_raises(RuntimeError) { reader(Program.new(path: folder)).answers(SOURCES) }
 
       assert_equal "Node.js ended without an answer", error.message
+    end
+  end
+
+  def test_says_why_typescript_does_not_start
+    Dir.mktmpdir do |folder|
+      { "6.0.3" => "Cannot find module '#{folder}'", "7.1.2" => "Cannot find module 'typescript/ast'" }.each do |version, reason|
+        File.write(File.join(folder, "package.json"), JSON.generate(name: "typescript", version:))
+        error = assert_raises(Conveyance::Unready) { reader(Program.new(path: folder)).answers(SOURCES) }
+
+        assert_operator error.message, :start_with?, "the project's TypeScript doesn't start: #{reason}"
+        assert_operator error.message, :end_with?, ". Install the project's packages again on this computer. TypeScript 7 also needs Node.js 20.16 or later"
+        refute_includes error.message, "\n"
+      end
     end
   end
 end

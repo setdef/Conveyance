@@ -5,7 +5,7 @@ require "conveyance/javascript"
 require "tmpdir"
 
 class TypeScriptTest < Minitest::Test
-  ADVICE = "Conveyance reads jsdoc comments with TypeScript 4.9 to 6.0. Install it there: npm install --save-dev typescript@6"
+  ADVICE = "Conveyance reads jsdoc comments with TypeScript 4.9 to 6.0, or with 7.1 or a later 7. Install one there: npm install --save-dev typescript@7"
 
   NONE = "there is no TypeScript in the project's node_modules folder, and Conveyance can't use one in another place yet. #{ADVICE}".freeze
 
@@ -26,19 +26,19 @@ class TypeScriptTest < Minitest::Test
 
   def refusal = assert_raises(Conveyance::Unready) { path }.message
 
-  def test_finds_a_version_that_has_the_javascript_api
-    %w[4.9.5 5.9.3 6.0.3 6.1.0-beta].each do |version|
+  def test_finds_a_version_that_it_can_ask
+    %w[6.0.3 7.1.2].each do |version|
       install(version)
 
       assert_equal File.join(@root, "node_modules/typescript"), path, version
     end
   end
 
-  def test_names_a_version_that_does_not_have_it
-    %w[4.8.4 7.0.0-dev.20260101 7.1.2].each do |version|
+  def test_names_a_version_that_it_cannot_ask
+    %w[4.8.4 7.0.2].each do |version|
       install(version)
 
-      assert_equal "TypeScript #{version} is in the project's node_modules folder, and Conveyance can't use that version yet. #{ADVICE}", refusal
+      assert_equal "TypeScript #{version} is in the project's node_modules folder, and Conveyance can't use that version. #{ADVICE}", refusal
     end
   end
 

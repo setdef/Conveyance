@@ -2,6 +2,7 @@
 
 require "tmpdir"
 require_relative "jsdoc_check"
+require_relative "typescript_packages"
 
 # Where Fledge writes the builds: tmp/ is ignored by Git and left out by RuboCop.
 BUILD_OUT = File.expand_path("../tmp/dist", __dir__)
@@ -40,8 +41,9 @@ end
 
 desc "Move the comments of a JavaScript project with the built app, and check the files after it"
 task "build:check:jsdoc" do
-  typescript = IO.popen(%w[mise where http:typescript], &:read).chomp
   node = File.dirname(IO.popen(%w[node -p process.execPath], &:read).chomp)
-  Bundler.with_unbundled_env { JsdocCheck.new(app: built_app, typescript:, node:).call }
-  puts "#{built_app}: moves the comments of a JavaScript project"
+  TypeScriptPackages.pinned.each do |typescript|
+    Bundler.with_unbundled_env { JsdocCheck.new(app: built_app, typescript:, node:).call }
+    puts "#{built_app}: moves the comments of a JavaScript project that has TypeScript #{typescript.version}"
+  end
 end

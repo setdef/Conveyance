@@ -2,18 +2,21 @@
 
 require "conveyance/javascript"
 require "timeout"
+require_relative "../tasks/typescript_packages"
 
-# The TypeScript that mise.toml lists, for tests that read JavaScript.
+# The versions of TypeScript that mise.toml lists, for tests that read JavaScript.
 module PinnedTypeScript
-  FOLDER = IO.popen(%w[mise where http:typescript], &:read).chomp
+  # One of them, as a project has it installed.
+  Installed = Data.define(:path)
 
-  def self.path = FOLDER
+  SIX, SEVEN = TypeScriptPackages.pinned.map { |packages| Installed.new(path: packages.folder) }
 
   # A reader that a Node.js without an answer can't keep waiting.
   class Reader < Conveyance::JavaScript::Reader
     def answers(sources) = Timeout.timeout(30) { super }
   end
 
-  # One Node.js answers every test, since starting it takes longer than a test.
-  LANGUAGE = Conveyance::JavaScript.new(reader: Reader.new(self))
+  # One Node.js for each version answers every test, since starting it takes longer
+  # than a test.
+  LANGUAGES = [SIX, SEVEN].to_h { |typescript| [typescript, Conveyance::JavaScript.new(reader: Reader.new(typescript))] }.freeze
 end

@@ -4,12 +4,12 @@ require_relative "../test_helper"
 require_relative "../typescript"
 
 class JavaScriptTest < Minitest::Test
-  LANGUAGE = PinnedTypeScript::LANGUAGE
+  def language = PinnedTypeScript::LANGUAGES.fetch(PinnedTypeScript::SIX)
 
   # What Conveyance finds in one module, `lib/shop.js` unless the ending says
   # otherwise.
   def plan(implementation, declarations, endings = %w[js d.ts])
-    Conveyance::Plan.new(LANGUAGE, sources(implementation, declarations, endings))
+    Conveyance::Plan.new(language, sources(implementation, declarations, endings))
   end
 
   def sources(implementation, declarations, endings = %w[js d.ts])
@@ -288,6 +288,43 @@ class JavaScriptTest < Minitest::Test
     ts = "export namespace shop {\n  namespace tills {\n    function count(): number;\n  }\n}\nexport const rate: number;\n"
 
     assert_equal ["rate 11 -> 6", "shop.tills 2 -> 2", "shop.tills.count 4 -> 3"], moves(js, ts, %w[cjs d.cts]).sort
+    ["", "/** @type {{ tills: object }} */\n", "/** @type {import(\"./shop\").Shop} */\n"].each do |type|
+      found = plan("#{type}const shop = { tills: {} };\n/** Counts them. */\nshop.tills.count = () => 1;\nexports.shop = shop;\n", ts, %w[cjs d.cts])
+
+      assert_includes found.moves.map { |move| move.comment.name.to_s }, "shop.tills.count", type
+    end
+  end
+
+  def test_finds_what_a_cast_object_has
+    ts = "export const shop: {\n  pay(): void;\n};\n"
+
+    assert_equal ["shop.pay 2 -> 2"], moves("export const shop = /** @type {const} */ ({\n  /** Pays. */\n  pay() {},\n});\n", ts)
+    assert_equal ["shop.pay 3 -> 2"], moves("export const shop = /** @satisfies {object} */ (\n  {\n  /** Pays. */\n  pay() {},\n});\n", ts)
+    assert_equal ["pay 1 -> 1"], moves("/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\nmodule.exports = /** @type {object} */ ({ pay });\n", "export function pay(amount: number): void;\n", %w[cjs d.cts])
+  end
+
+  def test_a_name_that_is_exported_in_the_middle_of_a_declaration_has_the_comment
+    assert_equal ["rate 1 -> 1"], moves("/** The rate. */\nconst rate = (exports.rate = 1);\n", "export const rate: number;\n", %w[cjs d.cts])
+    assert_equal ["rate 1 -> 1", "tax 1 -> 2"], moves("/** The rate. */\nexports.rate = exports.tax = 1;\n", "export const rate: number;\nexport const tax: number;\n", %w[cjs d.cts])
+  end
+
+  def test_the_first_name_of_something_is_the_one_listed
+    assert_equal ["pay 2 -> 1"], moves("export { pay as charge };\n/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\nexport { pay as charge };\n")
+    assert_equal ["settle 1 -> 1"], moves("/** Pays. */\nfunction pay() {}\nexport { pay as settle, pay as charge };\n", "declare function pay(): void;\nexport { pay as charge, pay as settle };\n")
+  end
+
+  def test_the_tags_of_an_overload_are_no_parameters_of_their_own
+    assert_problem "7: Till#pay #{CHECKED}.", "export class Till {\n  /**\n   * @overload\n   * @param {number} amount How much.\n   * @returns {void}\n   */\n  /** Pays.\n   * @param {number} amount How much. */\n  pay(amount) {}\n}\n", "export class Till {\n  pay(amount: number): void;\n}\n"
+  end
+
+  def test_a_file_without_exports_is_a_script_whatever_its_ending
+    assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nfunction pay() {}\n", "declare function pay(): void;\n", %w[mjs d.mts])
+  end
+
+  def test_a_link_to_a_name_that_nothing_declares_is_text
+    js = "/** Pays. See {@link module} and {@link exports}. */\nexports.pay = () => {};\n"
+
+    assert_equal ["pay 1 -> 1"], moves(js, "export function pay(): void;\n", %w[cjs d.cts])
   end
 
   def test_the_mark_that_a_compiler_leaves_in_a_module_is_no_export
@@ -335,7 +372,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_a_run_about_one_file_moves_its_comments_and_passes_over_a_problem_elsewhere
     files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.d.ts" => "export const one: number;\n", "b.js" => "/** Two. */\nexport const two = 2;\n", "b.d.ts" => "export {};\n" }
-    plan = -> (chosen) { Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files), selection: Only.new(files: [chosen])) }
+    plan = -> (chosen) { Conveyance::Plan.new(language, Conveyance::Sources.new(files), selection: Only.new(files: [chosen])) }
 
     ["a.js", "a.d.ts"].each { |chosen| assert_equal [["a.js:1: one -> a.d.ts:1"], []], [plan.(chosen).moves.map(&:to_s), plan.(chosen).problems], chosen }
     assert_equal ["b.js:1: two has no declaration. Declare it in b.d.ts."], plan.("b.js").problems.map(&:to_s)
@@ -343,7 +380,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_two_modules_can_export_the_same_name
     files = { "a.js" => "/** One. */\nexport default 1;\n", "a.d.ts" => "declare const one: number;\nexport default one;\n", "b.js" => "/** Two. */\nexport default 2;\n", "b.d.ts" => "export {};\n" }
-    plan = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files))
+    plan = Conveyance::Plan.new(language, Conveyance::Sources.new(files))
 
     assert_equal ["b.js:1: default has no declaration. Declare it in b.d.ts."], plan.problems.map(&:to_s)
     assert_equal ["a.js:1: default -> a.d.ts:1"], plan.moves.map(&:to_s)
@@ -352,7 +389,7 @@ class JavaScriptTest < Minitest::Test
   def test_two_scripts_can_declare_the_same_name
     files = { "a.js" => "/** One. */\nfunction pay() {}\n", "a.d.ts" => "declare function pay(): void;\n", "b.js" => "/** Two. */\nfunction pay() {}\n", "b.d.ts" => "declare function pay(): void;\n" }
 
-    assert_equal ["a.js:1: pay -> a.d.ts:1", "b.js:1: pay -> b.d.ts:1"], Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files)).moves.map(&:to_s)
+    assert_equal ["a.js:1: pay -> a.d.ts:1", "b.js:1: pay -> b.d.ts:1"], Conveyance::Plan.new(language, Conveyance::Sources.new(files)).moves.map(&:to_s)
   end
 
   def test_a_script_beside_the_declarations_of_a_module_exports_nothing
@@ -361,7 +398,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_two_files_can_have_one_declaration_file
     files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.jsx" => "/** Two. */\nexport const two = 2;\n", "a.d.ts" => "export const one: number;\nexport const two: number;\n" }
-    plan = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files))
+    plan = Conveyance::Plan.new(language, Conveyance::Sources.new(files))
 
     assert_equal [["a.js:1: one -> a.d.ts:1", "a.jsx:1: two -> a.d.ts:2"], []], [plan.moves.map(&:to_s), plan.problems]
   end
@@ -451,7 +488,7 @@ class JavaScriptTest < Minitest::Test
   CHECKED = "has types in its comment, or tags that TypeScript's check of the file uses, and Conveyance can't tell yet whether the check needs them. Take them out if the declaration has the types, or move the comment by hand"
 
   def test_stops_at_what_typescripts_check_of_the_file_can_need
-    ["@param {number} amount How much.", "@returns {void}", "@type {() => void}", "@template T", "@this {Till}", "@class", "@throws {Error} If closed.", "@typedef {number} Cents\n * @param amount How much."].each do |tag|
+    ["@param {number} amount How much.", "@returns {void}", "@type {() => void}", "@template T", "@this {Till}", "@class", "@constructor", "@enum {number}", "@throws {Error} If closed.", "@typedef {number} Cents\n * @param amount How much."].each do |tag|
       assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * #{tag} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
     end
     assert_problem "2: Till#total #{CHECKED}.", "export class Till {\n  /** The total.\n   * @readonly */\n  total = 1;\n}\n", "export class Till {\n  readonly total: number;\n}\n"
@@ -554,10 +591,10 @@ class JavaScriptTest < Minitest::Test
 
   def test_the_documentation_has_what_either_file_says_about_each_declaration
     js = "export class Till {\n  /** Reads. */\n  get total() { return 1; }\n  /** Writes. */\n  set total(total) {}\n}\n"
-    said = LANGUAGE.render(sources(js, "/** A till. */\nexport class Till {\n  /** The total. */\n  total: number;\n  open(): void;\n}\n"))
+    said = language.render(sources(js, "/** A till. */\nexport class Till {\n  /** The total. */\n  total: number;\n  open(): void;\n}\n"))
 
     assert_equal({ "Till" => "A till.", "Till#total" => "Reads.\nWrites.\nThe total.", "Till#open" => "" }, said.to_h { |name, entry| [name.to_s, entry.text] })
-    assert_equal "Reads.", LANGUAGE.render(sources(js.sub("Writes", "Reads"), "export class Till {\n  total: number;\n}\n")).values.last.text
+    assert_equal "Reads.", language.render(sources(js.sub("Writes", "Reads"), "export class Till {\n  total: number;\n}\n")).values.last.text
     assert_equal %w[lib/shop.d.ts:2 lib/shop.d.ts:4 lib/shop.d.ts:5], said.values.map { |entry| entry.place.to_s }
   end
 
@@ -600,5 +637,17 @@ class JavaScriptTest < Minitest::Test
 
     assert_equal ["jsdoc", "package.json"], [Conveyance::JavaScript.label, Conveyance::JavaScript.layout.to_s]
     assert_instance_of Conveyance::JavaScript, Conveyance::JavaScript.language(nil, root)
+  end
+end
+
+# A project gets the same moves and messages from TypeScript 7.
+class JavaScriptWithTypeScriptSevenTest < JavaScriptTest
+  def language = PinnedTypeScript::LANGUAGES.fetch(PinnedTypeScript::SEVEN)
+
+  def test_a_file_whose_types_overflow_typescript_moves_all_but_parameter_tags
+    js = "/** Makes.\n * @param name The name. */\nexport const make = (name, value) => ({\n  toJSON() { return { [name]: this[value] }; },\n  toString() { return show(this[value]); },\n});\n"
+
+    # TypeScript 7 can tell that the file doesn't use the function.
+    assert_equal ["make 1 -> 1"], moves(js, "export const make: (name: string, value: string) => object;\n")
   end
 end

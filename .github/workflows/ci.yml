@@ -177,7 +177,7 @@ jobs:
         with:
           version: 2026.12.14
           install_args: >-
-            github:outfit-rb/builds node http:typescript
+            github:outfit-rb/builds node http:typescript http:typescript-7 http:typescript-7-program
             ${{ (steps.bundle.outputs.cache-hit != 'true' || needs.app-macos-on-linux.outputs.built != 'true') && 'rust' || '' }}
             ${{ needs.app-macos-on-linux.outputs.built != 'true' && 'github:setdef/Fledge' || '' }}
           add_shims_to_path: false
@@ -265,7 +265,7 @@ jobs:
         with:
           version: 2026.12.14
           install_args: >-
-            github:outfit-rb/builds http:msys2 http:libclang http:clang-headers node http:typescript
+            github:outfit-rb/builds http:msys2 http:libclang http:clang-headers node http:typescript http:typescript-7 http:typescript-7-program
             ${{ steps.bundle.outputs.cache-hit != 'true' && 'rust' || '' }}
           add_shims_to_path: false
       # Linux compiles the app's gems for Windows, but not those of the tests.

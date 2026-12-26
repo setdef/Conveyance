@@ -1,6 +1,6 @@
 # JavaScript
 
-How JSDoc comments move from a project's `.js` files onto the declarations in the `.d.ts` files beside them. [How Conveyance takes a language](languages.md) covers what isn't about JavaScript. The behavior of TypeScript described here was seen by running TypeScript 4.9.5, 5.9.3, and 6.0.3.
+How JSDoc comments move from a project's `.js` files onto the declarations in the `.d.ts` files beside them. [How Conveyance takes a language](languages.md) covers what isn't about JavaScript. The behavior of TypeScript described here was seen by running TypeScript 4.9.5, 5.9.3, 6.0.3, and 7.1.2.
 
 ## Who answers what
 
@@ -12,11 +12,17 @@ How JSDoc comments move from a project's `.js` files onto the declarations in th
 
 **One Node.js answers every question of a run.** Starting it with TypeScript takes about 0.2 seconds on an Apple silicon Mac, and a move asks three times. It ends when its input does.
 
+**One reader asks every version of TypeScript,** so a project gets the same moves and messages from TypeScript 6 and 7. TypeScript up to 6 is a JavaScript library. TypeScript 7 is a program that its JavaScript API starts and sends questions to. `library.mjs` and `native.mjs` each give the reader one object with the same questions, and nothing else knows which version answers. The syntax trees of the two are alike enough that the reader goes through either one itself.
+
+**The reader follows assignments itself.** TypeScript up to 6 takes `Till.prototype.open = function () {}` and `shop.tills.count = 1` for declarations. TypeScript 7 reads only some of these forms, since its authors [left out what few projects use](https://github.com/microsoft/TypeScript/blob/v7.1.2/tsc/CHANGES.md#javascript-support). The comments in them would stay without a message. `assigned.mjs` finds them for every version, by the names that TypeScript resolves.
+
 The other ways to ask TypeScript that were weighed:
 
 - **A parser of JSDoc in Ruby.** TypeScript has many rules for which comment belongs to what. A comment behind other code on the same line belongs to nothing, for example. A second set of those rules would differ from the project's TypeScript.
 - **TypeScript's language service,** which editors use. It answers about one place at a time, and needs the places first.
-- **A TypeScript that Conveyance brings along.** Its reading of a comment could differ from the one that the project's editors and checks have.
+- **A TypeScript that Conveyance brings along,** also for the projects that have version 7. Its reading of a comment could differ from the one that the project's editors and checks have.
+- **A reader for each API.** Each rule about names would be there twice, and the two could come to differ.
+- **TypeScript 7.0's API.** It is another one than 7.1's, can't make a program from a list of files, and doesn't say which names a file knows.
 
 ## What stays in the `.js` file
 
@@ -41,7 +47,7 @@ Each of these is about one comment, so Conveyance finds them while it reads, and
 
 ## What runs
 
-Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`.
+Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and reads none from the disk.
 
 - **Conveyance looks for Node.js itself,** in the absolute folders of `PATH`. The system would also look in the current folder for an empty entry, and on Windows always, so a project could bring a `node.exe`.
 - **Node.js starts without the variables that begin with `NODE_` or `TS_`.** `NODE_OPTIONS` can have Node.js run another file first, and TypeScript 4.9 runs the file in `TS_ETW_MODULE_PATH`.
@@ -52,10 +58,14 @@ Conveyance doesn't run a project's code, and the project's TypeScript is the one
 - **A doc comment is the next line to a tool.** `// @ts-expect-error` and `// eslint-disable-next-line` are about the line below them, so a comment that moves goes above them.
 - **TypeScript ends a line at more characters than Conveyance does,** such as U+2028. The reader counts lines by newlines alone.
 - **TypeScript takes a file without imports and exports for a script,** whose functions every file can use. Beside the declarations of a module, such a file exports nothing.
-- **`file.symbol` and `node.symbol` aren't in TypeScript's published types.** The checker gives nothing for a CommonJS module, and nothing for a class without a name.
+- **`file.symbol` and `node.symbol` aren't in the published types of TypeScript up to 6.** The checker gives nothing for a CommonJS module, and nothing for a class without a name.
+- **Each question to TypeScript 7 is a trip to its program and back.** What needs hundreds of answers, such as which functions a file uses, goes in one batch. What it knows of a file stays in its memory until the reader lets go of it, and every later file takes longer until then.
+- **TypeScript 7 makes nodes that aren't in the text,** such as a method from an `@overload` tag, or a cast from `@type`. The reader leaves out the first and looks through the second.
+- **TypeScript 7 gives the range of a comment with what is in front of it,** and gives the exports of a file in another order.
 
 ## What it doesn't do
 
 - It doesn't move a comment on a parameter, such as `pay(/** How much. */ amount)`, and stops there.
 - It doesn't look in folders whose names start with a dot.
 - It doesn't find comments in what a function returns.
+- It doesn't make up for every difference between versions. In a comment whose lines have no `*`, TypeScript 7 finds only the first of two `@typedef` tags, so a link to the second is text there.

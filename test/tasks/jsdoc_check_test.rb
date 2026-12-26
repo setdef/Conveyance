@@ -1,23 +1,26 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
-require_relative "../typescript"
+require "conveyance/javascript"
+require_relative "../../tasks/typescript_packages"
 require_relative "../../tasks/jsdoc_check"
 
 class JsdocCheckTest < Minitest::Test
   NODE = File.dirname(Conveyance::JavaScript::NodeProgram.installed.path)
 
   # Runs exe/conveyance on this Ruby, or a program that does nothing, as an app.
-  def check(folder, script)
+  def check(folder, script, typescript = TypeScriptPackages.pinned.last)
     app = File.join(folder, "conveyance#{'.cmd' if Gem.win_platform?}")
     command = [RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), script].map { |word| %("#{word}") }.join(" ")
     File.write(app, Gem.win_platform? ? "@#{command} %*\r\n" : "#!/bin/sh\nexec #{command} \"$@\"\n")
     File.chmod(0o755, app)
-    JsdocCheck.new(app:, typescript: PinnedTypeScript::FOLDER, node: NODE).call
+    JsdocCheck.new(app:, typescript:, node: NODE).call
   end
 
   def test_passes_an_app_that_moves_the_comments
-    Dir.mktmpdir { |folder| assert check(folder, File.expand_path("../../exe/conveyance", __dir__)) }
+    TypeScriptPackages.pinned.each do |typescript|
+      Dir.mktmpdir { |folder| assert check(folder, File.expand_path("../../exe/conveyance", __dir__), typescript) }
+    end
   end
 
   def test_fails_an_app_that_moves_nothing_or_ends_in_a_problem

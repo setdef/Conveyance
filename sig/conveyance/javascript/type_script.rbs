@@ -3,8 +3,6 @@ module Conveyance
     # The TypeScript that a project has in its `node_modules` folder.
     class TypeScript < Data
       FOLDER: String
-      VERSIONS: Gem::Requirement
-      ADVICE: String
 
       # The project's folder.
       attr_reader root: String
@@ -13,11 +11,11 @@ module Conveyance
       def self.new: (root: String) -> instance
       def initialize: (root: String) -> void
 
-      # The absolute path of its folder. Raises Unready, saying which version to
-      # install, when there is none inside the project, or one without the JavaScript API.
+      # The absolute path of its folder. Raises Unready, saying which version to install,
+      # when there is none inside the project, or one that `reader.mjs` can't ask.
       def path: () -> String
 
-      private def version: () -> String
+      private def release: () -> Release
     end
   end
 end
