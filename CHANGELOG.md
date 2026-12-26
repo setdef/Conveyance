@@ -9,9 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `conveyance move jsdoc` moves the JSDoc comments of a JavaScript project onto the `.d.ts` files beside its `.js` files, as they are written, and `conveyance check jsdoc` checks them. `move { jsdoc }` in the settings does the same, and `conveyance init jsdoc` writes it. It reads the comments with TypeScript 4.9 to 6.0 from the project's `node_modules` folder, and needs Node.js. A comment with types in it stops the move, and one run moves either `rdoc` comments or `jsdoc` comments.
+
+## [0.2.2] - 2026-12-26
+
+### Added
+
 - `conveyance init rdoc --as=markdown`, or `--as=written`, writes the settings file of a project that has none, and never changes one that is there.
 - The app for Windows 11 on x64 runs on a computer without Ruby.
-- `conveyance move jsdoc` moves the JSDoc comments of a JavaScript project onto the `.d.ts` files beside its `.js` files, as they are written, and `conveyance check jsdoc` checks them. `move { jsdoc }` in the settings does the same, and `conveyance init jsdoc` writes it. It reads the comments with TypeScript 4.9 to 6.0 from the project's `node_modules` folder, and needs Node.js. A comment with types in it stops the move, and one run moves either `rdoc` comments or `jsdoc` comments.
 
 ## [0.2.1] - 2026-12-26
 
@@ -59,7 +64,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/setdef/Conveyance/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/Conveyance/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/Conveyance/releases/tag/v0.2.0
 [0.1.0]: https://github.com/setdef/Conveyance/releases/tag/v0.1.0
