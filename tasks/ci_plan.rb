@@ -7,8 +7,8 @@ require_relative "system_code"
 
 # Whether a CI run takes one of GitHub's computers that are few, and why. Each
 # system's computer checks its app before people get it, and tests code that
-# depends on the system when that code changes. CiPlan::Mac says what else
-# only a Mac can show. CI runs this file as:
+# depends on the system when that code changes. CiPlan::Mac and CiPlan::Windows
+# say what else only theirs can show. CI runs this file as:
 #
 #   VERSION=... BASE=... ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
 #
@@ -126,16 +126,32 @@ class CiPlan
       locked.map { |spec| "#{spec.full_name} #{spec.source.options['revision']}" }.sort.join("\n")
     end
   end
+
+  # What Windows does, besides what every system's computer does: it tests with
+  # the tools that mise.windows.toml lists. Linux builds the app for Windows,
+  # gems and all.
+  class Windows < self
+    def outputs = { "windows" => !reasons.empty? }
+
+    private def job = "windows"
+
+    private def computer = "a Windows computer"
+
+    private def system_name = "Windows"
+
+    private def own_changes(changed) = changed.include?("mise.windows.toml") ? ["mise.windows.toml changed"] : []
+  end
 end
 
 if $PROGRAM_NAME == __FILE__
   base = ENV.fetch("BASE")
-  plan = CiPlan::Mac.new(
+  run = {
     head: Commit.new(Dir.pwd, "HEAD"),
     base: (Commit.new(Dir.pwd, base) unless base.empty?),
     version: ENV.fetch("VERSION"),
-    failed_jobs: ENV["FAILED_JOBS"]&.split
-  )
-  warn(plan.report)
-  plan.outputs.each { |name, value| puts "#{name}=#{value}" }
+    failed_jobs: ENV["FAILED_JOBS"]&.split,
+  }
+  plans = [CiPlan::Mac, CiPlan::Windows].map { |system| system.new(**run) }
+  warn(plans.flat_map(&:report))
+  plans.map(&:outputs).reduce(:merge).each { |name, value| puts "#{name}=#{value}" }
 end

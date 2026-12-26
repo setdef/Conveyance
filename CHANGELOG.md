@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `conveyance init rdoc --as=markdown`, or `--as=written`, writes the settings file of a project that has none, and never changes one that is there.
+- The app for Windows 11 on x64 runs on a computer without Ruby.
 
 ## [0.2.1] - 2026-12-26
 
