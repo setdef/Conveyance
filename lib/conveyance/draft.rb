@@ -10,13 +10,17 @@ module Conveyance
     end
 
     def fill(text)
-      # The dot keeps the drafts of a killed run out of the project's patterns.
-      @folder = Dir.mktmpdir(".conveyance", File.dirname(@path))
-      File.binwrite(file, text)
+      write(text)
       File.chmod(File.stat(@path).mode, file)
     end
 
-    def replace_original = File.rename(file, @path)
+    def write(text)
+      # The dot keeps the drafts of a killed run out of the project's patterns.
+      @folder = Dir.mktmpdir(".conveyance", File.dirname(@path))
+      File.binwrite(file, text)
+    end
+
+    def move_into_place = File.rename(file, @path)
 
     def discard = FileUtils.rm_rf([@folder].compact)
 

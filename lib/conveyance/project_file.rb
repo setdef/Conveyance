@@ -25,7 +25,7 @@ module Conveyance
       # Compared again, since writing the drafts and the files before this one
       # took time.
       expect(since)
-      explaining { draft.replace_original }
+      explaining { draft.move_into_place }
     end
 
     private def path = confined("a file")

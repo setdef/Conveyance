@@ -1,24 +1,28 @@
 module Conveyance
-  # The new text of a file, written beside it and not yet in its place.
+  # The new text of a file, written beside where it goes and not yet there.
   class Draft
     @path: String
     @folder: String?
 
-    # A draft for the file at `path`, on disk and not a link. Nothing is written
-    # until it's filled.
+    # A draft for the file at `path`, whose folder exists. Nothing is written
+    # until it's filled or written.
     def initialize: (path: String) -> void
 
-    # Writes `text` beside the file, with the file's mode. Raises
-    # `SystemCallError` when the disk refuses.
+    # Writes `text` beside the file, with the file's mode. The file has to be on
+    # disk and not a link. Raises `SystemCallError` when the disk refuses.
     def fill: (String text) -> void
 
-    # Renames the draft over the file. Stopped at any point, it leaves the file
-    # with its old text or its new one. Raises `SystemCallError` when the disk
-    # refuses.
-    def replace_original: () -> void
+    # Writes `text` beside the path, with the mode of a new file. Raises
+    # `SystemCallError` when the disk refuses.
+    def write: (String text) -> void
+
+    # Renames the draft to the path, over any file that is there. Stopped at any
+    # point, it leaves the path as it was or with the whole draft. Raises
+    # `SystemCallError` when the disk refuses.
+    def move_into_place: () -> void
 
     # Removes what the draft left beside the file, whether or not it was filled
-    # or took the file's place.
+    # or is in its place.
     def discard: () -> void
 
     private def file: () -> String
