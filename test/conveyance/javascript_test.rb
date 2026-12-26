@@ -315,6 +315,15 @@ class JavaScriptTest < Minitest::Test
     JS
   end
 
+  def test_leaves_the_comment_on_what_an_object_only_uses
+    assert_stays "/** In percent. */\nconst RATE = 5;\nexport const tax = { rate: RATE, on: { RATE } };\n", "export const tax: { rate: number };\n"
+    assert_equal ["tax.rate 4 -> 2"], moves("/** In percent. */\nconst RATE = 5;\nexport const tax = {\n  /** The rate. */\n  rate: RATE,\n};\n", "export const tax: {\n  rate: number;\n};\n")
+  end
+
+  def test_a_default_object_exports_the_names_in_it
+    assert_equal ["default.pay 1 -> 2"], moves("/** Pays. */\nfunction pay() {}\nexport default { pay };\n", "declare const shop: {\n  pay(): void;\n};\nexport default shop;\n")
+  end
+
   def test_leaves_what_is_about_the_file
     ["@module shop", "The shop.\n * @packageDocumentation", "@file Sells.", "@fileoverview Sells.", "@overview Sells."].each do |text|
       assert_stays "/**\n * #{text}\n */\nexport function pay() {}\n"
