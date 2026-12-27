@@ -10,12 +10,14 @@ module Conveyance
 
       private_constant :SILENT, :ABOVE_THE_CODE
 
-      def directives = lines.join.match?(ABOVE_THE_CODE) ? Directives::AT_THE_TOP : Directives::TOOL
-
-      def code_directives = lines.join.strip.empty? ? [*CodeDirectives::SHOWING, "markup"] : CodeDirectives::SHOWING
+      def parts_of(comment) = CommentParts.new(text: comment, code_directives: CodeDirectives.new(comment, about_code), directives:)
 
       def exposed? = nearest.gsub(SILENT, "").match?(/\w/)
 
+      private def directives = lines.join.match?(ABOVE_THE_CODE) ? Directives::AT_THE_TOP : Directives::TOOL
+
+      # RDoc takes the markup of all the comments in a file from the first.
+      private def about_code = lines.join.strip.empty? ? [*CodeDirectives::SHOWING, "markup"] : CodeDirectives::SHOWING
       # Of a comment from `=begin` to `=end`, the last line is enough.
       private def nearest
         above = lines.reverse.drop_while { |line| line.strip.empty? }

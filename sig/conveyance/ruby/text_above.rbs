@@ -17,14 +17,13 @@ module Conveyance
       # so it would take this one if nothing stood between.
       def exposed?: () -> bool
 
-      # Matches a directive that another tool reads in a comment below these lines.
-      def directives: () -> Regexp
+      # The parts of `comment`, the lines of one right below these. Which directives
+      # count in it depends on what is above it: Ruby reads some only above a file's
+      # code, and RDoc one only in a file's first comment.
+      def parts_of: (String comment) -> CommentParts
 
-      # The names of RDoc's directives that are about the code below, when they are in a
-      # comment below these lines. RDoc takes the markup of all the comments in a file from
-      # the first.
-      def code_directives: () -> Array[String]
-
+      private def directives: () -> Regexp
+      private def about_code: () -> Array[String]
       private def nearest: () -> String
     end
   end
