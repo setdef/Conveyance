@@ -20,8 +20,10 @@ class TestParts
   # before any test file, and so before Ruby reads one.
   RUBY = [RbConfig.ruby, "-w", "-Ilib", "-Itest", "-rminitest/autorun", "-rminitest/error_on_warning", "-e"].freeze
 
-  def initialize(files, count: Etc.nprocessors.clamp(1, MOST))
+  # +area+ is the name of the TestArea that has the files.
+  def initialize(files, area:, count: Etc.nprocessors.clamp(1, MOST))
     @files = files
+    @area = area
     @count = count
   end
 
@@ -30,8 +32,8 @@ class TestParts
   def checks
     rows = @files.sort.each_slice(@count).to_a
     parts = rows.first.each_index.map { |column| rows.filter_map { |row| row[column] } }
-    parts.map.with_index(1) { |files, number| Check.new(name: "tests, part #{number} of #{parts.size}", command: command(files, number), proof: PROOF) }
+    parts.map.with_index(1) { |files, number| Check.new(name: "tests of #{@area}, part #{number} of #{parts.size}", command: command(files, number), proof: PROOF) }
   end
 
-  private def command(files, number) = [{ "TEST_PART" => number.to_s }, *RUBY, files.map { "require #{File.expand_path(it).dump}" }.join("; ")]
+  private def command(files, number) = [{ "TEST_PART" => "#{@area}/#{number}" }, *RUBY, files.map { "require #{File.expand_path(it).dump}" }.join("; ")]
 end

@@ -22,9 +22,13 @@ class Gate
   # alibi prints a line for each of its rules.
   ALIBI = Dir.children(File.expand_path("../.config/alibi", __dir__)).map { |rule| "(?=.*#{Regexp.escape(rule)}: passed)" }.join
 
+  # What SimpleCov prints last, once an area's tests have run each line of its code.
+  COVERED = /^Branch coverage: .*\(100\.00%\)/
+
   STEPS = [
     Step.new(task: "bundle:frozen", proof: /Bundle complete!/),
-    Step.new(task: "test:lib", proof: /^Branch coverage: .*\(100\.00%\)/),
+    Step.new(task: "test:lib", proof: COVERED),
+    Step.new(task: "test:javascript", proof: COVERED, reads: %r{\A(?:(?:lib|test)/conveyance/javascript|test/[^/]+\z|tasks/(?:typescript_packages|test_\w+)\.rb\z)}),
     Step.new(task: "test:tasks", proof: /^Every test passed/, reads: %r{\A(?:tasks/|exe/|test/tasks/|test/[^/]+\z|[^/]+\.kdl\z)}),
     Step.new(task: "rubocop", proof: /no offenses detected/),
     Step.new(task: "rubycritic", proof: /Score: /, reads: %r{\A(?:exe|lib|sig)/}),
