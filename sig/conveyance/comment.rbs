@@ -35,6 +35,15 @@ module Conveyance
     def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> instance
     def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> void
 
+    # Whether only a declaration in a file that `left` leaves alone could take the
+    # comment: one of those `declared` has its name, or all its homes are such files.
+    # Ask it of a comment that no other file declares.
+    def only_for?: (Declarations declared, LeftAlone left) -> bool
+
+    # The comment without the homes that `left` leaves alone, since no comment is
+    # sent to one.
+    def homed_outside: (LeftAlone left) -> Comment
+
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, without the last period.
     def problem: (parts parts) -> Problem

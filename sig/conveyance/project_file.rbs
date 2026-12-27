@@ -4,7 +4,7 @@ module Conveyance
   class ProjectFile < Location
     # Puts what the file says in `texts`, under its path. Raises what #text
     # raises.
-    def read_into: (Hash[String, String] texts) -> void
+    def read_into: (Gathering texts) -> void
 
     # What the file says. Raises FileError when that isn't valid UTF-8.
     def text: () -> String

@@ -1,0 +1,24 @@
+module Conveyance
+  # The text of each file that a run reads, as it is found, and what the run
+  # passes over.
+  class Gathering
+    @left: LeftAlone
+    @texts: Hash[String, String]
+
+    # Starts without a file, in a project that leaves `left` alone.
+    def initialize: (LeftAlone left) -> void
+
+    # Whether `file`, a path from the project's root, is left alone.
+    def leaves?: (String file) -> bool
+
+    # Takes what the file at `file` says.
+    def []=: (String file, String text) -> String
+
+    # Takes what the file of `location` says, or nothing when it can't be read,
+    # or when the block raises FileError for sources with that file alone.
+    def offer: (ProjectFile location) ?{ (Sources) -> void } -> void
+
+    # What was gathered.
+    def sources: () -> Sources
+  end
+end

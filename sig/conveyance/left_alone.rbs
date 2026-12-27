@@ -1,0 +1,23 @@
+module Conveyance
+  # The files and folders of a project that it leaves alone, as `leave` in the
+  # settings lists them. A file is left alone when it is one of them or is in
+  # one of them, by the path that leads to it or by where that path leads.
+  class LeftAlone
+    @root: String
+    @paths: Array[String]
+    @named: PathSet?
+
+    # Takes `paths` from the project's root, `root`. Without any, nothing is left
+    # alone.
+    def initialize: (?Array[String] paths, ?root: String) -> void
+
+    # Each of the paths, to be checked.
+    def locations: () -> Array[LeftPath]
+
+    # Whether `file`, a path from the root to a file that may not be there, is
+    # left alone.
+    def include?: (String file) -> bool
+
+    private def named: () -> PathSet
+  end
+end

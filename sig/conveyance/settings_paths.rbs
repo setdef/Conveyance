@@ -1,0 +1,19 @@
+module Conveyance
+  # The paths that a project's settings give, which have to stay inside it.
+  class SettingsPaths < Data
+    # The project's folder.
+    attr_reader root: String
+
+    # What the project leaves alone.
+    attr_reader left: LeftAlone
+
+    # Makes them.
+    def self.new: (root: String, left: LeftAlone) -> instance
+    def initialize: (root: String, left: LeftAlone) -> void
+
+    # Raises FileError, naming each of `folders` and of the paths of `left` that
+    # isn't from the root, leads out of the project, or isn't spelled as it is
+    # on disk.
+    def expect_inside: (Array[String] folders) -> void
+  end
+end

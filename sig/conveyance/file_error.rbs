@@ -10,9 +10,10 @@ module Conveyance
 
     # Yields each item. When the block raises FileError for some, the others get
     # their turn first, and then one FileError has the problems of all.
-    # Steep can't type `&:prepare` with a type variable, so changes have a
-    # signature of their own.
+    # Steep can't type `&:prepare` with a type variable, so changes and the
+    # folders of the settings have signatures of their own.
     def self.gather: (Array[Change] items) { (Change) -> void } -> void
+                   | (Array[GivenFolder] items) { (GivenFolder) -> void } -> void
                    | [T] (Enumerable[T] items) { (T) -> void } -> void
 
     # Makes an error whose message has a line for each problem.

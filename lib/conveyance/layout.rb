@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Layout < Data.define(:folders, :patterns, :given)
+  class Layout < Data.define(:folders, :patterns, :given, :declaring)
+    def initialize(declaring: [], **) = super
+
     def root?(path) = folders.all? { |folder| File.directory?(File.join(path, folder)) }
 
-    def read(project)
-      project.read(*patterns, folders:)
+    def read(project, &)
+      project.read(*patterns, folders:, declaring:, &)
     rescue FileError => error
       raise FileError.new(error.problems.map { |problem| problem.told_by(given) })
     end

@@ -1,0 +1,10 @@
+module Conveyance
+  # A file or folder that `leave` in the settings gives. One that isn't there
+  # passes, since a file that a tool writes may not be there yet.
+  class LeftPath < GivenFolder
+    # As GivenFolder#expect_inside, for a file too, and says that `leave` has the
+    # path.
+    def expect_inside: () -> void
+
+  end
+end

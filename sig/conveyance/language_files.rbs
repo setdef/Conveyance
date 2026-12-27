@@ -7,15 +7,20 @@ module Conveyance
     # The files.
     attr_reader sources: Sources
 
-    # Those that `language` finds in `project`. Raises FileError as Project#read does.
+    # What the project leaves alone.
+    attr_reader left: LeftAlone
+
+    # Those that `language` finds in `project`, without the files left alone that
+    # it can't read, which is no problem. Raises FileError as Project#read does.
     def self.in: (Project project, _Language language) -> LanguageFiles
 
     # Makes them.
-    def self.new: (language: _Language, sources: Sources) -> instance
-    def initialize: (language: _Language, sources: Sources) -> void
+    def self.new: (language: _Language, sources: Sources, left: LeftAlone) -> instance
+    def initialize: (language: _Language, sources: Sources, left: LeftAlone) -> void
 
     # The plan for the comments that have a file in `selection`. Raises what the
     # language raises when it can't read the files.
     def plan: (_Selection selection) -> Plan
+
   end
 end

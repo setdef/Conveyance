@@ -20,7 +20,8 @@ module Conveyance
     def root?: (String path) -> bool
 
     # The files of `project` that a run reads. Raises FileError as Project#read does.
-    def read: (Project project) -> Sources
+    # The block says which of those left alone can be read, as for Project#read.
+    def read: (Project project) ?{ (Sources) -> void } -> Sources
 
     # What the root has, as messages list it, such as `lib/ and sig/`.
     def to_s: () -> String

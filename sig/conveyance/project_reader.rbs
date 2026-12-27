@@ -1,0 +1,24 @@
+module Conveyance
+  # The reading of a project's files, which passes over what the project leaves
+  # alone.
+  class ProjectReader
+    @root: String
+    @paths: SettingsPaths
+    @matches: Matches
+
+    # What is left alone.
+    attr_reader left: LeftAlone
+
+    # Reads the project whose root is the folder `root`, without what `left` has.
+    def initialize: (String root, LeftAlone left) -> void
+
+    # As Project#read does, with the patterns in one array.
+    def read: (Array[String] patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> Sources
+
+    # As Project#read_tree does.
+    def read_tree: (singleton(Tree) kind) -> Sources
+
+    private def gather: (Array[Tree | ProjectFile] locations) -> Gathering
+    private def file_at: (String file) -> ProjectFile
+  end
+end

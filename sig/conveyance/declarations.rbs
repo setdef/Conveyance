@@ -9,6 +9,9 @@ module Conveyance
     # The placement of a comment among the declarations with its name.
     def placement: (Comment comment) -> Placement
 
+    # Whether something declares `name`.
+    def has?: (_Name name) -> bool
+
     private def add: (_Declaration declaration) -> void
   end
 end

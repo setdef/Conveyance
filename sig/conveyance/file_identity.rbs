@@ -16,5 +16,8 @@ module Conveyance
     # That of what `path` leads to. Raises SystemCallError when there is nothing,
     # or it can't be reached.
     def self.of: (String | Pathname path) -> FileIdentity
+
+    # As `of`, but nil when there is nothing that the system shows.
+    def self.there: (String | Pathname path) -> FileIdentity?
   end
 end

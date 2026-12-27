@@ -1,0 +1,19 @@
+module Conveyance
+  # A reading without what a project leaves alone, so that the rest of a run
+  # knows nothing about it.
+  class OpenReading
+    @reading: Reading
+    @left: LeftAlone
+    @staying: Staying
+
+    # Takes what a language read, and what the project leaves alone.
+    def initialize: (Reading reading, LeftAlone left) -> void
+
+    # The reading without the declarations in files that are left alone, and
+    # without the comments and problems that Staying has. The other comments
+    # have no home in a file that is left alone.
+    def to_reading: () -> Reading
+
+    private def kept: (Array[Comment] comments) -> Array[Comment]
+  end
+end

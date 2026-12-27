@@ -11,7 +11,7 @@ module Conveyance
 
     private def elsewhere
       # With declarations in two homes, moving one into a home wouldn't help.
-      candidates.several_at_home? ? [] : [", or move it to ", *homes] #: parts
+      (candidates.several_at_home? || candidates.homes.empty?) ? [] : [", or move it to ", *homes] #: parts
     end
 
     private def homes = Series.new(items: candidates.homes.map { |home| Path.new(file: home) }, word: "or").to_a

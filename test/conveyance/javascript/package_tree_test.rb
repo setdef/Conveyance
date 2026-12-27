@@ -25,7 +25,7 @@ class PackageTreeTest < Minitest::Test
 
   def link(to, from) = File.symlink(to, File.join(@root, from))
 
-  def texts = LAYOUT.read(Conveyance::Project.new(@root)).to_h
+  def texts(*left) = LAYOUT.read(Conveyance::Project.new(@root, leave: left)).to_h
 
   def error = assert_raises(Conveyance::FileError) { texts }.message.lines(chomp: true).sort
 
@@ -66,6 +66,15 @@ class PackageTreeTest < Minitest::Test
     link("lib", "other")
 
     assert_equal %w[lib/a.d.ts lib/a.js], texts.keys.sort
+  end
+
+  def test_reads_no_pair_with_a_file_that_is_left_alone
+    keep("a.js", "a.d.ts", "b.js", "b.d.ts", "c.js", "c.d.ts", "c.jsx", "vendor/d.js", "vendor/d.d.ts")
+    File.binwrite(File.join(@root, "vendor/d.js"), "\xFF")
+    link(@folder, "vendor/outside")
+
+    assert_equal %w[c.d.ts c.jsx], texts("a.js", "b.d.ts", "c.js", "vendor").keys.sort
+    assert_empty texts(".")
   end
 
   def test_names_each_file_that_it_cannot_read

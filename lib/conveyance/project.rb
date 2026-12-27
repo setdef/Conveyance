@@ -2,31 +2,17 @@
 
 module Conveyance
   class Project
-    def initialize(root)
+    def initialize(root, leave: [])
       @root = root
+      @reader = ProjectReader.new(root, LeftAlone.new(leave, root:))
     end
 
-    def read(*patterns, folders: [])
-      # A pattern that starts in a folder outside the project would list its files.
-      FileError.gather(folders) { |file| GivenFolder.new(root: @root, file:).expect_inside }
-      gather(folders.map { |file| Tree.new(root: @root, file:) } + files(patterns))
-    end
+    def left = @reader.left
 
-    def read_tree(kind) = gather([kind.new(root: @root, file: ".")])
+    def read(*patterns, folders: [], declaring: [], &) = @reader.read(patterns, folders:, declaring:, &)
+
+    def read_tree(kind) = @reader.read_tree(kind)
 
     def write(revisions, &) = Overwrite.new(root: @root, revisions:).call(&)
-
-    private def gather(locations)
-      texts = {} #: Hash[String, String]
-      FileError.gather(locations) { |location| location.read_into(texts) }
-      Sources.new(texts)
-    end
-
-    private def files(patterns)
-      found = patterns.flat_map { |pattern| Dir.glob(pattern, base: @root) }.uniq
-      found.reject { |file| File.directory?(File.join(@root, file)) }.map { |file| file_at(file) }
-    end
-
-    private def file_at(file) = ProjectFile.new(root: @root, file:)
   end
 end

@@ -4,8 +4,8 @@ module Conveyance
   class Plan
     attr_reader :moves, :problems, :places
 
-    def initialize(language, sources, selection: WholeProject.new)
-      reading = language.read(sources)
+    def initialize(language, sources, selection: WholeProject.new, left: LeftAlone.new)
+      reading = OpenReading.new(language.read(sources), left).to_reading
       pairing = Pairing.new(reading, selection)
       @places = pairing.scope.places
       @moves = pairing.moves

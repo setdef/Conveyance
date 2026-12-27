@@ -6,5 +6,7 @@ module Conveyance
       stat = File.stat(path)
       new(device: stat.dev, inode: stat.ino)
     end
+
+    def self.there(path) = (of(path) if File.exist?(path))
   end
 end

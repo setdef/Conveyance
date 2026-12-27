@@ -5,10 +5,11 @@ module Conveyance
     @rewrite: Rewrite
 
     # Plans the moves in `sources`, read as `language` reads them, of the comments
-    # that have a file in `selection`. When there is a move to make and nothing
+    # that have a file in `selection`, without what `left` keeps out of every run.
+    # When there is a move to make and nothing
     # else stops it, renders the documentation twice. When that reads differently,
     # reads the files again as they would be.
-    def initialize: (_Language language, Sources sources, ?selection: _Selection) -> void
+    def initialize: (_Language language, Sources sources, ?selection: _Selection, ?left: LeftAlone) -> void
 
     # Every comment of the run that has a declaration to move onto, in the order
     # they are read. Empty when each comment is already on its declaration.

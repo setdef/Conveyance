@@ -11,8 +11,9 @@ module Conveyance
 
       def layout
         both = @from | @to
-        patterns = [*@from.map { |folder| folder.pattern("**/*.rb") }, *@to.map { |folder| folder.pattern("**/*.rbs") }, OPTIONS, *both.flat_map(&:lists).uniq]
-        Layout.new(folders: both.map(&:path), patterns:, given: @given)
+        signatures = @to.map { |folder| folder.pattern("**/*.rbs") }
+        patterns = [*@from.map { |folder| folder.pattern("**/*.rb") }, *signatures, OPTIONS, *both.flat_map(&:lists).uniq]
+        Layout.new(folders: both.map(&:path), patterns:, given: @given, declaring: signatures)
       end
 
       def homes(file)

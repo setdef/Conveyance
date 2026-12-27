@@ -10,6 +10,7 @@ module Conveyance
     end
 
     protected def read_entry_into(texts)
+      return if texts.leaves?(file)
       return read_into(texts) if explaining { File.lstat(full) }.directory?
 
       # Only a link can be a folder here.

@@ -7,7 +7,7 @@ module Conveyance
 
       # The files of `project` that PackageTree finds. Raises FileError as
       # Project#read_tree does.
-      def read: (Project project) -> Sources
+      def read: (Project project) ?{ (Sources) -> void } -> Sources
 
       # The name of the file that the root has.
       def to_s: () -> String

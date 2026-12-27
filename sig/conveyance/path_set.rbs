@@ -7,8 +7,12 @@ module Conveyance
     # Takes the identity of each.
     def initialize: (Array[FileIdentity] identities) -> void
 
-    # Whether `path`, which leads to what is there, is one of them or is in one of
-    # them.
+    # Whether `path` is one of them or is in one of them. A part of it that leads
+    # nowhere is none of them.
     def cover?: (Pathname path) -> bool
+
+    # Whether `path` is covered, or where the links in it lead is. A path that
+    # leads nowhere is covered only as it is written.
+    def reach?: (Pathname path) -> bool
   end
 end

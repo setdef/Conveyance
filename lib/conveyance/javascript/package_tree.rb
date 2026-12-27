@@ -11,7 +11,7 @@ module Conveyance
 
       private def read_file_into(texts)
         home = PairName.new(file:).home
-        return if home == file || !File.exist?(File.join(root, home))
+        return if home == file || !File.exist?(File.join(root, home)) || texts.leaves?(home)
         # What a link in the project leads to is read where it is.
         return confined("a file") if File.symlink?(full)
 
