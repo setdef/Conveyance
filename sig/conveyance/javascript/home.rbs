@@ -1,17 +1,15 @@
 module Conveyance
   class JavaScript
     # The declarations of a module, where its comments go.
-    class Home < Data
-      # The declarations, in the order TypeScript finds them.
-      attr_reader declarations: Array[Declaration]
+    class Home
+      @foreign: Array[Declaration]
+      @by_name: Hash[Name, Array[Declaration]]
 
-      # Makes a home.
-      def self.new: (declarations: Array[Declaration]) -> instance
-      def initialize: (declarations: Array[Declaration]) -> void
+      # Holds the declarations, in the order TypeScript finds them.
+      def initialize: (Array[Declaration] declarations) -> void
 
-      # The `names` as the declarations have them: with the class when it has one of that name that has
-      # the same, and otherwise without. Two classes in two files are the same when their
-      # names are.
+      # The `names` as the declarations have them: with the class when a class of the same
+      # name declares it, and otherwise without.
       def called: (Array[Name] names) -> Array[Name]
 
       # Where a comment goes on something that has all of `names`: an address for each

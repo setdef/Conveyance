@@ -10,7 +10,7 @@ module Conveyance
         declared = homes.fetch(0)
         @scope = declared.scope
         @declarations = declared.subjects.map(&:declaration)
-        home = Home.new(declarations:)
+        home = Home.new(declarations)
         # Every file can use what a script declares, but a script beside the
         # declarations of a module declares it for itself.
         exporting = declared.module? ? implementations.select(&:module?) : implementations
