@@ -16,7 +16,7 @@ module Conveyance
       # The tokens, with an empty text beside each such label.
       def with_texts: () -> Array[RDoc::Markup::Parser::token]
 
-      private def text_beside: (RDoc::Markup::Parser::token token, Integer index) -> Array[RDoc::Markup::Parser::token]
+      private def text_beside: (RDoc::Markup::Parser::token token, Integer index) -> RDoc::Markup::Parser::token?
     end
   end
 end

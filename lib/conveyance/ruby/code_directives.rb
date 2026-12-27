@@ -6,7 +6,7 @@ module Conveyance
       SHOWING = %w[startdoc stopdoc enddoc nodoc doc].freeze
 
       # RDoc starts to read a block comment below this.
-      OPENING = /\A(?:=begin.*\n)?/
+      OPENING = /\A=begin.*\n/
 
       private_constant :OPENING
 

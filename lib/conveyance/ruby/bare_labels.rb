@@ -7,13 +7,13 @@ module Conveyance
 
       private_constant :LABELS
 
-      def with_texts = tokens.each_with_index.flat_map { |token, index| [token, *text_beside(token, index)] }
+      def with_texts = tokens.each_with_index.flat_map { |token, index| [token, text_beside(token, index)].compact }
 
       private def text_beside(token, index)
-        return [] unless LABELS.include?(token.first)
+        return unless LABELS.include?(token.first)
 
         label = LabelToken.from(token)
-        label.bare?(tokens.drop(index + 1)) ? [label.empty_text] : []
+        label.empty_text if label.bare?(tokens.drop(index + 1))
       end
     end
   end

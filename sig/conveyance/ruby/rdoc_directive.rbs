@@ -2,8 +2,6 @@ module Conveyance
   class Ruby
     # A directive of RDoc's in a comment.
     class RdocDirective < Data
-      START: Regexp
-
       # Its name, such as `category`.
       attr_reader name: String
 
