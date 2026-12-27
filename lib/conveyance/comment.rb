@@ -6,6 +6,8 @@ module Conveyance
 
     def homed_outside(left) = with(homes: homes.reject { |home| left.include?(home) })
 
+    def before(edits) = with(place: edits.place_before(place))
+
     def problem(parts) = Problem.new(place:, message: ["#{name} ", *parts, "."])
   end
 end

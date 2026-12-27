@@ -44,6 +44,10 @@ module Conveyance
     # sent to one.
     def homed_outside: (LeftAlone left) -> Comment
 
+    # The comment where it was before `edits`, from where it is after them.
+    # Everything else about it stays the same.
+    def before: (Edits edits) -> Comment
+
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, without the last period.
     def problem: (parts parts) -> Problem

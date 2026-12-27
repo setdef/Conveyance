@@ -9,7 +9,7 @@ module Conveyance
     # overlap.
     def initialize: (Array[Edit] edits) -> void
 
-    # Where a line was before the edits, from its place after them.
-    def place_before: (Place place) -> Place
+    # Where a line was before the edits, from `after`, its place after them.
+    def place_before: (Place after) -> Place
   end
 end

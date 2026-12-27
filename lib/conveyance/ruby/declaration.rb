@@ -15,7 +15,7 @@ module Conveyance
 
       def undocument
         height = comment.lines.size
-        [Edit.new(place: place.with(line: place.line - height), count: height, lines: [])]
+        [Edit.new(place: place.down(-height), count: height, lines: [])]
       end
 
       private def commented(lines) = lines.map { |line| "#{margin}##{line}" }

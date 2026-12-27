@@ -8,9 +8,9 @@ module Conveyance
       text_lines.insert(index, *lines.map { |line| line + ending })
     end
 
-    def line_before(line)
+    def place_before(after)
       height = lines.size
-      (line < place.line + height) ? line : line + count - height
+      (after < place.down(height)) ? after : after.down(count - height)
     end
   end
 end

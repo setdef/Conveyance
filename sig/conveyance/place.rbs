@@ -17,6 +17,10 @@ module Conveyance
     # -1, 0, or 1, as this place sorts before, with, or after `other`.
     def <=>: (Place other) -> Integer?
 
+    # The place `count` lines further down in the file, or further up for a
+    # negative number.
+    def down: (Integer count) -> Place
+
     # The same line, with the file's path as Path#from shows it from `folder`.
     def from: (String folder) -> Place
 

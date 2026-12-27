@@ -16,7 +16,7 @@ module Conveyance
       @finished = sources.revise(@edits)
     end
 
-    def restore(comments) = comments.map { |comment| comment.with(place: @edits.place_before(comment.place)) }
+    def restore(comments) = comments.map { |comment| comment.before(@edits) }
 
     def changes = finished.changes_since(@sources).partition { |revision| @signatures.include?(revision.file) }.flatten
   end

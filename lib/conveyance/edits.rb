@@ -8,8 +8,6 @@ module Conveyance
       @by_file = edits.uniq.sort_by(&:place).group_by { |edit| edit.place.file }
     end
 
-    def place_before(place)
-      place.with(line: by_file.fetch(place.file, []).reduce(place.line) { |line, edit| edit.line_before(line) })
-    end
+    def place_before(after) = by_file.fetch(after.file, []).reduce(after) { |place, edit| edit.place_before(place) }
   end
 end
