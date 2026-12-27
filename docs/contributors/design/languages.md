@@ -1,12 +1,12 @@
 # How Conveyance takes a language
 
-A *language*, here, is a way to write code, doc comments, and signatures: Ruby with RDoc comments and RBS signatures is one, and JavaScript with JSDoc comments and declaration files is another. Conveyance divides in two: a core that is the same for every language, and an object for each language that reads and renders projects as that language's tools do.
+A *language*, here, is a way to write code, doc comments, and signatures: Ruby with RDoc comments and RBS signatures is one, JavaScript with JSDoc comments and declaration files is another, and C and C++ with Doxygen comments and headers is a third. Conveyance divides in two: a core that is the same for every language, and an object for each language that reads and renders projects as that language's tools do.
 
 ## What each side answers
 
 **The core decides whether a move may happen, and makes it.** It pairs each comment with a declaration, collects what stands in the way, compares the documentation before the move with the documentation after it, and writes the files. Users can rely on the same behavior in every language because one copy of the code gives it to them.
 
-**A language answers three questions about some files.** Which doc comments and declarations are in them? What would taking some of those comments out of the implementation break? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written.
+**A language answers three questions about some files.** Which doc comments and declarations are in them? What would taking some of those comments out of the implementation break? What does the documentation say when it is rendered from them? [`sig/conveyance/language.rbs`](https://github.com/setdef/Conveyance/blob/trunk/sig/conveyance/language.rbs) has the contract. The language gets the text of the files, not their paths on disk, so the core can ask what the documentation would say after a move that it hasn't written. A tool that reads only from the disk, as Doxygen does, gets copies in a folder that the language makes and removes.
 
 The core chooses which comments the second question is about, so a language can't answer it while it reads. With `--only`, they are [some of those in the project](#how-a-move-goes).
 

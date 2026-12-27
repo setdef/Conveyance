@@ -1,0 +1,88 @@
+# C and C++
+
+How Doxygen comments move from a project's C and C++ source files onto the declarations in its headers. [How Conveyance takes a language](languages.md) covers what isn't about C or C++. The behavior of Doxygen described here was seen by running Doxygen 1.9.1, 1.9.4, 1.9.8, 1.12.0, 1.13.2, 1.14.0, and 1.18.0.
+
+## Who answers what
+
+**Doxygen says what a comment documents, and which declaration goes with a definition.** Its rules for both are many: it joins methods that are defined outside of their class, overloads, templates, operators, and namespaces, and reads four styles of comments. Conveyance runs the Doxygen that a person has on their `PATH`, and reads its XML.
+
+**Doxygen never says where a comment is.** Its XML has the place of a function and of its declaration, and the text of the comment. So Conveyance puts a *mark*, a word that nobody writes, in the place of each doc comment. What has the mark in the XML is what the comment documents.
+
+**Conveyance finds the comments and the statements itself.** `Lexer` takes a file apart into comments, directives, and code, as a compiler does before it knows what anything means. `StatementReader` puts the code together into statements, each up to a `;` or a brace. Conveyance needs those for one thing that Doxygen doesn't say: where a declaration starts, which can be lines above its name.
+
+Two choices come from the text, and not from Doxygen:
+
+- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `DefinedCode` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
+- **Which header belongs to a source file.** `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
+
+## The copy that Doxygen reads
+
+**Doxygen never sees a project's files.** It gets a copy of each, with as many lines, in which:
+
+- **every doc comment is a mark,** and every other comment is gone
+- **every branch of an `#if` is there,** one below the other, without the directives
+- **every string is blank,** and every `\`, `@`, and `#` is gone
+- **every macro has another name than in the project,** and stands for nothing
+- **the file has a number for a name**
+
+A copy does three jobs at once:
+
+- **It is safe.** A command such as `\include`, in a comment or through an alias, has Doxygen read any file on the computer, and so does an `#include`. What starts one isn't in the copy, so there is no list of dangerous commands to keep up with Doxygen.
+- **It is complete.** With the project's directives, Doxygen passes over every branch that is off. In lwIP, that was 1,377 of 1,713 comments.
+- **Its lines are right.** Up to version 1.14.0, Doxygen counts too few lines below a comment that starts on the line of a `#define`.
+
+**The braces of several branches are one set of braces in the copy.** Where two branches each open the body of a function that is closed below them, `Conditional` ends the head of the first with a `;`. Where a branch is another way to write part of a statement, such as one of two return types, only the first is there. A branch under `#if 0` isn't on any computer, and `Condition` leaves it out. When a brace stays open to the end of a file all the same, the run stops at the file: Doxygen would take what is below for the body of a function, and the comments there would stay without a message.
+
+**A mark has two halves,** a brief description and the rest. In some moves, Doxygen loses one of them alone, as it does when a free operator is also a `friend`.
+
+**What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. `Vocabulary` has those commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
+
+**The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
+
+## What Conveyance takes from a `Doxyfile`
+
+Conveyance reads the `Doxyfile` nearest to the root, and passes on only what says how to read code and comments. `Dialect` has the list. Doxygen never gets the file: with `INPUT_FILTER` and others, it would run the programs that are named there.
+
+**`PREDEFINED` matters most,** since a project can declare its functions through a macro, as in `API_EXPORT(int) pay()`. Only the project's authors know what such a macro stands for, so the message about one asks for it there. `Dialect` adds what every compiler knows, such as `__attribute__`.
+
+**Conveyance has Doxygen expand no other macro.** A project's headers can define one name in two ways, and with both branches there, neither is right.
+
+## What stays, and what stops
+
+**`Linkage` decides whether other files can use something,** by the rules of the language: `static`, an unnamed namespace, a type in a source file, and `main` keep it in its file, and so does a constant in C++ that no header declares. A comment on such a thing stays without a message. For anything else, a missing declaration is a problem.
+
+**A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" would ask for a second declaration. `Obstacle` has the reasons that people meet: other types, an unknown macro, or a `\cond` around it.
+
+**A namespace has no one declaration.** Its comment moves when the header that belongs to the file opens the namespace, or when one header alone does.
+
+## What runs
+
+- **One program runs, the Doxygen on the `PATH`,** which Conveyance looks for itself in the absolute folders there, as it does for Node.js.
+- **The copies are in a folder in the project,** since Conveyance writes only there. Its name starts with `.conveyance`, so the patterns of most tools pass over it, and Conveyance does too. The `.gitignore` in it has Git pass over it. Conveyance removes the folder after each reading, but can't when somebody kills the run.
+- **Doxygen gets up to three tries.** Version 1.18.0 on Apple silicon ended with a fault in 2 of 40 runs, on the same files that it read the next time.
+- **It runs with one thread,** which is its default. With more, its output differs from run to run.
+- **A `Reader` keeps what it read,** since a move asks about the same files more than once, and Doxygen and its XML take most of the time.
+
+## The other ways that were weighed
+
+- **libclang.** It reads the one branch of an `#if` that is on, and needs the headers that a build has, so a person would have to build a project before they can move its comments. It put a comment with `\fn` on the wrong function, and found none behind a member or on a `#define`. It can't make the documentation to compare, and would add 64 MB to the app.
+- **Tree-sitter.** It knows only the comment right above something, and took a class with an export macro for something else.
+- **Doxygen's code in the app.** The app would have to be under the GPL.
+- **The project's own files and `Doxyfile`, as they are.** Doxygen would run what the `Doxyfile` names, and pass over the branches that are off.
+- **A list of commands to take out of the comments,** in place of marks. A command of a later Doxygen would get through, and the comparison would depend on what each version makes of a text.
+- **Copies in the system's temporary folder.** Conveyance would write outside of the project, and other accounts could get at the copies.
+
+## Traps
+
+- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Ranking` numbers the overloads of a name by their order in the code, which no move changes.
+- **Doxygen has a member once for each file or class that it lists it in,** and its marks can be at any of them. `Joins` puts together those with one body.
+- **`friend` declares nothing that a comment can go onto,** though Doxygen lists it like a declaration.
+- **The first word of a statement can be a macro on a line of its own,** such as `SHOP_BEGIN_DECLS`. `TightCode` takes it for a part of the file by its name, and otherwise for a part of the declaration below it.
+- **A header can declare a name in two branches.** The comment goes onto the first. The project's pages then have it only when Doxygen reads that branch.
+- **Doxygen looks at the end of a file's name** to tell C from C++, so a copy keeps it.
+
+## What it doesn't do
+
+- It doesn't read templates that are defined in files such as `.tpp`, `.inl`, or `.ipp`, and no message says so.
+- It doesn't move a comment on a parameter, and stops there.
+- It doesn't follow `@INCLUDE` in a `Doxyfile`, or take a value with a variable such as `$(HOME)` or `@VERSION@` in it.
