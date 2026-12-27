@@ -32,7 +32,7 @@ jobs:
   # the release job releases nothing without that record. No build writes the
   # version: Cutter commits it to the files .config/cutter.yml lists first.
   version:
-    uses: setdef/Cutter/.github/workflows/version.yml@c41af2bd8b5912cf8029a16388043864e177ecee # v2.8.0
+    uses: setdef/Cutter/.github/workflows/version.yml@8499e0a2ebb88f1ea05ee57cdfb31d84cc85b06e # v2.12.0
     permissions:
       contents: read
 
@@ -552,7 +552,7 @@ jobs:
   release:
     needs: [version, apps-on-linux, gate, moves, linux, macos, windows, check-and-gather]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
-    uses: setdef/Cutter/.github/workflows/release.yml@c41af2bd8b5912cf8029a16388043864e177ecee # v2.8.0
+    uses: setdef/Cutter/.github/workflows/release.yml@8499e0a2ebb88f1ea05ee57cdfb31d84cc85b06e # v2.12.0
     permissions:
       contents: write
       actions: write
@@ -574,7 +574,7 @@ jobs:
   rubygems:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@c41af2bd8b5912cf8029a16388043864e177ecee # v2.8.0
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@8499e0a2ebb88f1ea05ee57cdfb31d84cc85b06e # v2.12.0
     permissions:
       contents: read
       id-token: write
@@ -586,7 +586,7 @@ jobs:
   npm:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@c41af2bd8b5912cf8029a16388043864e177ecee # v2.8.0
+    uses: setdef/Cutter/.github/workflows/npm.yml@8499e0a2ebb88f1ea05ee57cdfb31d84cc85b06e # v2.12.0
     permissions:
       contents: read
       id-token: write

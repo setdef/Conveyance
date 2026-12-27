@@ -53,7 +53,7 @@ windows-arm64 = { url = "https://registry.npmjs.org/@typescript/typescript-win32
 # that both check by the same rules. Cutter has no build for Intel Macs, or
 # for ARM64 Windows.
 [tools."github:setdef/Cutter"]
-version = "2.8.0"
+version = "2.12.0"
 strip_components = 1
 bin_path = "."
 os = ["linux", "macos/arm64", "windows/x64"]
