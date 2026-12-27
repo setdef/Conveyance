@@ -440,7 +440,7 @@ When a `jsconfig.json` or `tsconfig.json` is in a folder above the project, up t
 
 ## Documentation
 
-- [conveyance.setdef.com](https://conveyance.setdef.com/) has the documentation of each release, and of trunk, where the next release comes from.
+- [conveyance.setdef.com](https://conveyance.setdef.com/) has this README, the changelog, and the security policy, for trunk, where the next release comes from, and for the newest release of each minor version after 0.2.5.
 - [The changelog](https://github.com/setdef/Conveyance/blob/trunk/CHANGELOG.md) says what changed in each release, breaking changes marked.
 - [`conveyance.usage.kdl`](https://github.com/setdef/Conveyance/blob/trunk/conveyance.usage.kdl) describes the command line as a [Usage](https://usage.jdx.dev/) spec, from which `usage` writes shell completions and a man page.
 - [`conveyance.schema.kdl`](https://github.com/setdef/Conveyance/blob/trunk/conveyance.schema.kdl) describes the settings file.

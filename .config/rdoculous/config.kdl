@@ -1,14 +1,28 @@
-// The settings of the documentation site, which .github/workflows/docs.yml
-// builds with RDoculous and publishes to GitHub Pages. rake site builds it
-// too, so that the gate fails a commit that stops the build.
+// The settings of the documentation site at https://conveyance.setdef.com/,
+// which .github/workflows/docs.yml builds with RDoculous and publishes to
+// GitHub Pages. rake site builds it too, so that the gate fails a commit that
+// stops the build. This file, as trunk has it, applies to every release.
 name "Conveyance"
 theme "folio"
 
-// AGENTS.md and CLAUDE.md are instructions for AI agents, not documentation.
-exclude "AGENTS.md" "CLAUDE.md"
+// A reader arrives at the README of the newest release, not at a list of
+// versions.
+root "latest"
 
-// SECURITY.md links to the README, which the first releases don't have.
-// RDoculous applies these settings to every release, and stops a build at
-// a link that leads nowhere. Publish it again once the site has none of those
-// releases, which oldest-version can leave out.
-exclude "SECURITY.md"
+// The releases up to 0.2.5 have no README. A release's site would open at no
+// page about Conveyance, and SECURITY.md links to the README, so the build
+// would stop at that link.
+oldest-version "0.2.6"
+
+// The site is for people who use Conveyance, who run its command and never
+// call its Ruby. AGENTS.md and CLAUDE.md are instructions for AI agents, and
+// docs/contributors is for the people who change Conveyance.
+exclude "AGENTS.md" "CLAUDE.md" "docs/contributors" "lib" "sig"
+
+// The README links to it, so it has an address without a place in the sidebar.
+hide "CONTRIBUTING.md"
+
+// The pages in the order a newcomer reads them. The changelog and the security
+// policy are last, in the section for every page that no other section has.
+section "Where to start" path="README.md"
+section "The project"
