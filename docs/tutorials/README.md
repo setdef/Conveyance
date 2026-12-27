@@ -4,5 +4,6 @@ Each tutorial is a lesson of about 15 minutes on a practice project that you mak
 
 - [Move a gem's comments](move-a-gems-comments.md): a Ruby class with RDoc comments, and its RBS signatures.
 - [Move a package's comments](move-a-packages-comments.md): a JavaScript class with JSDoc comments, and its `.d.ts` file.
+- [Move a C library's comments](move-a-librarys-comments.md): three C functions with Doxygen comments, and their header. It is the one for C++ too.
 
 When you have a project of your own to work on, go to the [how-to guides](../how-to/README.md).
