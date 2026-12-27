@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- With `--as=markdown`, a letter with a period at the start of a line stays, such as the initials in `R. E. Tarjan`. RDoc takes it for the mark of a list, and Conveyance used to write a number in its place, so the letter was in neither file after the move. The items of a list with letters are now paragraphs that start with their letters.
 - Where TypeScript checks the file with `noUnusedLocals`, a comment stops the move when one of its links is all that uses an import or a function in the `.js` file. After such a move, TypeScript used to report that import or function as unused.
 
 ## [0.2.4] - 2026-12-27

@@ -38,6 +38,8 @@ end
 require_relative "ruby/source_folder"
 require_relative "ruby/root_folder"
 require_relative "ruby/source_folders"
+require_relative "ruby/lettered_item"
+require_relative "ruby/lettered_list"
 require_relative "ruby/markup_parser"
 require_relative "ruby/hidden_note"
 require_relative "ruby/rd_parser"

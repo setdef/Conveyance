@@ -3,7 +3,7 @@
 module Conveyance
   class Ruby
     class Container < Data.define(:parts)
-      LISTS = %i[BULLET NUMBER LALPHA UALPHA].freeze
+      LISTS = %i[BULLET NUMBER].freeze
 
       private_constant :LISTS
 

@@ -170,7 +170,7 @@ class MarkdownTest < Minitest::Test
   end
 
   def test_an_item_that_starts_with_a_block_of_any_kind_keeps_its_label
-    assert_equal "coins\n:   1.  one\n    2.  two", convert("coins::\n  a. one\n  b. two")
+    assert_equal "coins\n:   a. one\n\n    b. two", convert("coins::\n  a. one\n  b. two")
     ["coins::\n  cents::\n    one", "coins::\n  >>>\n    cents"].each { |text| assert_match(/\Acoins\n:   .*cents/, convert(text)) }
   end
 
@@ -239,6 +239,21 @@ class MarkdownTest < Minitest::Test
     document = parse("- one\n- two\n\nThen:\n\n5. three", "rdoc")
 
     assert_equal "*   one\n*   two\n\nThen:\n\n1.  three", Conveyance::Ruby::Markdown.from(document)
-    assert_equal "1.  one", convert("a. one")
+  end
+
+  # RDoc takes a letter with a period for the mark of a list, and its Markdown has none.
+  def test_a_name_that_starts_with_an_initial_keeps_it
+    assert_equal "R. E. Tarjan, Depth first\nsearch.", convert("R. E. Tarjan, Depth first\n      search.")
+    assert_equal "1. P. Barth and\n   Arvind.\n2. S. Jones", convert("1. P. Barth and\n      Arvind.\n2. S. Jones")
+    assert_equal "By\n\nP. Barth", convert("By\nP. Barth")
+  end
+
+  def test_a_list_with_letters_keeps_them
+    assert_equal "a.  one that\ngoes on\n\nB. two", convert("a.  one that\n    goes on\nB. two")
+    assert_equal "* one\n\n    c. two\n\n    d. three\n* four", convert("* one\n  c. two\n  d. three\n* four")
+  end
+
+  def test_what_is_in_an_item_with_a_letter_stays_below_it
+    assert_equal "a. one\n\n- inner\n\n    code\n\nb.\n\n## Two", convert("a. one\n   - inner\n\n     code\nb. == Two")
   end
 end

@@ -9,6 +9,8 @@ module Conveyance
 
       private_constant :STRONG
 
+      def self.mark_all(prefix) = prefix.gsub(/\S.*(?=\n)/) { |term| new(text: term).to_s }
+
       def to_s = read? ? text : "#{STRONG}#{text.gsub(STRONG, '')}#{STRONG}"
 
       private def read? = ::RDoc::Markdown.parse("#{text}\n: a\n").parts.map(&:class) == [::RDoc::Markup::List]

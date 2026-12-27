@@ -45,7 +45,7 @@ module Conveyance
       def accept_list_item_start(list_item)
         above = @prefix || margin
         super
-        mark = labeled? ? terms : list_item.label || @prefix
+        mark = labeled? ? Term.mark_all(@prefix.to_s) : list_item.label || @prefix
         @prefix = "#{above}#{mark.to_s.lstrip}"
       end
 
@@ -65,8 +65,6 @@ module Conveyance
         @res << piece.to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
         @prefix = nil
       end
-
-      private def terms = @prefix.to_s.gsub(/\S.*(?=\n)/) { |term| Term.new(text: term).to_s }
 
       private def labeled? = LABELED.include?(@list_type.last)
 

@@ -1,0 +1,23 @@
+module Conveyance
+  class Ruby
+    # A list whose items RDoc takes to be marked with letters. RDoc's Markdown has no such
+    # list, and a letter there is often no mark at all, but a person's initial, as in
+    # `R. E. Tarjan`. So each item becomes text that starts with its letter.
+    class LetteredList < Data
+      TYPES: Array[Symbol]
+
+      # RDoc's list.
+      attr_reader list: RDoc::Markup::List
+
+      # Makes a lettered list.
+      def self.new: (list: RDoc::Markup::List) -> instance
+      def initialize: (list: RDoc::Markup::List) -> void
+
+      # Puts the blocks of each such list in `parts` in its place.
+      def self.spell_out: (Array[RDoc::Markup::Element] parts) -> void
+
+      # The blocks of its items, one item after the other.
+      def to_a: () -> Array[RDoc::Markup::Element]
+    end
+  end
+end

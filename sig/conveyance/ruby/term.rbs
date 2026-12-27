@@ -12,6 +12,9 @@ module Conveyance
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
 
+      # `prefix`, which has a label on each line but the last, with each as a term.
+      def self.mark_all: (String prefix) -> String
+
       # The label in a form that RDoc's Markdown takes for a term: as it is, or in bold
       # when it has a space in it, for one.
       def to_s: () -> String

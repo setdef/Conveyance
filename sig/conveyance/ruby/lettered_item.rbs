@@ -1,0 +1,21 @@
+module Conveyance
+  class Ruby
+    # An item of a LetteredList.
+    class LetteredItem < Data
+      # RDoc's item. Its label is its letter, with the period and the spaces after it, such
+      # as `a. `, as MarkupParser keeps it.
+      attr_reader item: RDoc::Markup::ListItem
+
+      # Makes an item.
+      def self.new: (item: RDoc::Markup::ListItem) -> instance
+      def initialize: (item: RDoc::Markup::ListItem) -> void
+
+      # Its blocks, with the letter in front of its text, or in a paragraph alone when it
+      # starts with something else, such as a heading.
+      def to_a: () -> Array[RDoc::Markup::Element]
+
+      private def led: (String text, *String lines) -> RDoc::Markup::Paragraph
+      private def letter: () -> String
+    end
+  end
+end

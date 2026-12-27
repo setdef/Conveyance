@@ -55,7 +55,6 @@ module Conveyance
       def wrap: (String text) -> void
 
       private def add: (_Piece piece) -> void
-      private def terms: () -> String
       private def labeled?: () -> bool
       private def margin: () -> String
     end

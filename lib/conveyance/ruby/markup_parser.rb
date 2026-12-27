@@ -5,13 +5,15 @@ module Conveyance
     class MarkupParser < ::RDoc::Markup::Parser
       def parse(parent, column = 0)
         # RDoc parses an item right after it takes the item's mark from the text.
-        parent.label ||= mark_before(column) if parent.is_a?(::RDoc::Markup::ListItem)
-        super
+        keep_mark(parent, column) if parent.is_a?(::RDoc::Markup::ListItem)
+        parsed = super
+        LetteredList.spell_out(parsed.parts)
+        parsed
       end
 
-      private def mark_before(column)
+      private def keep_mark(item, column)
         type, mark, start, = @current_token
-        { BULLET: mark, NUMBER: "#{mark}." }[type]&.ljust(column - start)
+        item.label ||= ((type == :BULLET) ? mark : "#{mark}.").ljust(column - start)
       end
     end
   end
