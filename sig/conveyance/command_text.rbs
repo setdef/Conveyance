@@ -6,8 +6,9 @@ module Conveyance
     # project's settings list.
     attr_reader kinds: Array[String]
 
-    # How they move, such as `markdown`, or nil when the project's settings say.
-    attr_reader form: String?
+    # How they move, such as `markdown`, by the name of the kind. A kind that isn't there
+    # moves as the project's settings say.
+    attr_reader forms: Hash[String, String]
 
     # The project's folder, as the command line gives it, or `.`.
     attr_reader folder: String
@@ -16,8 +17,8 @@ module Conveyance
     attr_reader paths: Array[String]
 
     # Makes a command.
-    def self.new: (kinds: Array[String], form: String?, folder: String, paths: Array[String]) -> instance
-    def initialize: (kinds: Array[String], form: String?, folder: String, paths: Array[String]) -> void
+    def self.new: (kinds: Array[String], forms: Hash[String, String], folder: String, paths: Array[String]) -> instance
+    def initialize: (kinds: Array[String], forms: Hash[String, String], folder: String, paths: Array[String]) -> void
 
     # The command that moves them, with the folder and paths quoted for a POSIX shell.
     def to_s: () -> String
@@ -27,7 +28,7 @@ module Conveyance
 
     private def written: (String command) -> String
 
-    private def manner: () -> String?
+    private def manner: () -> Array[String]
     private def only: () -> Array[String]?
     private def place: () -> String?
   end

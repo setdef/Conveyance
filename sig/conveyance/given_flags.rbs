@@ -12,8 +12,8 @@ module Conveyance
     # The project's folder, or `.`.
     def folder: () -> String
 
-    # How comments move, or nil when the flags don't say.
-    def form: () -> String?
+    # What `--as` gives, or none.
+    def forms: () -> Array[String]
 
     # Whether the flag `name` is there.
     def set?: (String name) -> bool

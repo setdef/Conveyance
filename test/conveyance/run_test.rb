@@ -61,7 +61,7 @@ class RunTest < Minitest::Test
   end
 
   def request(action = "move", kinds: ["rdoc"], form: "plain", folder: ".", paths: [], quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:, paths:), quiet:)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, forms: { "rdoc" => form }.compact, folder:, paths:), quiet:)
   end
 
   # A run whose command line leaves both out.

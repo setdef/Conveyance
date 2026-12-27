@@ -1,0 +1,18 @@
+module Conveyance
+  # How comments move, as a command line gives it with `--as`.
+  class GivenForms < Data
+    # The kinds of comment on the command line.
+    attr_reader kinds: Array[String]
+
+    # What each `--as` gives, such as `markdown`.
+    attr_reader values: Array[String]
+
+    # Makes forms.
+    def self.new: (kinds: Array[String], values: Array[String]) -> instance
+    def initialize: (kinds: Array[String], values: Array[String]) -> void
+
+    # The form for each kind that has one, by the kind's name. The last value for a kind
+    # counts. Called only for forms that StrayForm finds nothing wrong with.
+    def by_kind: () -> Hash[String, String]
+  end
+end

@@ -14,6 +14,6 @@ module Conveyance
     def to_s: () -> String
 
     private def others: () -> String?
-    private def example: (String kind, String? form) -> String
+    private def example: (String kind, Hash[String, String] forms) -> String
   end
 end

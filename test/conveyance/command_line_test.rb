@@ -22,7 +22,7 @@ class CommandLineTest < Minitest::Test
   end
 
   def run_of(action = "move", kinds: ["rdoc"], form: "markdown", folder: ".", paths: [], quiet: false)
-    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, form:, folder:, paths:), quiet:)
+    Conveyance::Run.new(action:, move: Conveyance::CommandText.new(kinds:, forms: { "rdoc" => form }.compact, folder:, paths:), quiet:)
   end
 
   def assert_mistake(message, help, *words)
@@ -46,7 +46,7 @@ class CommandLineTest < Minitest::Test
   end
 
   def init_of(kinds: ["rdoc"], form: "markdown", folder: ".", quiet: false, asks: true)
-    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, form:, folder:, paths: []), quiet:, asks:)
+    Conveyance::Init.new(command: Conveyance::CommandText.new(kinds:, forms: { "rdoc" => form }.compact, folder:, paths: []), quiet:, asks:)
   end
 
   def test_reads_the_files_and_folders_that_only_names

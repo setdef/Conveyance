@@ -17,7 +17,7 @@ module Conveyance
         # Asked first, since a kind that the settings don't list stops the run
         # whatever the command line gives.
         listed = settings.of(kind)
-        kind.language(@move.form || listed.form, root, listed.folders)
+        kind.language(@move.forms[kind.label] || listed.form, root, listed.folders)
       end
     end
 

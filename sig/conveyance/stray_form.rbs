@@ -1,17 +1,18 @@
 module Conveyance
-  # Why a command line can't have the form that it gives.
+  # Why a command line can't have the forms that it gives.
   class StrayForm < Data
     # The command's name.
     attr_reader command: String
 
-    # The kinds, none of which has forms, and the form.
-    attr_reader words: CommandText
+    # The forms, and the kinds that are there with them.
+    attr_reader forms: GivenForms
 
     # Makes the reason.
-    def self.new: (command: String, words: CommandText) -> instance
-    def initialize: (command: String, words: CommandText) -> void
+    def self.new: (command: String, forms: GivenForms) -> instance
+    def initialize: (command: String, forms: GivenForms) -> void
 
-    # The reason and what to do about it, without a period.
+    # The reason and what to do about it, without a period, or the empty string when
+    # nothing is wrong.
     def to_s: () -> String
   end
 end

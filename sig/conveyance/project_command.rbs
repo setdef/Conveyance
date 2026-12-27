@@ -5,20 +5,22 @@ module Conveyance
     # The command's name.
     attr_reader command: String
 
-    # The kinds, the form, and the folder.
-    attr_reader words: CommandText
+    # The kinds of comment.
+    attr_reader kinds: Array[String]
 
     # The flags.
     attr_reader flags: GivenFlags
 
     # Makes a command.
-    def self.new: (command: String, words: CommandText, flags: GivenFlags) -> instance
-    def initialize: (command: String, words: CommandText, flags: GivenFlags) -> void
+    def self.new: (command: String, kinds: Array[String], flags: GivenFlags) -> instance
+    def initialize: (command: String, kinds: Array[String], flags: GivenFlags) -> void
 
     # An Init or a Run, or the Mistake of giving a form without a kind that has forms.
     def request: () -> (Init | Run | Mistake)
 
     private def run: () -> Run
+    private def words: () -> CommandText
+    private def forms: () -> GivenForms
     private def quiet: () -> bool
   end
 end
