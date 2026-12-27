@@ -10,10 +10,7 @@ module Conveyance
       def with_texts = tokens.each_with_index.flat_map { |token, index| [token, text_beside(token, index)].compact }
 
       private def text_beside(token, index)
-        return unless LABELS.include?(token.first)
-
-        label = LabelToken.from(token)
-        label.empty_text if label.bare?(tokens.drop(index + 1))
+        LabelToken.from(token).missing_text(tokens.drop(index + 1)) if LABELS.include?(token.first)
       end
     end
   end

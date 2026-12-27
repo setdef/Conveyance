@@ -21,11 +21,11 @@ module Conveyance
       def self.new: (type: Symbol, text: String, column: Integer, line: Integer) -> instance
       def initialize: (type: Symbol, text: String, column: Integer, line: Integer) -> void
 
-      # Whether it has no text beside it or below, when `rest` comes after it.
-      def bare?: (Array[RDoc::Markup::Parser::token] rest) -> bool
+      # The token of an empty text right beside it, when it has no text beside it or
+      # below, and `rest` comes after it. Nil when it has one.
+      def missing_text: (Array[RDoc::Markup::Parser::token] rest) -> RDoc::Markup::Parser::token?
 
-      # The token of an empty text right beside it.
-      def empty_text: () -> RDoc::Markup::Parser::token
+      private def bare?: (Array[RDoc::Markup::Parser::token] rest) -> bool
     end
   end
 end
