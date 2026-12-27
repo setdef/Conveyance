@@ -19,6 +19,12 @@ oldest-version "0.2.6"
 // docs/contributors is for the people who change Conveyance.
 exclude "AGENTS.md" "CLAUDE.md" "docs/contributors" "lib" "sig"
 
+// In trunk, .document at the root lists the files that have pages. A release
+// without that list gets a page for every file that RDoc reads, so these are
+// the other files and folders of such releases.
+exclude "*.kdl" "*.toml" "Gemfile*" "Rakefile" "Steepfile"
+exclude "bin" "exe" "LICENSES" "notices" "steep" "tasks" "vendor"
+
 // The README links to it, so it has an address without a place in the sidebar.
 hide "CONTRIBUTING.md"
 

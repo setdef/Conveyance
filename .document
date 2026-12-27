@@ -1,0 +1,10 @@
+# The files that have documentation. The documentation site has a page for
+# README.md, CHANGELOG.md, SECURITY.md, and CONTRIBUTING.md, and a file that
+# this list doesn't have gets none. Conveyance reads this file as RDoc does,
+# so lib and sig stay in it.
+README.md
+CHANGELOG.md
+SECURITY.md
+CONTRIBUTING.md
+lib
+sig
