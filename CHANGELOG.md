@@ -11,16 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - One run moves both the RDoc comments and the JSDoc comments of a project. Its settings list both, as in `move { rdoc as=markdown; jsdoc; }`, or the command line gives both: `conveyance move rdoc jsdoc --as rdoc=markdown`. With more than one kind there, `--as` takes the kind too. The moves are in one sorted list, and a problem in either language keeps the run from changing any file. `conveyance check rdoc` still checks the Ruby comments alone, without Node.js.
 - `conveyance init` writes settings for both, from `conveyance init rdoc jsdoc --as rdoc=markdown` or from its questions. In a folder that has `lib/`, `sig/`, and `package.json`, it asks about each. It used to stop asking at the first yes.
-- In the settings file, `rdoc` takes `from` and `to`, the folders of a project's code and of its signatures, such as `from "app" "lib"`. Without them, they are `lib` and `sig`. A comment goes to the signature file at the same path in a folder of `to` as its file has in a folder of `from`, such as from `app/models/order.rb` to `sig/models/order.rbs`.
-- `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
-- `conveyance move jsdoc` and `conveyance check jsdoc` work in a project that Yarn installs with Plug'n'Play. Conveyance finds TypeScript in the table of packages that Yarn writes, without running `.pnp.cjs`. For TypeScript 7 that Yarn keeps in a zip file, the message says to run `yarn unplug --all typescript`. With the Plug'n'Play of pnpm, the message says to use a `node_modules` folder instead.
-- Each release has a gem for macOS on Apple silicon, Windows on x64, and Linux on x64 with glibc or musl. `gem install ./conveyance-<version>-<platform>.gem` installs the app, which has its own Ruby, so nothing is compiled. On Windows, the batch file that RubyGems puts in front of the command changes some characters in an argument, among them `&`, `|`, `<`, `>`, `^`, `%`, and quotes. Git Bash runs the command without that file, and passes them as typed.
 
 ### Changed
 
 - The summary of `conveyance check` and `conveyance move --dry-run` says how many doc comments would move, such as `conveyance: 2 doc comments would move`, and has no command to copy.
 - When Node.js or TypeScript is missing, `move` and `check` also end with the summary that other problems have, such as `conveyance: changed no file: 1 problem`. `-q` leaves it out.
-- A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
 
 ### Fixed
 
@@ -31,6 +26,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The move stops when two files define a constant and both have the same comment on it, or when an attribute and a method of one name do, and the message says where both comments are. One of the two used to move, and a second run moved the other.
 - With `--as=markdown`, a line of seven or more equals signs, such as `# ==========`, no longer ends the run in a report of a fault. A line of only equals signs becomes a rule, and a heading below the sixth level becomes one of the sixth.
 - With `--as=markdown`, a letter with a period at the start of a line stays, such as the initials in `R. E. Tarjan`. RDoc takes it for the mark of a list, and Conveyance used to write a number in its place, so the letter was in neither file after the move. The items of a list with letters are now paragraphs that start with their letters.
+
+## [0.2.5] - 2026-12-27
+
+### Added
+
+- In the settings file, `rdoc` takes `from` and `to`, the folders of a project's code and of its signatures, such as `from "app" "lib"`. Without them, they are `lib` and `sig`. A comment goes to the signature file at the same path in a folder of `to` as its file has in a folder of `from`, such as from `app/models/order.rb` to `sig/models/order.rbs`.
+- `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
+- `conveyance move jsdoc` and `conveyance check jsdoc` work in a project that Yarn installs with Plug'n'Play. Conveyance finds TypeScript in the table of packages that Yarn writes, without running `.pnp.cjs`. For TypeScript 7 that Yarn keeps in a zip file, the message says to run `yarn unplug --all typescript`. With the Plug'n'Play of pnpm, the message says to use a `node_modules` folder instead.
+- Each release has a gem for macOS on Apple silicon, Windows on x64, and Linux on x64 with glibc or musl. `gem install ./conveyance-<version>-<platform>.gem` installs the app, which has its own Ruby, so nothing is compiled. On Windows, the batch file that RubyGems puts in front of the command changes some characters in an argument, among them `&`, `|`, `<`, `>`, `^`, `%`, and quotes. Git Bash runs the command without that file, and passes them as typed.
+
+### Changed
+
+- A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
+
+### Fixed
+
 - Where TypeScript checks the file with `noUnusedLocals`, a comment stops the move when one of its links is all that uses an import or a function in the `.js` file. After such a move, TypeScript used to report that import or function as unused.
 
 ## [0.2.4] - 2026-12-27
@@ -121,7 +132,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/setdef/Conveyance/releases/tag/v0.2.5
 [0.2.4]: https://github.com/setdef/Conveyance/releases/tag/v0.2.4
 [0.2.3]: https://github.com/setdef/Conveyance/releases/tag/v0.2.3
 [0.2.2]: https://github.com/setdef/Conveyance/releases/tag/v0.2.2
