@@ -39,7 +39,7 @@ lib/shop/till.rb:30: Shop::Till#empty has no declaration. Declare it in sig/shop
 ```
 <!-- SPDX-SnippetEnd -->
 
-A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first. A mistake on the command line or in the settings file is one line that starts with `conveyance:`.
+A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first. What keeps a run from starting, such as a mistake on the command line or a word that the settings file can't have, is one line that starts with `conveyance:`.
 
 ## Summaries
 
