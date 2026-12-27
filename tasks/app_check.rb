@@ -124,61 +124,61 @@ class AppCheck
   def call
     reports_its_version
     prints_its_help
-    lists_and_moves(before, *COMMENTS)
-    lists_and_moves(before) { |root| writes_the_settings(root) }
+    lists_and_moves(*COMMENTS)
+    lists_and_moves { |root| writes_the_settings(root) }
     takes_words_as_they_are
     stops_at_ctrl_c
   end
 
   private def reports_its_version
     in_project(before) do |root|
-      expect("--version", @app.call(root, "--version"), ["conveyance #{@version}\n#{@ruby}\n", "", 0])
+      expect_run("--version", root, ["--version"], ["conveyance #{@version}\n#{@ruby}\n", "", 0])
     end
   end
 
   private def prints_its_help
-    in_project({}) { |root| expect("--help", @app.call(root, "--help"), [@help, "", 0]) }
+    in_project({}) { |root| expect_run("--help", root, ["--help"], [@help, "", 0]) }
   end
 
   private def takes_words_as_they_are
     in_project(before) do |root|
       @words.each do |word|
         refusal = "conveyance: --only can't find #{word}: No such file or directory\n"
-        expect("the word #{word}", @app.call(root, "check", *COMMENTS, "--only", word), ["", refusal, 2])
+        expect_run("the word #{word}", root, ["check", *COMMENTS, "--only", word], ["", refusal, 2])
       end
     end
   end
 
   private def writes_the_settings(root)
     # Nobody is there to answer, since the app's input isn't a terminal.
-    expect("init without an answer", @app.call(root, "init"), ["", UNANSWERED, 2])
-    expect("init", @app.call(root, "init", *COMMENTS), ["", WROTE, 0])
-    expect_files("init", root, SETTINGS)
+    expect_run("init without an answer", root, ["init"], ["", UNANSWERED, 2])
+    expect_run("init", root, ["init", *COMMENTS], ["", WROTE, 0], changes: SETTINGS)
   end
 
-  private def lists_and_moves(files, *words)
-    in_project(files) do |root|
+  private def lists_and_moves(*words)
+    in_project(before) do |root|
       yield root if block_given?
-      expect("a check", @app.call(root, "check", *words), [MOVES, WOULD_MOVE, 1])
-      expect_files("a check", root, before)
+      expect_run("a check", root, ["check", *words], [MOVES, WOULD_MOVE, 1])
       lists_one_file(root, *words)
-      expect("a move", @app.call(root, "move", *words), [MOVES, "conveyance: moved 2 doc comments\n", 0])
-      expect_files("a move", root, PROJECT.transform_values(&:last))
+      moved = PROJECT.transform_values(&:last)
+      expect_run("a move", root, ["move", *words], [MOVES, "conveyance: moved 2 doc comments\n", 0], changes: moved)
     end
   end
 
   # As a commit hook does, with the names of the files.
   private def lists_one_file(root, *words)
-    only = [*words, "--only", "sig/shop/invoice.rbs"]
-    expect("a check of one file", @app.call(root, "check", *only), [MOVES, WOULD_MOVE, 1])
+    only = ["check", *words, "--only", "sig/shop/invoice.rbs"]
+    expect_run("a check of one file", root, only, [MOVES, WOULD_MOVE, 1])
   end
 
   # With nobody reading its output, the app is still printing when Ctrl-C
   # arrives, however fast the computer is.
   private def stops_at_ctrl_c
     in_project(long_project) do |root|
+      files = files_in(root)
       _out, err, ending = @stop.call(root, "check", *COMMENTS)
       expect("Ctrl-C", [err, ending], ["conveyance: stopping\n", @interrupted])
+      expect_files("Ctrl-C", root, files)
     end
   end
 
@@ -210,10 +210,26 @@ class AppCheck
     raise Failure, "#{what}: expected\n#{expected.inspect}\nbut got\n#{actual.inspect}"
   end
 
+  # Runs the app in the project at +root+, and holds it to its +answer+ and to
+  # +changes+, the files that the command writes. A file that it writes beside
+  # them fails it too.
+  private def expect_run(what, root, words, answer, changes: {})
+    files = files_in(root).merge(changes.transform_values(&:b))
+    expect(what, @app.call(root, *words), answer)
+    expect_files(what, root, files)
+  end
+
+  # The names are compared apart from the texts, so that a failure doesn't
+  # print every file of a large project.
   private def expect_files(what, root, files)
-    files.each do |path, text|
-      actual = File.binread(File.join(root, path))
-      expect("#{what}: #{path}", actual, text.b)
-    end
+    actual = files_in(root)
+    expect("#{what}: the project's files", actual.keys.sort, files.keys.sort)
+    files.each { |path, text| expect("#{what}: #{path}", actual[path], text) }
+  end
+
+  # Hidden files too, which an app's scratch file is likely to be.
+  private def files_in(root)
+    paths = Dir.glob("**/*", File::FNM_DOTMATCH, base: root).reject { |path| File.directory?(File.join(root, path)) }
+    paths.to_h { |path| [path, File.binread(File.join(root, path))] }
   end
 end

@@ -173,4 +173,50 @@ class AppCheckTest < Minitest::Test
   def test_fails_an_app_that_stops_without_saying_so
     assert_fails("Ctrl-C:", stop: -> (*) { ["", "", "SIGINT"] })
   end
+
+  # An app that answers as Conveyance does, and also leaves a file in the
+  # project at one command line.
+  class Littering < App
+    def initialize(command_line, file: "draft")
+      super()
+      @command_line = command_line
+      @file = file
+    end
+
+    def call(root, *words)
+      answer = super
+      File.binwrite(File.join(root, @file), "") if words == @command_line
+      answer
+    end
+  end
+
+  CHECK = ["check", *AppCheck::COMMENTS].freeze
+
+  def test_fails_an_app_that_leaves_a_file_of_its_own_at_any_command
+    {
+      ["--version"] => "--version",
+      ["--help"] => "--help",
+      [*CHECK, "--only", "two words"] => "the word two words",
+      ["init"] => "init without an answer",
+      ["init", *AppCheck::COMMENTS] => "init",
+      CHECK => "a check",
+      [*CHECK, "--only", "sig/shop/invoice.rbs"] => "a check of one file",
+      ["move", *AppCheck::COMMENTS] => "a move",
+    }.each do |command_line, what|
+      assert_fails("#{what}: the project's files:", app: Littering.new(command_line))
+    end
+  end
+
+  def test_fails_an_app_that_leaves_a_hidden_file
+    assert_fails("a check: the project's files:", app: Littering.new(CHECK, file: "lib/shop/.draft"))
+  end
+
+  def test_fails_an_app_that_leaves_a_file_at_ctrl_c
+    stop = lambda do |root, *|
+      File.binwrite(File.join(root, "lib", "ledger.rb.draft"), "")
+      STOPPED
+    end
+
+    assert_fails("Ctrl-C: the project's files:", stop:)
+  end
 end
