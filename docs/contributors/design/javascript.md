@@ -16,6 +16,8 @@ How JSDoc comments move from a project's `.js` files onto the declarations in th
 
 **The reader follows assignments itself.** TypeScript up to 6 takes `Till.prototype.open = function () {}` and `shop.tills.count = 1` for declarations. TypeScript 7 reads only some of these forms, since its authors [left out what few projects use](https://github.com/microsoft/TypeScript/blob/v7.1.2/tsc/CHANGES.md#javascript-support). The comments in them would stay without a message. `assigned.mjs` finds them for every version, by the names that TypeScript resolves.
 
+**What an exported instance has comes from two places.** The reader asks for the type of `new Till()`, which has what `Till` inherits. With TypeScript 7.1, that type lacks some of what the file gives the instances by assignment or with `Object.defineProperty`, so the reader also takes what it found for `Till` itself.
+
 The other ways to ask TypeScript that were weighed:
 
 - **A parser of JSDoc in Ruby.** TypeScript has many rules for which comment belongs to what. A comment behind other code on the same line belongs to nothing, for example. A second set of those rules would differ from the project's TypeScript.

@@ -352,6 +352,49 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["module.exports#open 4 -> 2", "module.exports#close 7 -> 3"].sort, moves(js, "declare class Till {\n  open(): void;\n  close(): void;\n}\nexport = Till;\n", %w[cjs d.cts]).sort
   end
 
+  def test_finds_what_an_exported_instance_has
+    js = "class Till {\n  /** Opens. */\n  open() {}\n}\nexport const till = new Till();\n"
+    ts = "declare class Till {\n  open(): void;\n}\n"
+
+    assert_equal ["till.open 2 -> 2"], moves(js, "#{ts}export const till: Till;\n")
+    assert_equal ["default.open 2 -> 2"], moves(js.sub("export const till =", "export default"), "#{ts}declare const till: Till;\nexport default till;\n")
+    assert_equal ["open 2 -> 2"], moves(js.sub("export const till", "module.exports"), "#{ts}declare const till: Till;\nexport = till;\n", %w[cjs d.cts])
+    assert_problem "2: till.open has no declaration. Declare it in lib/shop.d.ts.", js, "export const till: object;\n"
+  end
+
+  def test_finds_what_an_exported_instance_inherits_and_is_given
+    js = <<~JS
+      class Drawer {
+        /** Shuts. */
+        shut() {}
+      }
+      class Till extends Drawer {}
+      /** Opens. */
+      Till.prototype.open = function () {};
+      function Safe() {
+        /** The total. */
+        this.total = 0;
+      }
+      Object.defineProperty(Safe.prototype, "rate", { value: 1 });
+      /** The tax. */
+      Object.defineProperty(Safe.prototype, "tax", { value: 1 });
+      export const till = new Till();
+      export const safe = Object.freeze(new Safe());
+    JS
+    ts = <<~TS
+      export const till: {
+        shut(): void;
+        open(): void;
+      };
+      export const safe: {
+        total: number;
+        tax: number;
+      };
+    TS
+
+    assert_equal ["safe.tax 13 -> 7", "safe.total 9 -> 6", "till.open 6 -> 3", "till.shut 2 -> 2"], moves(js, ts).sort
+  end
+
   def test_a_declaration_file_can_start_with_a_byte_order_mark
     assert_moved ["/** Pays. */\nexport function pay() {}\n", "\uFEFFexport function pay(): void;\n"],
       ["export function pay() {}\n", "\uFEFF/** Pays. */\nexport function pay(): void;\n"]
