@@ -1,0 +1,108 @@
+# Doxygen comments
+
+`doxygen` comments move from a project's C and C++ source files onto the declarations in its headers. Doxygen says what a comment documents, and which declaration goes with a definition.
+
+## Files
+
+| Files | Endings, in lowercase or uppercase |
+| - | - |
+| Source files | `.c`, `.cc`, `.cpp`, `.cxx`, and `.c++` |
+| Headers | `.h`, `.hh`, `.hpp`, `.hxx`, and `.h++` |
+
+Conveyance reads them everywhere below the project's root, whatever `INPUT` and `EXCLUDE` in the project's `Doxyfile` say, except in:
+
+- files and folders whose names start with a dot
+- a folder that a build wrote, which has `CMakeCache.txt`, `build.ninja`, or `meson-private` in it
+- a folder with a `.git` in it, such as a submodule
+
+A folder is a project's root when it has `.config/conveyance/config.kdl`, `Doxyfile`, `CMakeLists.txt`, `meson.build`, `configure.ac`, or `Makefile` in it.
+
+> [!WARNING]
+> Files with other endings are passed over, such as `.inl`, `.ipp`, and `.tpp`, and no message says so. Their comments stay, and `conveyance check` passes.
+
+## Comments that move
+
+A comment starts with `/**`, `/*!`, `///`, or `//!`. Lines of `///` or `//!` right below one another are one comment. A comment that starts with a row of stars counts too, when the project's `Doxyfile` has `JAVADOC_BANNER = YES`. A comment moves when Doxygen takes it for the documentation of one of these:
+
+| In the source file | The name in messages |
+| - | - |
+| A function | `till_pay` |
+| A function in a namespace | `shop::open` |
+| A method, constructor, or destructor that is defined outside of its class, Qt's slots included | `shop::Till::pay`, `shop::Till::Till`, or `shop::Till::~Till` |
+| An operator | `shop::operator==` or `shop::Till::operator bool` |
+| A variable, or a static member of a class | `till_count` or `shop::Till::opened` |
+| A namespace | `shop` |
+
+A template is one like any other, and each overload is a separate one.
+
+A comment always moves as it is written, and takes the indentation of its declaration. The comments in every branch of an `#if` move, except those below `#if 0` or `#if false`.
+
+These comments stay in the source file, and Conveyance doesn't mention them:
+
+- a comment on what only its file can use: a `static` function or variable, `main`, what is in an unnamed namespace, and a type, a macro, or a member of a class that the file itself defines
+- a comment on an `inline` function, or in C++ on a constant, that no header declares
+- a comment inside a function
+- a comment that says itself what it is about, with `\file`, `\fn`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
+- a comment between `\cond` and `\endcond`, unless `ENABLED_SECTIONS` in the `Doxyfile` has the section
+- a license or copyright notice with a blank line or a directive below it
+- a comment that has only a directive for a tool, such as `/// NOLINTNEXTLINE`
+- a comment that starts with `/*` or `//`
+
+## The declaration that a comment goes onto
+
+When several headers declare the name, Conveyance looks in this order:
+
+1. The header with the same name as the source file, such as `till.h` for `till.c`. Among several of that name, it is the one that shares the most folders with the source file.
+2. The only other header that declares it.
+
+When neither settles it, [the move stops](../how-to/fix-what-stops-a-move.md#is-declared-at--and--keep-one-of-them). In one header, the first declaration counts, also when it is in a branch of an `#if`.
+
+The comment on a namespace goes onto the line that opens it, in the header with the same name as the source file, or in the only one that opens it.
+
+The comment goes above the whole declaration: above `template <class T>`, an attribute such as `[[nodiscard]]`, and a comment for the next line such as `// NOLINTNEXTLINE`. A comment behind the code, such as `///< In cents.`, goes behind the declaration.
+
+When the declaration has the same comment already, the comment only leaves the source file. These [stop the move](../how-to/fix-what-stops-a-move.md#c-and-c-projects):
+
+- no header declares the name, and other files could use it
+- the declaration has a different comment
+- a header has the name, and Doxygen doesn't take it for the same thing, as when the types of the parameters differ
+- other code starts the line of the declaration
+- the comment is on a parameter
+- the comment has a license notice or a directive for a tool besides the documentation
+
+## Commands that keep a comment in place
+
+A comment with one of these says itself what it is about, so the code below it doesn't count. A `\` or an `@` can start them:
+
+`\addtogroup`, `\category`, `\class`, `\concept`, `\def`, `\defgroup`, `\dir`, `\enum`, `\example`, `\file`, `\fn`, `\idlexcept`, `\interface`, `\mainpage`, `\module`, `\name`, `\namespace`, `\overload` with a function behind it, `\package`, `\page`, `\property`, `\protocol`, `\struct`, `\subpage`, `\typedef`, `\union`, `\var`, `\weakgroup`, `\{`, and `\}`
+
+An alias in the `Doxyfile` counts as what it stands for.
+
+## The project's `Doxyfile`
+
+A `Doxyfile` is optional. Conveyance takes the one nearest to the root, by any of the names that people give it, such as `Doxyfile`, `docs/Doxyfile.in`, `api.Doxyfile`, or `doxygen.cfg`. These settings count:
+
+| Setting | What it changes |
+| - | - |
+| `PREDEFINED`, when `MACRO_EXPANSION` is `YES` | What a macro in a declaration stands for |
+| `ALIASES` | Which comments have a command that keeps them in place |
+| `JAVADOC_BANNER` | Whether a comment that starts with a row of stars is a doc comment |
+| `ENABLED_SECTIONS` | Which sections between `\cond` and `\endcond` are documented |
+| `CPP_CLI_SUPPORT` and `TYPEDEF_HIDES_STRUCT` | How Doxygen reads the code |
+
+No other setting counts. Conveyance doesn't follow `@INCLUDE`, and leaves out a value in `PREDEFINED` or `ENABLED_SECTIONS` that has a `\`, an `@`, a quote, a comment, or a variable such as `$(HOME)` in it.
+
+`__attribute__`, `__declspec`, and `__extension__` don't need an entry in `PREDEFINED`.
+
+## Doxygen
+
+Conveyance runs the `doxygen` that is first in your `PATH`, in [one of the versions that it can use](compatibility.md#c-and-c-projects). It gives Doxygen a copy of the project's files, with a mark in place of each comment, in a folder in the project whose name starts with `.conveyance`. The folder is gone when the run ends. If somebody kills the run, the folder can stay, and you can delete it. ([Why a copy?](../explanation/the-copy-that-doxygen-reads.md))
+
+## What Conveyance doesn't do in C and C++ projects
+
+- It doesn't add a declaration that is missing, or change one.
+- It doesn't move a comment out of a header.
+- It doesn't move a comment on a parameter, and stops there.
+- It doesn't read Objective-C.
+- It doesn't compare the text of your pages, only [which comment is on which entry](../explanation/whole-moves.md#how-it-checks-that-nothing-was-lost).
+- It doesn't run the project's code, a compiler, or a program that is in the `Doxyfile`, such as an `INPUT_FILTER`.
