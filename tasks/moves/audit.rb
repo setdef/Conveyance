@@ -1,0 +1,82 @@
+# frozen_string_literal: true
+
+require_relative "alignment"
+require_relative "finding"
+require_relative "intended"
+require_relative "words"
+
+module Moves
+  # What a move did to the files of a project, compared with what they said before.
+  # It goes by the text of the files and by what the run lists, and not by what
+  # Conveyance finds when it compares the documentation, since a fault can be there.
+  class Audit
+    def initialize(project, after, moves)
+      @project = project
+      @after = after
+      @moves = moves
+      @language = project.language
+    end
+
+    def findings
+      @added = @project.files.keys.grep(@language::SIGNATURES).to_h { |path| [path, aligned(path).added] }
+      @left = @moves.map(&:from).uniq.group_by(&:path).to_h { |path, places| [path, left(path, places)] }
+      strays + @moves.flat_map { |move| faults(move).map { |kind, detail| finding(kind, move, detail) } }
+    rescue Alignment::Broken => error
+      [Finding.new(kind: "a file changed besides its comments", project: @project, place: @path, detail: error.message)]
+    end
+
+    private def aligned(path)
+      @path = path
+      Alignment.new(@project.files.fetch(path), @after.fetch(path))
+    end
+
+    private def left(path, places) = aligned(path).left(places.to_h { |place| [place.line, @language.height(lines(path), place.line - 1)] })
+
+    private def lines(path) = @project.files.fetch(path).delete_prefix("\uFEFF").lines
+
+    # Text in a signature file that no line of the listing accounts for.
+    private def strays
+      listed = @moves.map(&:to)
+      @added.flat_map do |path, added|
+        places = added.keys.map { |line| Place.new(path:, line:) } - listed
+        places.map { |place| Finding.new(kind: "text came in that the run doesn't list", project: @project, place:, detail: added.fetch(place.line).join) }
+      end
+    end
+
+    private def faults(move)
+      comment, stayed, came = [comment(move), @left.dig(move.from.path, move.from.line), @added.dig(move.to.path, move.to.line).to_a]
+      declaration = lines(move.to.path).fetch(move.to.line - 1)
+      {
+        "words are lost" => lost(comment, stayed + came, move),
+        "the text isn't as it was written" => (altered(comment, stayed, came) if @project.kind.include?("--as=written")),
+        "the comment is on another declaration" => (declaration unless @language.declares?(declaration, move.name)),
+      }.compact
+    end
+
+    private def comment(move)
+      lines = lines(move.from.path)
+      index = move.from.line - 1
+      lines[index, @language.height(lines, index)]
+    end
+
+    private def lost(comment, found, move)
+      wanted = Intended.kept_words(@language.said(comment).join, tomdoc: tomdoc?(move))
+      missing = Words.new(wanted).missing_in(Words.new(found.join))
+      missing.join(" ") if missing.any?
+    end
+
+    private def tomdoc?(move) = @project.files.values_at(".rdoc_options", move.from.path).compact.any?(/markup: *tomdoc/)
+
+    # What was to be there, when it isn't there as it was written.
+    private def altered(comment, stayed, came)
+      wanted, found, kept = [comment, came, stayed].map { |lines| @language.said(lines) }
+      wanted, found, kept = [wanted, found, kept].map { |lines| Intended.sure_lines(lines) } if kept.any?
+      kept.each { |line| wanted.delete_at(wanted.index(line) || wanted.size) }
+      wanted.join unless found.join.include?(wanted.join.chomp)
+    end
+
+    private def finding(kind, move, detail)
+      Finding.new(kind:, project: @project, place: move, detail: "#{detail}\nin:\n#{comment(move).join}")
+    end
+  end
+end
