@@ -1,6 +1,6 @@
 # Opens an issue when the gate comes near a time limit of gate.yml, so that a
-# person learns it before a commit fails for it. It reads what each push's run
-# took (per-push.yml), from outside that run: the build cop follows ci.yml and
+# person learns it before a commit fails for it. It reads what each run of
+# per-push.yml took, from outside that run: the build cop follows ci.yml and
 # per-push.yml alone, so nothing here reverts a commit or holds back a release.
 name: Gate time
 

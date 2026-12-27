@@ -1,11 +1,13 @@
-# Judges each push to trunk or a release branch by itself, by the project's
-# gate. A run of CI can test several commits, so the build cop has to bisect it,
-# with a CI run for each half. A red run here shows the one commit, and the
-# build cop reverts it at once, without waiting for a Mac. Only the gate runs
-# here: each push takes computers that setdef's repositories share, and that CI
-# needs for a release. CI alone builds and checks the apps, so for a commit that
-# breaks only those, the build cop goes by CI's runs. This workflow releases
-# nothing.
+# Judges pushes to trunk or a release branch by the project's gate. A branch
+# has at most one of these runs going and one waiting, however many pushes come,
+# so that they don't keep computers from the CI run that can release. A newer
+# push replaces the waiting run, and its commit gets none. CI can test several
+# commits in a run, so the build cop has to bisect a red one, with a CI run for
+# each half. When a run here fails and the run of the commit's parent passed, it
+# shows the one commit, and the build cop reverts it without waiting for a Mac.
+# Without the parent's run, the build cop goes by CI's runs. Only the gate runs
+# here, and CI alone builds and checks the apps, so for a commit that breaks only
+# those, the build cop goes by CI's runs too. This workflow releases nothing.
 name: Per-push
 
 on:
@@ -16,11 +18,12 @@ on:
 permissions:
   contents: read
 
-# Each push gets a run of its own, in a group named for its commit, so no push
-# waits behind another's run or replaces it. A rerun of a run's failed jobs and
-# a run started with workflow_dispatch each get a separate group.
+# GitHub queues each run behind the run in progress for its branch, and a newer
+# push replaces a queued run. A rerun of a run's failed jobs and a run started
+# with workflow_dispatch each get a separate group, so no push replaces them
+# while they wait: the build cop goes by them.
 concurrency:
-  group: per-push-${{ github.sha }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
+  group: per-push-${{ github.ref }}${{ (github.event_name == 'workflow_dispatch' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
 
 env:
