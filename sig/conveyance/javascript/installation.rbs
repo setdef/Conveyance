@@ -1,0 +1,24 @@
+module Conveyance
+  class JavaScript
+    # TypeScript in a folder, as a package manager puts it there.
+    class Installation < Data
+      # The absolute path of the folder.
+      attr_reader folder: String
+
+      # Holds the folder. Nothing is read yet.
+      def self.new: (folder: String) -> instance
+      def initialize: (folder: String) -> void
+
+      # Whether TypeScript is there.
+      def exist?: () -> bool
+
+      # The folder. Raises Unready, saying how to get another version, when `reader.mjs`
+      # can't ask the one in it.
+      def path: () -> String
+
+      private def release: () -> Release
+
+      private def manifest: () -> String
+    end
+  end
+end

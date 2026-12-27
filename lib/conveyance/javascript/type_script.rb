@@ -2,24 +2,14 @@
 
 module Conveyance
   class JavaScript
-    class TypeScript < Data.define(:root)
-      FOLDER = "node_modules/typescript"
+    class TypeScript < Data.define(:surroundings)
+      NONE = "there is no TypeScript in the project's node_modules folder, or in one above it. Install the project's packages. #{Release::ADVICE}".freeze
 
-      private_constant :FOLDER
+      private_constant :NONE
 
-      def path
-        found = release
-        raise Unready, "#{found} is in the project's node_modules folder, and Conveyance can't use that version. #{Release::ADVICE}" unless found.readable?
+      def path = (installations.find(&:exist?) || raise(Unready, NONE)).path
 
-        File.join(root, FOLDER)
-      end
-
-      private def release
-        Release.new(version: JSON.parse(ProjectFile.new(root:, file: "#{FOLDER}/package.json").text).fetch("version"))
-      rescue FileError
-        # A link that leads out of the project raises it, too.
-        raise Unready, "there is no TypeScript in the project's node_modules folder, and Conveyance can't use one in another place yet. #{Release::ADVICE}"
-      end
+      private def installations = surroundings.all("node_modules").map { |folder| Installation.new(folder: File.join(folder, "typescript")) }
     end
   end
 end

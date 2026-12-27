@@ -5,9 +5,9 @@ require "conveyance/javascript"
 require "tmpdir"
 
 class TypeScriptTest < Minitest::Test
-  ADVICE = "Conveyance reads jsdoc comments with TypeScript 4.9 to 6.0, or with 7.1 or a later 7. Install one there: npm install --save-dev typescript@7"
+  ADVICE = "Conveyance reads jsdoc comments with TypeScript 4.9 to 6.0, or with 7.1 or a later 7. A project that has none of them can add one with its package manager, as in npm install --save-dev typescript@7"
 
-  NONE = "there is no TypeScript in the project's node_modules folder, and Conveyance can't use one in another place yet. #{ADVICE}".freeze
+  NONE = "there is no TypeScript in the project's node_modules folder, or in one above it. Install the project's packages. #{ADVICE}".freeze
 
   def setup
     @folder = File.realpath(Dir.mktmpdir)
@@ -22,9 +22,11 @@ class TypeScriptTest < Minitest::Test
     File.write(File.join(@folder, folder, "package.json"), JSON.generate(name: "typescript", version:))
   end
 
-  def path = Conveyance::JavaScript::TypeScript.new(root: @root).path
+  def path(users: [File.stat(@folder).uid])
+    Conveyance::JavaScript::TypeScript.new(surroundings: Conveyance::JavaScript::Surroundings.new(root: @root, owners: Conveyance::JavaScript::Owners.new(ids: users), shared_drives: false)).path
+  end
 
-  def refusal = assert_raises(Conveyance::Unready) { path }.message
+  def refusal(...) = assert_raises(Conveyance::Unready) { path(...) }.message
 
   def test_finds_a_version_that_it_can_ask
     %w[6.0.3 7.1.2].each do |version|
@@ -38,7 +40,7 @@ class TypeScriptTest < Minitest::Test
     %w[4.8.4 7.0.2].each do |version|
       install(version)
 
-      assert_equal "TypeScript #{version} is in the project's node_modules folder, and Conveyance can't use that version. #{ADVICE}", refusal
+      assert_equal "TypeScript #{version} is in #{@root}/node_modules/typescript, and Conveyance can't use that version. #{ADVICE}", refusal
     end
   end
 
@@ -46,16 +48,27 @@ class TypeScriptTest < Minitest::Test
     assert_equal NONE, refusal
   end
 
-  def test_takes_none_from_outside_the_project
-    install("6.0.3", "typescript")
-    File.symlink("../../typescript", File.join(@root, "node_modules/typescript"))
+  # A repository with many packages has it at its root.
+  def test_takes_the_nearest_one_above
+    install("6.0.3", "node_modules/typescript")
 
-    assert_equal NONE, refusal
+    assert_equal File.join(@folder, "node_modules/typescript"), path
+    install("4.8.4")
+
+    assert_includes refusal, "TypeScript 4.8.4 is in #{@root}"
   end
 
-  def test_takes_one_that_a_link_in_the_project_leads_to
-    install("6.0.3", "shop/node_modules/.pnpm/typescript")
-    File.symlink(".pnpm/typescript", File.join(@root, "node_modules/typescript"))
+  # Its program would run as the person who runs Conveyance.
+  def test_passes_over_one_above_that_another_user_put_there
+    install("6.0.3", "node_modules/typescript")
+
+    assert_equal NONE, refusal(users: [])
+  end
+
+  # pnpm keeps each package in one place, which can be outside the project.
+  def test_takes_one_that_a_link_leads_to
+    install("6.0.3", "store/typescript")
+    File.symlink("../../store/typescript", File.join(@root, "node_modules/typescript"))
 
     assert_equal File.join(@root, "node_modules/typescript"), path
   end

@@ -1,0 +1,33 @@
+module Conveyance
+  class JavaScript
+    # A project's folder and those above it, where a package manager can put what the
+    # project uses.
+    class Surroundings < Data
+      # The project's folder.
+      attr_reader root: String
+
+      # Whose files count in the folders above.
+      attr_reader owners: Owners
+
+      # Whether every user can add folders to the root of a drive, as on Windows.
+      attr_reader shared_drives: bool
+
+      # Those of the project in the folder `root`, on this system. Raises
+      # `SystemCallError` when the folder isn't there.
+      def self.of: (String root) -> Surroundings
+
+      # Holds them. Nothing is read yet.
+      def self.new: (root: String, owners: Owners, shared_drives: bool) -> instance
+      def initialize: (root: String, owners: Owners, shared_drives: bool) -> void
+
+      # The absolute path of the file or folder `name` in the project's folder, whether it
+      # is there or not, and then in each folder above that has one of the owners', the
+      # nearest first. The root of a shared drive is passed over.
+      def all: (String name) -> Array[String]
+
+      private def above: (String name) -> Array[String]
+
+      private def folders: () -> Array[Pathname]
+    end
+  end
+end

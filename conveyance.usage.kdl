@@ -52,7 +52,7 @@ flagset "run" {
 }
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
-  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. One run moves one kind. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in its node_modules folder, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
+  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. One run moves one kind. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in its node_modules folder or in one above it, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
   arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }

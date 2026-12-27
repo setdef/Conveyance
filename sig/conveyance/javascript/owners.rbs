@@ -1,0 +1,22 @@
+module Conveyance
+  class JavaScript
+    # The users whose programs can run for a project.
+    class Owners < Data
+      # Their user IDs.
+      attr_reader ids: Array[Integer]
+
+      # The administrator, the person who runs Conveyance, and the owner of the folder
+      # `project`. Raises `SystemCallError` when the folder isn't there.
+      def self.trusted_with: (String project) -> Owners
+
+      # Holds the IDs.
+      def self.new: (ids: Array[Integer]) -> instance
+      def initialize: (ids: Array[Integer]) -> void
+
+      # Whether one of them has made what is at the absolute `path`. A link counts as its
+      # maker's, wherever it leads. On Windows, which has other IDs, everything is the
+      # administrator's. Raises `SystemCallError` when nothing is there.
+      def own?: (String path) -> bool
+    end
+  end
+end

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
+
 ### Changed
 
 - A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.

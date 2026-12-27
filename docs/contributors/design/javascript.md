@@ -68,8 +68,9 @@ Conveyance doesn't see a check that is set up elsewhere, such as in an editor's 
 
 ## What runs
 
-Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and of the project's settings, and reads none from the disk.
+Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. Conveyance takes the nearest one, in the project's `node_modules` folder or in one above it, as Node.js would. npm and Yarn put it at the root of a repository with many packages, and pnpm puts a link there. The link can lead out of the project, and Conveyance follows it anywhere, since a project could as well bring any program in its `node_modules` folder. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and of the project's settings, and reads none from the disk.
 
+- **A `node_modules` folder above the project counts only when it is the administrator's, the project owner's, or that of the person who runs Conveyance.** Anyone can make one in a folder such as `/tmp`, and what is in it would run as somebody else. On Windows, where every user can add folders to the root of a drive, Conveyance passes over a `node_modules` folder there. TypeScript 7 has [the same two rules](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/typescript/lib/getExePath.js) for its program.
 - **Conveyance looks for Node.js itself,** in the absolute folders of `PATH`. The system would also look in the current folder for an empty entry, and on Windows always, so a project could bring a `node.exe`.
 - **Node.js starts without the variables that begin with `NODE_` or `TS_`.** `NODE_OPTIONS` can have Node.js run another file first, and TypeScript 4.9 runs the file in `TS_ETW_MODULE_PATH`.
 

@@ -774,7 +774,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_the_language_has_one_form
-    root = Conveyance::ProjectFolder.new(path: "/shop", given: "/shop")
+    root = Conveyance::ProjectFolder.new(path: __dir__, given: ".")
 
     assert_equal ["jsdoc", "package.json"], [Conveyance::JavaScript.label, Conveyance::JavaScript.layout.to_s]
     assert_instance_of Conveyance::JavaScript, Conveyance::JavaScript.language(nil, root)
