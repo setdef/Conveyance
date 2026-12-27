@@ -9,7 +9,7 @@ require_relative "test_parts"
 TestArea = Data.define(:name, :tests, :code) do
   # The areas of the project's +tests+ and +code+. Those of JavaScript and of the
   # Rake tasks are apart because they start other programs, which takes most of
-  # the time. The core loads no language, and Steep checks what it gives to one.
+  # the time. The core never loads a language, and Steep checks what it gives to one.
   def self.all(tests: Dir["test/**/*.rb"], code: Dir["lib/**/*.rb"])
     javascript = %r{/conveyance/javascript(?:_test)?(?:\.rb\z|/)}
     tasks = tests.grep(%r{\Atest/tasks/})

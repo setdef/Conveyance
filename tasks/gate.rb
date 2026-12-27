@@ -4,9 +4,9 @@ require "rbconfig"
 require_relative "change"
 require_relative "checks"
 
-# The checks before a commit and a push. CI runs every check on every commit, so
-# the gate leaves out those that a change can hardly fail, and says which. What
-# it still runs takes about a minute at most, also in a far larger project.
+# The checks before a commit and a push. CI runs every check, so the gate leaves
+# out those that a change can hardly fail, and says which. So it stays at about a
+# minute as the project grows.
 class Gate
   # A Rake task that checks the project. +proof+ is the proof of its Check.
   # +reads+ matches the files that decide its result. A step without it runs
