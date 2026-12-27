@@ -48,6 +48,19 @@ macos-x64 = { url = "https://registry.npmjs.org/@typescript/typescript-darwin-x6
 windows-x64 = { url = "https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.1.2.tgz", checksum = "sha256:8b337c0f12bdd65c6377bee8a9457e0f9ad5684d738601af0557de550f4b6b66" }
 windows-arm64 = { url = "https://registry.npmjs.org/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.1.2.tgz", checksum = "sha256:48b913856b0a9dc61c41e755db47c19b41d32b39eb07200617aee8ee173b4646" }
 
+# The tests read C and C++ projects with it. It is what a person installs for
+# `conveyance move doxygen`, and no part of it is in the app.
+[tools."github:doxygen/doxygen"]
+version = "Release_1_18_0"
+strip_components = 1
+os = ["linux/x64", "macos", "windows/x64"]
+
+[tools."github:doxygen/doxygen".platforms]
+linux-x64 = { asset_pattern = "doxygen-*.linux.bin.tar.gz", bin_path = "bin" }
+macos-arm64 = { asset_pattern = "doxygen-*-mac-arm.zip", bin_path = "." }
+macos-x64 = { asset_pattern = "doxygen-*-mac-intel.zip", bin_path = "." }
+windows-x64 = { asset_pattern = "doxygen-*.windows.x64.bin.zip", bin_path = ".", strip_components = 0 }
+
 # Cutter's command line, which checks its settings and the changelog (rake
 # cutter). Keep its version the one the workflows in .github/workflows pin, so
 # that both check by the same rules. Cutter has no build for Intel Macs, or

@@ -17,5 +17,7 @@ namespace :test do
   end
 end
 
-desc "Run every test"
-task test: areas.map { |area| "test:#{area.name}" }
+chosen, left = TestArea.without(ENV.fetch("LEAVE_OUT", "").split, areas)
+
+desc "Run every test, or with LEAVE_OUT=doxygen, those that need no Doxygen"
+task(test: chosen.map { |area| "test:#{area.name}" }) { puts left }

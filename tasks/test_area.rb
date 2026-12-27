@@ -21,6 +21,15 @@ TestArea = Data.define(:name, :tests, :code) do
     [rest, *languages, new(name: "tasks", tests: tasks, code: [])]
   end
 
+  # The +areas+ without those that +names+ has, and what to print about these. A name
+  # of none ends the process, since a job that misspells one would run what it can't.
+  def self.without(names, areas)
+    unknown = names - areas.map(&:name)
+    abort "LEAVE_OUT has #{unknown.join(', ')}, and the areas of the tests are #{areas.map(&:name).join(', ')}" if unknown.any?
+
+    [areas.reject { |area| names.include?(area.name) }, names.map { |name| "Left out the tests of #{name}, since LEAVE_OUT has it" }]
+  end
+
   # Runs the tests, and ends the process when one fails or leaves out a line.
   def run
     require_relative "test_coverage"
