@@ -9,9 +9,21 @@ class ConveyanceTest < Minitest::Test
     assert_equal Conveyance::VERSION, Gem::Version.new(Conveyance::VERSION).to_s
   end
 
-  def test_the_core_loads_no_tool_of_a_language
-    script = "require 'conveyance'; print [:RDoc, :RBS, :Prism].select { |tool| Object.const_defined?(tool) }"
+  # The tools of a language that a Ruby of its own has loaded after `script`.
+  def tools_after(script)
+    print = "print [:RDoc, :RBS, :Prism].select { |tool| Object.const_defined?(tool) }"
+    IO.popen([RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", "#{script}; #{print}"], &:read)
+  end
 
-    assert_equal "[]", IO.popen([RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-e", script], &:read)
+  def test_the_core_loads_no_tool_of_a_language
+    assert_equal "[]", tools_after("require 'conveyance'")
+  end
+
+  # So that a run can say at once that it has started.
+  def test_ruby_loads_its_tools_only_when_it_reads_a_project
+    made = "require 'conveyance'; require 'conveyance/ruby'; language = Conveyance::Ruby.language('markdown', nil)"
+
+    assert_equal "[]", tools_after(made)
+    assert_equal "[:RDoc, :RBS, :Prism]", tools_after("#{made}; language.render(Conveyance::Sources.new({}))")
   end
 end

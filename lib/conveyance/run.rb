@@ -15,7 +15,7 @@ module Conveyance
       selection = session.selection(move.paths, root)
       planning = Planning.new(languages: choice.languages, project: root.project, selection:)
       report = session.report(root, quiet:, selection:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(planning:, report:, progress:)) }
+      carry_out(Work.new(planning:, report:, progress: session.progress(quiet:)))
     rescue Unready => error
       session.refuse(error.message)
     end

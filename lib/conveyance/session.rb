@@ -12,7 +12,7 @@ module Conveyance
       Report.new(listing: Listing.new(console:, from: path_to(folder)), selection:, quiet:)
     end
 
-    def progress(quiet:) = Progress.new(console:, delay: Delay.new(seconds: 1), shown: !quiet)
+    def progress(quiet:) = Progress.new(console:, shown: !quiet)
 
     def explaining(folder)
       yield

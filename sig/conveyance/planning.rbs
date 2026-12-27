@@ -14,8 +14,8 @@ module Conveyance
     def self.new: (languages: Array[_Language], project: Project, selection: _Selection) -> instance
     def initialize: (languages: Array[_Language], project: Project, selection: _Selection) -> void
 
-    # The plan. Finds the files of every language, tells `progress`, and then plans each
-    # language's moves. What one language can't read is in the plan, beside what is wrong
+    # The plan. Tells `progress` as it starts to find the files of every language, and as
+    # it starts to plan each language's moves. What one language can't read is in the plan, beside what is wrong
     # in the others.
     def plan: (Progress progress) -> WholePlan
   end

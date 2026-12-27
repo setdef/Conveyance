@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 # The notices below are examples. REUSE-IgnoreStart
 class CommentBlockTest < Minitest::Test

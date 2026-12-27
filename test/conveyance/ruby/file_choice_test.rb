@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 require "tmpdir"
 
 class FileChoiceTest < Minitest::Test

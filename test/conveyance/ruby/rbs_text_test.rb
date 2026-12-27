@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class RbsTextTest < Minitest::Test
   def declarations(text) = Conveyance::Ruby::RbsText.new(file: "sig/shop.rbs", text:).declarations

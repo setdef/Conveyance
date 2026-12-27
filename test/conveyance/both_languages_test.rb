@@ -2,7 +2,7 @@
 
 require_relative "../test_helper"
 require_relative "../typescript"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 require "stringio"
 
 # Runs in one project with Ruby and JavaScript, as people and CI jobs have them.

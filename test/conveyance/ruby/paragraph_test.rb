@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class ParagraphTest < Minitest::Test
   def markdown(text, mark: "", margin: "") = Conveyance::Ruby::Paragraph.new(text:).to_markdown(mark:, margin:)

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class ProgramTest < Minitest::Test
   def same?(one, other) = Conveyance::Ruby::Program.new(text: one).same?(Conveyance::Ruby::Program.new(text: other))

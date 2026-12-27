@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class RubyTextTest < Minitest::Test
   def assert_comment(comment, text, line) = assert_equal(comment, Conveyance::Ruby::RubyText.new("lib/a.rb", text).block_at(line).text)

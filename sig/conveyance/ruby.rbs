@@ -4,15 +4,15 @@ module Conveyance
   class Ruby < Data
     OPTIONS: String
 
-    # How the comments move.
-    attr_reader manner: _Manner
+    # `markdown` or `written`.
+    attr_reader form: String
 
     # Where the files that have them are.
     attr_reader folders: SourceFolders
 
     # Makes the language.
-    def self.new: (manner: _Manner, folders: SourceFolders) -> instance
-    def initialize: (manner: _Manner, folders: SourceFolders) -> void
+    def self.new: (form: String, folders: SourceFolders) -> instance
+    def initialize: (form: String, folders: SourceFolders) -> void
 
     # The name of the comments that RDoc documents, `rdoc`.
     def self.label: () -> String
@@ -28,8 +28,7 @@ module Conveyance
     def self.forms: () -> Array[String]
 
     # Ruby with its comments moving as `form`: `markdown` for AsMarkdown, or `written`
-    # for AsWritten. Raises Unready for nil, and `KeyError` for any other. The same for
-    # every `root`.
+    # for AsWritten. Raises Unready for nil. The same for every `root`.
     def self.language: (String? form, ProjectFolder root, ?Folders folders) -> Ruby
 
     # Where the project's files are, in the folders that its settings give.
@@ -46,5 +45,10 @@ module Conveyance
 
     # The documentation RDoc makes of `sources`, as an entry under each name.
     def render: (Sources sources) -> Hash[String, Entry]
+
+    # How the comments move. Raises `KeyError` for a form that isn't one of them.
+    def manner: () -> _Manner
+
+    private def loaded: [T] () { () -> T } -> T
   end
 end

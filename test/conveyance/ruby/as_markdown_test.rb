@@ -2,7 +2,7 @@
 
 require_relative "../../test_helper"
 require_relative "../../new_texts"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 require "minitest/mock"
 
 class AsMarkdownTest < Minitest::Test

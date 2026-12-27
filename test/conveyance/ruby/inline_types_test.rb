@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class InlineTypesTest < Minitest::Test
   def types(comment) = Conveyance::Ruby::InlineTypes.new(comment:)

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 # What a reader sees of a comment on RDoc's page, to compare a comment with the
 # Markdown for it.

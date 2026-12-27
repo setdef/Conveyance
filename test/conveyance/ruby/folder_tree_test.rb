@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 class FolderTreeTest < Minitest::Test
   TREE = Conveyance::Ruby::FolderTree.new(%w[lib/a.rb lib/sub/deep/b.rb lib/sub/c.rb])

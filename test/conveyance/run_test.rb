@@ -3,6 +3,7 @@
 require_relative "../test_helper"
 require_relative "../made_up_language"
 require "stringio"
+require "delegate"
 require "tmpdir"
 require "minitest/mock"
 
@@ -108,29 +109,32 @@ class RunTest < Minitest::Test
     assert_match(%r{\Aconveyance: --only can't find lib/gone.txt: .+\n\z}, err)
   end
 
-  # A delay that is over before the work starts.
-  class Over
-    def run(late)
-      late.call
-      yield
+  # What standard error has by the time the project is first read.
+  class Watched < SimpleDelegator
+    attr_reader :said_before_reading
+
+    def initialize(err)
+      super(MadeUpLanguage.new)
+      @err = err
+    end
+
+    # The layout is what a run asks for first, to find the files.
+    def layout
+      @said_before_reading ||= @err.string.dup
+      super
     end
   end
 
-  def test_says_each_step_of_a_long_run_on_a_terminal
+  def test_says_each_step_on_a_terminal_from_before_it_reads_the_project
     err = StringIO.new
     err.define_singleton_method(:tty?) { true }
-    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new)]), current: @root, prompt: nil)
+    language = Watched.new(err)
+    session = Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds: Conveyance::Kinds.new(all: [Kind.new(language)]), current: @root, prompt: nil)
 
-    asked = []
-    over = -> (seconds:) do
-      asked << seconds
-      Over.new
-    end
-    Conveyance::Delay.stub(:new, over) { request.answer(session) }
+    request.answer(session)
 
-    assert_equal [1], asked
-
-    assert_equal [said("reading the project"), said("working out the moves"), said("writing the files"), said("moved 1 doc comment")].join, err.string
+    assert_equal said("reading the project"), language.said_before_reading
+    assert_equal %w[reading working writing].zip(["the project", "out the moves", "the files"]).map { |verb, rest| said("#{verb} #{rest}") }.join + said("moved 1 doc comment"), err.string
   end
 
   def test_a_check_lists_the_moves_and_writes_nothing

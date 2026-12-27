@@ -2,7 +2,7 @@
 
 require_relative "../../test_helper"
 require_relative "../../new_texts"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 
 # The notices below are examples. REUSE-IgnoreStart
 class TextAboveTest < Minitest::Test

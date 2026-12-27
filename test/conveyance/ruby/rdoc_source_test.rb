@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
-require "conveyance/ruby"
+require "conveyance/ruby/tools"
 require "tmpdir"
 
 # Conveyance gives RDoc's parsers the text itself, so it has to treat the top of a
