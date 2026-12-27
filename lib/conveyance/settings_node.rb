@@ -6,7 +6,7 @@ module Conveyance
 
     def initialize(node)
       @node = node
-      @entries = node.entries.map { |entry| SettingsEntry.new(entry) }
+      @entries = node.entries.map { |entry| SettingsEntry.of(entry) }
     end
 
     def name = "#{@node.ty&.then { |type| "(#{type.value})" }}#{@node.name.value}"

@@ -72,7 +72,7 @@ class SettingsTest < Minitest::Test
   def test_a_property_has_nothing_in_it
     entry = Ferro::Kdl::KdlDocument.parse("rdoc as=markdown").nodes.first.entries.first
 
-    assert_equal [], Conveyance::SettingsEntry.new(entry).words
+    assert_equal [], Conveyance::SettingsEntry.of(entry).words
   end
 
   def test_the_setting_of_a_node_is_its_first_value

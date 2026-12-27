@@ -17,7 +17,7 @@ module Conveyance
   # A node of a KDL document, with what is in it.
   class SettingsNode
     @node: Ferro::Kdl::KdlNode
-    @entries: Array[SettingsEntry]
+    @entries: Array[SettingsArgument | SettingsPair]
 
     # The nodes at the top of `document`.
     def self.all: (Ferro::Kdl::KdlDocument document) -> Array[SettingsNode]

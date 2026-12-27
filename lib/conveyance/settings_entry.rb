@@ -2,17 +2,16 @@
 
 module Conveyance
   class SettingsEntry
+    def self.of(entry) = entry.name&.then { |key| SettingsPair.new(entry, key.value) } || SettingsArgument.new(entry)
+
     def initialize(entry)
       @entry = entry
-      @key = entry.name&.value
     end
 
-    def name = @key || value
-
-    def value = "#{@entry.ty&.then { |type| "(#{type.value})" }}#{@entry.value}"
-
-    def to_s = @key ? "#{@key}=#{value}" : "#{value} outside braces"
+    def value = "#{entry.ty&.then { |type| "(#{type.value})" }}#{entry.value}"
 
     def words = []
+
+    private attr_reader :entry
   end
 end

@@ -2,14 +2,20 @@ module Conveyance
   # An argument or a property of a node.
   class SettingsEntry
     @entry: Ferro::Kdl::KdlEntry
-    @key: String?
+
+    # A SettingsPair for a property, and a SettingsArgument for an argument.
+    def self.of: (Ferro::Kdl::KdlEntry entry) -> (SettingsArgument | SettingsPair)
 
     # Makes a word of `entry`.
     def initialize: (Ferro::Kdl::KdlEntry entry) -> void
 
-    include _SettingsWord
-
     # The value as KDL has it, with its type annotation.
     def value: () -> String
+
+    # Nothing, since an entry has no words in it.
+    def words: () -> Array[_SettingsWord]
+
+    # What KDL has of it.
+    attr_reader entry: Ferro::Kdl::KdlEntry
   end
 end

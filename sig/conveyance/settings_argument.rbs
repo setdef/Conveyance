@@ -1,0 +1,6 @@
+module Conveyance
+  # An argument of a node: a value without a name.
+  class SettingsArgument < SettingsEntry
+    include _SettingsWord
+  end
+end
