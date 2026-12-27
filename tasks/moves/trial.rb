@@ -10,10 +10,14 @@ module Moves
     # How many files a move changes at most in a small project.
     SMALL = 10
 
+    # How many comments a finding shows at most.
+    DETAILS = 10
+
     def initialize(project, conveyance:, folder:)
       @project = project
       @conveyance = conveyance
       @folder = folder
+      @messages = []
     end
 
     attr_reader :project
@@ -36,6 +40,7 @@ module Moves
         return [finding("a run stopped at something else than a comment", answer.err)] if less.files == @project.files
 
         @project = less
+        @messages.concat(answer.err.lines(chomp: true).grep(/\A\S+:\d+: /))
       end
     end
 
@@ -52,8 +57,13 @@ module Moves
       return [finding("a run printed something else than moves", answer.out)] if @moves.include?(nil)
 
       after = @project.read(@folder)
-      searches = [-> { Audit.new(@project, after, @moves).findings }, -> { again(after) }, -> { interrupted(after) }]
+      searches = [-> { Audit.new(@project, after, @moves).findings }, -> { from_origin(after) }, -> { again(after) }, -> { interrupted(after) }]
       searches.lazy.flat_map(&:call)
+    end
+
+    private def from_origin(after)
+      faults = @project.origin&.faults(@project, after, @messages).to_h
+      faults.map { |kind, details| Finding.new(kind:, project: @project, place: nil, detail: details.first(DETAILS).join("\n"), shrinks: false) }
     end
 
     private def again(after)

@@ -36,7 +36,7 @@ module Moves
 
     # Text in a signature file that no line of the listing accounts for.
     private def strays
-      listed = @moves.map(&:to)
+      listed = @moves.map { |move| Place.new(path: move.to.path, line: top(move)) }
       @added.flat_map do |path, added|
         places = added.keys.map { |line| Place.new(path:, line:) } - listed
         places.map { |place| Finding.new(kind: "text came in that the run doesn't list", project: @project, place:, detail: added.fetch(place.line).join) }
@@ -44,14 +44,16 @@ module Moves
     end
 
     private def faults(move)
-      comment, stayed, came = [comment(move), @left.dig(move.from.path, move.from.line), @added.dig(move.to.path, move.to.line).to_a]
+      comment, stayed, came = [comment(move), @left.dig(move.from.path, move.from.line), @added.dig(move.to.path, top(move)).to_a]
       declaration = lines(move.to.path).fetch(move.to.line - 1)
       {
         "words are lost" => lost(comment, stayed + came, move),
-        "the text isn't as it was written" => (altered(comment, stayed, came) if @project.kind.include?("--as=written")),
+        "the text isn't as it was written" => (altered(comment, stayed, came) unless @project.kind.include?("--as=markdown")),
         "the comment is on another declaration" => (declaration unless @language.declares?(declaration, move.name)),
       }.compact
     end
+
+    private def top(move) = @language.top(lines(move.to.path), move.to.line)
 
     private def comment(move)
       lines = lines(move.from.path)

@@ -69,15 +69,23 @@ module Moves
       @words = 0
     end
 
-    # A comment with +margin+ in front of each line.
+    # What a comment says, a line each.
+    def texts = said.map { |line| line.delete(MARK) }
+
+    # A comment in Ruby with +margin+ in front of each line.
     def lines(margin)
-      written = Array.new(rand(1..4)) { [*block, *([""] if chance(2, 3))] }.flatten.map { |line| strayed(line) }
-      written.pop while written.last == ""
+      written = said
       return written.map { |line| "#{line}\n" }.unshift("=begin\n").push("=end\n") if chance(1, 12) && written.none? { |line| line.start_with?(MARK, "=begin", "=end") }
 
       mark = pick(["# ", "# ", "# ", "#", "#  "])
       opening = chance(1, 4) ? ["##"] : []
       [*opening, *written.map { |line| commented(line, mark) }].map { |line| "#{margin}#{line}\n" }
+    end
+
+    private def said
+      written = Array.new(rand(1..4)) { [*block, *([""] if chance(2, 3))] }.flatten.map { |line| strayed(line) }
+      written.pop while written.last == ""
+      written
     end
 
     private def commented(line, mark)
@@ -96,9 +104,10 @@ module Moves
 
     private def filled(form) = form.gsub("%") { word }
 
-    private def text(count = rand(1..5)) = Array.new(count) { filled(pick(INLINE)) }.join(pick([" ", " ", " ", "  "]))
+    # A line of text.
+    def text(count = rand(1..5)) = Array.new(count) { filled(pick(INLINE)) }.join(pick([" ", " ", " ", "  "]))
 
-    private def texts(range = 1..3) = Array.new(rand(range)) { text }
+    private def some = Array.new(rand(1..3)) { text }
 
     private def indented(lines, by) = lines.map { |line| (line.empty? || line.start_with?(MARK)) ? line : "#{' ' * by}#{line}" }
 
@@ -111,15 +120,15 @@ module Moves
       (name == :list) ? list(depth) : __send__(name)
     end
 
-    private def paragraph = texts
+    private def paragraph = some
 
     private def heading = ["#{pick(['=', '#']) * rand(1..8)} #{text(2)}"]
 
-    private def verbatim = indented(texts, 2)
+    private def verbatim = indented(some, 2)
 
     private def rule = [pick(%w[--- ---- *** === ___ =======])]
 
-    private def quotation = [">>>", *indented(texts, 2)]
+    private def quotation = [">>>", *indented(some, 2)]
 
     private def markdown_quotation = ["> #{text}"]
 
@@ -127,19 +136,19 @@ module Moves
 
     private def fence
       fence = pick(%w[``` ~~~ ````])
-      ["#{fence}#{pick(['', 'ruby'])}", *texts, fence]
+      ["#{fence}#{pick(['', 'ruby'])}", *some, fence]
     end
 
     private def table = ["| #{text(1)} | #{text(1)} |", "|---|:--|", "| #{text(1)} | #{text(1)} |"]
 
     private def hidden
       from, to = HIDING.map { |marks| "#{MARK}#{pick(marks)}" }
-      [from, *texts, *([to] if chance(2, 3))]
+      [from, *some, *([to] if chance(2, 3))]
     end
 
     private def directive = [":#{pick(DIRECTIVES)}: #{text(1)}"]
 
-    private def calls = [":call-seq:", *indented(texts, 2)]
+    private def calls = [":call-seq:", *indented(some, 2)]
 
     private def list(depth) = Array.new(rand(1..3)) { item(depth) }.flatten
 

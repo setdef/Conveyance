@@ -46,6 +46,8 @@ module MovesStandIn
       return Moves::Answer.new(out: "", err: "", status: 0) if command == "check"
 
       lib, sig = %w[lib/till.rb sig/till.rbs].map { |path| File.join(folder, path) }
+      return Moves::Answer.new(out: "", err: "", status: 0) unless [lib, sig].all? { |file| File.file?(file) }
+
       comment = File.binread(lib)[/^ *#.*\n/].to_s
       out = (File.binread(sig).include?("def pay") && comment.include?("back")) ? move(lib, sig, comment) : ""
       Moves::Answer.new(out:, err: "", status: 0)

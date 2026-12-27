@@ -27,6 +27,9 @@ module Moves
       lines.map { |line| line.sub(/\A[^#]*#/, "") }
     end
 
+    # The line that a comment on the declaration at +number+ goes above.
+    def self.top(_lines, number) = number
+
     # +text+ without the comments that start at +numbers+. Where none does, nothing
     # is taken out.
     def self.without_comments(text, numbers)

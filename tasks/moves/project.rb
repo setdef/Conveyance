@@ -5,9 +5,11 @@ require "fileutils"
 module Moves
   # A project to move the comments of, as the text of each file by its path.
   # +kind+ says which comments, and how, as on the command line. +stopped+ holds
-  # the comments that were taken out of it, since a run stopped at them.
-  Project = Data.define(:name, :files, :kind, :language, :stopped) do
-    def initialize(name:, files:, kind:, language:, stopped: []) = super
+  # the comments that were taken out of it, since a run stopped at them. +home+ is the
+  # folder that it has to be in, when it needs one, and +origin+ the Origin of the
+  # comments that a move has to put back, when it has one.
+  Project = Data.define(:name, :files, :kind, :language, :stopped, :home, :origin) do
+    def initialize(name:, files:, kind:, language:, stopped: [], home: nil, origin: nil) = super
 
     # What a message calls it.
     def to_s = [name, *kind].join(" ")

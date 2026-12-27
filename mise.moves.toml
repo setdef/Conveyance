@@ -1,0 +1,13 @@
+# What the check of moves needs besides mise.toml (rake moves): npm packages whose .js
+# and .d.ts files have the same comments. mise reads this file only with MISE_ENV=moves,
+# so that nobody else downloads them. No code of theirs is run. When one is updated, or
+# another is added, write its numbers in tasks/moves/npm_packages.rb.
+[tools]
+"http:point-geometry" = { version = "1.1.0", url = "https://registry.npmjs.org/@mapbox/point-geometry/-/point-geometry-1.1.0.tgz", checksum = "sha256:9bf202082ba414ef99d82ca466445bfeddff3631922cfa74f9b4ce5caafde038", strip_components = 1 }
+"http:vfile" = { version = "6.0.3", url = "https://registry.npmjs.org/vfile/-/vfile-6.0.3.tgz", checksum = "sha256:a0dbad2fd8dcc9ae9f652dee6ba49a1db5db2843a8ec2ceb9190ccdba0e0df0c", strip_components = 1 }
+"http:unified" = { version = "11.0.5", url = "https://registry.npmjs.org/unified/-/unified-11.0.5.tgz", checksum = "sha256:bc6d6d9e336d7d775f3c369f0a29462523ae75254d4a6e4888b95eba44c4aa78", strip_components = 1 }
+"http:yaml" = { version = "2.9.1", url = "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz", checksum = "sha256:4ef6c54cf559b8a207b7b518378230805a1c84af239b14960e8c67c7d59de5d3", strip_components = 1 }
+"http:noble-hashes" = { version = "2.5.1", url = "https://registry.npmjs.org/@noble/hashes/-/hashes-2.5.1.tgz", checksum = "sha256:18479df876992847d34781934b9a516afe86288718e34b7b320fbb02a01254ce", strip_components = 1 }
+"http:io-ts" = { version = "2.2.22", url = "https://registry.npmjs.org/io-ts/-/io-ts-2.2.22.tgz", checksum = "sha256:7e666632d12cbe29eb7afdd1ac704561da61eb64ff868359dde511c53cf20be5", strip_components = 1 }
+"http:lit-html" = { version = "3.3.3", url = "https://registry.npmjs.org/lit-html/-/lit-html-3.3.3.tgz", checksum = "sha256:ae004138a6327c362fee8e48db2a8ee9619a6ca3014c802857395e6ac447a0eb", strip_components = 1 }
+"http:kysely" = { version = "0.29.10", url = "https://registry.npmjs.org/kysely/-/kysely-0.29.10.tgz", checksum = "sha256:a1835363314556e5340320ce231bf333cc9cdd7273a6236f2236a47190c22a48", strip_components = 1 }

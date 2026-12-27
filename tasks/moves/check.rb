@@ -31,7 +31,7 @@ module Moves
       moved, stopped, = tried.map { |counts| counts.first(2) }.transpose.map(&:sum)
       findings = tried.flat_map(&:last)
       @out.puts "In all, #{moved} moved, #{stopped} stopped, and #{findings.size} findings."
-      findings.uniq(&:kind).first(REDUCED).each { |finding| show(finding) }
+      findings.select(&:shrinks).uniq(&:kind).first(REDUCED).each { |finding| show(finding) }
       findings.empty? && enough?(moved, stopped)
     end
 
@@ -50,21 +50,19 @@ module Moves
     end
 
     private def show(finding)
-      small = Dir.mktmpdir { |folder| Reduction.new(finding, conveyance: @conveyance, folder: File.join(folder, "project")).project }
+      small = Dir.mktmpdir(nil, finding.project.home) { |folder| Reduction.new(finding, conveyance: @conveyance, folder: File.join(folder, "project")).project }
       @out.puts "\nTo see that #{finding.kind}, move the comments of this project with conveyance move #{small.kind.join(' ')}:"
       small.files.each { |path, text| @out.puts "", "#{path}:", text.gsub(/^(?=.)/, "    ") }
     end
 
-    # What the block gives for each of +items+, in their order, with a folder for each.
-    private def at_once(items)
-      left = items.each_with_index.to_a
+    # What the block gives for each of +projects+, in their order, with a folder for each.
+    private def at_once(projects)
+      left = projects.each_with_index.to_a
       threads = Array.new(@at_once) do
         Thread.new do
           found = []
-          Dir.mktmpdir do |folder|
-            while (item, index = left.shift)
-              found << [index, yield(item, File.join(folder, "project"))]
-            end
+          while (project, index = left.shift)
+            Dir.mktmpdir(nil, project.home) { |folder| found << [index, yield(project, File.join(folder, "project"))] }
           end
           found
         end

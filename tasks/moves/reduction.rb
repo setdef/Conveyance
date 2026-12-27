@@ -3,9 +3,10 @@
 require_relative "trial"
 
 module Moves
-  # Makes a project with a finding smaller, line by line, for as long as a trial still
-  # finds the same, so that what is left can become a test. It cuts files alone, and
-  # knows nothing of the language, so that it does for real files as for made-up ones.
+  # Makes a project with a finding smaller, by files and then by lines, for as long as
+  # a trial still finds the same, so that what is left can become a test. It cuts text
+  # alone, and knows nothing of the language, so that it does for real files as for
+  # made-up ones.
   # The gems that shrink the input of a test shrink only what they made up.
   class Reduction
     # +tries+ limits how many smaller projects are tried, since each takes a few runs
@@ -19,7 +20,10 @@ module Moves
     def project
       project = @finding.project
       project = smaller(project, project.files.slice(*paths)) || project if @finding.place
-      project.files.keys.each { |path| project = cut(project, path) }
+      project = with_fewer(project, project.files.keys) { |paths| project.files.slice(*paths) }
+      project.files.keys.each do |path|
+        project = with_fewer(project, project.files.fetch(path).lines) { |lines| project.files.merge(path => lines.join) }
+      end
       project
     end
 
@@ -30,17 +34,18 @@ module Moves
       [*moved, *@finding.project.files.keys.grep_v(%r{/})]
     end
 
-    # Takes half of a file's lines out where the finding stays, then a quarter, and so
-    # on down to a line.
-    private def cut(project, path)
-      size = project.files.fetch(path).lines.size
-      while (size = size.ceildiv(2)) >= 1
+    # Takes half of +parts+ out where the finding stays, then a quarter, and so on down
+    # to one. The block gives the files of a project that has only some of them.
+    private def with_fewer(project, parts)
+      size = parts.size
+      while size > 1
+        size = size.ceildiv(2)
         start = 0
-        while start < (lines = project.files.fetch(path).lines).size
-          less = smaller(project, project.files.merge(path => (lines.first(start) + lines.drop(start + size)).join))
-          less ? project = less : start += size
+        while start < parts.size
+          left = parts.first(start) + parts.drop(start + size)
+          less = smaller(project, yield(left))
+          less ? (project, parts = [less, left]) : start += size
         end
-        break if size == 1
       end
       project
     end

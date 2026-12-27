@@ -34,12 +34,15 @@ class TypeScriptPackages
     end
   end
 
-  # The folder of TypeScript in a project that has it installed, for tests. The
-  # project stays there for the next run, since the copy takes longer than a test.
-  def folder
+  # The folder of TypeScript in a project that has it installed, for tests.
+  def folder = File.join(home, "node_modules", "typescript")
+
+  # That project, whose name is the version. It stays there for the next run, since the
+  # copy takes longer than a test.
+  def home
     project = File.join(@cache, version)
     prepare(project) unless File.directory?(project)
-    File.join(project, "node_modules", "typescript")
+    project
   end
 
   # Another process can do the same at the same time, so the project appears at
