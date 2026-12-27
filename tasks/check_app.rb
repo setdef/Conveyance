@@ -51,6 +51,6 @@ begin
       puts "#{app_file.path}: moves JSDoc comments with TypeScript #{typescript.version}"
     end
   end
-rescue AppCheck::Failure, JsdocCheck::Failure => failure
+rescue AppCheck::Failure => failure
   abort "#{app_file.path}: #{failure.message}"
 end
