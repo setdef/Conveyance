@@ -1,0 +1,51 @@
+# Opens an issue when the gate comes near a time limit of gate.yml, so that a
+# person learns it before a commit fails for it. It reads what each push's run
+# took (per-push.yml), from outside that run: the build cop follows ci.yml and
+# per-push.yml alone, so nothing here reverts a commit or holds back a release.
+name: Gate time
+
+on:
+  workflow_run:
+    workflows: [Per-push]
+    types: [completed]
+    branches: [trunk]
+
+permissions: {}
+
+# Two runs at once would each open an issue.
+concurrency:
+  group: gate-time
+  cancel-in-progress: false
+
+jobs:
+  gate-time:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      issues: write
+    steps:
+      # gate.yml gives the step that runs the gate 15 minutes, and its job 30.
+      # Two thirds of either is near.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          TITLE: "Internal (${{ github.repository }}): Keep the gate far below its time limit"
+        run: |
+          slow=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
+            def minutes: if .started_at and .completed_at then ((.completed_at | fromdate) - (.started_at | fromdate)) / 60 | floor else 0 end;
+            .jobs[] | select(any(.steps[]?; .name == "Run bundle exec rake"))
+            | . as $job | (.steps[] | select(.name == "Run bundle exec rake") | minutes) as $step
+            | select($step >= 10 or ($job | minutes) >= 20)
+            | "`bundle exec rake` took \($step) of its 15 minutes, and its job \($job | minutes) of its 30"')
+          if [ -z "$slow" ]; then
+            exit
+          fi
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --limit 500 \
+            --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -z "$number" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --label internal \
+              --body "The gate is near a time limit: $slow, in [this run]($RUN_URL) of $SHA. Past a limit, a commit fails for it. Close this issue once the gate is faster, and a later slow run opens another."
+          fi
