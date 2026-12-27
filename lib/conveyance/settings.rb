@@ -4,17 +4,6 @@ module Conveyance
   class Settings < Data.define(:listed)
     FILE = ".config/conveyance/config.kdl"
 
-    RULE = SettingsRule.new(name: "the file", parts: [
-      SettingsRule.new(name: "move", parts: [
-        SettingsRule.new(name: "rdoc", parts: [
-          SettingsPropertyRule.new(name: "as", values: %w[markdown written]),
-          SettingsFoldersRule.new(name: "from"),
-          SettingsFoldersRule.new(name: "to"),
-        ]),
-        SettingsRule.new(name: "jsdoc"),
-      ]),
-    ])
-
     def self.parse(text)
       nodes = SettingsText.new(text:).nodes
       mistake = RULE.mistakes(nodes).first
