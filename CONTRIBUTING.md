@@ -99,7 +99,7 @@ Conveyance reads a project's implementation and signature files and rewrites the
 
 `bundle exec rake` runs the quality gates. Every change has to pass all of them, with zero errors and zero warnings. Their thresholds only ever go up. When a change fails a gate, fix the change; never lower a threshold, turn off a check, or exclude code to get it through.
 
-Mutation testing miss rate is 0%. `bundle exec rake` doesn't run it: a weekly run on GitHub verifies every file of `lib/` and reports what it finds in an issue, and `bundle exec rake mutation` runs it on your computer. A test skipped on one system can drop that system's branch coverage below 100% and turn its job red, even though every test passes. Never skip a test on one system to make it pass. Pass the system-dependent value in, such as a path separator or a platform flag, so the test runs everywhere.
+Mutation testing miss rate is 0%. A test skipped on one system can drop that system's branch coverage below 100% and turn its job red, even though every test passes. Never skip a test on one system to make it pass. Pass the system-dependent value in, such as a path separator or a platform flag, so the test runs everywhere.
 
 When a gate (a RubyCritic score, a Reek smell, a RuboCop length limit) pushes the design, it's actually pushing you to remember OOA&D & OOP best practices. They properly flag bad code, but their suggestions are naive. Don't game them or comply naively; take responsibility for the object design improving over time.
 
