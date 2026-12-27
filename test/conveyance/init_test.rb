@@ -37,9 +37,9 @@ class InitTest < Minitest::Test
       @asked = []
     end
 
-    def ask(question, answers)
-      asked << question
-      answers[@words.shift]
+    def ask(question)
+      asked << question.text
+      question.answers[@words.shift]
     end
   end
 
@@ -246,10 +246,10 @@ class InitTest < Minitest::Test
   def test_keeps_a_file_that_appears_while_it_asks
     meanwhile = Person.new("markdown")
     path = File.join(@root, SETTINGS)
-    meanwhile.define_singleton_method(:ask) do |question, answers|
+    meanwhile.define_singleton_method(:ask) do |question|
       FileUtils.mkdir_p(File.dirname(path))
       File.binwrite(path, "// Saved meanwhile")
-      super(question, answers)
+      super(question)
     end
 
     assert_equal 2, init(form: nil, prompt: meanwhile).first

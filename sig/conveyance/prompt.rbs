@@ -1,9 +1,8 @@
 module Conveyance
   # What asks a question for `init`.
   interface _Prompt
-    # The value in `answers` under the word that is typed, or nil when there is
-    # no answer.
-    def ask: (String question, Hash[String, String] answers) -> String?
+    # What the word that is typed stands for, or nil when there is no answer.
+    def ask: (Question question) -> String?
   end
 
   # Asks a person at a terminal, on standard error.
@@ -22,10 +21,9 @@ module Conveyance
     def initialize: (input: IO | StringIO, console: Console, ?seconds: Integer | Float) -> void
 
     # Asks `question` when `input` and standard error are both a terminal, and
-    # asks again after a line that isn't in `answers`, in any case and with any
-    # space around it. Returns nil when it can't ask, when the input ends or
+    # asks again after a line that doesn't answer it. Returns nil when it can't ask, when the input ends or
     # can't be read, and when no answer has come in time. A thread that still
     # reads then is left for the end of the program, such as Guard#leave.
-    def ask: (String question, Hash[String, String] answers) -> String?
+    def ask: (Question question) -> String?
   end
 end

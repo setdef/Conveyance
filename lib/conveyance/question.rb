@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Question < Data.define(:text, :answers, :console)
-    def answer_from(input)
+  class Question < Data.define(:text, :answers)
+    def ask(input, console)
       loop do
         console.prompt(text)
         line = input.gets

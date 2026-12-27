@@ -7,17 +7,14 @@ module Conveyance
     # What each word that answers it stands for.
     attr_reader answers: Hash[String, String]
 
-    # Where it is asked.
-    attr_reader console: Console
-
     # Makes a question.
-    def self.new: (text: String, answers: Hash[String, String], console: Console) -> instance
-    def initialize: (text: String, answers: Hash[String, String], console: Console) -> void
+    def self.new: (text: String, answers: Hash[String, String]) -> instance
+    def initialize: (text: String, answers: Hash[String, String]) -> void
 
-    # Asks, and reads lines from `input` until one has a word of `answers`, in any
-    # case and with any space around it, asking again after each that doesn't.
-    # Returns what the word stands for, or nil when the input ends or can't be
-    # read.
-    def answer_from: (IO | StringIO input) -> String?
+    # Asks on `console`, and reads lines from `input` until one has a word of
+    # `answers`, in any case and with any space around it, asking again after each
+    # that doesn't. Returns what the word stands for, or nil when the input ends or
+    # can't be read.
+    def ask: (IO | StringIO input, Console console) -> String?
   end
 end

@@ -4,7 +4,7 @@ require_relative "../test_helper"
 require "stringio"
 
 class PromptTest < Minitest::Test
-  YES_NO = { "y" => "yes", "n" => "no" }.freeze
+  def question(text) = Conveyance::Question.new(text:, answers: { "y" => "yes", "n" => "no" })
 
   def setup
     @input, @typing = IO.pipe
@@ -19,7 +19,7 @@ class PromptTest < Minitest::Test
   # prompt that never gets one fails its test soon.
   def prompt(input: @input, seconds: 5) = Conveyance::Prompt.new(input:, console: Conveyance::Console.new(out: StringIO.new, err: @err), seconds:)
 
-  def ask(**) = prompt(**).ask("Move? [y/n]", YES_NO)
+  def ask(**) = prompt(**).ask(question("Move? [y/n]"))
 
   def type(text) = @typing.write(text)
 
@@ -40,7 +40,7 @@ class PromptTest < Minitest::Test
     type("y\nn\n")
     asking = prompt
 
-    assert_equal %w[yes no], [asking.ask("a", YES_NO), asking.ask("b", YES_NO)]
+    assert_equal %w[yes no], %w[a b].map { |text| asking.ask(question(text)) }
   end
 
   def test_asks_again_after_a_line_that_is_no_answer
@@ -91,6 +91,6 @@ class PromptTest < Minitest::Test
   end
 
   def test_nothing_is_asked_by_what_does_not_ask
-    assert_nil Conveyance::NoPrompt.new.ask("Move?", YES_NO)
+    assert_nil Conveyance::NoPrompt.new.ask(question("Move?"))
   end
 end

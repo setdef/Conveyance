@@ -2,11 +2,9 @@ module Conveyance
   # The questions that `init` asks. Each raises Unready, with the command to
   # type, when it isn't answered.
   class Interview < Data
-    MOVES: Hash[String, String]
+    MOVES: Hash[String, Question]
 
     FORM: String
-
-    YES_NO: Hash[String, String]
 
     # What the command line gives.
     attr_reader command: CommandText
@@ -25,6 +23,6 @@ module Conveyance
     # question, when the kind has none.
     def form: (_Kind kind) -> String?
 
-    private def answer: (String question, Hash[String, String] answers) -> String
+    private def answer: (Question question) -> String
   end
 end

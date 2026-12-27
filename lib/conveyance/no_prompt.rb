@@ -2,6 +2,6 @@
 
 module Conveyance
   class NoPrompt
-    def ask(_question, _answers) = nil
+    def ask(_question) = nil
   end
 end
