@@ -126,10 +126,10 @@ class PlanTest < Minitest::Test
     assert_empty only("sig/b.txt", files:).moves
   end
 
-  def test_the_shortfall_counts_the_comments_of_the_run
+  def test_has_the_place_of_each_comment_of_the_run
     files = SPREAD.merge("lib/d.txt" => "void: Voids it.\n")
 
-    assert_equal "1 of 1 doc comment can't be placed", only("lib/d.txt", files:).shortfall.to_s
+    assert_equal ["lib/d.txt:1"], only("lib/d.txt", files:).places.map(&:to_s)
   end
 
   def test_the_documentation_is_not_rendered_when_nothing_moves

@@ -13,9 +13,9 @@ module Conveyance
       # A path that isn't there is a mistake on the command line, which stops the
       # run before the project is read.
       selection = session.selection(move.paths, root)
-      language = choice.language
+      planning = Planning.new(languages: [choice.language], project: root.project, selection:)
       report = session.report(root, quiet:, selection:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(language:, project: root.project, selection:, report:, progress:)) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(planning:, report:, progress:)) }
     rescue Unready => error
       session.refuse(error.message)
     end

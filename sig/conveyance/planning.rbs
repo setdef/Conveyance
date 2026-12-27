@@ -1,0 +1,22 @@
+module Conveyance
+  # The making of a plan for one project in all the languages of a run.
+  class Planning < Data
+    # The languages.
+    attr_reader languages: Array[_Language]
+
+    # The project that they read.
+    attr_reader project: Project
+
+    # The files that the run is about.
+    attr_reader selection: _Selection
+
+    # Makes a planning. No file is read yet.
+    def self.new: (languages: Array[_Language], project: Project, selection: _Selection) -> instance
+    def initialize: (languages: Array[_Language], project: Project, selection: _Selection) -> void
+
+    # The plan. Finds the files of every language, tells `progress`, and then plans each
+    # language's moves. What one language can't read is in the plan, beside what is wrong
+    # in the others.
+    def plan: (Progress progress) -> WholePlan
+  end
+end

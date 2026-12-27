@@ -2,7 +2,7 @@
 
 module Conveyance
   class Plan
-    attr_reader :moves, :problems
+    attr_reader :moves, :problems, :places
 
     def initialize(language, sources, selection: WholeProject.new)
       reading = language.read(sources)
@@ -14,7 +14,5 @@ module Conveyance
     end
 
     def changes = problems.empty? ? @rewrite.changes : []
-
-    def shortfall = Shortfall.new(places: @places, problems:)
   end
 end

@@ -1,0 +1,32 @@
+module Conveyance
+  # What a run changes in a project, over all its languages, or everything that stops
+  # it. A problem in one language stops the moves of every other.
+  class WholePlan < Data
+    # The plan of each language whose files could be read. No two change the same file.
+    attr_reader plans: Array[Plan]
+
+    # What kept the files of the other languages from being read.
+    attr_reader unread: Array[FileProblem]
+
+    # Makes a plan of plans.
+    def self.new: (plans: Array[Plan], unread: Array[FileProblem]) -> instance
+    def initialize: (plans: Array[Plan], unread: Array[FileProblem]) -> void
+
+    # The moves of every plan.
+    def moves: () -> Array[Move]
+
+    # Everything that stops the run: what couldn't be read, and then the problems of
+    # every plan, sorted by place.
+    def problems: () -> Array[Problem | FileProblem]
+
+    # The files that the run changes, each language's signature files before its
+    # implementation. Empty when there is a problem in any language, so that a project
+    # moves whole or not at all.
+    def changes: () -> Array[Revision]
+
+    # How much is wrong, over all the languages, for a summary.
+    def shortfall: () -> Shortfall
+
+    private def placed: () -> Array[Problem]
+  end
+end

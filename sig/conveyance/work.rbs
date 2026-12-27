@@ -2,16 +2,13 @@ module Conveyance
   # The work of a run on one project. A problem found before the first file is written
   # leaves every file as it is.
   class Work
-    @language: _Language
-    @project: Project
-    @selection: _Selection
+    @planning: Planning
     @report: Report
     @progress: Progress
 
-    # Makes the work on `project`, whose files `language` finds and reads, about the
-    # comments that have a file in `selection`, which tells `report` how it ends
-    # and `progress` how far it has got.
-    def initialize: (language: _Language, project: Project, selection: _Selection, report: Report, progress: Progress) -> void
+    # Makes the work that `planning` plans, which tells `report` how it ends and
+    # `progress` how far it has got.
+    def initialize: (planning: Planning, report: Report, progress: Progress) -> void
 
     # Reports the doc comments that would move, and that `command` moves them.
     # Writes nothing. Returns `status`, or the exit status when nothing would move
@@ -21,6 +18,6 @@ module Conveyance
     # Moves the doc comments, reports the moves, and returns the exit status.
     def move: () -> Integer
 
-    private def planned: () { (Plan plan) -> Integer } -> Integer
+    private def planned: () { (WholePlan plan) -> Integer } -> Integer
   end
 end

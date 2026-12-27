@@ -4,16 +4,19 @@ module Conveyance
     # Where each doc comment that was read starts, once for each comment.
     attr_reader places: Set[Place]
 
-    # Everything that stops the run.
+    # What stops the run at places in the project.
     attr_reader problems: Array[Problem]
 
+    # What couldn't be read.
+    attr_reader unread: Array[FileProblem]
+
     # Holds what a plan found. Nothing is counted yet.
-    def self.new: (places: Set[Place], problems: Array[Problem]) -> instance
-    def initialize: (places: Set[Place], problems: Array[Problem]) -> void
+    def self.new: (places: Set[Place], problems: Array[Problem], unread: Array[FileProblem]) -> instance
+    def initialize: (places: Set[Place], problems: Array[Problem], unread: Array[FileProblem]) -> void
 
     # How many of the doc comments can't be placed, such as `2 of 14 doc
     # comments can't be placed`, or how many problems there are when none is at
-    # a doc comment.
+    # a doc comment or some files couldn't be read.
     def to_s: () -> String
   end
 end

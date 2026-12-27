@@ -1,0 +1,21 @@
+module Conveyance
+  # The files of a project that one language reads.
+  class LanguageFiles < Data
+    # The language.
+    attr_reader language: _Language
+
+    # The files.
+    attr_reader sources: Sources
+
+    # Those that `language` finds in `project`. Raises FileError as Project#read does.
+    def self.in: (Project project, _Language language) -> LanguageFiles
+
+    # Makes them.
+    def self.new: (language: _Language, sources: Sources) -> instance
+    def initialize: (language: _Language, sources: Sources) -> void
+
+    # The plan for the comments that have a file in `selection`. Raises what the
+    # language raises when it can't read the files.
+    def plan: (_Selection selection) -> Plan
+  end
+end

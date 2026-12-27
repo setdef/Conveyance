@@ -7,7 +7,7 @@ module Conveyance
     @written: Array[String]
 
     # A plan without a problem, and the project it is for.
-    def initialize: (project: Project, plan: Plan) -> void
+    def initialize: (project: Project, plan: WholePlan) -> void
 
     # Writes the changes and reports the moves made, or the problems that
     # stopped the writing, and returns the exit status. A signal that arrives

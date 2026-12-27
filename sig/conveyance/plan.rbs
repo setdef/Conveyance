@@ -1,9 +1,8 @@
 module Conveyance
-  # What a run changes in a project, or everything that stops it. Making a plan
+  # What a run changes in the files of one language, or everything that stops it. Making a plan
   # doesn't change a file.
   class Plan
     @rewrite: Rewrite
-    @places: Set[Place]
 
     # Plans the moves in `sources`, read as `language` reads them, of the comments
     # that have a file in `selection`. When there is a move to make and nothing
@@ -21,9 +20,9 @@ module Conveyance
     # after the move.
     attr_reader problems: Array[Problem]
 
-    # How many doc comments the problems are about, for a summary. A comment
-    # counts once however many names it documents.
-    def shortfall: () -> Shortfall
+    # Where each doc comment of the run starts. A comment is there once however many
+    # names it documents.
+    attr_reader places: Set[Place]
 
     # The files the run changes, as Rewrite#changes has them. Empty when there is
     # a problem, so that a project moves whole or not at all.
