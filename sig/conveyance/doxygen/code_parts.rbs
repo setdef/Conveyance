@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # The parts of a statement, while it is read.
+    class CodeParts
+      # The code, tight.
+      @parts: Array[String]
+
+      # Whether the last part ends with a word.
+      @word: bool
+
+      # Starts without a part.
+      def initialize: () -> void
+
+      # Adds the next part, which isn't a space.
+      def add: (String text) -> void
+
+      # Whether there is only one part, or the last is `sign`.
+      def end_with?: (String sign) -> bool
+
+      # The code so far.
+      def code: () -> TightCode
+    end
+  end
+end

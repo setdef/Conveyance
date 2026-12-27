@@ -21,6 +21,12 @@ module Conveyance
       # The halves of marks in its documentation. A mark inside a function's braces isn't one.
       attr_reader marks: Array[[ Mark, String ]]
 
+      # The halves of marks inside a function's braces.
+      @inside: Array[[ Mark, String ]]
+
+      # All that it has, also inside a function's braces.
+      def every_mark: () -> Array[Mark]
+
       # Starts with the element's `attributes`.
       def initialize: (Hash[String, String] attributes) -> void
 

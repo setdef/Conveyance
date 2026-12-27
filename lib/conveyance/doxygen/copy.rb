@@ -6,7 +6,7 @@ module Conveyance
       def initialize(file, text, number, vocabulary)
         @file = file
         @vocabulary = vocabulary
-        @code = Code.new
+        @code = Code.new(file.match?(SourcePath::HEADER))
         @comments = DocComments.new(number)
         @lexer = Lexer.new(file, text)
         @lexer.each { |kind, part| take(kind, part) }
@@ -29,7 +29,7 @@ module Conveyance
       private def comment(text)
         piece = @code.pass(text)
         @comments.pass(text)
-        @comments.take(@lexer.span(text), piece, apart: @lexer.apart?, parameter: @code.parameters?) if @code.read? && CommentStyle.of(text).doxygen?
+        @comments.take(@lexer.span(text), piece, apart: @lexer.apart?, parameter: @code.parameters?) if @code.read? && @vocabulary.documentation?(text)
       end
     end
   end

@@ -16,10 +16,11 @@ module Conveyance
       end
 
       private def declared(name, member, comment)
-        statements = DeclaredCode.new(@files, comment).statements(name, @names.places(name))
+        definition = DefinedCode.new(@files, comment)
+        statements = DeclaredCode.new(@files, definition).statements(name, @names.places(name))
         return Aim.new(name:, statements:) if statements.any?
 
-        Aim.new(name:, obstacle: Obstacle.unlike(@files.mention(name.word))) unless member.linkage.unshared?
+        Aim.new(name:, obstacle: Undeclared.new(@files, definition).obstacle(name)) unless member.linkage.unshared?
       end
     end
   end

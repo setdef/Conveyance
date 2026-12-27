@@ -11,8 +11,8 @@ module Conveyance
       def of(path)
         source = SourcePath.new(path:)
         stem = source.stem
-        nearest = @headers.select { |header| header.stem == stem }.group_by { |header| header.distance(source) }.min_by(&:first)
-        nearest ? nearest.fetch(1).map(&:path) : ["#{path.delete_suffix(source.ending)}#{@ending}"]
+        nearest = @headers.select { |header| header.stem == stem }.group_by { |header| header.distance(source) }.min
+        nearest ? nearest.last.map(&:path) : ["#{path.delete_suffix(source.ending)}#{@ending}"]
       end
     end
   end

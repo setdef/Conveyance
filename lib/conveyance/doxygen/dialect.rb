@@ -9,19 +9,15 @@ module Conveyance
       # for part of a type.
       COMPILERS = %w[__attribute__(x)= __declspec(x)= __extension__=].freeze
 
-      # What could start a comment, a command, or another setting, or take the place of a
-      # variable or of a word that a build fills in.
-      UNSAFE = %r{[\\@"\n]|/[/*]|\$\(}
-
       ALIAS = /([\w-]+)(?:\{.*?\})?=(.*)/m
 
-      private_constant :SWITCHES, :COMPILERS, :UNSAFE, :ALIAS
+      private_constant :SWITCHES, :COMPILERS, :ALIAS
 
       attr_reader :vocabulary
 
       def initialize(doxyfile)
         @doxyfile = doxyfile
-        @vocabulary = Vocabulary.new(aliases: doxyfile["ALIASES"].filter_map { |value| value.match(ALIAS)&.captures }.to_h)
+        @vocabulary = Vocabulary.new(aliases: doxyfile["ALIASES"].filter_map { |value| value.match(ALIAS)&.captures }.to_h, banner: doxyfile.on?("JAVADOC_BANNER"))
       end
 
       def settings = switches.merge(lists)
@@ -29,8 +25,7 @@ module Conveyance
       private def switches = SWITCHES.to_h { |name| [name, @doxyfile.on?(name) ? "YES" : "NO"] }
 
       private def lists
-        { "PREDEFINED" => COMPILERS + macros, "ENABLED_SECTIONS" => @doxyfile["ENABLED_SECTIONS"] }
-          .transform_values { |values| values.grep_v(UNSAFE).map { |value| %("#{value}") }.join(" ") }
+        { "PREDEFINED" => COMPILERS + macros, "ENABLED_SECTIONS" => @doxyfile["ENABLED_SECTIONS"] }.transform_values { |values| SafeValues.new(values:).to_s }
       end
 
       # The project's macros stand for something in its pages only with this setting.

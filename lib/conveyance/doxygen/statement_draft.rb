@@ -6,23 +6,14 @@ module Conveyance
       def initialize(site, above: nil)
         @site = site
         @above = above
-        @parts = []
-        @word = false
+        @parts = CodeParts.new
       end
 
-      def add(text)
-        # Two words need something between them.
-        @parts << ((@word && text.match?(/\A\w/)) ? " #{text}" : text)
-        @word = text.match?(/\w\z/)
-      end
+      def add(text) = @parts.add(text)
 
-      def apart?
-        # A label ends with a colon, and a macro is one word. A table can have a hundred
-        # thousand parts, too many to put together after each.
-        (@parts.one? || @parts.last == ":") && code.apart?
-      end
+      def apart? = @parts.end_with?(":") && code.apart?
 
-      def macro? = (@parts.one? || @parts.last == ")") && code.macro?
+      def macro? = @parts.end_with?(")") && code.macro?
 
       def ended_by(span, type)
         start, whole = top(code, type)
@@ -36,7 +27,7 @@ module Conveyance
         above.top(above.code.in_front_of(whole), type)
       end
 
-      def code = TightCode.new(text: @parts.join)
+      def code = @parts.code
     end
   end
 end

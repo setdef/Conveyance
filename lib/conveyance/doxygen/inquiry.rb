@@ -7,7 +7,7 @@ module Conveyance
         @homes = Homes.new(files.headers)
         @marks = MarkIndex.new(census.members)
         @members = MemberAims.new(names, census.macros, files)
-        @others = OtherAims.new(Namespaces.new(census.compounds), files)
+        @others = OtherAims.new(Namespaces.new(census.compounds), StrayAims.new(census.marks, files), files)
       end
 
       def finding(comment)

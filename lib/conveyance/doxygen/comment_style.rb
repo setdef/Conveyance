@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class CommentStyle < Data.define(:start)
-      DOXYGEN = %r{\A(?:/\*\*(?![*/])|/\*!|///(?!/)|//!)<?}
+      DOXYGEN = %r{\A(?:/\*{3,}/|/{4,}\s*)?\K(?:/\*\*(?![*/])|/\*!|///(?!/)|//!)<?}
 
       private_constant :DOXYGEN
 

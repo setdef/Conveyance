@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # Values from a project's Doxyfile that go to Doxygen.
+    class SafeValues < Data
+      UNSAFE: Regexp
+
+      # All that the file has.
+      attr_reader values: Array[String]
+
+      # Makes them.
+      def self.new: (values: Array[String]) -> instance
+      def initialize: (values: Array[String]) -> void
+
+      # Those that can do nothing but stand for themselves, as Doxygen takes them.
+      def to_s: () -> String
+    end
+  end
+end

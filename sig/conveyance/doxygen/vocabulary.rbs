@@ -3,6 +3,8 @@ module Conveyance
     # The commands in a project's comments that say what a comment is about, so that it isn't
     # about the code below it.
     class Vocabulary < Data
+      BANNER: Regexp
+
       ELSEWHERE: Regexp
 
       COMMAND: Regexp
@@ -11,9 +13,15 @@ module Conveyance
       # counts as one.
       attr_reader aliases: Hash[String, String]
 
+      # Whether a comment that starts with a row of stars is documentation too.
+      attr_reader banner: bool
+
       # Makes a vocabulary.
-      def self.new: (aliases: Hash[String, String]) -> instance
-      def initialize: (aliases: Hash[String, String]) -> void
+      def self.new: (aliases: Hash[String, String], ?banner: bool) -> instance
+      def initialize: (aliases: Hash[String, String], ?banner: bool) -> void
+
+      # Whether `comment` is written in a style that Doxygen reads.
+      def documentation?: (String comment) -> bool
 
       # A copy with other aliases.
       def with: (aliases: Hash[String, String]) -> Vocabulary

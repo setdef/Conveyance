@@ -3,14 +3,15 @@
 module Conveyance
   class Doxygen
     class OtherAims
-      def initialize(namespaces, files)
+      def initialize(namespaces, strays, files)
         @namespaces = namespaces
+        @strays = strays
         @files = files
       end
 
       def of(comment, homes)
         namespace = @namespaces.documented_by(comment.mark)
-        namespace ? in_namespace(namespace.name, @namespaces.headers(namespace, homes)) : StrayAim.new(comment, @files).to_aim
+        namespace ? in_namespace(namespace.name, @namespaces.headers(namespace, homes)) : @strays.of(comment)
       end
 
       private def in_namespace(name, headers)

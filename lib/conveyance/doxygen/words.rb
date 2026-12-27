@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class Words
-      MARKS = %r{\*+/\s*\z|^[ \t]*(?://[/!]<?|/\*[*!]<?|\*(?!/))?[ \t]?|[ \t]+$}
+      MARKS = %r{\*+/\s*\z|^[ \t]*/{4,}[ \t]*$|^[ \t]*(?:/\*+/)?(?://[/!]<?|/\*(?:\*+|!)<?|\*(?!/))?[ \t]?|[ \t]+$}
 
       # What Doxygen prints as it is written.
       EXAMPLE = /[\\@](code|verbatim)\b.*?[\\@]end\1\b/m

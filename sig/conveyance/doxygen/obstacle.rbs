@@ -20,6 +20,12 @@ module Conveyance
       # nil without a place.
       def self.unlike: (Place? place) -> Obstacle?
 
+      # That of code that Doxygen has nowhere in its pages.
+      def self.unknown: () -> Obstacle
+
+      # That of `name`, which has no type in front.
+      def self.call: (Name name) -> Obstacle
+
       # That of a namespace without one header for it.
       def self.shared: () -> Obstacle
     end

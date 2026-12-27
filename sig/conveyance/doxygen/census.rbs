@@ -11,6 +11,12 @@ module Conveyance
       # The macros that Doxygen took for functions.
       attr_reader macros: Macros
 
+      @definitions: Array[Definition]
+
+      # The marks that are anywhere in the pages. Those of the types that a source file defines,
+      # and those inside of functions, are in no member that other files can use.
+      def marks: () -> Set[Mark]
+
       # Takes what Doxygen says about each compound and its members, and the files' names.
       def initialize: (Hash[Definition, Array[Definition]] pages, Catalog catalog) -> void
 

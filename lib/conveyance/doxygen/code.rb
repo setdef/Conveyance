@@ -5,8 +5,10 @@ module Conveyance
     class Code
       attr_reader :pieces
 
-      def initialize
+      def initialize(header)
+        @header = header
         @pieces = Pieces.new
+        @callback = CallbackType.new(@pieces)
         @branches = Branches.new
       end
 
@@ -20,7 +22,11 @@ module Conveyance
 
       def take(text)
         piece = write(Part.new(text:))
-        @branches.take(text, piece) if read? && text.match?(/\S/)
+        return unless read? && text.match?(/\S/)
+
+        @branches.take(text, piece)
+        # The types that a source file defines stay in it, and so do their comments.
+        @callback.take(text, piece) if @header
       end
 
       def direct(text)

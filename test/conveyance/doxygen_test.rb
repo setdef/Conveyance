@@ -66,6 +66,23 @@ class DoxygenTest < Minitest::Test
     end
   end
 
+  def test_a_row_of_stars_or_slashes_moves_with_its_comment
+    ["/**********//**\n * Pays.\n **********/", "//////////\n/// Pays.\n/// Now.\n//////////"].each do |comment|
+      assert_moved(in_order(comment), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
+    end
+    others = "/*********/\n/* A. */\n// B.\n//////////\n"
+
+    assert_moved(in_order("#{others}/// Pays."), { "order.c" => in_order(others.chomp)["order.c"], "order.h" => "/// Pays.\nint pay(int amount);\n" })
+  end
+
+  def test_the_doxyfile_can_have_a_row_of_stars_start_a_comment
+    comment = "/**********\n * Pays.\n **********/"
+
+    assert_stays(in_order(comment))
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order(comment).merge("Doxyfile" => "JAVADOC_BANNER = YES\n"))
+    assert_stays(in_order("/**********/").merge("Doxyfile" => "JAVADOC_BANNER = YES\n"))
+  end
+
   def test_a_comment_can_be_in_any_script
     assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** \u652f\u6255\u3046\u3002 */"))
   end
@@ -164,6 +181,15 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.cpp:1: most has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Most. */\nconst int most() { return 1; }\n"))
     assert_equal ["order.cpp:1: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Pays. */\nint Till::pay() { return 1; }\n"))
     assert_equal ["order.cpp:2: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "int a;\n/** Pays. */ int Till::pay() { return 1; }\n"))
+  end
+
+  def test_a_constant_of_a_class_goes_onto_its_declaration
+    # Doxygen has the line of the definition with the name of the header.
+    header = "struct Till {\n  static const char *names[];\n  int a;\n  int b;\n};\n"
+
+    [2, 9].each do |lines|
+      assert_equal ["till.cpp:#{lines + 1}: Till::names -> till.h:2"], moves({ "till.cpp" => "#{"\n" * lines}/** Names. */\nconst char *Till::names[] = { \"a\",\n\"b\" };\n", "till.h" => header })
+    end
   end
 
   def test_a_constant_that_a_header_shares_moves
@@ -295,16 +321,18 @@ class DoxygenTest < Minitest::Test
     assert_equal [["order.cpp:1: call -> order.h:3"], ["order.cpp:1: call -> order.h:4"]], calls
   end
 
-  def test_a_comment_never_goes_onto_the_constructor_for_another_callback
-    header = "typedef void (*one)(int);\ntypedef void (*two)(int, int);\nclass Call {\npublic:\n  Call(one f, bool now);\n  Call(two f, bool now = true);\n};\n"
-    found = %w[one two].map { |type| plan({ "call.cpp" => "/** Calls. */\nCall::Call(#{type} f, bool now) {}\n", "call.h" => header }) }
+  def test_two_constructors_with_other_callbacks_both_move
+    [["typedef void (*one)(int);", "typedef void (*two)(int, int);"], ["using one = void (*)(int);", "using two = void (*)(int, int);"], ["typedef struct till *(*one)(int);", "typedef struct __attribute__((packed)) { int a; } three;\ntypedef struct till *(*two)(char);"]].each do |types|
+      header = "/** A callback. */\n#{types.join("\n")}\nclass Call {\npublic:\n  Call(one f, bool now);\n  Call(two f, bool now = true);\n};\n"
+      line = header.lines.index { |text| text.include?("Call(one") } + 1
+      code = "/** Calls one. */\nCall::Call(one f, bool now) {}\n/** Calls two. */\nCall::Call(two g,\n  bool now) {}\n"
 
-    assert_equal ["call.cpp:1: Call::Call -> call.h:5"], found.first.moves.map(&:to_s)
-    assert_empty found.first.problems
-    assert_equal ["call.cpp:1: Call::Call -> call.h:6"], found.last.moves.map(&:to_s)
-    # The pages of Doxygen 1.18.0 have the comment on the wrong one, and a move would change
-    # that. Those of the versions up to 1.14.0 don't.
-    assert_empty found.last.problems.map(&:to_s).grep_v(/ Call::Call would read differently /)
+      assert_equal ["call.cpp:1: Call::Call -> call.h:#{line}", "call.cpp:3: Call::Call -> call.h:#{line + 1}"], moves({ "call.cpp" => code, "call.h" => header })
+    end
+  end
+
+  def test_a_callback_type_of_a_source_file_keeps_its_comment
+    assert_stays({ "order.c" => "/** Called. */\ntypedef void (*one)(int);\n", "order.h" => "" })
   end
 
   def test_an_interrupted_run_is_finished_by_the_next
@@ -378,7 +406,7 @@ class DoxygenTest < Minitest::Test
     assert_stays({ "order.c" => "static #{code}", "order.h" => "" })
   end
 
-  UNLIKE = "and Doxygen doesn't take that for the same thing. Give its parameters the same types in both, say in PREDEFINED in the project's Doxyfile what a macro in front of it stands for, or take the declaration out of a @cond."
+  UNLIKE = "and Doxygen doesn't take that for the same thing. Give its parameters the same types in both, say in PREDEFINED in the project's Doxyfile what a macro in front of it stands for, or, when the declaration is in a @cond, take it out or put this comment in one too."
 
   def test_a_declaration_that_doxygen_does_not_take_for_one_stops
     ["LIB(int) pay(int amount);\n", "int pay(unsigned amount);\n", "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"].each do |header|
@@ -398,6 +426,20 @@ class DoxygenTest < Minitest::Test
     unlike = LANGUAGE.read(Conveyance::Sources.new(in_order("/** Pays. */", "int pay(unsigned amount);\n")))
 
     assert_equal [1, 1], [unlike.comments.size, unlike.explained.size]
+  end
+
+  def test_the_call_of_a_macro_says_what_helps
+    code = "/** One. */\nSTART_TEST(one)\n{\n}\nEND_TEST\n\n/** Two. */\nSTART_TEST(two)\n{\n}\n"
+    message = "START_TEST is used here as macros are, without a type in front. If it declares something, say what it stands for in PREDEFINED in the project's Doxyfile, as in PREDEFINED = \"START_TEST(x)=int x\", with MACRO_EXPANSION = YES. If not, start its comment with /* to keep it here."
+
+    assert_equal ["order.c:1: #{message}", "order.c:7: #{message}"], problems({ "order.c" => code, "order.h" => "" })
+    assert_stays({ "order.c" => code.gsub("/**", "/*"), "order.h" => "" })
+  end
+
+  def test_a_comment_that_doxygen_has_nowhere_stops
+    message = "is code that Doxygen documents nothing with. Say in PREDEFINED in the project's Doxyfile what a macro in it stands for, with MACRO_EXPANSION = YES, or start its comment with /* to keep it here."
+
+    assert_equal ["order.c:2: static_assert #{message}"], problems({ "order.c" => "int a;\n/** Four. */\nstatic_assert(sizeof(int) == 4, \"four\");\n", "order.h" => "" })
   end
 
   def test_the_message_has_the_first_declaration

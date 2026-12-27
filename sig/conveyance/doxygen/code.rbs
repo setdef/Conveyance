@@ -3,13 +3,17 @@ module Conveyance
     # The code of a file as Doxygen gets it, while it is written: every branch of an `#if`, no
     # directive but definitions, and no character that Doxygen could take for a command.
     class Code
+      @header: bool
+
+      @callback: CallbackType
+
       @branches: Branches
 
       # The text so far, with as many lines as what was read.
       attr_reader pieces: Pieces
 
-      # Starts at the top of a file.
-      def initialize: () -> void
+      # Starts at the top of a file, which is a header or not.
+      def initialize: (bool header) -> void
 
       # Whether the code here is read, and not in a branch that is left out.
       def read?: () -> bool

@@ -8,11 +8,14 @@ module Conveyance
       def initialize(pages, catalog)
         found = pages.transform_keys { |definition| Compound.new(definition, catalog) }
         @compounds = found.keys
-        @macros = Macros.new(pages.values.flatten)
+        @definitions = [*pages.keys, *pages.values.flatten]
+        @macros = Macros.new(@definitions)
         @members = found.flat_map do |compound, definitions|
           definitions.map { |definition| Member.new(definition, compound.scope, Whereabouts.new(definition.location, catalog)) }
         end
       end
+
+      def marks = @definitions.flat_map(&:every_mark).to_set
 
       def things(names) = @compounds.select(&:place).group_by(&:name).merge(@members.group_by { |member| names.name(member) })
     end

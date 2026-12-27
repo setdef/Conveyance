@@ -2,11 +2,7 @@ module Conveyance
   class Doxygen
     # A statement, while it is read.
     class StatementDraft
-      # Its code, tight.
-      @parts: Array[String]
-
-      # Whether the last part ends with a word.
-      @word: bool
+      @parts: CodeParts
 
       @site: Site
 

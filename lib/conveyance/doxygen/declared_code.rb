@@ -3,16 +3,16 @@
 module Conveyance
   class Doxygen
     class DeclaredCode
-      def initialize(files, comment)
+      def initialize(files, definition)
         @files = files
-        @definition = DefinedCode.new(files, comment)
+        @definition = definition
       end
 
       def statements(name, places)
         # Doxygen takes a function with one type of callback for a function with another, so
         # those with the parameters of the definition come before the ones at `places`.
         word = name.word
-        there = places.map { |place| @files.statements(place.file).of(place, word) }
+        there = places.map { |place| @files.at(place, word) }
         beside = @files.like(Pattern.new(word).name, places.map(&:file))
         [there, beside].map { |statements| @definition.declared_by(statements, word) }.find(&:any?) || there
       end

@@ -11,8 +11,9 @@ module Conveyance
 
       def initialize(location, catalog)
         @place, @body, declaration = PARTS.map { |file, line| catalog.place(location[file], location[line]) }
-        @declared, elsewhere = [place, body, declaration].compact.partition { |spot| spot.file.match?(SourcePath::HEADER) }
-        @source = elsewhere.first&.file
+        # Of a constant in a class, Doxygen has the body's line with the name of another file.
+        @declared = [place, declaration].compact.select { |spot| spot.file.match?(SourcePath::HEADER) }
+        @source = location.values_at(*PARTS.keys).filter_map { |name| catalog.path(name.to_s) }.grep(SourcePath::SOURCE).first
       end
     end
   end

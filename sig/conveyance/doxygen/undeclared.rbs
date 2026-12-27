@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # Something without a declaration that Doxygen takes for it.
+    class Undeclared
+      @files: Files
+
+      @definition: DefinedCode
+
+      # Takes the project's files, and the code of the thing.
+      def initialize: (Files files, DefinedCode definition) -> void
+
+      # Why the comment on it, which has `name`, has nowhere to go, or nil when there is
+      # nothing to say but that.
+      def obstacle: (Name name) -> Obstacle?
+    end
+  end
+end
