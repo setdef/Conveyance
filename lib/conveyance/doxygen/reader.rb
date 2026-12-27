@@ -15,7 +15,8 @@ module Conveyance
       end
 
       private def read(files, dialect)
-        originals = files.select { |path, _text| path.match?(SourcePath::CODE) }
+        # A disk gives the files in any order, and the messages are the same with this one.
+        originals = files.select { |path, _text| path.match?(SourcePath::CODE) }.sort.to_h
         copies = Copies.new(originals, dialect.vocabulary)
         census = Census.new(@press.compounds(copies.texts, dialect.settings), copies.catalog)
         Survey.new(originals, copies.comments, census)

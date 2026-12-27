@@ -2,7 +2,7 @@ module Conveyance
   class Doxygen
     # What the marks are in.
     class MarkIndex
-      @members: Hash[Mark, Member]
+      @members: Hash[Mark, Array[[ Mark, Member ]]]
 
       # Takes everything that can have one.
       def initialize: (Array[Member] members) -> void

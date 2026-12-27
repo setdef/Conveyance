@@ -32,12 +32,15 @@ module Conveyance
       # Whether other files can use it by the declaration that this is.
       def shared?: () -> bool
 
+      # Whether the source file `file` has it.
+      def from?: (String file) -> bool
+
       # Whether it is where the thing is defined, and not where a header declares it.
       def definition?: () -> bool
 
-      # Where its definition is, and its name without what is around it, or nil when it isn't
-      # defined. Two members with the same are one thing.
-      def body: () -> [ Place, String ]?
+      # Where its definition is, and its name without what is around it, or nil and the
+      # name when it isn't defined. Two members with the same place are one thing.
+      def body: () -> [ Place?, String ]
     end
   end
 end

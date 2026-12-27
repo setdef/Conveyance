@@ -66,6 +66,10 @@ class DoxygenTest < Minitest::Test
     end
   end
 
+  def test_a_comment_can_be_in_any_script
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** \u652f\u6255\u3046\u3002 */"))
+  end
+
   def test_a_comment_behind_what_it_documents_goes_behind_the_declaration
     assert_moved({ "order.c" => "int paid = 0; /**< How much was paid. */\nint owed = 0; ///< What is owed,\n              ///< in cents.\n", "order.h" => "  extern int paid;\n  extern int owed;\nint pay(void);\n" },
       { "order.c" => "int paid = 0;\nint owed = 0;\n", "order.h" => "  extern int paid; /**< How much was paid. */\n  extern int owed; ///< What is owed,\n                ///< in cents.\nint pay(void);\n" })
@@ -159,6 +163,7 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.cpp:1: names has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Names. */\nconst char *names = 0;\n"))
     assert_equal ["order.cpp:1: most has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Most. */\nconst int most() { return 1; }\n"))
     assert_equal ["order.cpp:1: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Pays. */\nint Till::pay() { return 1; }\n"))
+    assert_equal ["order.cpp:2: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "int a;\n/** Pays. */ int Till::pay() { return 1; }\n"))
   end
 
   def test_a_constant_that_a_header_shares_moves
@@ -179,10 +184,14 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: pay -> order.h:1"], moves({ "order.c" => PAY, "all.h" => "int refund(void); int pay(int amount);\n", "order.h" => "int pay(int amount);\n" })
   end
 
+  def test_a_header_that_does_not_belong_to_the_file_needs_a_place_too
+    assert_equal ["order.c:1: pay is declared behind other code at all.h:1. Start a line with its declaration."], problems({ "order.c" => PAY, "all.h" => "int refund(void); int pay(int amount);\n" })
+  end
+
   def test_a_header_can_declare_a_name_twice
     twice = -> (one, other) { "#if A\n#{one}int pay(int amount);\n#else\n#{other}int pay(int amount);\n#endif\n" }
 
-    assert_equal ["order.c:1: pay -> order.h:2"], moves({ "order.c" => PAY, "order.h" => twice["", "/** Pays. */\n"] })
+    assert_moved({ "order.c" => PAY, "order.h" => twice["", "/** Pays. */\n"] }, { "order.c" => PAY.lines.last, "order.h" => twice["", "/** Pays. */\n"] })
     assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:3. Keep one of the two."], problems({ "order.c" => PAY, "order.h" => twice["/** Other. */\n", ""] })
   end
 
@@ -253,6 +262,13 @@ class DoxygenTest < Minitest::Test
     header = "int pay(int amount);\n#{"\n" * 7}int pay(double amount);\n"
 
     assert_equal ["order.cpp:1: pay -> a.h:1"], moves({ "order.cpp" => "/// Pays.\n/// Now.\nint pay(int amount) { return 1; }\nint pay(double amount) { return 1; }\n", "a.h" => header })
+  end
+
+  def test_a_qualifier_tells_two_methods_apart
+    header = "struct Till {\n  int pay() &;\n  int pay() &&;\n  int pay() const &;\n};\n"
+    code = ["&", "&&", "const &"].map { |how| "/** Pays #{how}. */\nint Till::pay() #{how} { return 1; }\n" }
+
+    assert_equal ["till.cpp:1: Till::pay -> till.h:2", "till.cpp:3: Till::pay -> till.h:3", "till.cpp:5: Till::pay -> till.h:4"], moves({ "till.cpp" => code.join, "till.h" => header })
   end
 
   def test_a_callback_of_another_type_is_another_function
@@ -363,6 +379,21 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: pay is declared at order.h:1, #{UNLIKE}"], problems({ "order.c" => "/** Pays. */\nint pay(a) int a; { return a; }\n", "order.h" => "int pay();\n" })
   end
 
+  def test_a_problem_with_one_comment_is_none_of_another
+    code = "/** Pays. */\nLIB(int) pay(int a) { return a; }\n/** Gives back. */\nLIB(int) refund(int a) { return a; }\n"
+    reading = LANGUAGE.read(Conveyance::Sources.new("order.c" => code, "order.h" => "static inline LIB(int) pay(int a);\nLIB(int) refund(int a);\n"))
+
+    assert_equal [1, 3], reading.problems.map { |problem| problem.place.line }
+    assert_empty reading.comments
+    unlike = LANGUAGE.read(Conveyance::Sources.new(in_order("/** Pays. */", "int pay(unsigned amount);\n")))
+
+    assert_equal [1, 1], [unlike.comments.size, unlike.explained.size]
+  end
+
+  def test_the_message_has_the_first_declaration
+    assert_equal ["order.c:1: pay is declared at a.h:1, #{UNLIKE}"], problems({ **in_order("/** Pays. */", "int pay(unsigned a);\n"), "a.h" => "int pay(unsigned a);\n" })
+  end
+
   def test_what_compilers_know_beside_the_language_makes_no_difference
     ["__declspec(dllexport) int pay(int amount);\n", "__attribute__((noinline)) int pay(int amount);\n", "int pay(int amount) __attribute__((pure));\n", "SHOP_API int pay(int amount) SHOP_FORMAT(1, 2);\n"].each do |header|
       assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays. */", header)), header
@@ -420,6 +451,7 @@ class DoxygenTest < Minitest::Test
     assert_equal ["till.cpp:1: shop -> order.h:1"], moves({ "till.cpp" => code, "order.h" => header })
     assert_equal ["till.cpp:1: shop is a namespace that several headers open. Move its comment by hand to the one that it belongs in, or start it with /* to keep it here."], problems({ "till.cpp" => code, "a.h" => header, "b.h" => header })
     assert_stays({ "till.cpp" => code, "a.h" => "" })
+    assert_equal ["till.cpp:1: shop has a different comment on its declaration, till.h:2. Keep one of the two."], problems({ "till.cpp" => code, "till.h" => "/** Shops. */\nnamespace shop {\n}\n" })
     both = { "till.cpp" => "#{code}/** A bank. */\nnamespace bank {\n}\n", "shop.h" => "namespace shop {\n}\n", "bank.h" => "namespace bank {\n}\n" }
 
     assert_equal ["till.cpp:1: shop -> shop.h:1", "till.cpp:4: bank -> bank.h:1"], moves(both)
@@ -435,6 +467,7 @@ class DoxygenTest < Minitest::Test
     code = "/** What was paid. */\nint paid = 0;\nint owed = 0;\n"
 
     assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => code, "order.h" => "extern int paid, owed;\n" })
+    assert_equal ["order.c:1: paid -> order.h:2"], moves({ "order.c" => code, "order.h" => "/** What was paid. */\nextern int paid, owed;\n" })
     assert_equal ["order.c:3: owed gets a different comment at order.c:1 for the same declaration, order.h:1. Make the two the same."], problems({ "order.c" => code.sub("int owed", "/** What is owed. */\nint owed"), "order.h" => "extern int paid, owed;\n" })
   end
 

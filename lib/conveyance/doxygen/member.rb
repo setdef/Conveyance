@@ -18,13 +18,15 @@ module Conveyance
 
       def declared = @whereabouts.declared
 
+      def from?(file) = @source == file
+
       def friend? = @traits.kind == "friend"
 
       def shared? = !friend? && !linkage.local?
 
       def definition? = place.eql?(@whereabouts.body)
 
-      def body = @whereabouts.body&.then { |place| [place, signature.name.word] }
+      def body = [@whereabouts.body, signature.name.word]
     end
   end
 end

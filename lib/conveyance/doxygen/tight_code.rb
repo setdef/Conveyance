@@ -5,13 +5,13 @@ module Conveyance
     class TightCode < Data.define(:text)
       # A label of a class, or a macro on a line of its own that starts or ends a part of
       # the file. Neither is part of what is below it.
-      APART = /\A(?:(?:public|protected|private|signals|Q_SIGNALS)[\w ]*:|\w*(?:BEGIN|START|END|DECLS)\w*)\z/
+      APART = /\A(?:(?:public|protected|private|signals|Q_SIGNALS)[\w ]*:|(?:\w*_)?(?:BEGIN|START|END|DECLS)(?:_\w*)?)\z/
 
-      SPACE = /(?<=\W)\s+|\s+(?=\W)/
+      SPACE = /(?<=\W) | (?=\W)/
 
       private_constant :APART, :SPACE
 
-      def self.of(code) = new(text: code.strip.gsub(SPACE, "").gsub(/\s+/, " "))
+      def self.of(code) = new(text: code.split.join(" ").gsub(SPACE, ""))
 
       def apart? = text.match?(APART)
 

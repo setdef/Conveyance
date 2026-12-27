@@ -24,6 +24,11 @@ class DoxygenStatementsTest < Minitest::Test
     assert_equal [3, 4, 6, 8, 9, 11, 12], all(text).map { |statement| statement.place.line }
   end
 
+  def test_a_type_on_a_line_of_its_own_is_no_such_macro
+    assert_equal ["APPEND_T append(int a);", "SEND int b;", "int c;", "extern\"C\"int d();"], codes("APPEND_T\nappend(int a);\nSEND\nint b;\nEXTERN_C_START\nint c;\nEND\nextern \"C\" int d();\n")
+    assert_equal ["int a;"], codes("SHOP_API\n#include <a.h>\nint a;\n")
+  end
+
   def test_a_directive_inside_a_declaration_is_no_end
     assert_equal ["int pay(int a,int b);"], codes("int pay(int a\n#ifdef TIP\n, int b\n#endif\n);\n")
   end

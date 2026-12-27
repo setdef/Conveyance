@@ -39,7 +39,7 @@ module Conveyance
 
       def to_s = @text
 
-      private def documentation? = @text.gsub(DIRECTIVE, "").match?(/\w/)
+      private def documentation? = @text.gsub(DIRECTIVE, "").match?(/[[:alnum:]]/)
     end
   end
 end

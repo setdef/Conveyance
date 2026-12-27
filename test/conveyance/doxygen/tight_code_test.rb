@@ -13,7 +13,8 @@ class DoxygenTightCodeTest < Minitest::Test
     assert alike?("int a, const char *b", "int, const char *name")
     assert alike?("", "")
     assert alike?("void (*f)(int), int a[2]", "void (*callback)(int), int b[2]")
-    assert alike?("int a", "int amount = 5")
+    assert alike?("int a, bool b", "int amount = 50, bool now = 1 == 2")
+    assert alike?("void (*f)(int), int a[10]", "void (*)(int), int[10]")
   end
 
   def test_parameters_of_other_types_or_another_number_are_not
@@ -23,6 +24,10 @@ class DoxygenTightCodeTest < Minitest::Test
     refute alike?("void (*f)(int)", "void (*f)(double)")
     refute alike?("one *f", "two *f")
     refute alike?("int a[2]", "int a[3]")
+  end
+
+  def test_space_counts_only_between_two_words
+    assert_equal "unsigned int pay(int a,char*b)", code("  unsigned   int  pay (  int\n\n a ,  char  *  b  )  ").text
   end
 
   def test_only_a_function_has_parameters
