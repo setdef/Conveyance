@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
+
+### Fixed
+
+- Where TypeScript checks the file with `noUnusedLocals`, a comment stops the move when one of its links is all that uses an import or a function in the `.js` file. After such a move, TypeScript used to report that import or function as unused.
+
+## [0.2.4] - 2026-12-27
+
 ### Added
 
 - `conveyance move jsdoc` and `conveyance check jsdoc` read a project that has TypeScript 7.1 or a later 7, and give it the same moves and messages as with TypeScript 6. TypeScript 7 needs Node.js 20.16 or later. TypeScript 7.0 has another API, so a project that has it needs a newer one.
@@ -16,11 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a project that doesn't have TypeScript check its `.js` files, a comment with text and types, such as `@param {number} sum The total.`, moves like any other. It used to stop the move. Where TypeScript checks the file, because of `checkJs` in a `jsconfig.json` or `tsconfig.json`, `--checkJs` in a script of `package.json`, or `// @ts-check`, such a comment still stops the move, and the message says which of them it is.
 - `@throws` with a type and `@public` no longer stop the move, since TypeScript's check doesn't use them.
 - A JSDoc comment that has only types, such as `/** @extends {Setting<number>} */`, stays in the `.js` file, where TypeScript's check of the file uses it, and `conveyance` passes over it. It used to stop the move.
-- A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
 
 ### Fixed
 
-- Where TypeScript checks the file with `noUnusedLocals`, a comment stops the move when one of its links is all that uses an import or a function in the `.js` file. After such a move, TypeScript used to report that import or function as unused.
 - Where TypeScript checks the file, a comment with a `@param` tag without a type stops the move also when the file uses the function as part of something else, as in `run(new Till())` or a class that implements an interface. TypeScript's check used to miss mistakes after such a move. A function in an object that the file only exports no longer counts as used.
 - `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, in an object that is a prototype, as in `Till.prototype = { ... }`, and on what a file adds, as in `shop.tills.count = ...` and `Object.defineProperty(shop, "rate", ...)`. Those comments used to stay in the `.js` file, and no message said so.
 - `conveyance` lists the comment above `module.exports = class Till {}` once, not twice.
@@ -95,7 +103,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/setdef/Conveyance/releases/tag/v0.2.4
 [0.2.3]: https://github.com/setdef/Conveyance/releases/tag/v0.2.3
 [0.2.2]: https://github.com/setdef/Conveyance/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/Conveyance/releases/tag/v0.2.1
