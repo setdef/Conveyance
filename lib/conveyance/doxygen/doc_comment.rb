@@ -17,8 +17,6 @@ module Conveyance
 
       def words = @words ||= Words.in(@span.text)
 
-      def with(line, circumstances) = self.class.new(line.added_to(@span), @mark, circumstances)
-
       def documents?(vocabulary) = words.about_code?(vocabulary, alone: @circumstances.apart)
 
       def read_as(vocabulary)

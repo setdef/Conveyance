@@ -29,9 +29,6 @@ module Conveyance
       # What it says.
       def words: () -> Words
 
-      # The comment with `line` as its next one, and with the circumstances of that.
-      def with: (CommentLine line, Circumstances circumstances) -> DocComment
-
       # Whether it is about the code beside it, and not about something that it names, for a
       # program, or a notice by itself. `vocabulary` has the project's commands for that.
       def documents?: (Vocabulary vocabulary) -> bool

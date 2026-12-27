@@ -16,7 +16,7 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_a_doc_comment_becomes_a_mark_on_as_many_lines
     assert_equal "/** M */ \n\n\nint a;", copied("/** Pays\n * now.\n */\nint a;")
-    assert_equal "int a; /**< M */ \n  \n", copied("int a; ///< Pays\n ///< now.\n")
+    assert_equal "int a; /**< M */ \n\n", copied("int a; ///< Pays\n ///< now.\n")
   end
 
   def test_what_is_no_documentation_leaves_no_word

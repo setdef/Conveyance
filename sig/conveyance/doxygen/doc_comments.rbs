@@ -2,7 +2,7 @@ module Conveyance
   class Doxygen
     # The doc comments of a file, as they are found from top to bottom.
     class DocComments
-      @run: CommentRun
+      @file_number: Integer
 
       @surroundings: Surroundings
 

@@ -4,7 +4,7 @@ module Conveyance
   class Doxygen
     class DocComments
       def initialize(file_number)
-        @run = CommentRun.new(file_number)
+        @file_number = file_number
         @surroundings = Surroundings.new
         @found = {}
       end
@@ -12,8 +12,7 @@ module Conveyance
       def pass(text) = @surroundings.pass(text)
 
       def take(span, piece, **)
-        comment = @run.take(span, piece, @surroundings.circumstances(span.text, **))
-        @found[@run.piece] = comment
+        @found[piece] = DocComment.new(span, Mark.new(number: "#{@file_number}n#{piece}"), @surroundings.circumstances(span.text, **))
       end
 
       def about_code(vocabulary) = @found.values.select { |comment| comment.documents?(vocabulary) }
