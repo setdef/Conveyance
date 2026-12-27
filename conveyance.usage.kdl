@@ -153,6 +153,11 @@ Settings:
         jsdoc
     }
 
+  With vendored code and generated signature files, to leave alone:
+
+    move { rdoc as=markdown }
+    leave "lib/shop/vendor" "sig/generated"
+
 Exit status:
   0         Done. After check: no doc comment would move
   1         After check: at least one doc comment would move

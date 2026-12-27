@@ -4,6 +4,7 @@ module Conveyance
   class Choice
     @session: Session
     @move: CommandText
+    @settings: (Settings | NoSettings)?
 
     # The project's folder.
     attr_reader root: ProjectFolder
@@ -17,6 +18,11 @@ module Conveyance
     # also does when the settings file can't be read, has a mistake, or doesn't list a kind.
     def languages: () -> Array[_Language]
 
-    private def kinds: ((Settings | NoSettings) settings) -> Array[_Kind]
+    # The project that the run reads, without what its settings leave alone. Ask it
+    # after `languages`.
+    def project: () -> Project
+
+    private def settings: () -> (Settings | NoSettings)
+    private def kinds: () -> Array[_Kind]
   end
 end

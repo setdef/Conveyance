@@ -1,7 +1,7 @@
 module Conveyance
   # A word in a place of the settings file that can't have it.
   class SettingsStray < Data
-    # How to write each word that a file can have only in braces.
+    # How to write each word that a file can have in one place only.
     PLACES: Hash[String, String]
 
     # What the place can have.

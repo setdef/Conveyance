@@ -12,9 +12,12 @@ module Conveyance
     # `rdoc`.
     attr_reader listed: Hash[String, KindSettings]
 
+    # The files and folders that `leave` lists, as the file has them.
+    attr_reader left: Array[String]
+
     # Makes settings.
-    def self.new: (listed: Hash[String, KindSettings]) -> instance
-    def initialize: (listed: Hash[String, KindSettings]) -> void
+    def self.new: (listed: Hash[String, KindSettings], ?left: Array[String]) -> instance
+    def initialize: (listed: Hash[String, KindSettings], ?left: Array[String]) -> void
 
     # The settings in `text`. Raises FileError, with one mistake alone, when it isn't
     # KDL version 2, or isn't what RULE allows.
@@ -23,7 +26,7 @@ module Conveyance
     # The names of the kinds that the file lists.
     def kinds: () -> Array[String]
 
-    # The settings as a file has them, on one line for one kind, and with a line for each of
+    # The settings as a file that `init` writes has them, without `leave`, on one line for one kind, and with a line for each of
     # several.
     def to_s: () -> String
 

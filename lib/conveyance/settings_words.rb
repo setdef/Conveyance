@@ -11,6 +11,7 @@ module Conveyance
         ]),
         SettingsRule.new(name: "jsdoc"),
       ]),
+      SettingsPathsRule.new(name: "leave"),
     ])
   end
 end

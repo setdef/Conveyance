@@ -1,16 +1,18 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Settings < Data.define(:listed)
+  class Settings < Data.define(:listed, :left)
     FILE = ".config/conveyance/config.kdl"
+
+    def initialize(left: [], **) = super
 
     def self.parse(text)
       nodes = SettingsText.new(text:).nodes
       mistake = RULE.mistakes(nodes).first
       raise FileError.about(FILE, mistake) if mistake
 
-      # RULE lets only kinds be in `move`.
-      new(listed: nodes.flat_map(&:nodes).to_h { |kind| [kind.name, KindSettings.from(kind)] })
+      # RULE lets only kinds be in `move`, and nothing in `leave`.
+      new(listed: nodes.flat_map(&:nodes).to_h { |kind| [kind.name, KindSettings.from(kind)] }, left: nodes.select { |node| node.name == "leave" }.flat_map(&:folders))
     end
 
     def kinds = listed.keys

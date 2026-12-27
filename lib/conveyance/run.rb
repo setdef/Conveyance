@@ -13,7 +13,7 @@ module Conveyance
       # A path that isn't there is a mistake on the command line, which stops the
       # run before the project is read.
       selection = session.selection(move.paths, root)
-      planning = Planning.new(languages: choice.languages, project: root.project, selection:)
+      planning = Planning.new(languages: choice.languages, project: choice.project, selection:)
       report = session.report(root, quiet:, selection:)
       carry_out(Work.new(planning:, report:, progress: session.progress(quiet:)))
     rescue Unready => error

@@ -38,4 +38,11 @@ document {
             }
         }
     }
+    node leave description="Files and folders to leave alone: their comments stay, and no comment goes onto their declarations." {
+        max 1
+        value {
+            min 1
+            type string
+        }
+    }
 }

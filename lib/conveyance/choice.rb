@@ -12,14 +12,17 @@ module Conveyance
 
     def languages
       @session.explaining(root) do
-        settings = SettingsSearch.new(root:, layouts: @session.kinds.layouts(@move.kinds)).settings
         # Asked first for every kind, since one that the settings don't list stops the
         # run whatever the command line gives.
-        kinds(settings).to_h { |kind| [kind, settings.of(kind)] }.map { |kind, said| said.language(kind, root, form: @move.forms[kind.label]) }
+        kinds.to_h { |kind| [kind, settings.of(kind)] }.map { |kind, said| said.language(kind, root, form: @move.forms[kind.label]) }
       end
     end
 
-    private def kinds(settings)
+    def project = root.project(leave: settings.left)
+
+    private def settings = @settings ||= SettingsSearch.new(root:, layouts: @session.kinds.layouts(@move.kinds)).settings
+
+    private def kinds
       given = @move.kinds
       @session.kinds.chosen(given.empty? ? settings.kinds : given)
     end

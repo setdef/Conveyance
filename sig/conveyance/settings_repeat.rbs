@@ -1,6 +1,9 @@
 module Conveyance
   # A word that is there more than once in one place of the settings file.
   class SettingsRepeat < Data
+    # How to write once each word that takes several values.
+    ADVICE: Hash[String, String]
+
     # The word's name.
     attr_reader name: String
 
@@ -14,7 +17,7 @@ module Conveyance
     # The repeats among `names`, those of the words that are in one place.
     def self.among: (Array[String] names) -> Array[SettingsRepeat]
 
-    # What is wrong, without a period.
+    # What is wrong, without a period, and how to write it where there is a way.
     def to_s: () -> String
   end
 end

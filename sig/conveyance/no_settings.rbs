@@ -5,6 +5,9 @@ module Conveyance
     # Empty, since only a settings file lists kinds.
     def kinds: () -> Array[String]
 
+    # Empty, since only a settings file leaves files alone.
+    def left: () -> Array[String]
+
     # Nothing, for every `kind`.
     def of: (_Kind kind) -> KindSettings
   end

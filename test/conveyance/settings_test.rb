@@ -55,7 +55,7 @@ class SettingsTest < Minitest::Test
   end
 
   def test_refuses_a_word_it_does_not_know
-    assert_mistake "the file can't have leave, only move", 'leave "lib/shop/vendor"'
+    assert_mistake "the file can't have ignore, only move or leave", 'ignore "lib/shop/vendor"'
     assert_mistake "move can't have doxygen, only rdoc or jsdoc", "move { doxygen; }"
     assert_mistake "rdoc can't have markup=tomdoc, only as=markdown or as=written, from, or to", "move { rdoc markup=tomdoc }"
   end
@@ -82,7 +82,7 @@ class SettingsTest < Minitest::Test
   end
 
   def test_refuses_a_type_annotation
-    assert_mistake "the file can't have (a)move, only move", "(a)move"
+    assert_mistake "the file can't have (a)move, only move or leave", "(a)move"
     assert_mistake "rdoc can't have as=(a)markdown, only as=markdown or as=written, from, or to", "move { rdoc as=(a)markdown }"
   end
 
@@ -101,6 +101,33 @@ class SettingsTest < Minitest::Test
 
   def test_the_form_of_a_kind_is_its_first_value
     assert_equal Conveyance::KindSettings.new(form: "written"), Conveyance::KindSettings.from(node("rdoc as=written as=markdown"))
+  end
+
+  def left(text) = Conveyance::Settings.parse(text).left
+
+  def test_reads_the_files_and_folders_to_leave_alone
+    assert_equal ["lib/shop/vendor", "sig/*"], left(%(move { rdoc as=markdown }\nleave "lib/shop/vendor" "sig/*"))
+    assert_equal ["lib"], left("leave lib")
+    assert_equal [], left("move { jsdoc }")
+    assert_equal [], Conveyance::NoSettings.new.left
+  end
+
+  def test_says_how_to_write_what_leave_takes
+    example = 'such as leave "lib/vendor" "sig/generated"'
+
+    assert_mistake "leave needs a file or folder, #{example}", "leave"
+    assert_mistake "leave needs a file or folder, #{example}", "leave {}"
+    assert_mistake "leave can't have 1, only files and folders, #{example}", "leave 1"
+    assert_mistake "leave can't have under, only files and folders, #{example}", "leave under=lib"
+    assert_mistake "leave can't have lib, only files and folders, #{example}", "leave { lib; }"
+    assert_mistake "leave is there 2 times. Write every file and folder after one leave, #{example}", %(leave "a"\nleave "b")
+  end
+
+  def test_says_where_leave_goes
+    remedy = 'Write it outside move, on a line of its own, such as leave "lib/vendor"'
+
+    assert_mistake "move can't have leave. #{remedy}", 'move { leave "lib"; }'
+    assert_mistake "rdoc can't have leave. #{remedy}", 'move { rdoc as=markdown { leave "lib"; }; }'
   end
 
   def test_a_project_without_settings_lists_nothing

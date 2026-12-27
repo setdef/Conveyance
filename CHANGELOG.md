@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- In the settings file, `leave` lists files and folders to leave alone, from the project's root, such as `leave "lib/shop/vendor" "sig/generated"`: code that the project doesn't maintain or hasn't come to, and signature files that a tool writes again. Comments in them stay, no comment goes onto a declaration in them, and `move` and `check` report no problem about them. A comment that only such a file declares stays too, and so does one without a declaration whose signature file is left alone. A `*` or a `[` in a name is that character, not a pattern, and a path that isn't there is fine.
 - One run moves both the RDoc comments and the JSDoc comments of a project. Its settings list both, as in `move { rdoc as=markdown; jsdoc; }`, or the command line gives both: `conveyance move rdoc jsdoc --as rdoc=markdown`. With more than one kind there, `--as` takes the kind too. The moves are in one sorted list, and a problem in either language keeps the run from changing any file. `conveyance check rdoc` still checks the Ruby comments alone, without Node.js.
 - `conveyance init` writes settings for both, from `conveyance init rdoc jsdoc --as rdoc=markdown` or from its questions. In a folder that has `lib/`, `sig/`, and `package.json`, it asks about each. It used to stop asking at the first yes.
 

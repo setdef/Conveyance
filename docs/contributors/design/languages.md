@@ -33,6 +33,22 @@ The other ways that were weighed:
 - **The whole work for each language in turn.** The first would have written its files when the second finds a problem.
 - **A plan for each language, and then a writing for each.** Before it writes, Conveyance compares every file with what it read. For the second language, that would come after the first has written.
 
+## What is left alone
+
+A project's `leave` lists files and folders that no run changes. Every language gets it from the core, so it holds in each the same way.
+
+**A file that is left alone isn't read,** so nothing in it can stop a run, also where the project is installed gems and all. No language sees its comments. A JavaScript file and its declaration file are read together or not at all, since comments go from one to the other alone.
+
+**A signature file that is left alone is still read,** because a comment that only it declares has to stay without a problem, and nothing else says what it declares. One that the language can't read is passed over. Its declarations take no comment, and are taken out of what the language read before the core pairs anything.
+
+**The trap:** the documentation that Conveyance compares before and after a move has nothing from an implementation file that is left alone. Where such a file has a comment on a method that a comment elsewhere is on too, nothing checks which of the two the pages print after the move.
+
+The other ways that were weighed:
+
+- **Read everything, and drop the comments afterwards.** The comparison would see every file. A file that no tool can read, such as a template among installed gems, would then stop every run, and the run would take as long as without `leave`.
+- **Read every file that can be read, and pass over the others.** The pages would be compared more fully, but what a run checks would depend on which of the files happen to parse, and it would still parse them all.
+- **Read no signature file that is left alone.** A comment that only such a file declares would have no declaration, which is a problem that its author can't solve.
+
 ## Why it divides here
 
 The other ways to take a language that were weighed:
