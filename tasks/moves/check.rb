@@ -14,6 +14,9 @@ module Moves
     # rule, and each takes minutes.
     REDUCED = 3
 
+    # How many findings of a project are printed. One fault can make hundreds.
+    LISTED = 5
+
     # The share of the comments that runs may stop at. Above it, too few move to show
     # much.
     STOPS = 0.05
@@ -45,7 +48,8 @@ module Moves
     private def try(project, folder)
       trial = Trial.new(project, conveyance: @conveyance, folder:)
       findings = trial.findings
-      @out.puts ["#{project}: #{trial.moved} moved, #{trial.project.stopped.size} stopped", *findings.map(&:to_s)].join("\n")
+      more = findings.size - LISTED
+      @out.puts ["#{project}: #{trial.moved} moved, #{trial.project.stopped.size} stopped", *findings.first(LISTED), *("and #{more} more findings" if more.positive?)].join("\n")
       [trial.moved, trial.project.stopped.size, findings]
     end
 

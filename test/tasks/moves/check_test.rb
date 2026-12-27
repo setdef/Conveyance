@@ -35,6 +35,23 @@ class MovesCheckTest < Minitest::Test
     assert_includes words, "with conveyance move rdoc --as=markdown:\n\nlib/till.rb:\n      # Pays back.\n\nsig/till.rbs:\n      def pay: () -> void\n"
   end
 
+  # Lists moves that aren't there.
+  class Boastful
+    def call(*)
+      moves = (1..7).map { |number| "lib/till.rb:#{number}00: Till -> sig/till.rbs:2\n" }
+      Moves::Answer.new(out: moves.join, err: "", status: 0)
+    end
+
+    alias stop_after call
+  end
+
+  def test_prints_the_first_findings_of_many
+    _passed, words = check(project("till"), conveyance: Boastful.new)
+
+    assert_equal 5, words.scan("(Till): the run lists a line that isn't there").size
+    assert_match(/^and \d+ more findings$/, words)
+  end
+
   def test_fails_when_runs_stop_at_many_comments
     passed, words = check(project("till", LIB.sub("The rate.", "@type: Integer\n  # brakeman:ignore")))
 

@@ -18,12 +18,17 @@ module Moves
     end
 
     def findings
+      nowhere = @moves.reject { |move| [move.from, move.to].all? { |place| there?(place) } }
+      return nowhere.map { |move| Finding.new(kind: "the run lists a line that isn't there", project: @project, place: move, detail: move.to.to_s) } if nowhere.any?
+
       @added = @project.files.keys.grep(@language::SIGNATURES).to_h { |path| [path, aligned(path).added] }
       @left = @moves.map(&:from).uniq.group_by(&:path).to_h { |path, places| [path, left(path, places)] }
       strays + @moves.flat_map { |move| faults(move).map { |kind, detail| finding(kind, move, detail) } }
     rescue Alignment::Broken => error
       [Finding.new(kind: "a file changed besides its comments", project: @project, place: @path, detail: error.message)]
     end
+
+    private def there?(place) = place.line.between?(1, @project.files.fetch(place.path, "").lines.size)
 
     private def aligned(path)
       @path = path
