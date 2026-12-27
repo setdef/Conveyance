@@ -29,6 +29,6 @@ TestArea = Data.define(:name, :tests, :code) do
     failures = Checks.new(parts).failures
     abort "\nTests failed in #{failures.size} of #{parts.size} parts" if failures.any?
     puts "\nEvery test passed"
-    coverage.total(parts.size) if code.any?
+    coverage.check(parts.size) if code.any?
   end
 end

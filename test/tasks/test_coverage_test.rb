@@ -42,16 +42,25 @@ class TestCoverageTest < Minitest::Test
     assert_includes total(2).words, "Only 1 of 2 parts of the tests stored their coverage"
   end
 
+  # As in rake test, which measures every area.
+  def test_an_area_does_not_answer_for_one_that_the_same_process_measured_before
+    measure(1, "Till.new.pay; Till.new.close")
+    measure(1, "Shelf.new.fill", area: "store", file: "shelf")
+    result = ruby("#{LOAD}; { shop: 'till', store: 'shelf' }.each { |area, file| TestCoverage.new(area.to_s, [%(lib/\#{file}.rb)]).check(1) }; puts 'over'")
+
+    assert_predicate result, :passed?, result.words
+  end
+
   # Runs +code+ as the part +number+ of the tests.
-  private def measure(number, code)
-    result = ruby("#{LOAD}; TestCoverage.start('shop/#{number}'); require './lib/till'; #{code}; puts 'over'")
+  private def measure(number, code, area: "shop", file: "till")
+    result = ruby("#{LOAD}; TestCoverage.start('#{area}/#{number}'); require './lib/#{file}'; #{code}; puts 'over'")
 
     assert_predicate result, :passed?, result.words
   end
 
   private def total(count, *files)
     files = ["lib/till.rb"] if files.empty?
-    ruby("#{LOAD}; TestCoverage.new('shop', #{files}).total(#{count}); puts 'over'")
+    ruby("#{LOAD}; TestCoverage.new('shop', #{files}).check(#{count}); puts 'over'")
   end
 
   private def ruby(code) = Check.new(name: "ruby", command: [{ "TEST_PART" => nil }, RbConfig.ruby, "-C", @folder, "-e", code], proof: /over/).result

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "fileutils"
+require "rbconfig"
 require "simplecov"
 
 # The coverage of +files+, those of lib/ that the tests of +area+ answer for.
@@ -40,12 +41,23 @@ class TestCoverage
   private_class_method :store
 
   def initialize(area, files)
+    @area = area
     @folder = File.join("coverage", area)
     @files = files
   end
 
   # Forgets what earlier runs stored.
   def clear = FileUtils.rm_rf(@folder)
+
+  # Runs +total+, and ends the process when the coverage is too little. SimpleCov
+  # keeps its settings as long as a process runs, and would demand the files of
+  # an area that came before too, so each area gets a process. The names of its
+  # files go through a pipe, since Windows limits the length of a command line.
+  def check(count)
+    program = "TestCoverage.new(ARGV.first, $stdin.read.split(%(\\n))).total(Integer(ARGV.last))"
+    IO.popen([RbConfig.ruby, "-r", File.expand_path(__FILE__), "-e", program, @area, count.to_s], "w") { |total| total.puts(@files) }
+    abort "\nThe coverage of the tests of #{@area} failed its check" unless $?.success?
+  end
 
   # Adds up what +count+ parts stored, prints it, and ends the process when it is
   # too little. A part that stored nothing never counts as one without coverage.
