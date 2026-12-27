@@ -2,8 +2,20 @@
 
 module Conveyance
   class SettingsStray < Data.define(:rule, :word)
-    def to_s = "#{rule} can't have #{word}#{choice}"
+    PLACES = {
+      "rdoc" => "move { rdoc as=markdown } or move { rdoc as=written }",
+      "jsdoc" => "move { jsdoc }",
+      "from" => "it in braces after rdoc's as, such as { from \"app\" \"lib\" }",
+      "to" => "it in braces after rdoc's as, such as { to \"sig\" }",
+    }.freeze
 
-    private def choice = (", only #{Series.new(items: rule.parts, word: 'or').to_a.join}" if rule.parts.any?)
+    private_constant :PLACES
+
+    def to_s = "#{rule} can't have #{word}#{remedy if rule.parts.any?}"
+
+    private def remedy
+      place = PLACES[word.name]
+      place ? ". Write #{place}" : ", only #{Series.new(items: rule.parts, word: 'or').to_a.join}"
+    end
   end
 end

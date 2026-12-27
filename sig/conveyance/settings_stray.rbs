@@ -1,6 +1,9 @@
 module Conveyance
   # A word in a place of the settings file that can't have it.
   class SettingsStray < Data
+    # How to write each word that a file can have only in braces.
+    PLACES: Hash[String, String]
+
     # What the place can have.
     attr_reader rule: SettingsRule
 
@@ -11,9 +14,10 @@ module Conveyance
     def self.new: (rule: SettingsRule, word: _SettingsWord) -> instance
     def initialize: (rule: SettingsRule, word: _SettingsWord) -> void
 
-    # What is wrong, without a period.
+    # What is wrong, without a period, and how to write it, where the place can have
+    # anything.
     def to_s: () -> String
 
-    private def choice: () -> String?
+    private def remedy: () -> String
   end
 end

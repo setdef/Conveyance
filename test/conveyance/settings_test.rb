@@ -35,7 +35,7 @@ class SettingsTest < Minitest::Test
     assert_mistake "from can't have under", "move { rdoc as=markdown { from under=app; }; }"
     assert_mistake "from can't have lib", 'move { rdoc as=markdown { from "app" { lib; }; }; }'
     assert_mistake "from is there 2 times", "move { rdoc as=markdown { from app; from lib; }; }"
-    assert_mistake "rdoc can't have from=app, only as=markdown or as=written, from, or to", "move { rdoc as=markdown from=app }"
+    assert_mistake 'rdoc can\'t have from=app. Write it in braces after rdoc\'s as, such as { from "app" "lib" }', "move { rdoc as=markdown from=app }"
   end
 
   def test_a_file_can_list_nothing
@@ -61,10 +61,18 @@ class SettingsTest < Minitest::Test
   end
 
   def test_refuses_a_word_in_the_wrong_place
-    assert_mistake "move can't have rdoc outside braces, only rdoc or jsdoc", "move rdoc as=markdown"
-    assert_mistake "the file can't have rdoc, only move", "rdoc as=markdown"
+    assert_mistake "move can't have rdoc outside braces. Write move { rdoc as=markdown } or move { rdoc as=written }", "move rdoc as=markdown"
+    assert_mistake "the file can't have rdoc. Write move { rdoc as=markdown } or move { rdoc as=written }", "rdoc as=markdown"
     assert_mistake "rdoc can't have markdown outside braces, only as=markdown or as=written, from, or to", "move { rdoc markdown }"
     assert_mistake "rdoc can't have as, only as=markdown or as=written, from, or to", "move { rdoc { as markdown; }; }"
+  end
+
+  def test_says_how_to_write_a_word_that_is_only_in_braces
+    assert_mistake "move can't have jsdoc outside braces. Write move { jsdoc }", "move jsdoc"
+    assert_mistake "the file can't have jsdoc. Write move { jsdoc }", "jsdoc"
+    assert_mistake 'the file can\'t have to. Write it in braces after rdoc\'s as, such as { to "sig" }', 'to "types"'
+    assert_mistake 'move can\'t have from. Write it in braces after rdoc\'s as, such as { from "app" "lib" }', 'move { from "app"; }'
+    assert_mistake "move can't have rdoc=markdown. Write move { rdoc as=markdown } or move { rdoc as=written }", "move rdoc=markdown"
   end
 
   def test_refuses_a_value_it_does_not_know
