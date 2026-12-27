@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-27
+
 ### Added
 
 - Install Conveyance from RubyGems.org, with `gem install conveyance` or `bundle add conveyance --group development`, or from npm as `@setdef/conveyance`, with npm, pnpm, or Yarn. `npx @setdef/conveyance` runs it without an install.
@@ -160,7 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.7...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.8...HEAD
+[0.2.8]: https://github.com/setdef/Conveyance/releases/tag/v0.2.8
 [0.2.7]: https://github.com/setdef/Conveyance/releases/tag/v0.2.7
 [0.2.6]: https://github.com/setdef/Conveyance/releases/tag/v0.2.6
 [0.2.5]: https://github.com/setdef/Conveyance/releases/tag/v0.2.5
