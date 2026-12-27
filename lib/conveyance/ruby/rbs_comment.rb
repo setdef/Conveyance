@@ -21,6 +21,8 @@ module Conveyance
 
       def self.saying(words) = new(text: words.chomp.gsub(/^(?=.)/, " "), revealed: "")
 
+      def followed_by(line) = with(text: "#{text}\n\n #{line}")
+
       def words = text.gsub(/^ /, "")
 
       def lines = text.split("\n", -1)

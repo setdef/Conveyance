@@ -25,6 +25,9 @@ module Conveyance
       # The comment that RBS reads as `words`, none of which was hidden.
       def self.saying: (String words) -> RbsComment
 
+      # The comment with `line` as a paragraph below everything else.
+      def followed_by: (String line) -> RbsComment
+
       # What RBS reads the comment as.
       def words: () -> String
 
