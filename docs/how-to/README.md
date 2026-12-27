@@ -4,7 +4,7 @@ Each guide has the steps toward one goal in your project. They assume that you k
 
 ## Move the comments
 
-- How to install Conveyance: with RubyGems, Bundler, npm, pnpm, Yarn, or mise, or from an archive.
+- [How to install Conveyance](install-conveyance.md): with RubyGems, Bundler, npm, pnpm, Yarn, or mise, or from an archive.
 - [How to move a Ruby project's comments](move-ruby-comments.md): choose a form for RDoc or YARD, move, and look at the pages.
 - [How to move a JavaScript project's comments](move-javascript-comments.md): get TypeScript ready, move, and publish the declaration files.
 - [How to fix what stops a move](fix-what-stops-a-move.md): what each message means, and what to change.
