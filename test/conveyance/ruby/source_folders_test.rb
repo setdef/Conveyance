@@ -181,7 +181,7 @@ class SourceFoldersTest < Minitest::Test
   end
 
   def test_the_root_can_be_the_folder_of_the_signatures
-    keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "a.rbs" => "class Till\nend\n")
+    keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "a.rbs" => "class Till\nend\n", "b.rbs" => "class Till\nend\n")
     settle('to "."')
 
     assert_equal [0, "lib/a.rb:1: Till -> a.rbs:1\n", said("moved 1 doc comment")], run_in
