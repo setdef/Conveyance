@@ -1,5 +1,6 @@
-# The apps for x86-64 Linux, with glibc and with musl, and the checks of their
-# archives, gems, and packages for npm, which CI calls.
+# Builds the apps for x86-64 Linux, with glibc and with musl, which CI calls.
+# CI checks their archives, gems, and packages for npm, in its check-and-gather
+# job.
 name: Linux apps
 
 on:
@@ -70,25 +71,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # Checks the archive where it wasn't built: on AlmaLinux 8, which has the
-  # oldest glibc that the app runs on, and no Ruby. So the check runs on the
-  # Ruby that the archive carries. A release waits for it.
-  check-linux:
-    needs: app
-    runs-on: ubuntu-24.04
-    container: almalinux:8.10@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: archive-x86_64-linux
-      - run: tar -xzf Conveyance-x86_64-linux.tar.gz
-      - run: Conveyance-x86_64-linux/bin/ruby tasks/check_app.rb Conveyance-x86_64-linux.tar.gz
-        timeout-minutes: 5
-
   # Builds the app for musl on this computer, which has glibc: Fledge compiles
   # the app's gems for musl with llvm-mingw, which needs glibc 2.34 or later,
   # so this can't run in the image that the app job builds in.
@@ -127,78 +109,3 @@ jobs:
           path: tmp/dist/setdef-conveyance-*.tgz
           if-no-files-found: error
           retention-days: 7
-
-  # Checks the archive where it wasn't built: on Alpine 3.20, which has no
-  # Ruby. Its musl, 1.2.5, is the oldest that the app runs on: the app's Ruby
-  # calls statx, which older musl lacks. A release waits for this check.
-  check-musl:
-    needs: musl-app
-    runs-on: ubuntu-24.04
-    container: alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: archive-x86_64-linux-musl
-      - run: tar -xzf Conveyance-x86_64-linux-musl.tar.gz
-      - run: Conveyance-x86_64-linux-musl/bin/ruby tasks/check_app.rb Conveyance-x86_64-linux-musl.tar.gz
-        timeout-minutes: 5
-
-  # Installs each gem from its file where a person has Ruby and no compiler, on
-  # an image of Ruby's maintainers. A release waits for this.
-  check-gem:
-    needs: [app, musl-app]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: x86_64-linux
-            gem: x86_64-linux-gnu
-            image: ruby:4.0-slim@sha256:a8dbaa17068941812c9eeee3cfccf8ee4e46ca862eb70edf12659bc261b49f57
-          - platform: x86_64-linux-musl
-            gem: x86_64-linux-musl
-            image: ruby:4.0-alpine@sha256:2683bb75460193a2a7c3bb63189929587a224bcdeeb01247361350a588969208
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: archive-${{ matrix.platform }}
-      - run: ruby tasks/check_app.rb conveyance-*-${{ matrix.gem }}.gem
-        timeout-minutes: 5
-
-  # Installs from the packages for npm where a person has Node.js and no Ruby:
-  # with the packages of both C libraries there, npm has to take the one of the
-  # computer. The check runs on the Ruby that the package carries. A release
-  # waits for this.
-  check-npm:
-    needs: [app, musl-app]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - package: linux-x64
-            image: node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
-          - package: linux-x64-musl
-            image: node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
-    runs-on: ubuntu-24.04
-    container: ${{ matrix.image }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: npm-x86_64-linux*
-          merge-multiple: true
-      - run: tar -xzf setdef-conveyance-${{ matrix.package }}-[0-9]*.tgz
-      - run: package/app/bin/ruby tasks/check_app.rb setdef-conveyance-${{ matrix.package }}-[0-9]*.tgz
-        timeout-minutes: 5
