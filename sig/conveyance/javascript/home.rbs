@@ -3,7 +3,7 @@ module Conveyance
     # The declarations of a module, where its comments go.
     class Home
       @foreign: Array[Declaration]
-      @by_name: Hash[Name, Array[Declaration]]
+      @declarations: Declarations[Declaration]
 
       # Holds the declarations, in the order TypeScript finds them.
       def initialize: (Array[Declaration] declarations) -> void

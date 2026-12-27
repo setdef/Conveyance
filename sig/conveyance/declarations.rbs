@@ -1,17 +1,18 @@
 module Conveyance
-  # The declarations of a project, found by name.
-  class Declarations
-    @by_name: Hash[_Name, Array[_Declaration]]
+  # Declarations, found by name: those of a project, or of a part of it. A language can have
+  # those of its own class, `D`, back as such.
+  class Declarations[D < _Declaration = _Declaration]
+    @by_name: Hash[_Name, Array[D]]
 
     # Holds `declarations`, in the order they are read.
-    def initialize: (Array[_Declaration] declarations) -> void
+    def initialize: (Array[D] declarations) -> void
 
     # Those of `name`, in the order they are read. Empty when there are none.
-    def named: (_Name name) -> Array[_Declaration]
+    def named: (_Name name) -> Array[D]
 
     # Whether something declares `name`.
     def has?: (_Name name) -> bool
 
-    private def add: (_Declaration declaration) -> void
+    private def add: (D declaration) -> void
   end
 end

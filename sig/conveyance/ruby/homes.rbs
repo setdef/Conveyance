@@ -8,11 +8,11 @@ module Conveyance
       attr_reader left_out: Array[String]
 
       # What the other files declare.
-      attr_reader declared: Declarations
+      attr_reader declared: Declarations[Declaration]
 
       # Makes homes.
-      def self.new: (left_out: Array[String], declared: Declarations) -> instance
-      def initialize: (left_out: Array[String], declared: Declarations) -> void
+      def self.new: (left_out: Array[String], declared: Declarations[Declaration]) -> instance
+      def initialize: (left_out: Array[String], declared: Declarations[Declaration]) -> void
 
       # Whether `comment` has nowhere to go, because RDoc leaves out the only file that
       # can have its declaration.
