@@ -1,0 +1,34 @@
+module Conveyance
+  class Doxygen
+    # The branches from an `#if` to its `#endif`, while the code in them is read. All of them are
+    # read, one below the other, as if they had no directives around them. A branch that isn't on
+    # any computer, or that is another way to write part of a statement, is left out.
+    class Conditional
+      @outer: Juncture
+
+      @blank: bool
+
+      @alone: bool
+
+      @closing: Array[Integer]
+
+      # Starts the first branch, below a directive that asks `condition`, at `outer`.
+      def initialize: (Condition condition, Juncture outer) -> void
+
+      # Whether the branch is left out.
+      def blank?: () -> bool
+
+      # Hears of a brace that closes in the branch, the piece of text numbered `piece`, and of the
+      # place in front of it.
+      def close: (Juncture here, Integer piece) -> void
+
+      # Goes on to the next branch, below a directive that asks `condition`, from one that ends
+      # `here`, and returns where the next one starts. Yields the number and the new text of each
+      # piece that has to change, so that only the last branch counts for how deep the code is.
+      def turn: (Condition condition, Juncture here) { (Integer piece, String text) -> void } -> Juncture
+
+      # Where the code below the last branch is, when that ends `here`.
+      def end: (Juncture here) -> Juncture
+    end
+  end
+end

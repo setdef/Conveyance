@@ -1,0 +1,44 @@
+module Conveyance
+  class Doxygen
+    # A comment in one of the styles that Doxygen reads. Lines below one another that start with
+    # `///` or `//!` are one comment.
+    class DocComment
+      @words: Words?
+
+      # Where it is.
+      attr_reader span: Span
+
+      # What stands in its place while Doxygen reads the code.
+      attr_reader mark: Mark
+
+      # What is around it.
+      attr_reader circumstances: Circumstances
+
+      # Where it starts.
+      attr_reader place: Place
+
+      # The last line that it is on.
+      attr_reader last_line: Integer
+
+      # How it starts.
+      attr_reader style: CommentStyle
+
+      # Makes a doc comment.
+      def initialize: (Span span, Mark mark, Circumstances circumstances) -> void
+
+      # What it says.
+      def words: () -> Words
+
+      # The comment with `line` as its next one, and with the circumstances of that.
+      def with: (CommentLine line, Circumstances circumstances) -> DocComment
+
+      # Whether it is about the code beside it, and not about something that it names, for a
+      # program, or a notice by itself. `vocabulary` has the project's commands for that.
+      def documents?: (Vocabulary vocabulary) -> bool
+
+      # What Doxygen reads in its place, on one line: its mark, or the empty string for a comment
+      # that stays where it is.
+      def read_as: (Vocabulary vocabulary) -> String
+    end
+  end
+end

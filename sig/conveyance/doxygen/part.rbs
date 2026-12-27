@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # A word, a sign, a literal, or another part of the code, as Doxygen gets it.
+    class Part < Data
+      LITERAL: Regexp
+
+      # The part as the file has it.
+      attr_reader text: String
+
+      # Makes a part.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # As many line ends as it has.
+      def lines: () -> String
+
+      # The part with as many line ends, and with nothing in it that Doxygen could take for a
+      # comment or a command.
+      def to_s: () -> String
+    end
+  end
+end

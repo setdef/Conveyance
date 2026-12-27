@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # A text in pieces, each with a number, so that one can still change.
+    class Pieces
+      @texts: Array[String]
+
+      # Starts without a piece.
+      def initialize: () -> void
+
+      # Adds `text`, and returns its number.
+      def add: (String text) -> Integer
+
+      # Puts `text` in the place of the piece numbered `piece`.
+      def replace: (Integer piece, String text) -> void
+
+      # The whole text, with what `added` has for a piece's number in front of the piece.
+      def with: (Hash[Integer, String] added) -> String
+    end
+  end
+end

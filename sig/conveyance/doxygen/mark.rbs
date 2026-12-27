@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # What stands in a comment's place while Doxygen reads the code, to find out what the comment
+    # documents.
+    class Mark < Data
+      FOUND: Regexp
+
+      HALVES: Array[String]
+
+      # The number of the file and the number in the file, as in `3n14`.
+      attr_reader number: String
+
+      # Makes a mark.
+      def self.new: (number: String) -> instance
+      def initialize: (number: String) -> void
+
+      # Each mark in `text`, which Doxygen wrote, with the half that is there: `b` for the brief
+      # description, or `d` for the rest.
+      def self.in: (String text) -> Array[[ Mark, String ]]
+
+      # The comment with the mark that Doxygen reads in place of one in `style`.
+      def in_place_of: (CommentStyle style) -> String
+
+      # Both halves, as a comment has them: its first sentence and its second.
+      def to_s: () -> String
+    end
+  end
+end

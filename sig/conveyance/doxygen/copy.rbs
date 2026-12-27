@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # The copy of a file that Doxygen reads. It has as many lines as the file, and none of its
+    # comments, only a mark for each that is documentation.
+    class Copy
+      @vocabulary: Vocabulary
+
+      @code: Code
+
+      @comments: DocComments
+
+      @lexer: Lexer
+
+      # Makes the copy of `text`, which the file `file` has. `number` is another one for each
+      # file of a project.
+      def initialize: (String file, String text, Integer number, Vocabulary vocabulary) -> void
+
+      # The copy's text.
+      def to_s: () -> String
+
+      # The comments that have a mark in the copy, from top to bottom.
+      def comments: () -> Array[DocComment]
+
+      private def take: (String kind, String text) -> void
+      private def comment: (String text) -> void
+    end
+  end
+end

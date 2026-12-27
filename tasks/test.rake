@@ -8,6 +8,7 @@ namespace :test do
   what = {
     "lib" => "what no other task here runs, such as the core, Ruby, and the documentation",
     "javascript" => "lib/conveyance/javascript/",
+    "doxygen" => "lib/conveyance/doxygen/",
     "tasks" => "the Rake tasks",
   }
   areas.each do |area|

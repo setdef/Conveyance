@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # How many parentheses are open.
+    class Parentheses < Data
+      CHANGES: Hash[String, Numeric]
+
+      # Their number.
+      attr_reader open: Numeric
+
+      # None.
+      def self.none: () -> Parentheses
+
+      # Makes parentheses.
+      def self.new: (open: Numeric) -> instance
+      def initialize: (open: Numeric) -> void
+
+      # Those that are open behind `sign`, a part of the code.
+      def behind: (String sign) -> Parentheses
+
+      # Whether there is one.
+      def any?: () -> bool
+    end
+  end
+end

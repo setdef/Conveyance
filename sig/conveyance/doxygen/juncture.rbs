@@ -1,0 +1,39 @@
+module Conveyance
+  class Doxygen
+    # A place in the code where a branch can start or end.
+    class Juncture < Data
+      WHOLE: Array[String?]
+
+      # How deep the code is there.
+      attr_reader nesting: Nesting
+
+      # The part of the code in front, or nil for the start of a branch.
+      attr_reader last: String?
+
+      # The number of the piece of text that this part is.
+      attr_reader piece: Integer
+
+      # The top of a file.
+      def self.top: () -> Juncture
+
+      # Makes a juncture.
+      def self.new: (nesting: Nesting, last: String?, piece: Integer) -> instance
+      def initialize: (nesting: Nesting, last: String?, piece: Integer) -> void
+
+      # A copy with another part in front.
+      def with: (?nesting: Nesting, ?last: String?, ?piece: Integer) -> Juncture
+
+      # The place behind `text`, the next part of the code, which is the piece `piece`.
+      def behind: (String text, Integer piece) -> Juncture
+
+      # Whether what comes next is in the middle of a statement.
+      def partial?: () -> bool
+
+      # The number of the piece that ends the head of a function here, or nothing.
+      def heads: () -> Array[Integer]
+
+      # The pieces of the braces that are open here, and weren't at `other` further up.
+      def opened_since: (Juncture other) -> Array[Integer]
+    end
+  end
+end

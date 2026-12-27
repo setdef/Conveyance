@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # What is around a doc comment in its file.
+    class Circumstances < Data
+      # Whether a blank line, a directive, or the end of the file is below it.
+      attr_reader apart: bool
+
+      # Whether it is in the parentheses of a function.
+      attr_reader parameter: bool
+
+      # Whether it is in an SPDX snippet.
+      attr_reader snippet: bool
+
+      # Whether it is between `@cond` and `@endcond`.
+      attr_reader hidden: bool
+
+      # Makes circumstances.
+      def self.new: (apart: bool, parameter: bool, snippet: bool, hidden: bool) -> instance
+      def initialize: (apart: bool, parameter: bool, snippet: bool, hidden: bool) -> void
+    end
+  end
+end

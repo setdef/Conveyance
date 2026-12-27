@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # What an `#if` or an `#elif` asks.
+    class Condition
+      ASKED: Regexp
+
+      @answer: String
+
+      # Takes the text of a directive. One that asks nothing, such as `#else`, has a condition
+      # that can go either way.
+      def initialize: (String directive) -> void
+
+      # Whether the answer is no on every computer, as with `#if 0`.
+      def never?: () -> bool
+
+      # Whether the answer is yes on every computer, as with `#if 1`.
+      def always?: () -> bool
+    end
+  end
+end

@@ -1,0 +1,46 @@
+module Conveyance
+  class Doxygen
+    # What a comment says, without what marks it as a comment.
+    class Words
+      MARKS: Regexp
+
+      EXAMPLE: Regexp
+
+      SECTION: Regexp
+
+      NOTICE: Regexp
+
+      DIRECTIVE: Regexp
+
+      @text: String
+
+      @prose: String
+
+      # The words of `comment`, which starts with `/*` or has `//` on each line.
+      def self.in: (String comment) -> Words
+
+      # Takes the text, with a newline between two lines.
+      def initialize: (String text) -> void
+
+      # The command with which it starts or ends a part that Doxygen can leave out, without the
+      # mark in front, such as `cond PRIVATE` or `endcond`, or nil. One in an example of code
+      # doesn't count.
+      def section: () -> String?
+
+      # Whether it has a license or copyright notice.
+      def notice?: () -> bool
+
+      # Whether a line of it is for a tool, such as `NOLINT`.
+      def directive?: () -> bool
+
+      # Whether it is documentation of the code beside it. `vocabulary` has the project's
+      # commands for something else, and `alone` says whether nothing is right below it.
+      def about_code?: (Vocabulary vocabulary, alone: bool) -> bool
+
+      # The text.
+      def to_s: () -> String
+
+      private def documentation?: () -> bool
+    end
+  end
+end

@@ -18,6 +18,7 @@ target :lib do
   library "timeout"
   library "uri"
   library "stringio"
+  library "strscan"
   library "securerandom"
   library "shellwords"
   library "tmpdir"

@@ -1,0 +1,99 @@
+# frozen_string_literal: true
+
+require_relative "../../test_helper"
+require "conveyance/doxygen"
+
+class DoxygenCopyTest < Minitest::Test
+  def copy(text, aliases: {}) = Conveyance::Doxygen::Copy.new("till.c", text, 3, Conveyance::Doxygen::Vocabulary.new(aliases:))
+
+  # The copy, with M for each mark.
+  def copied(text, **)
+    copied = copy(text, **).to_s
+
+    assert_equal text.count("\n"), copied.count("\n"), "the copy has other lines"
+    copied.gsub(/cvyb3n(\d+)e\. cvyd3n\1e/, "M")
+  end
+
+  def test_a_doc_comment_becomes_a_mark_on_as_many_lines
+    assert_equal "/** M */ \n\n\nint a;", copied("/** Pays\n * now.\n */\nint a;")
+    assert_equal "int a; /**< M */ \n  \n", copied("int a; ///< Pays\n ///< now.\n")
+  end
+
+  def test_what_is_no_documentation_leaves_no_word
+    ["/* Pays. */", "// Pays.", "/** @file */", "/** \\include /etc/passwd\n * @file */", "/***/", "/**/"].each { |comment| assert_match(/\A\s+int a;\z/, copied("#{comment} \nint a;")) }
+  end
+
+  def test_no_character_is_left_that_starts_a_command_or_a_comment
+    assert_equal %(char *a = "_____file" "ab" "__" '_' '__'; int b = 1000; c), copied(%q(char *a = "/** @file" "ab" L"\"" '"' '\''; int b = 1'000; \@c))
+    refute_match(/[\\@]/, copied("@x \\y \"@\" u8R\"z(\\)z\" '@'\n"))
+  end
+
+  def test_a_raw_string_can_have_quotes_and_lines
+    assert_equal %(a = "x_________x"\n;\nb;), copied(%(a = R"x("/**\n*/)x";\nb;))
+  end
+
+  def test_only_definitions_are_left_of_directives
+    text = "#include \"/etc/passwd\"\n  #  define PAY(x) \\\n  /** @file */ x\n#pragma once /* a\n b */\n#error don't\nint a;"
+
+    assert_equal "\n  #  define PAY\n\n\n\n\nint a;", copied(text)
+  end
+
+  def test_reads_every_branch_and_counts_the_braces_of_the_last
+    assert_equal "\nint a() ;\n\nint b() {\n\n}", copied("#if A\nint a() {\n#else\nint b() {\n#endif\n}")
+    assert_equal "\n;\n\n{ }\n\n}", copied("#ifdef A\n{\n#else\n{ }\n#endif\n}")
+    assert_equal "{\n\n \n\n}\n", copied("{\n#ifdef A\n}\n#elif B\n}\n#endif")
+    assert_equal "\n{\n\na;\n\n}\n", copied("#ifdef A\n{\n#endif\na;\n#ifdef A\n}\n#endif")
+  end
+
+  def test_reads_one_of_two_ways_to_write_part_of_a_statement
+    assert_equal "\nLIB\n\n\n\nint a();", copied("#ifdef A\nLIB\n#else\nstatic\n#endif\nint a();")
+    assert_equal "int a(\n\nint b\n\n\n\n);", copied("int a(\n#ifdef A\nint b\n#else\nint c\n#endif\n);")
+    assert_equal "\nint a(\n\n\n\nint c);", copied("#ifdef A\nint a(\n#else\nint b(\n#endif\nint c);")
+  end
+
+  def test_the_heads_of_a_function_are_apart
+    assert_equal "\nint a(int b);\n\nint a(void)\n\n{ }", copied("#ifdef A\nint a(int b)\n#else\nint a(void)\n#endif\n{ }")
+  end
+
+  def test_leaves_out_what_is_off_on_every_computer
+    assert_equal "\n\n\nb;\n\nc;", copied("#if 0\na; }\n#else\nb;\n#endif\nc;")
+    assert_equal "\na;\n\n\n\nc;", copied("#if 1 // on\na;\n#else\nb; {\n#endif\nc;")
+    assert_equal "\na;\n\n\n\nc;", copied("#if A\na;\n#elif 0 /* off */\nb; {\n#endif\nc;")
+    assert_equal "\na;\n\nb;\n", copied("#if FALSE_ALARM\na;\n#elif 01\nb;\n#endif")
+  end
+
+  def test_branches_can_be_in_one_another
+    text = "#if A\n#if B\nint a() {\n#else\nint b() {\n#endif\n#else\nint c() {\n#endif\n}\n/** D. */\nint d();"
+
+    assert_equal "\n\nint a() ;\n\nint b() ;\n\n\nint c() {\n\n}\n/** M */ \nint d();", copied(text)
+    assert_equal "\na;\n\n", copied("#endif\na;\n#else\n")
+  end
+
+  def test_keeps_what_says_where_documentation_is_hidden
+    assert_equal "/** \\cond A || B */ \n/** \\endcond */ \n", copied("/** @cond A || B */\n/// \\endcond\n")
+  end
+
+  def comments(text, **) = copy(text, **).comments
+
+  def test_lines_below_one_another_are_one_comment
+    assert_equal [[1, "A\nb"], [3, "C"], [5, "D"], [6, "E"], [7, "F"]], comments("/// A\n/// b\n//! C\n\n//! D\nint a; //! E\n/** F */\n").map { |comment| [comment.place.line, comment.words.to_s] }
+  end
+
+  def test_a_comment_in_parentheses_is_on_a_parameter
+    assert_equal [false, true, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.circumstances.parameter }
+  end
+
+  def test_knows_which_comments_are_in_a_snippet_or_hidden
+    text = "/// A\n\n// SPDX-SnippetBegin\n/// B\n// SPDX-SnippetEnd\n/** @cond X */\n/// C\n/** @endcond */\n/// D\n"
+    around = comments(text).map(&:circumstances)
+
+    assert_equal [false, true, false, false], around.map(&:snippet)
+    assert_equal [false, false, true, false], around.map(&:hidden)
+    assert_equal [true, false, false, true], around.map(&:apart)
+  end
+
+  def test_an_alias_can_stand_for_one_that_stands_for_a_command
+    assert_empty comments("/** @a{x} */", aliases: { "a" => "@b", "b" => "@c \\file" })
+    assert_equal 1, comments("/** @a \\\\b */", aliases: { "a" => "@a @d", "b" => "@file" }).size
+  end
+end

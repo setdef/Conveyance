@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # Where a reader of a text is.
+    class Position
+      @text: String
+
+      @start: Integer
+
+      @offset: Integer
+
+      # The number of the line.
+      attr_reader line: Integer
+
+      # Starts at the top of `text`.
+      def initialize: (String text) -> void
+
+      # What is on the line in front of it.
+      def before: () -> String
+
+      # Goes on behind `part`, the next part of the text.
+      def pass: (String part) -> void
+    end
+  end
+end

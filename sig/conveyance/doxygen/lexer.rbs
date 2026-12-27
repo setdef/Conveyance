@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # Takes the text of a file apart as a C or C++ compiler would, so that a quote in a comment
+    # or a `/*` in a string isn't taken for a start.
+    class Lexer
+      APART: Regexp
+
+      @file: String
+
+      @scanner: StringScanner
+
+      @position: Position
+
+      # Starts at the top of `text`, whose line ends are newlines, and which the file `file` has.
+      def initialize: (String file, String text) -> void
+
+      # Yields each part with its kind: `directive`, `comment`, or `code`. A word, a sign, a
+      # literal, and the space between two of them are each a part. The parts together are the
+      # text. Goes through the text once.
+      def each: () { (String kind, String text) -> void } -> void
+
+      # The span of the part that `each` is at, whose text is `text`.
+      def span: (String text) -> Span
+
+      # Whether nothing but a blank line, a directive, or the end of the file comes after the
+      # part.
+      def apart?: () -> bool
+
+      private def kind: () -> String
+    end
+  end
+end

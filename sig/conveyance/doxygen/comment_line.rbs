@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # A doc comment that can be one more line of the comment above it.
+    class CommentLine
+      @span: Span
+
+      @style: CommentStyle
+
+      # Takes where it is.
+      def initialize: (Span span) -> void
+
+      # Whether it goes on with `comment`.
+      def below?: (DocComment comment) -> bool
+
+      # The span of both, from that of the comment above.
+      def added_to: (Span above) -> Span
+    end
+  end
+end

@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # The doc comments of a file, as they are found from top to bottom.
+    class DocComments
+      @run: CommentRun
+
+      @surroundings: Surroundings
+
+      @found: Hash[Integer, DocComment]
+
+      # Starts at the top of a file. `file_number` is another one for each file of a project.
+      def initialize: (Integer file_number) -> void
+
+      # Hears of a comment in any style.
+      def pass: (String text) -> void
+
+      # Takes a doc comment, which is the piece of text numbered `piece` in the copy. `apart` and
+      # `parameter` are those of Circumstances.
+      def take: (Span span, Integer piece, apart: bool, parameter: bool) -> void
+
+      # Those that are about the code beside them.
+      def about_code: (Vocabulary vocabulary) -> Array[DocComment]
+
+      # What Doxygen reads in the place of each, under the number of its piece.
+      def read_as: (Vocabulary vocabulary) -> Hash[Integer, String]
+    end
+  end
+end

@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # A line that starts with `#`, with the lines that it goes on in and the comments on them.
+    class Directive < Part
+      ROLES: Hash[String, String]
+
+      # What it does to the branches of the code: `open` for one like `#if`, `turn` for one like
+      # `#else`, or `close` for `#endif`. Nil for any other directive.
+      def role: () -> String?
+
+      # What it asks.
+      def condition: () -> Condition
+
+      # The name that it defines as a macro, or nothing for another directive, on as many lines
+      # as the text.
+      def to_s: () -> String
+    end
+  end
+end

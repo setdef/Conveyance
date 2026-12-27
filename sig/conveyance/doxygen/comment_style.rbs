@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # How a comment starts, which says whether Doxygen reads it, and what it is about.
+    class CommentStyle < Data
+      DOXYGEN: Regexp
+
+      # What it starts with, such as `/**` or `///<`, or the empty string for a comment that
+      # Doxygen passes over.
+      attr_reader start: String
+
+      # The style of `comment`, the text of one.
+      def self.of: (String comment) -> CommentStyle
+
+      # Makes a style.
+      def self.new: (start: String) -> instance
+      def initialize: (start: String) -> void
+
+      # Whether Doxygen reads such comments.
+      def doxygen?: () -> bool
+
+      # Whether a comment in this style can go on in one with the style `other`.
+      def goes_on_in?: (CommentStyle other) -> bool
+
+      # Whether it is about what is in front of it.
+      def behind?: () -> bool
+    end
+  end
+end

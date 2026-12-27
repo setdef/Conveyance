@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # Puts the lines of a comment together, as they are found from top to bottom.
+    class CommentRun
+      @file_number: Integer
+
+      @comment: DocComment?
+
+      # The number of the piece that the latest comment starts in.
+      attr_reader piece: Integer
+
+      # Starts at the top of a file. `file_number` is another one for each file of a project.
+      def initialize: (Integer file_number) -> void
+
+      # The comment that `span` is, or that it is the next line of. `piece` is the number of the
+      # piece of text in its place.
+      def take: (Span span, Integer piece, Circumstances circumstances) -> DocComment
+    end
+  end
+end

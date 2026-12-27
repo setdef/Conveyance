@@ -7,17 +7,18 @@ require_relative "test_parts"
 # and each branch of those has to run in these tests, so that the gate can demand
 # it of one area alone. An area that has none measures nothing.
 TestArea = Data.define(:name, :tests, :code) do
-  # The areas of the project's +tests+ and +code+. Those of JavaScript and of the
-  # Rake tasks are apart because they start other programs, which takes most of
-  # the time. The core never loads a language, and Steep checks what it gives to one.
+  # The areas of the project's +tests+ and +code+. Those of JavaScript, of Doxygen,
+  # and of the Rake tasks are apart because they start other programs, which takes
+  # most of the time. The core never loads a language, and Steep checks what it gives
+  # to one.
   def self.all(tests: Dir["test/**/*.rb"], code: Dir["lib/**/*.rb"])
-    javascript = %r{/conveyance/javascript(?:_test)?(?:\.rb\z|/)}
     tasks = tests.grep(%r{\Atest/tasks/})
-    [
-      new(name: "lib", tests: tests.grep_v(javascript) - tasks, code: code.grep_v(javascript)),
-      new(name: "javascript", tests: tests.grep(javascript), code: code.grep(javascript)),
-      new(name: "tasks", tests: tasks, code: []),
-    ]
+    languages = %w[javascript doxygen].map do |language|
+      files = %r{/conveyance/#{language}(?:_test)?(?:\.rb\z|/)}
+      new(name: language, tests: tests.grep(files), code: code.grep(files))
+    end
+    rest = new(name: "lib", tests: tests - tasks - languages.flat_map(&:tests), code: code - languages.flat_map(&:code))
+    [rest, *languages, new(name: "tasks", tests: tasks, code: [])]
   end
 
   # Runs the tests, and ends the process when one fails or leaves out a line.

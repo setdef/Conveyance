@@ -1,0 +1,10 @@
+module Conveyance
+  class Doxygen
+    # What the text of a file in C or C++ is made of.
+    module Token
+      # Matches the next part of a text: a directive or a comment, in the group with that name,
+      # or a piece of code.
+      PATTERN: Regexp
+    end
+  end
+end

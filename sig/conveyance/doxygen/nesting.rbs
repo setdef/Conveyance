@@ -1,0 +1,39 @@
+module Conveyance
+  class Doxygen
+    # How deep in braces and parentheses the code is at one place.
+    class Nesting < Data
+      ENDS: Array[String]
+
+      # The nesting around the innermost open brace, or nil when none is open.
+      attr_reader outer: Nesting?
+
+      # The numbers of the pieces of text that the open braces are, the outermost first.
+      attr_reader braces: Array[Integer]
+
+      # The parentheses that are open, also those around the innermost brace.
+      attr_reader parentheses: Parentheses
+
+      # The one at the top of a file.
+      def self.none: () -> Nesting
+
+      # Makes a nesting.
+      def self.new: (outer: Nesting?, braces: Array[Integer], parentheses: Parentheses) -> instance
+      def initialize: (outer: Nesting?, braces: Array[Integer], parentheses: Parentheses) -> void
+
+      # A copy with something else in it.
+      def with: (?outer: Nesting?, ?braces: Array[Integer], ?parentheses: Parentheses) -> Nesting
+
+      # The one behind `sign`, a part of the code that is the piece of text numbered `piece`.
+      def take: (String sign, Integer piece) -> Nesting
+
+      # Whether a parenthesis is open.
+      def inside?: () -> bool
+
+      # Whether `sign`, the part in front, ends a statement.
+      def whole?: (String sign) -> bool
+
+      # The pieces of the braces that are open here, and weren't in `other` further up.
+      def opened_since: (Nesting other) -> Array[Integer]
+    end
+  end
+end

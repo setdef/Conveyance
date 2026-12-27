@@ -1,0 +1,5 @@
+module Conveyance
+  # C and C++ with Doxygen comments, and header files.
+  class Doxygen
+  end
+end

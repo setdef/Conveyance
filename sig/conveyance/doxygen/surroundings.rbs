@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # What the comments further up in a file say about those below them.
+    class Surroundings
+      @snippet: bool
+
+      @hidden: bool
+
+      # Starts at the top of a file.
+      def initialize: () -> void
+
+      # Hears of a comment in any style.
+      def pass: (String text) -> void
+
+      # The circumstances of `text`, the next doc comment. `apart` and `parameter` are those of
+      # Circumstances.
+      def circumstances: (String text, apart: bool, parameter: bool) -> Circumstances
+    end
+  end
+end

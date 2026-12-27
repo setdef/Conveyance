@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+module Conveyance
+  class Doxygen
+    class Code
+      attr_reader :pieces
+
+      def initialize
+        @pieces = Pieces.new
+        @branches = Branches.new
+      end
+
+      def read? = !@branches.blank?
+
+      def parameters? = @branches.parameters?
+
+      def pass(comment) = @pieces.add(" #{Part.new(text: comment).lines}")
+
+      def take(text)
+        piece = write(Part.new(text:))
+        @branches.take(text, piece) if read? && text.match?(/\S/)
+      end
+
+      def direct(text)
+        directive = Directive.new(text:)
+        @branches.direct(directive) { |piece, changed| @pieces.replace(piece, changed) }
+        write(directive)
+      end
+
+      private def write(part) = @pieces.add(read? ? part.to_s : part.lines)
+    end
+  end
+end

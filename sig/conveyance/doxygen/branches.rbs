@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # Where in the branches of its `#if` directives the code of a file is, while it is read.
+    class Branches
+      @open: Array[Conditional]
+
+      @here: Juncture
+
+      # Starts at the top of a file.
+      def initialize: () -> void
+
+      # Whether the code here is in a branch that is left out.
+      def blank?: () -> bool
+
+      # Whether the code here is in parentheses, as parameters are.
+      def parameters?: () -> bool
+
+      # Hears of `text`, a part of the code that is the piece of text numbered `piece`.
+      def take: (String text, Integer piece) -> void
+
+      # Hears of a directive. Yields as Conditional#turn does.
+      def direct: (Directive directive) { (Integer piece, String text) -> void } -> void
+    end
+  end
+end

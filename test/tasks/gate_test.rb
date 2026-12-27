@@ -14,20 +14,29 @@ class GateTest < Minitest::Test
 
   EVERY = Gate::STEPS.map(&:task)
   READ_CODE = %w[rubycritic steep rdoc:coverage conveyance].freeze
+  READ_PART = %w[test:javascript test:doxygen test:tasks].freeze
 
   def test_a_change_to_documentation_leaves_out_what_reads_only_code
-    assert_equal ["test:javascript", "test:tasks", *READ_CODE], left("docs/reference/output.md")
+    assert_equal [*READ_PART, *READ_CODE], left("docs/reference/output.md")
   end
 
-  def test_a_change_to_the_core_or_its_signatures_leaves_out_only_the_tests_of_javascript_and_the_tasks
-    assert_equal %w[test:javascript test:tasks], left("lib/conveyance/plan.rb")
-    assert_equal %w[test:javascript test:tasks], left("sig/conveyance/plan.rbs")
+  def test_a_change_to_the_core_or_its_signatures_leaves_out_only_the_tests_that_are_apart
+    assert_equal READ_PART, left("lib/conveyance/plan.rb")
+    assert_equal READ_PART, left("sig/conveyance/plan.rbs")
   end
 
   def test_a_change_to_what_reads_javascript_runs_its_tests
     ["lib/conveyance/javascript.rb", "lib/conveyance/javascript/reader.mjs", "test/conveyance/javascript_test.rb", "test/typescript.rb"].each do |file|
       refute_includes left(file), "test:javascript", file
     end
+  end
+
+  def test_a_change_to_what_reads_doxygen_runs_its_tests
+    ["lib/conveyance/doxygen.rb", "lib/conveyance/doxygen/reader.rb", "test/conveyance/doxygen_test.rb", "test/doxygen.rb", "tasks/test_area.rb"].each do |file|
+      refute_includes left(file), "test:doxygen", file
+    end
+    assert_includes left("lib/conveyance/doxygen.rb"), "test:javascript"
+    assert_includes left("lib/conveyance/javascript.rb"), "test:doxygen"
   end
 
   def test_a_change_to_a_task_its_test_or_what_the_tests_share_runs_the_tests_of_the_tasks
@@ -37,7 +46,7 @@ class GateTest < Minitest::Test
   end
 
   def test_a_change_to_the_tests_of_lib_leaves_out_what_does_not_read_them
-    assert_equal ["test:javascript", "test:tasks", *READ_CODE], left("test/conveyance/plan_test.rb")
+    assert_equal [*READ_PART, *READ_CODE], left("test/conveyance/plan_test.rb")
   end
 
   def test_a_change_to_what_every_check_runs_on_leaves_out_none
@@ -45,7 +54,7 @@ class GateTest < Minitest::Test
   end
 
   def test_one_file_among_others_is_enough
-    assert_empty left("docs/README.md", "tasks/gate.rb", "lib/conveyance/javascript/reader.rb")
+    assert_empty left("docs/README.md", "tasks/gate.rb", "lib/conveyance/javascript/reader.rb", "lib/conveyance/doxygen/reader.rb")
   end
 
   def test_runs_every_check_when_git_cannot_tell_what_changed_and_says_why
@@ -65,7 +74,7 @@ class GateTest < Minitest::Test
   def test_says_what_it_left_why_and_how_to_run_it
     report = Gate.new(Changed.new(["lib/conveyance/plan.rb"])).report.join("\n")
 
-    assert_includes report, "Left for CI, since your change touches nothing that they read: test:javascript, test:tasks.\n  To run them now: bundle exec rake test:javascript test:tasks\n"
+    assert_includes report, "Left for CI, since your change touches nothing that they read: test:javascript, test:doxygen, test:tasks.\n  To run them now: bundle exec rake test:javascript test:doxygen test:tasks\n"
     assert_includes report, "bundle exec rake build build:check"
   end
 
