@@ -22,6 +22,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 
 Without a command, `<%= bin %>` prints a short introduction on standard error, and exits with 2.
 
+More about [Ruby comments](ruby.md), [JSDoc comments](javascript.md), [the settings file](settings.md), and [what a run prints](output.md) is on pages of their own.
+
 <!--
 SPDX-SnippetBegin
 SPDX-License-Identifier: MIT-0
@@ -93,6 +95,8 @@ A flag of a command goes after the command, and a flag of every command can go i
 <% end -%>
 
 ## Exit status
+
+In a [CI job](../how-to/check-in-ci.md) or a [Git hook](../how-to/check-before-a-commit.md), anything but 0 is a failure.
 
 | Status | Meaning |
 | - | - |

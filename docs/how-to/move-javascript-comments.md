@@ -4,12 +4,12 @@ This guide shows you how to move the JSDoc comments of a JavaScript project from
 
 You need:
 
-- Conveyance, and Node.js
-- TypeScript in the project or in a folder above it, from 4.9 to 6.0, or 7.1 or a later 7
-- a declaration file beside each JavaScript file whose comments are to move: `till.d.ts` for `till.js`
+- [Conveyance](install-conveyance.md), and Node.js
+- TypeScript in the project or in a folder above it, from 4.9 to 6.0, or 7.1 or a later 7 ([all versions](../reference/compatibility.md#javascript-projects))
+- [a declaration file beside each JavaScript file](../reference/javascript.md#files) whose comments are to move: `till.d.ts` for `till.js`
 - a clean Git working tree, so that you can look at what changed and take it back
 
-If TypeScript writes your declaration files from the JavaScript, stop here. `tsc` copies the comments into them, and writes the files again at each build, so the comments belong in the code. Conveyance is for declaration files that people write.
+If TypeScript writes your declaration files from the JavaScript, stop here. `tsc` copies the comments into them, and writes the files again at each build, so the comments belong in the code. Conveyance is for declaration files that people write. ([When to keep the comments in the code](../explanation/comments-on-signatures.md#when-to-keep-the-comments-in-the-code))
 
 ## 1. Install TypeScript if the project doesn't have it
 
@@ -55,13 +55,13 @@ npx conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If every line has an arrow, go on. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone.
+If every line has an arrow, go on. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each.
 
 If you expected more lines, look for JavaScript files without a declaration file beside them. Conveyance passes over those without a word.
 
 ## 4. Decide about types in comments
 
-If your project has TypeScript check its JavaScript, with `checkJs` or `// @ts-check`, comments with text and types stop the move. TypeScript needs the types where they are. For each, choose one:
+If your project has TypeScript check its JavaScript, with `checkJs` or `// @ts-check`, comments with text and types stop the move. TypeScript [needs the types where they are](../explanation/types-in-jsdoc-comments.md). For each, choose one:
 
 - **Split the comment.** Move the text to the declaration file by hand, and leave the types:
 
@@ -84,7 +84,7 @@ If your project has TypeScript check its JavaScript, with `checkJs` or `// @ts-c
   Conveyance passes over a comment that has only types.
 - **Take the types out of the comment,** when the check can do without them.
 
-If TypeScript doesn't check your JavaScript, types in comments move with the rest, and you can skip this step.
+If TypeScript doesn't check your JavaScript, types in comments move with the rest, and you can skip this step. The reference lists [which tags stop a move](../reference/javascript.md#types-and-tags-that-typescript-checks).
 
 ## 5. Move the comments
 
@@ -109,4 +109,4 @@ Run the project's tests, linters, and type check. If you want it all back, run `
 
 ## 7. Commit, and keep the comments there
 
-Commit the move by itself, so that it is easy to review. Then have your CI or a Git hook run `conveyance check`, or the next comment will be in the code again.
+Commit the move by itself, so that it is easy to review. Then have [your CI](check-in-ci.md) or [a Git hook](check-before-a-commit.md) run `conveyance check`, or the next comment will be in the code again.

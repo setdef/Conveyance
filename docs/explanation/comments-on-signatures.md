@@ -20,7 +20,7 @@ So a signature and a doc comment are two halves of one contract. In a project wi
 
 **Two files are open where one was.** Somebody who changes `pay` doesn't see its contract above it. That is the strongest argument against the move, and it doesn't go away. The same is true of the types already, and people who keep signatures in separate files have chosen to live with that. If you find that the distance hurts, comments in the code may be right for you.
 
-**Tools have to read signature files.** RDoc does so from 8.0, and YARD from 0.9.40. The JSDoc tool reads only JavaScript. An editor plugin that takes its documentation from Ruby code alone has nothing to show after the move. Try yours on a few files before you move everything.
+**Tools have to read signature files.** RDoc does so from 8.0, and YARD from 0.9.40. The JSDoc tool reads only JavaScript. An editor plugin that takes its documentation from Ruby code alone has nothing to show after the move. [Try yours on a few files](../how-to/move-in-parts.md) before you move everything.
 
 **Everything documented has to be declared.** A comment without a declaration has nowhere to go. In a project whose signatures are far behind its code, most of the work is to write them.
 
@@ -32,4 +32,4 @@ So a signature and a doc comment are two halves of one contract. In a project wi
 
 ## Why a tool, and why it runs again
 
-Anyone could move the comments by hand, once. Two things speak for a tool. A comment that lands on the wrong declaration, or loses its last line on the way, looks fine to a tired reader, and a program can compare what the documentation said before and after. And the move doesn't stay made: people are used to writing a doc comment above the `def`. So the check matters as much as the move, and running the move again has to be harmless.
+Anyone could move the comments by hand, once. Two things speak for a tool. A comment that lands on the wrong declaration, or loses its last line on the way, looks fine to a tired reader, and a program can [compare what the documentation said before and after](whole-moves.md#how-it-checks-that-nothing-was-lost). And the move doesn't stay made: people are used to writing a doc comment above the `def`. So [the check](../how-to/check-in-ci.md) matters as much as the move, and running the move again has to be harmless.

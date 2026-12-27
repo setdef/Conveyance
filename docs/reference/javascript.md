@@ -50,7 +50,7 @@ These comments stay in the JavaScript file, and Conveyance doesn't mention them:
 
 ## The declaration that a comment goes onto
 
-A comment goes onto the declaration with its name in the declaration file beside the JavaScript file, and never into another file. These stop the move:
+A comment goes onto the declaration with its name in the declaration file beside the JavaScript file, and never into another file. These [stop the move](../how-to/fix-what-stops-a-move.md#javascript-projects):
 
 - nothing there has the name
 - several declarations there have it, as the overloads of a function do
@@ -63,7 +63,7 @@ When the declaration has the same comment already, the comment only leaves the J
 
 ## Types and tags that TypeScript checks
 
-Where TypeScript checks a JavaScript file, it uses the types in the file's comments, and never those in the declaration file beside it. So a comment with text stops the move there when it also has something that the check can use:
+Where TypeScript checks a JavaScript file, it uses the types in the file's comments, and [never those in the declaration file beside it](../explanation/types-in-jsdoc-comments.md#why-the-declaration-file-doesnt-help). So a comment with text stops the move there when it also has something that the check can use:
 
 | In a comment with text | In a file that TypeScript checks | In any other file |
 | - | - | - |
@@ -82,7 +82,7 @@ A settings file that Conveyance can't read whole counts as one that checks every
 
 ## TypeScript and Node.js
 
-Conveyance starts Node.js from your `PATH`, and with it the nearest TypeScript that it finds in the project's folder and then in each folder above:
+Conveyance starts Node.js from your `PATH`, and with it the nearest TypeScript, in one of [the versions that it can use](compatibility.md#javascript-projects), that it finds in the project's folder and then in each folder above:
 
 - in `node_modules/typescript`, also through a link that leads elsewhere, as pnpm makes them
 - in the table of packages that Yarn's Plug'n'Play writes, in `.pnp.cjs` or `.pnp.data.json`

@@ -23,6 +23,8 @@ conveyance [FLAGS] <SUBCOMMAND>
 
 Without a command, `conveyance` prints a short introduction on standard error, and exits with 2.
 
+More about [Ruby comments](ruby.md), [JSDoc comments](javascript.md), [the settings file](settings.md), and [what a run prints](output.md) is on pages of their own.
+
 <!--
 SPDX-SnippetBegin
 SPDX-License-Identifier: MIT-0
@@ -240,6 +242,8 @@ Print the version, and the Ruby it runs on.
 - **Commands:** none, so it goes in front of a command or stands alone
 
 ## Exit status
+
+In a [CI job](../how-to/check-in-ci.md) or a [Git hook](../how-to/check-before-a-commit.md), anything but 0 is a failure.
 
 | Status | Meaning |
 | - | - |

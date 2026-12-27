@@ -12,7 +12,7 @@ So the question is which tool builds your pages. If neither does, and people rea
 
 ## Why converting isn't perfect
 
-Most of RDoc's markup has a counterpart in Markdown, and the page comes out the same. Some of it doesn't. RDoc has lists with letters, and its Markdown has none, so `a. one` becomes a paragraph that starts with `a.`. An item with a label can have several paragraphs in RDoc's markup, and only one in the Markdown that RDoc reads.
+Most of RDoc's markup [has a counterpart in Markdown](../reference/ruby.md#as-markdown), and the page comes out the same. Some of it doesn't. RDoc has lists with letters, and its Markdown has none, so `a. one` becomes a paragraph that starts with `a.`. An item with a label can have several paragraphs in RDoc's markup, and only one in the Markdown that RDoc reads.
 
 Conveyance could stop at each of these and ask. It takes the nearest form instead, because the words are all still there and only some of their shape is lost. The alternative is a project that can't move because of a list with letters.
 
@@ -31,4 +31,4 @@ This is the one case where a move can publish something. So Conveyance says how 
 
 ## Changing your mind
 
-A move goes one way. If you moved as Markdown and then switch to YARD, Conveyance doesn't turn the comments back, since it only moves comments that are in the code. Git can bring the old ones back, and then the other form can move them. It is worth trying a single file in each form before you decide.
+A move goes one way. If you moved as Markdown and then switch to YARD, Conveyance doesn't turn the comments back, since it only moves comments that are in the code. Git can bring the old ones back, and then [the other form](../reference/command.md#--as) can move them. It is worth trying a single file in each form before you decide.

@@ -6,7 +6,7 @@ A JavaScript project doesn't need this. Conveyance finds its files wherever they
 
 ## Give the folders of the code
 
-Write them after `from`, in the braces of `rdoc`, in `.config/conveyance/config.kdl`:
+Write them after [`from`](../reference/settings.md#from), in the braces of `rdoc`, in `.config/conveyance/config.kdl`:
 
 <!--
 SPDX-SnippetBegin
@@ -26,7 +26,7 @@ move {
 
 ## Give the folders of the signatures
 
-If the signatures aren't in `sig`, or not all of them, write the folders after `to`:
+If the signatures aren't in `sig`, or not all of them, write the folders after [`to`](../reference/settings.md#to):
 
 <!--
 SPDX-SnippetBegin
@@ -52,7 +52,7 @@ Conveyance looks for the declaration of what a comment documents at the same pat
 | `app/models/order.rb` | `sig/models/order.rbs` |
 | `lib/shop/till.rb` | `sig/shop/till.rbs` |
 
-If your signature files are named otherwise, that is fine as long as only one file declares each thing. If `sig/app/models/order.rbs` is how you name them, and two files declare an `Order`, a message asks you to keep one.
+If your signature files are named otherwise, that is fine as long as only one file declares each thing. If `sig/app/models/order.rbs` is how you name them, and two files declare an `Order`, a message asks you to [keep one](fix-what-stops-a-move.md#is-declared-at--and--keep-one-of-them).
 
 ## Look at the result
 
@@ -66,6 +66,6 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If the message is that `from has app: No such file or directory`, the folder isn't in the project's root. A path in the settings always starts there.
+If the message is that `from has app: No such file or directory`, the folder isn't in the project's root. [A path in the settings](../reference/settings.md#how-conveyance-reads-the-file) always starts there.
 
-If comments that you expect aren't in the list, RDoc may pass over their files. Look in `.document` and in `exclude` in `.rdoc_options`. RDoc also passes over every folder named `test` or `spec`.
+If comments that you expect aren't in the list, RDoc may pass over their files. Look in `.document` and in `exclude` in `.rdoc_options`. RDoc also passes over every folder named `test` or `spec`. The reference has [all files that Conveyance passes over](../reference/ruby.md#files).

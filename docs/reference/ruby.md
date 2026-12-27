@@ -6,8 +6,8 @@
 
 | Files | Which |
 | - | - |
-| Implementation | Every `.rb` file in `lib`, or in the folders that the settings have as `from` |
-| Signatures | Every `.rbs` file in `sig`, or in the folders that the settings have as `to` |
+| Implementation | Every `.rb` file in `lib`, or in the folders that the settings have as [`from`](settings.md#from) |
+| Signatures | Every `.rbs` file in `sig`, or in the folders that the settings have as [`to`](settings.md#to) |
 
 Conveyance passes over the files that RDoc passes over when it documents the whole project:
 
@@ -49,17 +49,17 @@ When several files declare the name, Conveyance looks in this order:
 1. The file at the same path in a folder of signatures: `sig/shop/till.rbs` for `lib/shop/till.rb`.
 2. The only other file that declares it.
 
-When neither settles it, the move stops. In one file, the first declaration of a name counts.
+When neither settles it, [the move stops](../how-to/fix-what-stops-a-move.md#is-declared-at--and--keep-one-of-them). In one file, the first declaration of a name counts.
 
 The comment goes right above the declaration and its annotations. When the declaration has the same comment already, the comment only leaves the Ruby file. When it has a different one, the move stops.
 
 ## As written
 
-With `written`, a comment keeps every character. Each line of a `=begin` comment gets a `#`.
+With [`written`](settings.md#as), a comment keeps every character. Each line of a `=begin` comment gets a `#`.
 
 ## As Markdown
 
-With `markdown`, a comment is converted when RDoc would read it wrong in a signature file, where it takes every comment for Markdown. A comment that is in Markdown already moves as it is. The markup is the one that RDoc uses for the file: RDoc's, or the one in `markup` in `.rdoc_options` or in a `:markup:` line, such as TomDoc or RD.
+With [`markdown`](settings.md#as), a comment is converted when RDoc would read it wrong in a signature file, where it takes every comment for Markdown. A comment that is in Markdown already moves as it is. The markup is the one that RDoc uses for the file: RDoc's, or the one in `markup` in `.rdoc_options` or in a `:markup:` line, such as TomDoc or RD.
 
 | RDoc's markup | In the signature file |
 | - | - |
@@ -73,7 +73,7 @@ With `markdown`, a comment is converted when RDoc would read it wrong in a signa
 | `cents:: The money.` | `cents`, and `:   The money.` on the next line |
 | A code fence or a Markdown table | The same, though RDoc prints it as text in a Ruby file |
 | `:call-seq:` | The calls as code, above the rest |
-| Text between `#--` and `#++` | An HTML comment at the end |
+| [Text between `#--` and `#++`](../explanation/markdown-and-as-written.md#text-that-was-hidden) | An HTML comment at the end |
 | Other directives of RDoc's, such as `:category:` | The same HTML comment |
 | `:include: notes.txt` | The line itself. Conveyance doesn't open the file. |
 
@@ -124,7 +124,7 @@ end
 
 A line `#--` alone can stay too, where a comment such as a license header is above the one that moved. RDoc would take the header for the documentation of the code otherwise.
 
-When a line looks like a directive and Conveyance can't tell whose it is, the move stops.
+When a line looks like a directive and Conveyance can't tell whose it is, [the move stops](../how-to/fix-what-stops-a-move.md#has-a-line-that-looks-like-a-directive-for-a-tool).
 
 ## License notices
 

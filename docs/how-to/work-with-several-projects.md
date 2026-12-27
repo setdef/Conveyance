@@ -21,7 +21,7 @@ It never looks for settings in the folders above, so one file at the top of the 
 
 ## Run it for one project
 
-Go to its folder, or stay where you are and name it with `-C`:
+Go to its folder, or stay where you are and name it with [`-C`](../reference/command.md#-c---project):
 
 <!--
 SPDX-SnippetBegin
@@ -67,7 +67,7 @@ Save it as a script, such as `bin/check-comments`, since `exit` would close the 
 
 ## Move Ruby and JavaScript comments in one project
 
-When one folder is a gem and a package at once, one settings file lists both:
+When one folder is a gem and a package at once, one [settings file](../reference/settings.md) lists both:
 
 <!--
 SPDX-SnippetBegin
@@ -88,7 +88,7 @@ A run then moves both kinds or none, and a check needs Node.js. In a job that ha
 
 Packages of a workspace often have TypeScript at the top of the repository. Conveyance finds it there, in `node_modules` or through Yarn's Plug'n'Play, so the packages don't need their own.
 
-A `tsconfig.json` or `jsconfig.json` at the top can have TypeScript check the JavaScript in every package. Conveyance reads only inside the project, so it can't tell, and stops at comments with types to be safe. If TypeScript doesn't check a package's JavaScript, say so in the package's `tsconfig.json`:
+A `tsconfig.json` or `jsconfig.json` at the top can have TypeScript check the JavaScript in every package. Conveyance reads only inside the project, so it can't tell, and stops at comments with types to be safe. ([Why?](../explanation/types-in-jsdoc-comments.md#why-it-can-seem-too-careful)) If TypeScript doesn't check a package's JavaScript, say so in the package's `tsconfig.json`:
 
 <!--
 SPDX-SnippetBegin

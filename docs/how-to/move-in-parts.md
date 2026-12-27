@@ -2,7 +2,7 @@
 
 This guide shows you how to move the comments of a big project over several commits, when one move would be too much to review or too many messages stand in its way.
 
-A run without `--only` moves every comment or none. `--only` makes the run about some files, and the messages about all others don't stop it.
+A run without `--only` moves every comment or none. [`--only`](../reference/command.md#--only) makes the run about some files, and the messages about all others don't stop it.
 
 ## Before you start
 
@@ -30,7 +30,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If the messages are about files that Conveyance can't read, correct those first, or leave the files alone in the settings. A file that it can't read stops every run, `--only` or not.
+If the messages are about files that Conveyance can't read, correct those first, or [leave the files alone](leave-files-alone.md) in the settings. A file that it can't read stops every run, `--only` or not.
 
 ## Move one part
 
@@ -48,7 +48,7 @@ If the messages are about files that Conveyance can't read, correct those first,
 
    A comment is in the run when its own file is there, or the file of its declaration. So `--only sig/shop/money.rbs` works too.
 
-2. Act on the messages. They are about this part alone.
+2. [Act on the messages.](fix-what-stops-a-move.md) They are about this part alone.
 
 3. Move it, look at it, and commit it:
 
@@ -82,4 +82,4 @@ conveyance check --only lib/shop/money lib/shop/tax.rb
 
 When all of them have moved, take `--only` out.
 
-If a part of the project will keep its comments in the code for good, list it with `leave` in the settings instead.
+If a part of the project will keep its comments in the code for good, [list it with `leave`](leave-files-alone.md) in the settings instead.

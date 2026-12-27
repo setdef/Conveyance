@@ -30,13 +30,13 @@ Take `{number}` out, and `amount` can be anything. TypeScript doesn't compare it
 
 Conveyance could leave such comments where they are without a word. Then `conveyance check` would pass while the words of those comments never reach the people who use the package. It could also move the text, leave the types, and split each comment by itself. That would write a second comment that nobody asked for.
 
-So it stops, and leaves the choice to you. There are two good answers. Move the text by hand and leave a comment with types alone, which Conveyance passes over from then on. Or take the types out, where the check can do without them.
+So it stops, and leaves the choice to you. There are [two good answers](../how-to/move-javascript-comments.md#4-decide-about-types-in-comments). Move the text by hand and leave a comment with types alone, which Conveyance passes over from then on. Or take the types out, where the check can do without them.
 
 A comment that never had any text, such as `/** @type {Map<string, Till>} */`, has nothing for a reader. Conveyance leaves it and doesn't mention it.
 
 ## Why it can seem too careful
 
-Whether TypeScript checks a file depends on settings that can be in many places: in any `tsconfig` file, in one that extends another, at the top of a repository with many packages, or in a script. Conveyance looks at those that are in the project. It doesn't read settings outside the project, so when a file there might turn the check on, it assumes that it does. To stop at a comment that could have moved costs you a minute. To weaken a check without telling you could cost much more.
+Whether TypeScript checks a file depends on settings that can be in many places: in any `tsconfig` file, in one that extends another, at the top of a repository with many packages, or in a script. Conveyance looks at [those that are in the project](../reference/javascript.md#types-and-tags-that-typescript-checks). It doesn't read settings outside the project, so when a file there might turn the check on, it assumes that it does. To stop at a comment that could have moved costs you a minute. To weaken a check without telling you could cost much more.
 
 If you know better, you can say so: `"checkJs": false` in the project's `tsconfig.json` settles it.
 

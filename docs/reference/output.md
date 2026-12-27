@@ -25,7 +25,7 @@ A comment that documents two things has a line for each, and counts once in the 
 | `conveyance move --dry-run`, with `--quiet` or without | The moves that it would make |
 | `conveyance check`, with `--quiet` or without | The moves that `conveyance move` would make |
 
-When there is a problem, the run doesn't list any move, unless it had already written some files.
+When there is a problem, the run doesn't list any move, unless it [had already written some files](../explanation/whole-moves.md#what-happens-when-a-run-is-cut-short).
 
 ## Problems
 
@@ -39,13 +39,13 @@ lib/shop/till.rb:30: Shop::Till#empty has no declaration. Declare it in sig/shop
 ```
 <!-- SPDX-SnippetEnd -->
 
-A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then what to do. A run lists all that it finds, not only the first. A mistake on the command line or in the settings file is one line that starts with `conveyance:`.
+A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first. A mistake on the command line or in the settings file is one line that starts with `conveyance:`.
 
 ## Summaries
 
 The last line sums up the run. `--quiet` leaves it out.
 
-| Summary | Status |
+| Summary | [Status](command.md#exit-status) |
 | - | - |
 | `conveyance: moved 4 doc comments` | 0 |
 | `conveyance: every doc comment is on its declaration` | 0 |
@@ -59,7 +59,7 @@ With `--only`, the second reads `every doc comment that --only names is on its d
 
 ## Hidden text
 
-When Ruby comments with text between `#--` and `#++` move, a line says where people find that text afterwards. `--quiet` keeps this line.
+When Ruby comments with text between `#--` and `#++` move, a line says where [people find that text afterwards](../explanation/markdown-and-as-written.md#text-that-was-hidden). `--quiet` keeps this line.
 
 <!--
 SPDX-SnippetBegin

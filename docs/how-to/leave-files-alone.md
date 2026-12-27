@@ -4,7 +4,7 @@ This guide shows you how to keep Conveyance away from files whose comments shoul
 
 ## List the files
 
-Add `leave` to `.config/conveyance/config.kdl`, on a line of its own, outside the braces of `move`:
+Add [`leave`](../reference/settings.md#leave) to `.config/conveyance/config.kdl`, on a line of its own, outside the braces of `move`:
 
 <!--
 SPDX-SnippetBegin

@@ -8,7 +8,7 @@ A project may have 400 doc comments and one that can't move. Conveyance could mo
 
 If it moved what it could, a half-moved project would be the usual result, and each run would leave another half. The person who runs it would have to read a list to learn which contracts are where. With all or nothing, there are two states, and `conveyance check` can tell them apart. It also means that a run that failed has cost nothing: there is nothing to undo.
 
-The price is a long list of messages in front of the first move of a big project. That is what `--only` is for. It makes the run about fewer files, and among those the rule is the same. A project with Ruby and JavaScript comments counts as one project, so a problem in one language stops the other as well.
+The price is a long list of messages in front of the first move of a big project. That is [what `--only` is for](../how-to/move-in-parts.md). It makes the run about fewer files, and among those the rule is the same. A project with Ruby and JavaScript comments counts as one project, so a problem in one language stops the other as well.
 
 ## Why it asks instead of guessing
 
@@ -22,7 +22,7 @@ Conveyance doesn't work out by itself what a comment documents. It asks the tool
 
 Before it writes, it makes every change in memory. Then it compares what is documented under every name, in the project as it is and as it would be. A comment that ended up under another name, that the tool now drops, or that another comment had been hiding shows as a difference, and the move stops. For Ruby files, it also compares the code before and after, because some comments change how Ruby reads a file.
 
-There is a limit to this. For Ruby comments that are converted to Markdown, Conveyance compares the text and not how the page looks. A table or a nested list may look different than it did. That is why it is worth looking at a few pages after the move.
+There is a limit to this. For Ruby comments that are [converted to Markdown](markdown-and-as-written.md), Conveyance compares the text and not how the page looks. A table or a nested list may look different than it did. That is why it is worth looking at a few pages after the move.
 
 ## What happens when a run is cut short
 

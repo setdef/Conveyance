@@ -2,7 +2,7 @@
 
 This guide shows you how to have Git refuse a commit that has a doc comment in the code. The hook looks only at the files of the commit, so it doesn't stop you for what somebody else left.
 
-The command in each hook is the same, with the files of the commit after `--only`:
+The command in each hook is the same, with the files of the commit after [`--only`](../reference/command.md#--only):
 
 <!--
 SPDX-SnippetBegin
@@ -97,4 +97,4 @@ git diff --cached --name-only --diff-filter=ACMR -z -- '*.rb' '*.rbs' |
 
 ## Check the whole project in CI too
 
-A hook runs only where somebody installed it, and `git commit --no-verify` passes over it. The CI job is what the project can count on.
+A hook runs only where somebody installed it, and `git commit --no-verify` passes over it. [The CI job](check-in-ci.md) is what the project can count on.

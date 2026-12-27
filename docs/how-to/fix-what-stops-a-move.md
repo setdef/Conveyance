@@ -1,6 +1,6 @@
 # How to fix what stops a move
 
-This guide shows you what to do about each message of `conveyance move` and `conveyance check`. While there is one, no file changes.
+This guide shows you what to do about each message of `conveyance move` and `conveyance check`. While there is one, [no file changes](../explanation/whole-moves.md#why-one-problem-stops-everything).
 
 Find your message by a few words of it. Fix the messages at the top of the list first when they are about whole files, since Conveyance can only judge comments in files that it can read. Then run `conveyance check` again.
 
@@ -32,7 +32,7 @@ One declaration stands for two things in the code, such as an `attr_accessor` in
 
 ### `is declared at … and …. Keep one of them`
 
-Several signature files declare the name, and none of them is at the same path as the code. Delete the declarations that are too many, or move one to the file in the message. If one of them is in a file that a tool writes, list that file with `leave` in the settings.
+Several signature files declare the name, and none of them is at the same path as the code. Delete the declarations that are too many, or move one to the file in the message. If one of them is in a file that a tool writes, [list that file with `leave`](leave-files-alone.md) in the settings.
 
 ### `which declares … too, so … would get its comment`
 
@@ -47,11 +47,11 @@ Conveyance compared the documentation before and after the move, and one entry w
 
 ### `not valid UTF-8`, `No such file or directory`, or `Permission denied`
 
-These are about a whole file or folder. Do what the message says. If the folder is one that the settings list, look at how it is spelled there.
+These are about a whole file or folder. Do what the message says. If the folder is one that the settings list, look at [how it is spelled there](../reference/settings.md#how-conveyance-reads-the-file).
 
 ### `a link to a file outside the project`
 
-Conveyance reads and writes only inside the project. Put the file itself in the place of the link, or leave the link alone in the settings.
+Conveyance reads and writes only inside the project. Put the file itself in the place of the link, or [leave the link alone](leave-files-alone.md) in the settings.
 
 ### `changed after Conveyance read it`
 
@@ -61,7 +61,7 @@ Something saved the file while the run was going on, such as your editor or a fo
 
 ### `has a line that looks like a directive for a tool`
 
-A line such as `# brakeman:ignore` may be for a program, which has to find it in the code, or may be documentation. Conveyance leaves the directives that it can recognize for sure, and this isn't one of them.
+A line such as `# brakeman:ignore` may be for a program, which has to find it in the code, or may be documentation. Conveyance leaves [the directives that it can recognize for sure](../reference/ruby.md#lines-that-stay-in-the-ruby-file), and this isn't one of them.
 
 - If it is for a tool, put it below a line that is only `#--`. It stays then, and RDoc doesn't print it:
 
@@ -125,13 +125,13 @@ The comment would go into a signature file that `exclude` in `.rdoc_options` mat
 
 ### `not valid Ruby` or `not valid RBS`
 
-The message has the line. Correct the file. If it isn't meant to be Ruby, such as a template with the ending `.rb`, leave it alone in the settings.
+The message has the line. Correct the file. If it isn't meant to be Ruby, such as a template with the ending `.rb`, [leave the file alone](leave-files-alone.md) in the settings.
 
 ## JavaScript projects
 
 ### `has text in its comment, and also types or tags that TypeScript uses to check this file`
 
-TypeScript checks this file, because of the settings file or the `@ts-check` in the message, and it needs the types where they are. Split the comment: move the text to the declaration by hand, and leave a comment that has only the types. If the check can do without them, as when another file has them, delete them.
+TypeScript checks this file, because of the settings file or the `@ts-check` in the message, and it [needs the types where they are](../explanation/types-in-jsdoc-comments.md). Split the comment: move the text to the declaration by hand, and leave a comment that has only the types. If the check can do without them, as when another file has them, delete them.
 
 ### `needs if it checks this file. That can depend on the settings in …`
 
@@ -185,11 +185,11 @@ The code has a license of its own, and the comment falls under it. Move the comm
 
 ### `TypeScript can't read this`
 
-The message has the line and TypeScript's reason. Correct the file. If it isn't meant to be JavaScript, leave it alone in the settings.
+The message has the line and TypeScript's reason. Correct the file. If it isn't meant to be JavaScript, [leave the file alone](leave-files-alone.md) in the settings.
 
 ### `there is no TypeScript` or `there is no node on your PATH`
 
-Install the project's packages, or [Node.js](https://nodejs.org/). If only the Ruby comments matter in this job, run `conveyance check rdoc`, which needs neither.
+Conveyance needs [both](../reference/javascript.md#typescript-and-nodejs) for JSDoc comments. Install the project's packages, or [Node.js](https://nodejs.org/). If only the Ruby comments matter in this job, run `conveyance check rdoc`, which needs neither.
 
 ### `the project's TypeScript doesn't start`
 
@@ -199,11 +199,11 @@ The packages may be those of another system, or Node.js may be too old: TypeScri
 
 These messages start with `conveyance:`, and say how to write what is wrong. Two of them need more than that:
 
-- **`this project hasn't said what to move`:** run `conveyance init`, and commit the file that it writes.
+- **`this project hasn't said what to move`:** run [`conveyance init`](../reference/command.md#conveyance-init), and commit the file that it writes.
 - **`isn't a project's root`:** go to the folder that has the settings file, `lib` and `sig`, or `package.json`, or name it with `-C`.
 
 ## When nothing here helps
 
 If a run ends with a stack trace and `a fault in Conveyance`, the fault isn't yours. Send what it printed to [the forum](https://forum.setdef.com/c/conveyance), and a file that shows it if you can.
 
-If one comment stands in the way of many and you can't solve it now, move the others with `--only`, or list the file with `leave`.
+If one comment stands in the way of many and you can't solve it now, [move the others with `--only`](move-in-parts.md), or [list the file with `leave`](leave-files-alone.md).

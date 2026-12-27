@@ -4,11 +4,11 @@ This guide shows you how to move the doc comments of a Ruby project from its cod
 
 You need:
 
-- Conveyance
+- [Conveyance](install-conveyance.md)
 - signatures in `sig/` for what your comments document. If the project has none yet, `rbs prototype rb` writes a first version.
 - a clean Git working tree, so that you can look at what changed and take it back
 
-If your code isn't in `lib`, or your signatures aren't in `sig`, choose the folders in the settings first. If some of the signatures are generated from the code, keep the comments of that code where they are: the generator writes the signature files again, and what Conveyance put there would be gone.
+If your code isn't in `lib`, or your signatures aren't in `sig`, [choose the folders in the settings](choose-the-folders.md) first. If some of the signatures are generated from the code, [leave those files alone](leave-files-alone.md): the generator writes the signature files again, and what Conveyance put there would be gone.
 
 ## 1. Choose a form
 
@@ -20,7 +20,7 @@ Which tool builds your documentation?
 | YARD builds them | `written` |
 | Nobody builds any, and people read the signature files | `markdown` |
 
-RDoc reads every comment in a signature file as Markdown, so comments in RDoc's markup have to be converted for its pages. YARD reads the comments there in the markup that it reads in the code.
+RDoc reads every comment in a signature file as Markdown, so comments in RDoc's markup have to be converted for its pages. YARD reads the comments there in the markup that it reads in the code. [About Markdown and as written](../explanation/markdown-and-as-written.md) says more about the choice, and [the reference](../reference/ruby.md#as-markdown) lists what is converted to what.
 
 ## 2. Write it down
 
@@ -60,7 +60,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. In a project with many comments, most are likely to be about one thing: something that is documented and not declared.
+If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each. In a project with many comments, most are likely to be about one thing: [something that is documented and not declared](fix-what-stops-a-move.md#has-no-declaration-declare-it-in-). If there are too many for one sitting, [move the comments in parts](move-in-parts.md).
 
 To see how the comments of one file will read, move them alone, look, and take it back:
 
@@ -88,7 +88,7 @@ conveyance move
 ```
 <!-- SPDX-SnippetEnd -->
 
-If a line at the end says that there is text between `#--` and `#++`, read those comments in the signature files. That text was hidden from the readers of your pages, and might not be meant for them. Take out what nobody should see before you publish.
+If a line at the end says that there is text between `#--` and `#++`, read those comments in the signature files. That text was [hidden from the readers of your pages](../explanation/markdown-and-as-written.md#text-that-was-hidden), and might not be meant for them. Take out what nobody should see before you publish.
 
 Look at the change, and run the project's tests and linters:
 
@@ -130,4 +130,4 @@ Without the second line, `ri` shows the methods of the installed gem and none of
 
 ## 6. Commit, and keep the comments there
 
-Commit the move by itself, so that it is easy to review. Then have your CI or a Git hook run `conveyance check`, or the next comment will be in the code again.
+Commit the move by itself, so that it is easy to review. Then have [your CI](check-in-ci.md) or [a Git hook](check-before-a-commit.md) run `conveyance check`, or the next comment will be in the code again.

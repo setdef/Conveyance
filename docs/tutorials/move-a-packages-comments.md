@@ -187,7 +187,7 @@ move { jsdoc }
 ```
 <!-- SPDX-SnippetEnd -->
 
-JSDoc is the name for comments like ours, which start with `/**`. Conveyance has written down that they move in this project, so we don't have to say it again.
+JSDoc is the name for comments like ours, which start with `/**`. Conveyance has written down in a [settings file](../reference/settings.md) that they move in this project, so we don't have to say it again.
 
 ## See what would move
 
@@ -218,7 +218,7 @@ conveyance: changed no file: 1 of 5 doc comments can't be placed
 
 This isn't a mistake of yours. We left something out on purpose, and Conveyance found it. Read the first line from left to right: where the comment is, what it is about, what is wrong, and what to do. There are five doc comments, and four have a declaration to go to. The fifth is on `empty`, which we never declared.
 
-Notice that Conveyance doesn't offer to move the other four. A project's comments move together or not at all.
+Notice that Conveyance doesn't offer to move the other four. A project's comments move together or not at all. ([Why?](../explanation/whole-moves.md#why-one-problem-stops-everything))
 
 So let's declare `empty`. Change `till.d.ts` to this, with one method more at the end:
 
@@ -514,3 +514,5 @@ conveyance: moved 1 doc comment
 ## What you have done
 
 You have a package whose contract is in one file, and a check that keeps it there. You read a message, found what was missing, and fixed it, which is most of the work in a bigger project too.
+
+To do the same in a project of your own, go on with [How to move a JavaScript project's comments](../how-to/move-javascript-comments.md). If a step here didn't work, or you got stuck, ask on [the forum](https://forum.setdef.com/c/conveyance).

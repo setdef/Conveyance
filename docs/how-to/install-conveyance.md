@@ -2,7 +2,7 @@
 
 This guide shows you how to put the `conveyance` command on your computer or in your project. The app has its own Ruby inside. So nothing is compiled, and it runs the same whichever Ruby you have, or without one.
 
-There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64.
+There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64. [Compatibility](../reference/compatibility.md#systems) has the versions of each.
 
 ## In a JavaScript project
 
@@ -126,4 +126,8 @@ To check a download, compare its SHA-256 with the one in `SHA256SUMS`, which eac
 
 ## Get a newer version
 
-Use the command of the installer that you chose: `npm update @setdef/conveyance`, `bundle update conveyance`, `gem update conveyance`, or `mise upgrade`.
+Use the command of the installer that you chose: `npm update @setdef/conveyance`, `bundle update conveyance`, `gem update conveyance`, or `mise upgrade`. The [changelog](../../CHANGELOG.md) says what changed.
+
+## What to do next
+
+Move the comments of your [Ruby](move-ruby-comments.md) or [JavaScript](move-javascript-comments.md) project.

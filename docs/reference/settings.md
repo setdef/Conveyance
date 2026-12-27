@@ -2,7 +2,7 @@
 
 # The settings file
 
-`.config/conveyance/config.kdl`, in a project's root, lists what `conveyance move` and `conveyance check` are about in the project. It is written in [KDL](https://kdl.dev/), version 2. `conveyance init` writes one, with `move` alone.
+`.config/conveyance/config.kdl`, in a project's root, lists what `conveyance move` and `conveyance check` are about in the project. It is written in [KDL](https://kdl.dev/), version 2. [`conveyance init`](command.md#conveyance-init) writes one, with `move` alone.
 
 <!--
 SPDX-SnippetBegin
@@ -34,8 +34,8 @@ leave "lib/shop/vendor" "sig/generated"
 
 ## How Conveyance reads the file
 
-- **The file is optional.** Without it, the command line has to say what moves. With it, a kind on the command line picks one of those in the file, and a form there counts in place of the one in the file.
-- **A mistake in the file stops every run** of `move` and `check` before Conveyance reads the project, and the message says how to write the word that is wrong.
+- **The file is optional.** Without it, the command line has to say what moves. With it, a kind on [the command line](command.md) picks one of those in the file, and a form there counts in place of the one in the file. [Ruby comments](ruby.md) and [JSDoc comments](javascript.md) have pages of their own.
+- **A mistake in the file stops every run** of `move` and `check` before Conveyance reads the project, and [the message](../how-to/fix-what-stops-a-move.md#the-command-line-and-the-settings-file) says how to write the word that is wrong.
 - **Each word can be there once.** To give several folders, write them after one `from`.
 - **A folder with this file is a project's root,** whatever else it has. Conveyance never looks for the file in another folder.
 - **Every path starts from the project's root,** uses `/` on every system, and is spelled as on disk, capitals included. It can't lead out of the project. A path is a name and never a pattern, so `*` is a character like any other. `.` is the root itself.

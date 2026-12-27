@@ -20,7 +20,7 @@ There is no build for a Mac with an Intel processor, or for Linux or Windows on 
 | Ruby files | The syntax of Ruby 4.1 |
 | Comments | As RDoc 8.2 reads them, whichever RDoc the project has |
 | Signature files | The syntax of RBS 4.4 |
-| Pages built with RDoc | RDoc 8.0 or later. An earlier one doesn't read `.rbs` files, so its pages lose the comments that moved. |
+| Pages built with RDoc | RDoc 8.0 or later. An earlier one doesn't read `.rbs` files, so its pages [lose the comments that moved](../how-to/move-ruby-comments.md#5-build-the-pages). |
 | Pages built with YARD | YARD 0.9.40 or later, for the same reason |
 
 ## JavaScript projects
@@ -32,15 +32,15 @@ There is no build for a Mac with an Intel processor, or for Linux or Windows on 
 | Node.js, with an earlier TypeScript | 18 or later |
 | Yarn's Plug'n'Play | With TypeScript up to 6 as Yarn installs it. TypeScript 7 has to be unplugged: `yarn unplug --all typescript`. |
 
-A project that moves only `rdoc` comments needs none of these.
+A project that moves only [`rdoc` comments](ruby.md) needs none of these.
 
 ## Installers
 
-| Installer | Versions |
+| [Installer](../how-to/install-conveyance.md) | Versions |
 | - | - |
 | RubyGems | 3.2 or later. On Linux with musl, 3.3.21 or later. |
 | Bundler, on Linux | With RubyGems 3.3.21 or later |
 
 ## Versions of Conveyance
 
-Versions follow [Semantic Versioning](https://semver.org/). A fix ships in a new release, and no earlier release is promised one.
+Versions follow [Semantic Versioning](https://semver.org/). A fix ships in a new release, and no earlier release is promised one. The [changelog](../../CHANGELOG.md) lists what each release changed.

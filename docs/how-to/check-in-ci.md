@@ -14,7 +14,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-It exits with 0 when every comment is on its declaration, with 1 when some would move, and with 2 when there is a problem. It prints the reason, so the log says what to do. Without a settings file in the repository, it doesn't know what to check, and exits with 2.
+It exits with 0 when every comment is on its declaration, with 1 when some would move, and with 2 when there is a problem. ([Exit status](../reference/command.md#exit-status)) It prints the reason, so the log says what to do. Without a [settings file](../reference/settings.md) in the repository, it doesn't know what to check, and exits with 2.
 
 ## GitHub Actions, for a Ruby project
 
@@ -72,7 +72,9 @@ If Conveyance isn't in `package.json`, use `npx @setdef/conveyance check`.
 
 ## Another CI service
 
-Any Linux image on x86-64 will do. Install Conveyance with what the image has, npm or RubyGems, or unpack the archive in an image that has neither. On Alpine, that is the archive for musl.
+Any Linux image on x86-64 will do. Install Conveyance with what the image has, npm or RubyGems, or [unpack the archive](install-conveyance.md#from-an-archive) in an image that has neither. On Alpine, that is the archive for musl.
+
+In a repository with several projects, [run the check for each](work-with-several-projects.md#run-it-for-all-projects).
 
 ## A project with both
 
