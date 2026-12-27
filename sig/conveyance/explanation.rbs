@@ -3,17 +3,17 @@ module Conveyance
   class Explanation
     @sharing: Sharing
     @moved: Hash[_Name, Comment]
-    @rivalries: Hash[_Name, Array[Problem]]
+    @rivalries: Hash[_Name, Namesakes]
 
     # Explains what happens when the comments in `moved` do. `uncovered` has the
     # comments that would be documentation then and aren't yet, each where it is now.
     # `before` has the entries as they are.
     def initialize: (Array[Comment] moved, Array[Comment] uncovered, Hash[_Name, Entry] before) -> void
 
-    # The problems with `differences`, which are entries by their names: one at each
-    # uncovered comment on the name, or when there is none, one at the comment that
-    # moves. When none of the name's does, it is at the comment that moves onto its
-    # declaration under another name, or at the entry.
+    # One at each uncovered comment on the name of one that moves, and one for each other
+    # name in `differences`, which are entries by their names: at the comment that moves.
+    # When none of the name's does, it is at the comment that moves onto its declaration
+    # under another name, or at the entry.
     def problems: (Hash[_Name, Entry] differences) -> Array[Problem]
 
     private def difference: (_Name name, Entry entry) -> Problem

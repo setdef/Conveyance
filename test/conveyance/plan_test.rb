@@ -259,9 +259,9 @@ class PlanTest < Minitest::Test
     assert_empty Conveyance::Reading.new(comments: [], declarations: [], problems: []).explained
   end
 
-  def test_reads_the_files_once_when_the_documentation_stays_the_same
+  def test_reads_the_files_once_when_nothing_moves
     language = CountedLanguage.new
-    Conveyance::Plan.new(language, Conveyance::Sources.new("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n"))
+    Conveyance::Plan.new(language, Conveyance::Sources.new("lib/a.txt" => "", "sig/a.txt" => "pay\n"))
 
     assert_equal 1, language.readings
   end

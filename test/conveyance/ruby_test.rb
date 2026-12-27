@@ -453,6 +453,14 @@ class RubyTest < Minitest::Test
     assert_moves(lib.gsub(/^  # (?:Pays|Counts)\.\n/, ""), "class Till\n  # Pays.\n  def pay: () -> Integer\n  # Counts.\n  def count: () -> Integer\nend\n", lib, "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n")
   end
 
+  def test_names_the_same_comment_on_what_two_places_define
+    lib = "module Shop\n  # In percent.\n  RATE = 5\nend\n"
+    sig = "module Shop\n  RATE: Integer\nend\n"
+
+    assert_equal ["lib/shop.rb:2: Shop::RATE has another comment at lib/a.rb:2. Keep one of the two."], plan(lib, sig, "lib/a.rb": lib, "sig/a.rbs": sig).problems.map(&:to_s)
+    assert_problems ["lib/shop.rb:5: Till#pay has another comment at lib/shop.rb:2. Keep one of the two."], "class Till\n  # The pay.\n  attr_reader :pay\n\n  # The pay.\n  def pay = @pay\nend\n", "class Till\n  def pay: () -> Integer\nend\n"
+  end
+
   def test_finds_its_files_in_lib_and_sig
     assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby.layout.to_s, Conveyance::Ruby.layout.patterns]
   end
