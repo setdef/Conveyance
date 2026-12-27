@@ -16,7 +16,14 @@ conveyance check --quiet --only lib/shop/till.rb
 
 `--quiet` leaves out the summary, so a hook that passes prints nothing. When a comment would move, run `conveyance move`, stage both files, and commit again.
 
-Use the hook manager that your project has. If it has none, use a plain Git hook. In a JavaScript project, write `npx conveyance` for `conveyance`, and the endings `js`, `jsx`, `mjs`, `cjs`, `d.ts`, `d.mts`, and `d.cts` for `rb` and `rbs`.
+Use the hook manager that your project has. If it has none, use a plain Git hook. The examples are for a Ruby project. In another one, change this:
+
+| Project | The command | The endings, for `rb` and `rbs` |
+| - | - | - |
+| JavaScript | `npx conveyance` | `js`, `jsx`, `mjs`, `cjs`, `d.ts`, `d.mts`, and `d.cts` |
+| C or C++ | `conveyance` | Those that your files have, such as `c`, `cpp`, `h`, and `hpp` |
+
+Conveyance reads the whole project to judge one file. In a C or C++ project with hundreds of files, that can take longer than people want to wait for a commit. Run `conveyance check` there to see how long it takes, and if it is too long, [check in CI](check-in-ci.md) alone.
 
 ## With pre-commit
 

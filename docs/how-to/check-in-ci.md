@@ -70,15 +70,43 @@ jobs:
 
 If Conveyance isn't in `package.json`, use `npx @setdef/conveyance check`.
 
+## GitHub Actions, for a C or C++ project
+
+Conveyance needs Doxygen, and nothing from your build. Node.js is there for `npx`, which downloads Conveyance and runs it:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```yaml
+name: Doc comments
+on: [push, pull_request]
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update
+      - run: sudo apt-get install --yes doxygen
+      - run: npx --yes @setdef/conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+That is the newest version each time. To stay on one, write an `@` and the version behind the name.
+
 ## Another CI service
 
-Any Linux image on x86-64 will do. Install Conveyance with what the image has, npm or RubyGems, or [unpack the archive](install-conveyance.md#from-an-archive) in an image that has neither. On Alpine, that is the archive for musl.
+Any Linux image on x86-64 will do. Install Conveyance with what the image has, npm or RubyGems, or [unpack the archive](install-conveyance.md#from-an-archive) in an image that has neither. On Alpine, that is the archive for musl. For a C or C++ project, install the image's `doxygen` package too.
 
 In a repository with several projects, [run the check for each](work-with-several-projects.md#run-it-for-all-projects).
 
-## A project with both
+## A project with several languages
 
-`conveyance check` checks both kinds and needs Node.js. To have a Ruby job that doesn't, split it in two: `conveyance check rdoc` in one job, and `conveyance check jsdoc` in the other.
+`conveyance check` checks every kind of comment in the settings, so the job needs what each of them needs: Node.js and TypeScript for `jsdoc`, and Doxygen for `doxygen`. To have a job for each language, name the kind: `conveyance check rdoc` in one job, and `conveyance check doxygen` in another.
 
 ## A `Rakefile`
 
