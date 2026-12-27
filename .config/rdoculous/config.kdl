@@ -5,10 +5,9 @@
 name "Conveyance"
 theme "folio"
 
-// A reader arrives at the newest release, not at a list of versions. The first
-// page of a release that has no docs/README.md is its README.md.
+// A reader arrives at the README.md of the newest release, not at a list of
+// versions.
 root "latest"
-main-page "docs/README.md"
 
 // In the releases up to 0.2.5, SECURITY.md links to a page that they don't
 // have, so the build would stop at that link.

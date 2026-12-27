@@ -1,8 +1,9 @@
 # The files that have documentation. The documentation site has a page for
 # each of docs, but for those that .config/rdoculous/config.kdl leaves out, and
-# for CHANGELOG.md, SECURITY.md, and CONTRIBUTING.md. A file that this list
-# doesn't have gets none. Conveyance reads this file as RDoc does, so lib and
+# for README.md, CHANGELOG.md, SECURITY.md, and CONTRIBUTING.md. A file that this
+# list doesn't have gets none. Conveyance reads this file as RDoc does, so lib and
 # sig stay in it.
+README.md
 docs
 CHANGELOG.md
 SECURITY.md

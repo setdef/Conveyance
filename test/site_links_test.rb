@@ -4,8 +4,9 @@ require_relative "test_helper"
 require "open3"
 
 # rake site follows the relative links of the documentation, and takes a full
-# address for another site's. A page has to give a full address for a file of
-# this repository that has no page on the site, so this test follows those.
+# address for another site's. The README has full addresses for the files of this
+# repository, since the page of the npm package shows it without them, and another
+# page needs one for a file without a page on the site. This test follows those.
 class SiteLinksTest < Minitest::Test
   ROOT = File.expand_path("..", __dir__)
 
