@@ -14,7 +14,7 @@ require_relative "test_helper"
 class MadeUpLanguage
   attr_reader :layout
 
-  def initialize(layout: Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt]))
+  def initialize(layout: Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt], given: {}))
     @layout = layout
   end
 

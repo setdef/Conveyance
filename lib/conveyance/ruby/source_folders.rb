@@ -6,12 +6,13 @@ module Conveyance
       def initialize(folders)
         @from = SourceFolder.all(folders.from, otherwise: "lib")
         @to = SourceFolder.all(folders.to, otherwise: "sig")
+        @given = SourceFolder.words(folders.to, "to").merge(SourceFolder.words(folders.from, "from"))
       end
 
       def layout
         both = @from | @to
         patterns = [*@from.map { |folder| folder.pattern("**/*.rb") }, *@to.map { |folder| folder.pattern("**/*.rbs") }, OPTIONS, *both.flat_map(&:lists).uniq]
-        Layout.new(folders: both.map(&:path), patterns:)
+        Layout.new(folders: both.map(&:path), patterns:, given: @given)
       end
 
       def homes(file)

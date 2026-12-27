@@ -8,7 +8,7 @@ require "tmpdir"
 require "minitest/mock"
 
 class RunTest < Minitest::Test
-  LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt])
+  LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt], given: {})
 
   SETTINGS = ".config/conveyance/config.kdl"
 
@@ -176,7 +176,7 @@ class RunTest < Minitest::Test
   # A second kind of comment, whose projects have a folder named src, and files that end
   # in .web.
   class Other < Data.define(:made)
-    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[lib/**/*.web sig/**/*.web])
+    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[lib/**/*.web sig/**/*.web], given: {})
 
     def label = "jsdoc"
 

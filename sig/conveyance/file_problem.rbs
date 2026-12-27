@@ -11,6 +11,10 @@ module Conveyance
     def self.new: (path: Path, message: String) -> instance
     def initialize: (path: Path, message: String) -> void
 
+    # This problem, or when `given` has the folder that it is about, with the word
+    # of the settings that gives it, a problem of the settings file that says so.
+    def told_by: (Hash[String, String] given) -> FileProblem
+
     # The problem as the user reads it.
     def to_s: () -> String
 

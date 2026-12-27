@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A message about a folder that `from` or `to` gives says that it is from the settings, such as `.config/conveyance/config.kdl: from has code: No such file or directory. Fix that.` It used to start with the folder.
 - On a terminal, without `-q`, `conveyance move` and `conveyance check` say what they are doing from the start, such as `conveyance: reading the project`, before they load what reads Ruby. They used to say it only when a run took more than a second.
 - A message about a word in the wrong place in the settings file says how to write it. For `move rdoc as=markdown`, it says to write `move { rdoc as=markdown }` or `move { rdoc as=written }`.
 - The summary of `conveyance check` and `conveyance move --dry-run` says how many doc comments would move, such as `conveyance: 2 doc comments would move`, and has no command to copy.

@@ -13,6 +13,10 @@ module Conveyance
       # empty path stays empty, so that it isn't taken for the root.
       def self.all: (Array[String] given, otherwise: String) -> Array[SourceFolder]
 
+      # Each of `given`, spelled as `at` has it, with `word`, the word of the settings
+      # that gives them.
+      def self.words: (Array[String] given, String word) -> Hash[String, String]
+
       # The folder at `path`, a RootFolder when the path leads to the root.
       def self.at: (String path) -> SourceFolder
 

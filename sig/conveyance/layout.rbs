@@ -8,14 +8,19 @@ module Conveyance
     # `lib/**/*.rb`.
     attr_reader patterns: Array[String]
 
+    # The folders that the settings give, each with the word that gives it, such as
+    # `from`.
+    attr_reader given: Hash[String, String]
+
     # Makes a layout.
-    def self.new: (folders: Array[String], patterns: Array[String]) -> instance
-    def initialize: (folders: Array[String], patterns: Array[String]) -> void
+    def self.new: (folders: Array[String], patterns: Array[String], given: Hash[String, String]) -> instance
+    def initialize: (folders: Array[String], patterns: Array[String], given: Hash[String, String]) -> void
 
     # Whether the folder `path` has every folder of the layout.
     def root?: (String path) -> bool
 
-    # What Project#read finds in `project` with the patterns and the folders.
+    # What Project#read finds in `project` with the patterns and the folders. A
+    # problem with a folder of `given` is one of the settings file's, and says so.
     def read: (Project project) -> Sources
 
     # The folders as messages list them, such as `lib/ and sig/`.

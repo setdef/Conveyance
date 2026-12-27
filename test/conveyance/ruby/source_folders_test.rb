@@ -136,9 +136,17 @@ class SourceFoldersTest < Minitest::Test
     settle('from "lib" "app" "lib/a.rb"; to "sig" "types"')
 
     status, out, err = run_in
+    settings = Conveyance::Settings::FILE
 
     assert_equal [2, ""], [status, out]
-    assert_match(%r{\Aapp: .+\. Fix that\.\nlib/a\.rb: .+\. Fix that\.\ntypes: .+\. Fix that\.\nconveyance: changed no file: 3 problems\n\z}, err)
+    assert_match(%r{\A#{settings}: from has app: .+\. Fix that\.\n#{settings}: from has lib/a\.rb: .+\. Fix that\.\n#{settings}: to has types: .+\. Fix that\.\nconveyance: changed no file: 3 problems\n\z}, err)
+  end
+
+  def test_a_folder_that_no_settings_give_is_not_said_to_be_from_them
+    keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "types/a.rbs" => "class Till\nend\n")
+    settle('from "lib"')
+
+    assert_match(/\Asig: .+\. Fix that\.\n/, run_in.last)
   end
 
   # Where capitals don't count, `App` finds the folder `app`. Elsewhere it isn't there.
@@ -149,7 +157,7 @@ class SourceFoldersTest < Minitest::Test
     status, out, err = run_in
 
     assert_equal [2, ""], [status, out]
-    assert_match(/\AApp: /, err)
+    assert_match(/\A#{Regexp.escape(Conveyance::Settings::FILE)}: from has App: /, err)
     assert_equal "# Pays.\nclass Till\nend\n", read("app/a.rb")
   end
 
@@ -165,9 +173,9 @@ class SourceFoldersTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@folder, "elsewhere", "deep"))
     File.binwrite(File.join(@folder, "elsewhere", "b.rb"), "# Lends.\nclass Bank\nend\n")
     File.symlink(File.join(@folder, "elsewhere"), File.join(@root, "app"))
-    settle('from "app" "lib"')
+    settle('from "./app/" "lib"')
 
-    assert_equal "app: a link to a folder outside the project. Remove the link.\n#{said('changed no file: 1 problem')}", run_in.last
+    assert_equal "#{Conveyance::Settings::FILE}: from has app: a link to a folder outside the project. Remove the link.\n#{said('changed no file: 1 problem')}", run_in.last
   end
 
   def test_a_folder_name_is_not_a_pattern

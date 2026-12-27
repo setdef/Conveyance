@@ -3,6 +3,7 @@ module Conveyance
     # The folders of a Ruby project's code and signatures, `lib` and `sig` without
     # any.
     class SourceFolders
+      @given: Hash[String, String]
       @from: Array[SourceFolder]
       @to: Array[SourceFolder]
 
