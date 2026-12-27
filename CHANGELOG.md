@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-27
+
 ### Fixed
 
 - `conveyance move jsdoc` moves the comments on what an exported value has when the file makes the value away from its name: in a function, as in `export const till = makeTill()`, on a later line, as one of two, as in `open ? new Till() : null`, or in another variable or object. This includes the methods of a class that a compiler wrote as a function, as in `var Till = (function () { ... }())`. Those comments used to stay in the `.js` file, and `conveyance check jsdoc` said that every doc comment was on its declaration. That check can now fail for a project that passed it, and a comment on something that the declaration file doesn't declare stops the move.
@@ -150,7 +152,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/setdef/Conveyance/releases/tag/v0.2.7
 [0.2.6]: https://github.com/setdef/Conveyance/releases/tag/v0.2.6
 [0.2.5]: https://github.com/setdef/Conveyance/releases/tag/v0.2.5
 [0.2.4]: https://github.com/setdef/Conveyance/releases/tag/v0.2.4
