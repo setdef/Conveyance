@@ -24,6 +24,7 @@ desc "Fail when notices/ lacks a notice of a gem or a Rust library that the app 
 task :notices do
   stale = current_notices.stale(NOTICES)
   abort "rake notices: the app's gems or Rust changed, and notices/ is as before: #{stale.join(', ')}. Run bundle exec rake notices:write, and commit what it writes." if stale.any?
+  puts "The notices are up to date"
 end
 
 desc "Write the notices of the gems and the Rust libraries that the app gets, into notices/"

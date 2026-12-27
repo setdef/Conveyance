@@ -17,6 +17,9 @@ task :site do
     checkout = File.join(folder, "checkout")
     sh environment, "git", "clone", "--quiet", "--shared", "--no-checkout", ".", checkout
     sh environment, "git", "-C", checkout, "checkout", "--quiet", "--detach", commit
-    sh environment, "rdoculous", "build", "--output", File.join(folder, "site"), chdir: checkout
+    pages = File.join(folder, "site")
+    sh environment, "rdoculous", "build", "--output", pages, chdir: checkout
+    abort "rake site: RDoculous wrote no page" if Dir.empty?(pages)
+    puts "The site was built"
   end
 end

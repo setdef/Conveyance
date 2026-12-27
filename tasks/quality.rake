@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
+require "etc"
 require_relative "mutation_run"
 require_relative "mutation_scope"
 
 desc "Rate the code with RubyCritic, and fail on a score below the floor"
 task(:rubycritic) { sh "bundle exec rubycritic --no-browser --minimum-score 95.8 exe lib sig" }
 
+# Without --jobs, Steep uses only two processes where CI is set, also on a
+# contributor's computer.
 desc "Type-check lib/ against sig/ with Steep"
-task(:steep) { sh "bundle exec steep check" }
+task(:steep) { sh "bundle exec steep check --jobs #{Etc.nprocessors.clamp(1, 8)}" }
 
 desc "Fail when a doc comment in lib/ would move onto its declaration in sig/"
 task(:conveyance) { sh "bundle exec ruby exe/conveyance check" }
