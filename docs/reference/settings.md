@@ -25,7 +25,7 @@ leave "lib/shop/vendor" "sig/generated"
 | Word | Where it goes | What comes after it |
 | - | - | - |
 | [`move`](#move) | On a line of its own | Braces |
-| [`rdoc`](#rdoc) | In the braces of `move` | Braces |
+| [`rdoc`](#rdoc) | In the braces of `move` | `as`, and then braces if you need them |
 | [`as`](#as) | Right after `rdoc` | `=markdown` or `=written` |
 | [`from`](#from) | In the braces of `rdoc` | One or more paths |
 | [`to`](#to) | In the braces of `rdoc` | One or more paths |

@@ -25,7 +25,7 @@ leave "lib/shop/vendor" "sig/generated"
 | Word | Where it goes | What comes after it |
 | - | - | - |
 <% words.each do |word| -%>
-| [`<%= word.name %>`](#<%= word.name %>) | <%= word.path.size == 1 ? "On a line of its own" : word.property? ? "Right after `#{word.path[-2]}`" : "In the braces of `#{word.path[-2]}`" %> | <%= word.property? ? word.choices.map { "`=#{it}`" }.join(" or ") : word.paths? ? "One or more paths" : word.words.reject(&:property?).any? ? "Braces" : "Nothing" %> |
+| [`<%= word.name %>`](#<%= word.name %>) | <%= word.path.size == 1 ? "On a line of its own" : word.property? ? "Right after `#{word.path[-2]}`" : "In the braces of `#{word.path[-2]}`" %> | <%= word.property? ? word.choices.map { "`=#{it}`" }.join(" or ") : word.paths? ? "One or more paths" : word.words.any? ? inside(word) : "Nothing" %> |
 <% end -%>
 
 ## How Conveyance reads the file

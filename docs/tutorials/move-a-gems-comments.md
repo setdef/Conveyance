@@ -2,9 +2,11 @@
 
 In this tutorial, we take a Ruby class of four methods whose comments are in its code and whose types are in a signature file, and bring the two together. Along the way, we read a message from Conveyance and act on it, look at what a move changes, and see how a check catches the next comment that lands in the code.
 
-It takes about 15 minutes. You need [Ruby](https://www.ruby-lang.org/), [Git](https://git-scm.com/), an editor, and a terminal. If you know what a class and a method are, you know enough Ruby.
+It takes about 15 minutes. You need [Ruby](https://www.ruby-lang.org/) 3.0 or later, [Git](https://git-scm.com/), an editor, and a terminal. If you know what a class and a method are, you know enough Ruby.
 
 ## Install Conveyance
+
+Type `ruby --version`. If it says 2.6, as with the Ruby that comes with macOS, install a newer Ruby first, because that one's `gem` can't find Conveyance.
 
 <!--
 SPDX-SnippetBegin

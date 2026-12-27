@@ -45,5 +45,14 @@ class SettingsPage < ReferencePage
   # Every word, each above those in it.
   def words = SettingsPage.words_in(@schema.children, []).flat_map { below(it) }
 
+  # What a person writes after a word that has others in it: its properties, and
+  # braces. Those can be left out where there is a property.
+  def inside(word)
+    properties, nodes = word.words.partition(&:property?)
+    named = properties.map { "`#{it.name}`" }
+    braces = named.empty? ? "Braces" : "braces if you need them" if nodes.any?
+    [*named, *braces].join(", and then ")
+  end
+
   private def below(word) = [word, *word.words.flat_map { below(it) }]
 end

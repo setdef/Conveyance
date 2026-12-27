@@ -74,7 +74,7 @@ class ReferencesTest < Minitest::Test
   def test_the_page_of_the_settings_has_every_word_of_the_schema
     page = page_of("a.schema.kdl", SCHEMA) { SettingsPage.new(it) }
 
-    assert_includes page, "| [`open`](#open) | On a line of its own | Braces |\n| [`on`](#on) | Right after `open` | `=monday` or `=friday` |\n| [`tills`](#tills) | In the braces of `open` | One or more paths |\n"
+    assert_includes page, "| [`open`](#open) | On a line of its own | `on`, and then braces if you need them |\n| [`on`](#on) | Right after `open` | `=monday` or `=friday` |\n| [`tills`](#tills) | In the braces of `open` | One or more paths |\n"
     assert_includes page, "## `open`\n\nWhen the shop opens.\n\n### `on`\n\nThe day.\n\n- **Values:** `monday`, `friday`\n- **Required:** yes\n\n### `tills`\n\nThe folders of tills.\n"
   end
 
