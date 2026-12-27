@@ -3,7 +3,6 @@ module Conveyance
     # The reasons in a comment itself to leave it where it is, for a person to decide
     # about.
     class Objections < Data
-      CHECKED: String
       NOTICE: String
       DIRECTIVE: String
       SNIPPET: String

@@ -36,7 +36,7 @@ The other ways to ask TypeScript that were weighed:
 
 ## What stops a move
 
-**Conveyance stops at every comment with text that also has something TypeScript's check of the `.js` file can need,** in any project. TypeScript never uses a declaration file to check the `.js` file beside it, so a type that leaves is lost to the check. The reader has a list of the tags that the check passes over, and any other tag counts, so that a tag of a later TypeScript stops a move until someone has looked at it.
+**Where TypeScript checks the `.js` file, Conveyance stops at every comment with text that also has something the check can need.** TypeScript never uses a declaration file to check the `.js` file beside it, so a type that leaves is lost to the check. The reader has a list of the tags that the check passes over, and any other tag counts, so that a tag of a later TypeScript stops a move until someone has looked at it. Where TypeScript doesn't check the file, such a comment moves like any other.
 
 **A `@param` tag without a type counts when the file uses the function,** by a call or as a value. With such a tag, TypeScript takes the parameters for required, and reports a call with too few arguments or a callback that needs more than it gets. Without one, every parameter is optional. Other files get the parameters from the declaration file.
 
@@ -48,9 +48,20 @@ A comment in an SPDX snippet stops the move, where a Ruby comment takes the snip
 
 Each of these is about one comment, so Conveyance finds them while it reads, and has nothing more to ask once it has chosen the comments that a run moves.
 
+## Which files TypeScript checks
+
+`checking.mjs` finds out before the reader goes through the files. A `@ts-check` or `@ts-nocheck` comment at the top of a file counts first. Then any one of these is enough:
+
+- **A settings file whose `checkJs` is on and which covers the file.** Projects keep these under many names and in many folders, such as `.config/jsconfig.scripts.json`, and give them to `tsc` by path. So Conveyance reads every JSON file with `jsconfig` or `tsconfig` in its name, except in `node_modules` and in a folder that is a project by itself.
+- **A script in `package.json` with `--checkJs`.**
+
+**The project's TypeScript reads the settings,** with what they extend, and says which files they cover. It lists only the files of the run, so no pattern in the settings leads out of the project. Settings that extend a file which Conveyance can't read, such as one outside the project, count for every file unless they turn `checkJs` off themselves: to stop at a comment is safer than to lose its types.
+
+Conveyance doesn't see a check that is set up elsewhere, such as in an editor's settings, a makefile, or a folder above the project.
+
 ## What runs
 
-Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and reads none from the disk.
+Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It has to be inside the project, in `node_modules/typescript`. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and of the project's settings, and reads none from the disk.
 
 - **Conveyance looks for Node.js itself,** in the absolute folders of `PATH`. The system would also look in the current folder for an empty entry, and on Windows always, so a project could bring a `node.exe`.
 - **Node.js starts without the variables that begin with `NODE_` or `TS_`.** `NODE_OPTIONS` can have Node.js run another file first, and TypeScript 4.9 runs the file in `TS_ETW_MODULE_PATH`.
@@ -59,6 +70,7 @@ Conveyance doesn't run a project's code, and the project's TypeScript is the one
 
 - **A declaration can be that of two things,** such as two objects with one interface. So the documentation that Conveyance compares has an entry for each name that the `.js` file has, documented or not.
 - **When a comment leaves, the one above it takes its place.** TypeScript takes the last comment above something for its documentation. The comparison of the documentation finds this, and the move stops.
+- **TypeScript passes over an `.mjs` file with a `.d.mts` file beside it** when settings cover the folder and don't list the file or its ending. The same goes for `.cjs`, and not for `.js` and `.jsx`.
 - **A doc comment is the next line to a tool.** `// @ts-expect-error` and `// eslint-disable-next-line` are about the line below them, so a comment that moves goes above them.
 - **TypeScript ends a line at more characters than Conveyance does,** such as U+2028. The reader counts lines by newlines alone.
 - **TypeScript takes a file without imports and exports for a script,** whose functions every file can use. Beside the declarations of a module, such a file exports nothing.

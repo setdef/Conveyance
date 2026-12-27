@@ -40,6 +40,17 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["lib/shop.js:#{message}"], problems(implementation, declarations)
   end
 
+  CHECKED = "has text in its comment, and also types or tags that TypeScript uses to check this file, because of @ts-check. Move the text by hand and leave the rest here, or take out what the check can do without."
+
+  # Asserts that the comment on +name+ is a problem where TypeScript checks the file,
+  # and only there.
+  def assert_checked(name, implementation, declarations)
+    found = problems("// @ts-check\n#{implementation}", declarations)
+
+    assert_equal ["#{name} #{CHECKED}"], (found.map { |problem| problem.sub(%r{\Alib/shop\.js:\d+: }, "") }), implementation
+    assert_empty problems(implementation, declarations), implementation
+  end
+
   # What stays where it is, and is no problem.
   def assert_stays(implementation, declarations = "export function pay(amount: number): void;\n")
     found = plan(implementation, declarations)
@@ -314,7 +325,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_the_tags_of_an_overload_are_no_parameters_of_their_own
-    assert_problem "7: Till#pay #{CHECKED}.", "export class Till {\n  /**\n   * @overload\n   * @param {number} amount How much.\n   * @returns {void}\n   */\n  /** Pays.\n   * @param {number} amount How much. */\n  pay(amount) {}\n}\n", "export class Till {\n  pay(amount: number): void;\n}\n"
+    assert_problem "8: Till#pay #{CHECKED}", "// @ts-check\nexport class Till {\n  /**\n   * @overload\n   * @param {number} amount How much.\n   * @returns {void}\n   */\n  /** Pays.\n   * @param {number} amount How much. */\n  pay(amount) {}\n}\n", "export class Till {\n  pay(amount: number): void;\n}\n"
   end
 
   def test_a_file_without_exports_is_a_script_whatever_its_ending
@@ -570,42 +581,40 @@ class JavaScriptTest < Minitest::Test
 
   def test_text_anywhere_beside_the_types_is_documentation
     ["@param {number} amount How much.", "@param {object} amount\n * @param {number} amount.cents How much.", "@type {() => void} Pays.", "@enum {number} How much.", "@type {() => void}\n * @deprecated", "@type {() => void}\n * @see Till"].each do |tags|
-      assert_problem "1: pay #{CHECKED}.", "/** #{tags} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
+      assert_checked "pay", "/** #{tags} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
     end
   end
 
-  CHECKED = "has types in its comment, or tags that TypeScript's check of the file uses, and Conveyance can't tell yet whether the check needs them. Take them out if the declaration has the types, or move the comment by hand"
-
   def test_stops_at_what_typescripts_check_of_the_file_can_need
-    ["@param {number} amount How much.", "@returns {void}", "@type {() => void}", "@template T", "@this {Till}", "@class", "@constructor", "@enum {number}", "@throws {Error} If closed.", "@typedef {number} Cents\n * @param amount How much."].each do |tag|
-      assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * #{tag} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
+    ["@param {number} amount How much.", "@returns {void}", "@type {() => void}", "@template T", "@this {Till}", "@class", "@constructor", "@enum {number}", "@typedef {number} Cents\n * @param amount How much."].each do |tag|
+      assert_checked "pay", "/** Pays.\n * #{tag} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
     end
-    assert_problem "2: Till#total #{CHECKED}.", "export class Till {\n  /** The total.\n   * @readonly */\n  total = 1;\n}\n", "export class Till {\n  readonly total: number;\n}\n"
+    assert_checked "Till#total", "export class Till {\n  /** The total.\n   * @readonly */\n  total = 1;\n}\n", "export class Till {\n  readonly total: number;\n}\n"
   end
 
   def test_tags_without_types_move_unless_the_file_uses_the_function
-    js = "/** Pays.\n * @param amount How much.\n * @returns The rest.\n * @see Till\n * @author Shop\n * @example pay(1)\n * @throws When closed. */\nexport function pay(amount) {}\n"
+    js = "/** Pays.\n * @param amount How much.\n * @returns The rest.\n * @see Till\n * @author Shop\n * @example pay(1)\n * @throws {Error} When closed.\n * @public */\nexport function pay(amount) {}\n"
     ts = "export function pay(amount: number): void;\n"
 
-    assert_equal ["pay 1 -> 1"], moves(js, ts)
-    assert_problem "1: pay #{CHECKED}.", "#{js}pay(1);\n", ts
-    assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay(amount) {}\npay(1);\n", ts)
+    assert_equal ["pay 2 -> 1"], moves("// @ts-check\n#{js}", ts)
+    assert_checked "pay", "#{js}pay(1);\n", ts
+    assert_equal ["pay 2 -> 1"], moves("// @ts-check\n/** Pays. */\nexport function pay(amount) {}\npay(1);\n", ts)
   end
 
   def test_a_call_of_a_function_with_another_form_counts_too
     ts = "export const pay: (amount: number) => void;\n"
 
-    assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * @param amount How much. */\nexport const pay = (amount) => {};\npay(1);\n", ts
-    assert_problem "1: pay #{CHECKED}.", "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\nconst paying = pay;\n", ts
-    assert_problem "2: Till#pay #{CHECKED}.", "export class Till {\n  /** Pays.\n   * @param amount How much. */\n  pay(amount) {}\n  all() { [1].map(this.pay); }\n}\n", "export class Till {\n  pay(amount: number): void;\n  all(): void;\n}\n"
-    assert_problem "2: Till#constructor #{CHECKED}.", "export class Till {\n  /** Makes.\n   * @param total The total. */\n  constructor(total) {}\n}\nnew Till(1);\n", "export class Till {\n  constructor(total: number);\n}\n"
+    assert_checked "pay", "/** Pays.\n * @param amount How much. */\nexport const pay = (amount) => {};\npay(1);\n", ts
+    assert_checked "pay", "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\nconst paying = pay;\n", ts
+    assert_checked "Till#pay", "export class Till {\n  /** Pays.\n   * @param amount How much. */\n  pay(amount) {}\n  all() { [1].map(this.pay); }\n}\n", "export class Till {\n  pay(amount: number): void;\n  all(): void;\n}\n"
+    assert_checked "Till#constructor", "export class Till {\n  /** Makes.\n   * @param total The total. */\n  constructor(total) {}\n}\nnew Till(1);\n", "export class Till {\n  constructor(total: number);\n}\n"
   end
 
   def test_a_function_in_an_object_that_the_file_uses_is_used
     js = "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\n"
 
     ["run({ pay });", "run({ on: { settle: (pay) } });", "const shop = { pay };", "function all() { return { pay }; }", "let paying;\npaying = pay;", "pay || all;"].each do |line|
-      assert_problem "1: pay #{CHECKED}.", "#{js}#{line}\n", "export function pay(amount: number): void;\n"
+      assert_checked "pay", "#{js}#{line}\n", "export function pay(amount: number): void;\n"
     end
   end
 
@@ -614,16 +623,16 @@ class JavaScriptTest < Minitest::Test
     ts = "export const make: (name: string, value: string) => object;\n"
 
     assert_equal ["make 1 -> 1"], moves(js, ts)
-    assert_problem "1: make #{CHECKED}.", js.sub("Makes.", "Makes.\n * @param name The name."), ts
+    assert_checked "make", js.sub("Makes.", "Makes.\n * @param name The name."), ts
   end
 
   def test_exporting_a_function_does_not_use_it
-    js = "/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\n"
+    js = "// @ts-check\n/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\n"
     ts = "export function pay(amount: number): void;\n"
 
-    ["export { pay };", "export default pay;\nexport { pay };", "export { pay };\nexport const shop = { pay, on: { settle: pay } };"].each { |line| assert_equal ["pay 1 -> 1"], moves("#{js}#{line}\n", ts), line }
-    ["module.exports = { pay };", "module.exports = { pay: pay, rate: 1 };", "exports.pay = pay;", "module.exports.pay = pay;"].each { |line| assert_equal ["pay 1 -> 1"], moves("#{js}#{line}\n", ts, %w[cjs d.cts]), line }
-    assert_equal ["Till#pay 4 -> 2"], moves("function Till() {}\nmodule.exports = { Till };\n// Below.\n/** Pays.\n * @param amount How much. */\nTill.prototype.pay = function (amount) {};\n", "export class Till {\n  pay(amount: number): void;\n}\n", %w[cjs d.cts])
+    ["export { pay };", "export default pay;\nexport { pay };", "export { pay };\nexport const shop = { pay, on: { settle: pay } };"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts), line }
+    ["module.exports = { pay };", "module.exports = { pay: pay, rate: 1 };", "exports.pay = pay;", "module.exports.pay = pay;"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts, %w[cjs d.cts]), line }
+    assert_equal ["Till#pay 5 -> 2"], moves("// @ts-check\nfunction Till() {}\nmodule.exports = { Till };\n// Below.\n/** Pays.\n * @param amount How much. */\nTill.prototype.pay = function (amount) {};\n", "export class Till {\n  pay(amount: number): void;\n}\n", %w[cjs d.cts])
   end
 
   def test_stops_at_a_comment_on_a_parameter
@@ -737,6 +746,6 @@ class JavaScriptWithTypeScriptSevenTest < JavaScriptTest
     js = "/** Makes.\n * @param name The name. */\nexport const make = (name, value) => ({\n  toJSON() { return { [name]: this[value] }; },\n  toString() { return show(this[value]); },\n});\n"
 
     # TypeScript 7 can tell that the file doesn't use the function.
-    assert_equal ["make 1 -> 1"], moves(js, "export const make: (name: string, value: string) => object;\n")
+    assert_equal ["make 2 -> 1"], moves("// @ts-check\n#{js}", "export const make: (name: string, value: string) => object;\n")
   end
 end

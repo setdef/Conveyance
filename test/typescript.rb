@@ -14,6 +14,11 @@ module PinnedTypeScript
 
   # A reader that a Node.js without an answer can't keep waiting.
   class Reader < Conveyance::JavaScript::Reader
+    # A project without settings for TypeScript.
+    ROOT = File.dirname(SIX.path)
+
+    def initialize(typescript, root: ROOT, **) = super
+
     def answers(sources) = Timeout.timeout(30) { super }
   end
 

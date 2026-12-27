@@ -12,7 +12,7 @@ module Conveyance
 
     def self.forms = []
 
-    def self.language(_form, root) = new(reader: Reader.new(TypeScript.new(root: root.path)))
+    def self.language(_form, root) = new(reader: Reader.new(TypeScript.new(root: root.path), root: root.path))
 
     def read(sources) = survey(sources).reading
 
@@ -35,6 +35,7 @@ require_relative "javascript/reader"
 require_relative "javascript/name"
 require_relative "javascript/words"
 require_relative "javascript/span"
+require_relative "javascript/check"
 require_relative "javascript/traits"
 require_relative "javascript/source_comment"
 require_relative "javascript/site"

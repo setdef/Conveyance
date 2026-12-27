@@ -1,0 +1,21 @@
+module Conveyance
+  class JavaScript
+    # TypeScript's check of the types in a .js file, for a comment that has some of them.
+    class Check < Data
+      DIRECTIVE: String
+
+      # What has TypeScript check the file: the path of its settings file or of
+      # `package.json`, or `@ts-check`.
+      attr_reader cause: String
+
+      # Makes one.
+      def self.new: (cause: String) -> instance
+      def initialize: (cause: String) -> void
+
+      # What there is against moving the comment, as Comment#problem takes it.
+      def objection: () -> parts
+
+      private def source: () -> (String | Path)
+    end
+  end
+end

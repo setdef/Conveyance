@@ -14,9 +14,10 @@ module Conveyance
 
       # A comment of the form `/** ... */`: the line it starts on, its text, what is on
       # its first line before it and on its last line after it, whether a blank line is
-      # right below it, whether it is in an SPDX snippet, whether it has more than types, whether TypeScript's check of
-      # the file can need it, and the names that its links lead to and the file knows.
-      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: bool, links: Array[String] }
+      # right below it, whether it is in an SPDX snippet, whether it has more than types, what has
+      # TypeScript check the file, as Check has it, when the check uses something in the
+      # comment, and the names that its links lead to and the file knows.
+      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: String?, links: Array[String] }
 
       # Something documented or declared: its names, such as `Till#pay`, whether it is a
       # function's parameter, the line it starts on, the line that a comment on it goes
@@ -32,12 +33,14 @@ module Conveyance
       PROGRAM: String
 
       @typescript: _Program
+      @root: String
       @node: _Program
       @conversation: Conversation?
 
-      # Asks the TypeScript at `typescript` with the Node.js at `node`. It isn't started
+      # Asks the TypeScript at `typescript` with the Node.js at `node` about the project in
+      # the folder `root`, whose TypeScript settings it reads too. It isn't started
       # yet.
-      def initialize: (_Program typescript, ?node: _Program) -> void
+      def initialize: (_Program typescript, root: String, ?node: _Program) -> void
 
       # What TypeScript finds in each file of `sources`. Raises FileError, with every
       # such file in it, when it can't parse some, and Unready when a program isn't

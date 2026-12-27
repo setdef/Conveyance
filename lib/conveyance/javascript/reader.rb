@@ -7,8 +7,9 @@ module Conveyance
 
       private_constant :PROGRAM
 
-      def initialize(typescript, node: NodeProgram.installed)
+      def initialize(typescript, root:, node: NodeProgram.installed)
         @typescript = typescript
+        @root = root
         @node = node
       end
 
@@ -21,7 +22,7 @@ module Conveyance
         problems.empty? ? answers : raise(FileError.new(problems))
       end
 
-      private def conversation = @conversation ||= Conversation.new([@node.path, "--no-warnings", PROGRAM, @typescript.path])
+      private def conversation = @conversation ||= Conversation.new([@node.path, "--no-warnings", PROGRAM, @typescript.path, @root])
     end
   end
 end
