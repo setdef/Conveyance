@@ -21,7 +21,8 @@ class DoxygenWorkplaceTest < Minitest::Test
 
   def test_a_program_that_fails_did_not_do_its_work
     assert_equal [false, true], [work?("exit 3").first, work?("exit 0").first]
-    assert_equal false, work?("Process.kill(:KILL, Process.pid)").first
+    # On Windows, a program that KILL ends has a status of 0.
+    assert_equal false, work?("Process.kill(:TERM, Process.pid)").first
   end
 
   def test_writes_the_settings_and_the_copies
