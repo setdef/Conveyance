@@ -4,13 +4,14 @@ A doc comment says what callers may rely on. So does a signature, in types. Conv
 
 - In a Ruby project, from the `.rb` files onto the RBS in `sig/`, for the pages that RDoc or YARD builds.
 - In a JavaScript project, from the `.js` files onto the `.d.ts` files beside them, where editors and TypeScript read them.
+- In a C or C++ project, from the source files into the headers, which everybody who uses the code includes.
 
 When a comment can't move, Conveyance says why and doesn't change any file.
 
 ## Where to start
 
-- **If you haven't used Conveyance yet,** follow a lesson on a small practice project: [Move a gem's comments](tutorials/move-a-gems-comments.md), or [Move a package's comments](tutorials/move-a-packages-comments.md) for JavaScript.
-- **If you have a project whose comments you want to move,** [install Conveyance](how-to/install-conveyance.md), and then move the comments of your [Ruby](how-to/move-ruby-comments.md) or [JavaScript](how-to/move-javascript-comments.md) project.
+- **If you haven't used Conveyance yet,** follow the lesson for your language, on a practice project: [Ruby](tutorials/move-a-gems-comments.md), [JavaScript](tutorials/move-a-packages-comments.md), or [C and C++](tutorials/move-a-librarys-comments.md).
+- **If you have a project whose comments you want to move,** [install Conveyance](how-to/install-conveyance.md), and then move the comments of your [Ruby](how-to/move-ruby-comments.md), [JavaScript](how-to/move-javascript-comments.md), or [C or C++](how-to/move-c-and-cpp-comments.md) project.
 - **If a run stopped with a message,** find it in [How to fix what stops a move](how-to/fix-what-stops-a-move.md).
 - **If you wonder whether comments belong in signature files,** read [About doc comments on signatures](explanation/comments-on-signatures.md).
 
