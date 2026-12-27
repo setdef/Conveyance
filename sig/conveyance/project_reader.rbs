@@ -19,6 +19,5 @@ module Conveyance
     def read_tree: (singleton(Tree) kind) -> Sources
 
     private def gather: (Array[Tree | ProjectFile] locations) -> Gathering
-    private def file_at: (String file) -> ProjectFile
   end
 end

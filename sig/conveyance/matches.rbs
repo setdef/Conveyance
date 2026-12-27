@@ -1,15 +1,15 @@
 module Conveyance
-  # The files of a folder that patterns such as `lib/**/*.rb` match.
+  # The files of a project that patterns such as `lib/**/*.rb` match.
   class Matches < Data
-    # The folder.
+    # The project's folder.
     attr_reader root: String
 
-    # Makes matches in the folder `root`.
+    # Makes matches in the project whose root is the folder `root`.
     def self.new: (root: String) -> instance
     def initialize: (root: String) -> void
 
-    # The path from the folder of every file that a pattern matches, in the order
-    # of the patterns, and by path for each. A file that two match is there once.
-    def files: (Array[String] patterns) -> Array[String]
+    # Every file that a pattern matches, in the order of the patterns, and by path
+    # for each. A file that two match is there for each.
+    def files: (Array[String] patterns) -> Array[ProjectFile]
   end
 end
