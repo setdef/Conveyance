@@ -11,11 +11,10 @@ module Conveyance
       def reading
         declarations = @files.declarations
         found = @files.comments(@folders)
-        comments = found.map(&:to_comment)
-        homes = Homes.new(left_out: @files.left_out, declarations:)
-        lost = homes.lost(comments)
-        objections = found.flat_map(&:problems) + lost.map { |comment| homes.problem(comment) }
-        Reading.new(comments: comments - lost, declarations:, problems: objections)
+        homes = Homes.new(left_out: @files.left_out, declared: Declarations.new(declarations))
+        lost, comments = found.map(&:to_comment).partition { |comment| homes.lost?(comment) }
+        problems = found.flat_map(&:problems) + lost.map { |comment| homes.problem(comment) }
+        Reading.new(comments:, declarations:, problems:)
       end
     end
   end
