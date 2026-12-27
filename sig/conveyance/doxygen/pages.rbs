@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # Reads Doxygen's XML.
+    class Pages
+      include REXML::StreamListener
+
+      @open: Array[Definition]
+
+      @members: Array[Definition]
+
+      # Each compound of the pages that were read, with its members.
+      attr_reader found: Hash[Definition, Array[Definition]]
+
+      # Starts with nothing.
+      def initialize: () -> void
+
+      # Reads `page`, the text of a file.
+      def read: (String page) -> void
+
+      # Hears of the start of an element.
+      def tag_start: (String tag, Hash[String, String] attributes) -> void
+
+      # Hears of the end of an element.
+      def tag_end: (String tag) -> void
+
+      # Hears of text in an element.
+      def text: (String text) -> void
+
+      private def start: (Hash[String, String] attributes) -> Definition
+    end
+  end
+end

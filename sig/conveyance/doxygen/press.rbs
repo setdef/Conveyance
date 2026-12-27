@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # Has Doxygen read some files.
+    class Press
+      @installation: Installation
+
+      @scratch: Scratch
+
+      # Has `installation` read them in a place that `scratch` makes.
+      def initialize: (Installation installation, Scratch scratch) -> void
+
+      # What Doxygen finds in `texts`, the text of each file under its name, with `settings`: each
+      # compound with its members. Doesn't start it for no file.
+      def compounds: (Hash[String, String] texts, Hash[String, String] settings) -> Hash[Definition, Array[Definition]]
+    end
+  end
+end

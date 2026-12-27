@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # The settings that Doxygen gets.
+    class Configuration < Data
+      OWN: Hash[String, String]
+
+      # The names of the files to read.
+      attr_reader names: Array[String]
+
+      # The settings that a project has a say in.
+      attr_reader settings: Hash[String, String]
+
+      # Makes a configuration.
+      def self.new: (names: Array[String], settings: Hash[String, String]) -> instance
+      def initialize: (names: Array[String], settings: Hash[String, String]) -> void
+
+      # The text of the file.
+      def to_s: () -> String
+    end
+  end
+end

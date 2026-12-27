@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # A folder in which Doxygen reads the copies and writes its pages.
+    class Workplace
+      SETTINGS: String
+
+      @folder: String
+
+      # Takes the path of an empty folder.
+      def initialize: (String folder) -> void
+
+      # Writes `texts`, each under its name, and a configuration for them that has `settings`.
+      def write: (Hash[String, String] texts, Hash[String, String] settings) -> void
+
+      # Has `program`, the path of a Doxygen, read what was written, and returns whether it did.
+      def work?: (String program) -> bool
+
+      # What Doxygen wrote.
+      def output: () -> Output
+
+      private def put: (String name, String text) -> void
+    end
+  end
+end

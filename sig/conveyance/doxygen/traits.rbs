@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # The attributes that Doxygen gives a compound or a member.
+    class Traits < Data
+      # Each with its value, such as `yes` for `static`.
+      attr_reader attributes: Hash[String, String]
+
+      # Makes traits.
+      def self.new: (attributes: Hash[String, String]) -> instance
+      def initialize: (attributes: Hash[String, String]) -> void
+
+      # What it is, such as `function` or `class`.
+      def kind: () -> String?
+
+      # Whether it has `trait`, such as `static`.
+      def on?: (String trait) -> bool
+
+      # What tells two methods with the same parameters apart, such as `const`.
+      def qualifiers: () -> Array[String?]
+    end
+  end
+end

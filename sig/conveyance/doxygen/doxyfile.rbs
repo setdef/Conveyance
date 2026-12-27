@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # The settings that a project has for Doxygen. Conveyance reads them, and Doxygen never gets
+    # the file, which could have it run other programs.
+    class Doxyfile
+      # Matches the path of such a file, such as `docs/Doxyfile.in`.
+      NAME: Regexp
+
+      @settings: Hash[String, Array[Setting]]
+
+      # The one of a project's `sources` that is nearest to the root, or one without settings.
+      def self.in: (Sources sources) -> Doxyfile
+
+      # Takes the text of the file.
+      def initialize: (String text) -> void
+
+      # The values of the setting `name`, none when the file doesn't have it.
+      def []: (String name) -> Array[String]
+
+      # Whether the setting `name` is `YES`.
+      def on?: (String name) -> bool
+    end
+  end
+end

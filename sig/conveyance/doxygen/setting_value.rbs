@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # A value in a Doxyfile.
+    class SettingValue < Data
+      PATTERN: Regexp
+
+      # The value as the file has it.
+      attr_reader written: String
+
+      # Those in `text`, what is behind the `=` of a line.
+      def self.all: (String text) -> Array[SettingValue]
+
+      # Makes a value.
+      def self.new: (written: String) -> instance
+      def initialize: (written: String) -> void
+
+      # What it says.
+      def to_s: () -> String
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # Where the files go that Doxygen reads and writes.
+    class Scratch < Data
+      # The project's root.
+      attr_reader root: String
+
+      # Makes a scratch. Nothing is written yet.
+      def self.new: (root: String) -> instance
+      def initialize: (root: String) -> void
+
+      # Yields a place for them in the project, and removes it afterwards. No other user can look
+      # into it. Raises Unready when it can't be made.
+      def open: [T] () { (Workplace workplace) -> T } -> T
+    end
+  end
+end

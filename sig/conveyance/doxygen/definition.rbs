@@ -1,0 +1,41 @@
+module Conveyance
+  class Doxygen
+    # What Doxygen says about one compound or member.
+    class Definition
+      @path: Array[String]
+
+      @texts: Hash[String, String]
+
+      # The attributes of its element.
+      attr_reader traits: Traits
+
+      # The types of its parameters.
+      attr_reader types: Array[String]
+
+      # The attributes of its location.
+      attr_reader location: Hash[String, String]
+
+      # The names of the namespaces in it.
+      attr_reader namespaces: Array[String]
+
+      # The halves of marks in its documentation. A mark inside a function's braces isn't one.
+      attr_reader marks: Array[[ Mark, String ]]
+
+      # Starts with the element's `attributes`.
+      def initialize: (Hash[String, String] attributes) -> void
+
+      # Hears of the start of an element in it.
+      def enter: (String tag, Hash[String, String] attributes) -> void
+
+      # Hears of the end of that element.
+      def leave: () -> void
+
+      # Hears of text in it.
+      def say: (String text) -> void
+
+      # The text of `part`: `name`, `argsstring`, `type`, or `compoundname`. The empty string
+      # when it has none.
+      def []: (String part) -> String
+    end
+  end
+end

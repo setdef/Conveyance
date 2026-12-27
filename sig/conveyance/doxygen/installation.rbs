@@ -1,0 +1,15 @@
+module Conveyance
+  class Doxygen
+    # The Doxygen that a person has installed.
+    class Installation < InstalledProgram
+      # The one that `PATH` leads to.
+      def self.on_path: () -> instance
+
+      # Has it read what is in `workplace`. Raises Unready when there is none, when it is too old,
+      # or when it ends without doing so a few times.
+      def work_in: (Workplace workplace) -> void
+
+      private def absence: () -> String
+    end
+  end
+end

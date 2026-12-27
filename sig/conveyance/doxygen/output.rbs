@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # The XML that Doxygen wrote.
+    class Output < Data
+      LISTS: Array[String]
+
+      # The path of the folder that it is in.
+      attr_reader folder: String
+
+      # Makes an output. Nothing is read yet.
+      def self.new: (folder: String) -> instance
+      def initialize: (folder: String) -> void
+
+      # Each compound, such as a file or a class, with its members.
+      def compounds: () -> Hash[Definition, Array[Definition]]
+
+      private def files: () -> Array[String]
+    end
+  end
+end

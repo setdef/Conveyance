@@ -1,0 +1,11 @@
+module REXML
+  module StreamListener
+  end
+
+  module Parsers
+    class StreamParser
+      def initialize: (String source, StreamListener listener) -> void
+      def parse: () -> void
+    end
+  end
+end

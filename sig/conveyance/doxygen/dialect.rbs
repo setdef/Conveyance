@@ -1,0 +1,31 @@
+module Conveyance
+  class Doxygen
+    # How a project writes its code and comments, as far as its Doxyfile says so.
+    class Dialect
+      SWITCHES: Array[String]
+
+      COMPILERS: Array[String]
+
+      UNSAFE: Regexp
+
+      ALIAS: Regexp
+
+      @doxyfile: Doxyfile
+
+      # The commands that its comments can have.
+      attr_reader vocabulary: Vocabulary
+
+      # Reads the dialect off `doxyfile`.
+      def initialize: (Doxyfile doxyfile) -> void
+
+      # The settings of the Doxyfile that say how to read code, as Doxygen takes them, without a
+      # value that could make it do anything else. The words that compilers know stand for
+      # nothing.
+      def settings: () -> Hash[String, String]
+
+      private def switches: () -> Hash[String, String]
+      private def macros: () -> Array[String]
+      private def list: (Array[String] values) -> String
+    end
+  end
+end

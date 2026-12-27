@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # A line of a Doxyfile that gives a setting.
+    class Setting
+      LINE: Regexp
+
+      @adds: bool
+
+      @values: Array[String]
+
+      # What it is called, such as `PREDEFINED`.
+      attr_reader name: String
+
+      # The settings in `text`, in their order.
+      def self.all: (String text) -> Array[Setting]
+
+      # Takes the parts of the line.
+      def initialize: (MatchData parts) -> void
+
+      # Its values, behind the ones `before` it when it adds to them.
+      def after: (Array[String] before) -> Array[String]
+    end
+  end
+end

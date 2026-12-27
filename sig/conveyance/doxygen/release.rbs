@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # A version of Doxygen.
+    class Release < Data
+      OLDEST: String
+
+      # Its number, such as `1.9.8`.
+      attr_reader version: String
+
+      # Makes a release.
+      def self.new: (version: String) -> instance
+      def initialize: (version: String) -> void
+
+      # What `program`, the path of a Doxygen, says of itself.
+      def self.of: (String program) -> Release
+
+      # Raises Unready, saying that `program` is it and what to do, when it is too old.
+      def confirm: (String program) -> void
+    end
+  end
+end
