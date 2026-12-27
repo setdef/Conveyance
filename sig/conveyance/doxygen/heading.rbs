@@ -1,0 +1,26 @@
+module Conveyance
+  class Doxygen
+    # What is in front of a brace, which says what the block is.
+    class Heading < Data
+      TYPES: Array[String]
+
+      QUALIFIERS: Array[String]
+
+      # Its words and signs.
+      attr_reader words: Array[String]
+
+      # Makes a heading, which can grow.
+      def self.new: (words: Array[String]) -> instance
+      def initialize: (words: Array[String]) -> void
+
+      # The heading, with `word` added to it.
+      def behind: (String word) -> Heading
+
+      # Whether other files can use what is in the block: that of a namespace, and in a
+      # `header`, that of a type. The body of a function and the value of a variable aren't.
+      def shared?: (bool header) -> bool
+
+      private def function?: () -> bool
+    end
+  end
+end

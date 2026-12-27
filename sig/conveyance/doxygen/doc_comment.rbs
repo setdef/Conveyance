@@ -31,6 +31,9 @@ module Conveyance
 
       # Whether it is about the code beside it, and not about something that it names, for a
       # program, or a notice by itself. `vocabulary` has the project's commands for that.
+      def about_code?: (Vocabulary vocabulary) -> bool
+
+      # Whether other files could need it there, so that it isn't in a block of its file's own.
       def documents?: (Vocabulary vocabulary) -> bool
 
       # What Doxygen reads in its place, on one line: its mark, or the empty string for a comment

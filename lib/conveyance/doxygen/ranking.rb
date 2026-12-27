@@ -9,7 +9,7 @@ module Conveyance
 
       def names
         # A name for each signature. No comment that moves changes the order of the code.
-        @signatures.group_by(&:name).values.flat_map { |alike| alike.each_with_index.map { |signature, rank| [signature, signature.name.with(rank:)] } }.to_h
+        @signatures.group_by(&:name).flat_map { |name, alike| alike.each_with_index.map { |signature, rank| [signature, name.with(rank:)] } }.to_h
       end
     end
   end

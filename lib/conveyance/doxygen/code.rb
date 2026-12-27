@@ -10,11 +10,14 @@ module Conveyance
         @pieces = Pieces.new
         @callback = CallbackType.new(@pieces)
         @branches = Branches.new
+        @blocks = Blocks.new(header)
       end
 
       def read? = !@branches.blank?
 
       def parameters? = @branches.parameters?
+
+      def own? = @blocks.own?(@branches.braces)
 
       def unclosed = @branches.braces.first&.then { |piece| @pieces.line(piece) }
 
@@ -25,6 +28,7 @@ module Conveyance
         return unless read? && text.match?(/\S/)
 
         @branches.take(text, piece)
+        @blocks.take(text, piece)
         # The types that a source file defines stay in it, and so do their comments.
         @callback.take(text, piece) if @header
       end

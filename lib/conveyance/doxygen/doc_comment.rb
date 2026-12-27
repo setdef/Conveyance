@@ -17,7 +17,9 @@ module Conveyance
 
       def words = @words ||= Words.in(@span.text)
 
-      def documents?(vocabulary) = words.about_code?(vocabulary, alone: @circumstances.apart)
+      def about_code?(vocabulary) = words.about_code?(vocabulary, alone: @circumstances.apart)
+
+      def documents?(vocabulary) = about_code?(vocabulary) && !@circumstances.own
 
       def read_as(vocabulary)
         section = words.section

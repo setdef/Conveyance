@@ -16,7 +16,9 @@ module Conveyance
 
       def comments = @comments.about_code(@vocabulary)
 
-      def unclosed = @code.unclosed&.then { |line| UnclosedBrace.new(place: Place.new(file: @file, line:)) }
+      def documentation = @comments.documentation(@vocabulary)
+
+      def unclosed = @code.unclosed&.then { |line| UnclosedBrace.new(file: @file, line:) }
 
       private def take(kind, text)
         case kind
@@ -29,7 +31,7 @@ module Conveyance
       private def comment(text)
         piece = @code.pass(text)
         @comments.pass(text)
-        @comments.take(@lexer.span(text), piece, apart: @lexer.apart?, parameter: @code.parameters?) if @code.read? && @vocabulary.documentation?(text)
+        @comments.take(@lexer.span(text), piece, apart: @lexer.apart?, parameter: @code.parameters?, own: @code.own?) if @code.read? && @vocabulary.documentation?(text)
       end
     end
   end

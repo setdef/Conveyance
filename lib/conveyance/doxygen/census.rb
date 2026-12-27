@@ -15,7 +15,7 @@ module Conveyance
         end
       end
 
-      def marks = @definitions.flat_map(&:every_mark).to_set
+      def marks = @definitions.flat_map(&:marks).to_set(&:first)
 
       def things(names) = @compounds.select(&:place).group_by(&:name).merge(@members.group_by { |member| names.name(member) })
     end

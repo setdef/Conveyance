@@ -2,7 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class Circumstances < Data.define(:apart, :parameter, :snippet, :hidden)
+    class Circumstances < Data.define(:apart, :parameter, :snippet, :hidden, :own)
     end
   end
 end

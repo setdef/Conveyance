@@ -14,9 +14,12 @@ module Conveyance
       # Whether it is between `@cond` and `@endcond`.
       attr_reader hidden: bool
 
+      # Whether it is in a block that no other file can use anything of.
+      attr_reader own: bool
+
       # Makes circumstances.
-      def self.new: (apart: bool, parameter: bool, snippet: bool, hidden: bool) -> instance
-      def initialize: (apart: bool, parameter: bool, snippet: bool, hidden: bool) -> void
+      def self.new: (apart: bool, parameter: bool, snippet: bool, hidden: bool, own: bool) -> instance
+      def initialize: (apart: bool, parameter: bool, snippet: bool, hidden: bool, own: bool) -> void
     end
   end
 end

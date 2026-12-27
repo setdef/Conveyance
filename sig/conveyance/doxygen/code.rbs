@@ -9,6 +9,8 @@ module Conveyance
 
       @branches: Branches
 
+      @blocks: Blocks
+
       # The text so far, with as many lines as what was read.
       attr_reader pieces: Pieces
 
@@ -20,6 +22,9 @@ module Conveyance
 
       # Whether the code here is in parentheses, as parameters are.
       def parameters?: () -> bool
+
+      # Whether the code here is in a block that no other file can use anything of.
+      def own?: () -> bool
 
       # The line of the outermost brace that is still open, or nil.
       def unclosed: () -> Integer?

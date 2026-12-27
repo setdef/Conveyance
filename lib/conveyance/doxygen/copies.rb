@@ -8,7 +8,7 @@ module Conveyance
       def initialize(originals, vocabulary)
         @catalog = Catalog.new(originals.keys)
         @copies = @catalog.files.each_with_index.to_h { |(name, path), number| [name, Copy.new(path, originals.fetch(path), number, vocabulary)] }
-        FileError.gather(@copies.values) { |copy| copy.unclosed&.above(copy.comments) }
+        FileError.gather(@copies.values) { |copy| copy.unclosed&.above(copy.documentation) }
       end
 
       def comments = @copies.values.flat_map(&:comments)

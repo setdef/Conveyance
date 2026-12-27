@@ -26,9 +26,6 @@ module Conveyance
       # Where headers declare it.
       def declared: () -> Array[Place]
 
-      # Whether it is the declaration of a friend in a class, and not the friend.
-      def friend?: () -> bool
-
       # Whether other files can use it by the declaration that this is.
       def shared?: () -> bool
 

@@ -12,11 +12,8 @@ module Conveyance
         @types = []
         @namespaces = []
         @marks = []
-        @inside = []
         @location = {}
       end
-
-      def every_mark = (@marks + @inside).map(&:first)
 
       def enter(tag, attributes)
         @path << tag
@@ -33,8 +30,6 @@ module Conveyance
         in ["param", "type", *] then @types.last << text
         in ["innernamespace"] then @namespaces << text
         in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
-        # What is inside a function's braces is about how it works.
-        in ["inbodydescription", *] then @inside.concat(Mark.in(text))
         else @marks.concat(Mark.in(text))
         end
       end

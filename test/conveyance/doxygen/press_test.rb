@@ -46,12 +46,6 @@ class DoxygenPressTest < Minitest::Test
     assert_equal %w[0n1 0n1], (till.marks.map { |mark, _half| mark.number })
   end
 
-  def test_a_comment_in_the_body_of_a_function_is_not_about_it
-    pay = pages({ "f0.c" => "int pay(void)\n{\n  /** cvyb0n1e. cvyd0n1e */\n  return 1;\n}\n" }).fetch("f0.c").fetch(0)
-
-    assert_empty pay.marks
-  end
-
   def test_the_settings_say_what_a_macro_stands_for
     settings = { "PREDEFINED" => '"LIB(x)=x"' }
     texts = { "f0.h" => "LIB(int) pay(int a);\n" }

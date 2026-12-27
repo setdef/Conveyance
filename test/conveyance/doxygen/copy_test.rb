@@ -113,17 +113,17 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_a_brace_that_nothing_closes_hides_the_comments_below_it
     lost = copy("int a() { }\n\nint b() { {\n}\n/** C. */\nint c();\n")
-    fault = assert_raises(Conveyance::FileError) { lost.unclosed.above(lost.comments) }
+    fault = assert_raises(Conveyance::FileError) { lost.unclosed.above(lost.documentation) }
 
     assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
-    assert_equal 1, copy("int b() {\n{\n").unclosed.place.line
+    assert_equal 1, copy("int b() {\n{\n").unclosed.line
     beside = copy("int b() { /** C. */\n")
 
-    assert_raises(Conveyance::FileError) { beside.unclosed.above(beside.comments) }
+    assert_raises(Conveyance::FileError) { beside.unclosed.above(beside.documentation) }
     assert_nil copy("/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n").unclosed
     harmless = copy("/** B. */\nint b() { {\n}\n")
 
-    assert_nil harmless.unclosed.above(harmless.comments)
+    assert_nil harmless.unclosed.above(harmless.documentation)
   end
 
   def comments(text, **) = copy(text, **).comments
@@ -132,8 +132,16 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal [[1, "A\nb"], [3, "C"], [5, "D"], [6, "E"], [7, "F"]], comments("/// A\n/// b\n//! C\n\n//! D\nint a; //! E\n/** F */\n").map { |comment| [comment.place.line, comment.words.to_s] }
   end
 
+  def said(text, file: "till.cpp") = Conveyance::Doxygen::Copy.new(file, text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: {})).comments.map { |comment| comment.words.to_s }
+
+  def test_what_is_in_a_block_of_the_file_alone_has_no_mark
+    ["int a() {", "int a() const noexcept {", "auto a() -> struct b {", "int a[] = {", "const Names A::names {", "struct a b(int c) {", "struct a {", "typedef enum {", "class A : public B {", "namespace a { int b() { if (c) {"].each { |text| assert_empty said("#{text}\n/// A.\nint a;\n"), text }
+    ["namespace a {", "inline namespace a::b {", "extern \"C\" {", "SHOP_NAMESPACE {", "struct a { int b; };", "int a() { return 1; }"].each { |text| assert_equal ["A."], said("#{text}\n/// A.\nint a;\n"), text }
+    ["struct a {", "template <class T> class LIB a : b {", "enum class a {"].each { |text| assert_equal ["A."], said("#{text}\n/// A.\nint a;\n", file: "till.hpp"), text }
+  end
+
   def test_a_comment_in_parentheses_is_on_a_parameter
-    assert_equal [false, true, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.circumstances.parameter }
+    assert_equal [false, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.circumstances.parameter }
   end
 
   def test_knows_which_comments_are_in_a_snippet_or_hidden

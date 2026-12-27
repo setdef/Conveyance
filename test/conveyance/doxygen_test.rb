@@ -172,6 +172,12 @@ class DoxygenTest < Minitest::Test
     ].each { |code| assert_stays({ "order.cpp" => "#{code}\n", "order.hpp" => "int refund();\n" }) }
   end
 
+  def test_a_comment_on_a_value_or_a_member_in_a_source_file_stays
+    assert_stays({ "till.cpp" => "const char *Till::names[] = {\n  \"a\", ///< A.\n  /// B.\n  { \"b\" },\n};\n", "till.h" => "struct Till {\n  static const char *names[];\n};\n" })
+    # Two files can each have a type with one name, and Doxygen takes them for one.
+    assert_stays({ "a.c" => "struct slip {\n  int number; /**< Its number. */\n};\n", "b.c" => "struct slip {\n  int sum; /**< Its sum. */\n  int number;\n};\n", "a.h" => "int number(int slip);\nstruct note { int number; };\n" })
+  end
+
   def test_what_other_files_can_use_has_to_be_declared
     declared = { "order.h" => "int refund(void);\n" }
 

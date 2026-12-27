@@ -20,9 +20,7 @@ module Conveyance
 
       def from?(file) = @source == file
 
-      def friend? = @traits.kind == "friend"
-
-      def shared? = !friend? && !linkage.local?
+      def shared? = @traits.kind != "friend" && !linkage.local?
 
       def definition? = place.eql?(@whereabouts.body)
 
