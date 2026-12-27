@@ -21,13 +21,10 @@ RuboCop::RakeTask.new
 # The tasks that build the app, check the bundle, and run each other gate.
 Dir.glob("tasks/**/*.rake").each { |r| import r }
 
-# The gate runs checks only, never fixers. Mutation testing comes first and
-# alone, because it uses every processor and gives each mutant a time limit.
+# The gate runs checks only, never fixers. Mutation testing isn't one of them,
+# since its time grows with every file of lib/. `rake mutation` runs it.
 desc "Run every check"
 task :default do
-  passed = Checks.new.pass?(
-    first: "mutation",
-    at_once: %w[bundle:frozen test rubocop rubycritic steep rdoc:coverage conveyance reuse alibi crosslint cutter site]
-  )
+  passed = Checks.new.pass?(%w[bundle:frozen test rubocop rubycritic steep rdoc:coverage conveyance reuse alibi crosslint cutter site])
   exit 1 unless passed
 end
