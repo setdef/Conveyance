@@ -242,7 +242,7 @@ None of those headers has the same name as the source file, so Conveyance can't 
 
 ### `a { has no }`
 
-Conveyance reads the code of every branch of an `#if`, and in this file, a brace stays open in what it read. Usually, a function starts in one `#if` and ends in another. Write the function so that each branch closes what it opens. If you can't change the file, [leave it alone](leave-files-alone.md) in the settings.
+Conveyance reads the code of every branch of an `#if`, and in this file, a brace stays open in what it read. Usually, a macro stands for the other half, such as a `BLOCK_END` for `}`, or one branch opens more braces than another. Write the brace itself, and have every branch leave the same ones open. If you can't change the file, [leave it alone](leave-files-alone.md) in the settings.
 
 ### `there is no doxygen on your PATH` or `is Doxygen 1.9.0, and Conveyance reads …`
 

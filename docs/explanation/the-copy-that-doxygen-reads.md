@@ -34,7 +34,7 @@ On any one computer, half of it doesn't exist. Doxygen reads one half too, and g
 
 **Doxygen doesn't say where a comment is.** It says what the text of a function's documentation is, and not which lines it came from. With marks, the answer is plain: the function whose documentation has mark 12 is the one that comment 12 is about.
 
-The price is time, since Doxygen has to read the whole project, and a folder that appears in your project during a run and goes when it ends. On a Mac with Apple silicon, checking [muParser](https://github.com/beltoforion/muparser), with 28 files, takes about a second, and [lwIP](https://savannah.nongnu.org/projects/lwip/), with 482, takes about ten.
+The price is time, since Doxygen has to read the whole project, and a folder that appears in your project during a run and goes when it ends. On a Mac with Apple silicon, checking [muParser](https://github.com/beltoforion/muparser), with 28 files, takes about a second, and [lwIP](https://github.com/lwip-tcpip/lwip), with 482, takes about ten.
 
 ## Why a macro can stop a move
 
