@@ -2,7 +2,7 @@
 
 # ruby tasks/gem_platform.rb GEM
 #
-# Fledge 0.34.0 writes the platform of every gem with -gnu after it, such as
+# Fledge 0.35.0 writes the platform of every gem with -gnu after it, such as
 # x86_64-linux-musl-gnu. RubyGems reads x86_64-linux-musl from that, but looks
 # for the gem under the name as written, so `gem install` of the file fails
 # with "Unable to find spec" (RubyGems 3.5.22 and 4.0.20). This writes the gem

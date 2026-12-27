@@ -109,7 +109,7 @@ class NpmPackage
     other = File.join(__dir__, "npm_other_arch.cjs")
     environment = environment(folder).merge("NODE_OPTIONS" => "--require \"#{other}\"")
     out, err, status = Open3.capture3(environment, *command(folder), unsetenv_others: true)
-    # Fledge 0.34.0's command exits with 1, and #102 asks for a status that
+    # Fledge 0.35.0's command exits with 1, and #113 asks for a status that
     # doesn't mean that a comment would move.
     return if out.empty? && !status.success? && err.match?(/\Aconveyance: there is no build for \w+-riscv64(-musl)?\.\n\z/)
 
