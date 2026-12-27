@@ -7,6 +7,6 @@ module Conveyance
     def mistakes: (Array[_SettingsWord] words) -> Array[String]
 
     private def needed: () -> String
-    private def advice: () -> String
+    private def refusal: (_SettingsWord word) -> String
   end
 end

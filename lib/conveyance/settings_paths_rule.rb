@@ -8,6 +8,6 @@ module Conveyance
 
     private def needed = "a file or folder, #{EXAMPLE}"
 
-    private def advice = ", only files and folders, #{EXAMPLE}"
+    private def refusal(word) = "#{super}, only files and folders, #{EXAMPLE}"
   end
 end
