@@ -1,0 +1,8 @@
+# Tutorials
+
+Each tutorial is a lesson of about 15 minutes on a practice project that you make as you go. Pick the one for your language. They teach the same things: how to see what would move, how to read a message and act on it, and how to keep the comments where they are.
+
+- Move a gem's comments: a Ruby class with RDoc comments, and its RBS signatures.
+- Move a package's comments: a JavaScript class with JSDoc comments, and its `.d.ts` file.
+
+When you have a project of your own to work on, go to the [how-to guides](../how-to/README.md).

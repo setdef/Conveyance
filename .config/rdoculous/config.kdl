@@ -5,8 +5,10 @@
 name "Conveyance"
 theme "folio"
 
-// A reader arrives at the newest release, not at a list of versions.
+// A reader arrives at the newest release, not at a list of versions. The first
+// page of a release that has no docs/README.md is its README.md.
 root "latest"
+main-page "docs/README.md"
 
 // In the releases up to 0.2.5, SECURITY.md links to a page that they don't
 // have, so the build would stop at that link.
@@ -28,6 +30,10 @@ hide "CONTRIBUTING.md"
 
 // The pages in the order a newcomer reads them. The changelog and the security
 // policy are last, in the section for every page that no other section has.
-// The releases from 0.2.6 to 0.2.8 open at their README.md.
-section "Where to start" path="README.md"
+call "docs/*/README.md" "Overview"
+section "Where to start" path="{README.md,docs/README.md}"
+section "Tutorials" path="docs/tutorials/**"
+section "How-to guides" path="docs/how-to/**"
+section "Reference" path="docs/reference/**"
+section "Explanation" path="docs/explanation/**"
 section "The project"
