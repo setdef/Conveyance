@@ -15,15 +15,7 @@ module Conveyance
 
     def objection
       move = self.move
-      move ? move.objection : homeless
+      move ? move.objection : Homeless.new(comment:, candidates:).objection
     end
-
-    private def homeless
-      homes = joined(comment.homes.map { |home| Path.new(file: home) }, " or ")
-      places = joined(candidates.places, " and ")
-      places.empty? ? ["has no declaration. Declare it in ", *homes] : ["is declared at ", *places, ". Keep one of them, or move it to ", *homes]
-    end
-
-    private def joined(parts, word) = parts.flat_map { |part| [word, part] }.drop(1)
   end
 end
