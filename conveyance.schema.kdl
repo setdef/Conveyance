@@ -1,30 +1,32 @@
 // The settings of a project for Conveyance, .config/conveyance/config.kdl, as a
 // KDL Schema 1.0.0: https://github.com/kdl-org/kdl/blob/main/SCHEMA-SPEC.md
 // The command line has a specification too: conveyance.usage.kdl.
+// People read the descriptions in docs/reference/settings.md, which
+// `bundle exec rake references:write` writes from this file.
 document {
     info {
         title "Conveyance settings" lang=en
         link "https://github.com/setdef/Conveyance" rel=documentation
     }
-    node move description="What to move onto its declarations, by the tool whose reading of the comments counts. Anything else stays where it is." {
+    node move description="What moves onto its declaration: each kind of comment, by the tool that reads it. A comment of a kind that isn't here stays where it is. While no kind is here, `move` and `check` stop, and say that the project hasn't said what to move." {
         max 1
         children {
-            node rdoc description="The comments in .rb files that RDoc documents, onto RBS. A comment can be for RDoc, YARD, or both; this says that RDoc's reading counts." {
+            node rdoc description="The comments that RDoc documents in `.rb` files, onto the declarations in `.rbs` files. YARD's comments move with it too, since RDoc reads the same ones. It needs `lib/` and `sig/`, or the folders in `from` and `to`." {
                 max 1
-                prop as description="markdown: converted to Markdown, the only markup that RDoc reads in a signature file. written: as they are, so YARD's pages stay as they were, and RDoc's show other markup as text." {
+                prop as description="How the comments read in the signature files. `markdown` converts them to Markdown, the only markup that RDoc reads there, for pages that RDoc builds. `written` leaves them as they are, for pages that YARD builds." {
                     required #true
                     type string
                     enum markdown written
                 }
                 children {
-                    node from description="The folders of the implementation. Without this, lib." {
+                    node from description="The folders of the code, each with the folders in it. Without `from`, that is `lib`." {
                         max 1
                         value {
                             min 1
                             type string
                         }
                     }
-                    node to description="The folders of the signature files. Without this, sig." {
+                    node to description="The folders of the signatures, each with the folders in it. Without `to`, that is `sig`. A comment goes to the signature file at the same path in one of these folders: from `app/models/order.rb`, with `from \"app\"`, to `sig/models/order.rbs`. When that file doesn't declare what the comment documents, the comment goes to the one file that does." {
                         max 1
                         value {
                             min 1
@@ -33,12 +35,12 @@ document {
                     }
                 }
             }
-            node jsdoc description="JSDoc comments, as TypeScript reads them, onto the declaration files beside their .js files." {
+            node jsdoc description="The JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, as the project's TypeScript reads them, onto the declaration files beside them. They always move as they are written." {
                 max 1
             }
         }
     }
-    node leave description="Files and folders to leave alone: their comments stay, and no comment goes onto their declarations." {
+    node leave description="Files and folders that no run changes, such as vendored code and generated signature files. The comments in them stay, and no comment goes onto a declaration in them. A comment that only such a file declares stays too. `move` and `check` report no problem about any of these. A path where there is nothing isn't a mistake, so you can list a file before a tool writes it." {
         max 1
         value {
             min 1

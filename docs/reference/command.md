@@ -1,0 +1,252 @@
+<!-- `bundle exec rake references:write` writes this page, from conveyance.usage.kdl and tasks/references/command.md.erb. -->
+
+# The `conveyance` command
+
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When Conveyance can't place every comment, it doesn't change any file, and says which comments it can't place and why. Running it again is always safe.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance [FLAGS] <SUBCOMMAND>
+```
+<!-- SPDX-SnippetEnd -->
+
+| Command | What it does |
+| - | - |
+| [`move`](#conveyance-move) | Move doc comments onto their declarations |
+| [`check`](#conveyance-check) | Exit with 1 if a doc comment would move |
+| [`init`](#conveyance-init) | Write the project's settings file |
+| [`help`](#conveyance-help) | Print the help, or a command's |
+
+Without a command, `conveyance` prints a short introduction on standard error, and exits with 2.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+# Choose what moves, and how
+conveyance init
+# Look first
+conveyance move --dry-run
+# Move the comments that the settings list
+conveyance move
+# Move them in a project without settings
+conveyance move rdoc --as=markdown
+# Keep them there, in CI or a pre-commit hook
+conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+## `conveyance move`
+
+Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it doesn't change any file.
+
+Without a kind, it moves every kind that the project's settings list, all of them or none. In a project without a settings file, give the kind, and `--as` for `rdoc`.
+
+To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance move [FLAGS] [kind]…
+```
+<!-- SPDX-SnippetEnd -->
+
+**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list.
+
+Its flags are [`--as`](#--as), [`--only`](#--only), [`-n, --dry-run`](#-n---dry-run), besides [those of every command](#flags).
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+# Move what the settings list
+conveyance move
+# Without settings, for pages that RDoc builds
+conveyance move rdoc --as=markdown
+# Without settings, for pages that YARD builds
+conveyance move rdoc --as=written
+# Move a JavaScript project's comments onto its .d.ts files
+conveyance move jsdoc
+# Without settings, in a project with both
+conveyance move rdoc jsdoc --as rdoc=markdown
+# Move the comments of one gem of a monorepo
+conveyance move -C gems/shop
+# Move one folder's comments
+conveyance move --only lib/shop
+# Try a form on one file, without settings
+conveyance move rdoc --as=markdown --only lib/shop/invoice.rb
+```
+<!-- SPDX-SnippetEnd -->
+
+## `conveyance check`
+
+Lists what `conveyance move` would move, without moving it, and exits with 1 if that is anything, for CI and commit hooks. When a comment can't move, it says why, and exits with 2.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance check [--as <form>] [--only <path>…] [kind]…
+```
+<!-- SPDX-SnippetEnd -->
+
+**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list.
+
+Its flags are [`--as`](#--as), [`--only`](#--only), besides [those of every command](#flags).
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+# In CI
+conveyance check
+# In a CI job without Node.js, in a project with both
+conveyance check rdoc
+# In a hook, to print nothing when no comment would move
+conveyance check --quiet
+# In a hook, for the files of a commit
+conveyance check --quiet --only lib/shop/invoice.rb
+```
+<!-- SPDX-SnippetEnd -->
+
+## `conveyance init`
+
+Writes `.config/conveyance/config.kdl`, where `move` and `check` read what moves in the project. It never changes one that is there. In a terminal, it asks what the command line leaves open. Without a terminal, or with `--no-input`, it writes nothing, says what is missing, and exits with 2.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance init [--as <form>] [kind]…
+```
+<!-- SPDX-SnippetEnd -->
+
+**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, `init` asks about each that the folder can have.
+
+Its flags are [`--as`](#--as), besides [those of every command](#flags).
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+# Answer questions
+conveyance init
+# Ask nothing, for pages that RDoc builds
+conveyance init rdoc --as=markdown
+# Ask nothing, for pages that YARD builds
+conveyance init rdoc --as=written
+# Ask nothing, for a JavaScript project
+conveyance init jsdoc
+# Ask nothing, for a project with both
+conveyance init rdoc jsdoc --as rdoc=markdown
+```
+<!-- SPDX-SnippetEnd -->
+
+## `conveyance help`
+
+Print the help, or a command's.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance help [command]
+```
+<!-- SPDX-SnippetEnd -->
+
+**`[command]`** is one of `move`, `check`, `init`. The command that the help is about.
+
+## Flags
+
+A flag of a command goes after the command, and a flag of every command can go in front of it too. When a flag is there twice, the last one counts, except that each `--only` adds its paths.
+
+### `--as`
+
+Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` comments always move as they are written.
+
+`markdown` converts them to Markdown, for pages that RDoc builds, since RDoc reads every comment in a signature file as Markdown. `written` leaves them as they are, for pages that YARD builds.
+
+RDoc hides what is between `#--` and `#++` in a Ruby file, and not in a signature file. As written, RDoc's pages then show that text. As Markdown, it is in the source of the page, and `ri` prints it.
+
+For a run of `move` or `check`, a form given here counts in place of the one in the settings. With more than one kind, write `--as rdoc=markdown`.
+
+- **Usage:** `--as <form>`
+- **Values:** `markdown`, `written`, `rdoc=markdown`, `rdoc=written`
+- **Commands:** [`move`](#conveyance-move), [`check`](#conveyance-check), [`init`](#conveyance-init)
+
+### `--only`
+
+Leaves alone every comment outside these files and folders. Every word after it is a path, up to the next flag, so write the kind in front of it. Each path starts from the current folder, whatever `-C` is, and something has to be there. A comment is inside when its file or its declaration's file is, so a commit hook can give the files of a commit. A problem with a comment outside doesn't stop the run. A file that Conveyance can't read stops it, wherever the file is.
+
+- **Usage:** `--only <path>…`
+- **Commands:** [`move`](#conveyance-move), [`check`](#conveyance-check)
+
+### `-n, --dry-run`
+
+Write nothing; print what would move.
+
+- **Commands:** [`move`](#conveyance-move)
+
+### `-C, --project`
+
+Works on the project in this folder, not the current one. The folder has to be the project's root, since Conveyance doesn't look in the folders above it.
+
+- **Usage:** `-C --project <dir>`
+- **Commands:** every command
+
+### `-q, --quiet`
+
+Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and every problem is still printed.
+
+- **Commands:** every command
+
+### `--no-input`
+
+Never asks a question. Only `init` asks any, and with this flag it says what is missing instead.
+
+- **Commands:** every command
+
+### `-h, --help`
+
+Print help, or a command's help after its name.
+
+- **Commands:** every command
+
+### `-V, --version`
+
+Print the version, and the Ruby it runs on.
+
+- **Commands:** none, so it goes in front of a command or stands alone
+
+## Exit status
+
+| Status | Meaning |
+| - | - |
+| `0` | Conveyance did what the command line asks for. After `check`, that means that no doc comment would move. |
+| `1` | After `check` only: at least one doc comment would move, and there is no problem. |
+| `2` | There is a problem, such as a comment that can't move or a mistake on the command line, and standard error says what it is. |
+| `130` | Ctrl-C (SIGINT) stopped the run. Run the same command again to finish. |
+| `143` | SIGTERM stopped the run. Run the same command again to finish. |
+
+On macOS and Linux, the signal ends the program, and a shell gives such an ending the number in the table. On Windows, the program exits with the number.

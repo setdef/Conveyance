@@ -1,0 +1,50 @@
+<!-- `bundle exec rake references:write` writes this page, from conveyance.schema.kdl and tasks/references/settings.md.erb. -->
+
+# The settings file
+
+`.config/conveyance/config.kdl`, in a project's root, lists what `conveyance move` and `conveyance check` are about in the project. It is written in [KDL](https://kdl.dev/), version 2. `conveyance init` writes one, with `move` alone.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```kdl
+// A Rails application with a JavaScript package at its root.
+move {
+    rdoc as=markdown {
+        from "app" "lib"
+        to "sig"
+    }
+    jsdoc
+}
+leave "lib/shop/vendor" "sig/generated"
+```
+<!-- SPDX-SnippetEnd -->
+
+| Word | Where it goes | What comes after it |
+| - | - | - |
+<% words.each do |word| -%>
+| [`<%= word.name %>`](#<%= word.name %>) | <%= word.path.size == 1 ? "On a line of its own" : word.property? ? "Right after `#{word.path[-2]}`" : "In the braces of `#{word.path[-2]}`" %> | <%= word.property? ? word.choices.map { "`=#{it}`" }.join(" or ") : word.paths? ? "One or more paths" : word.words.reject(&:property?).any? ? "Braces" : "Nothing" %> |
+<% end -%>
+
+## How Conveyance reads the file
+
+- **The file is optional.** Without it, the command line has to say what moves. With it, a kind on the command line picks one of those in the file, and a form there counts in place of the one in the file.
+- **A mistake in the file stops every run** of `move` and `check` before Conveyance reads the project, and the message says how to write the word that is wrong.
+- **Each word can be there once.** To give several folders, write them after one `from`.
+- **A folder with this file is a project's root,** whatever else it has. Conveyance never looks for the file in another folder.
+- **Every path starts from the project's root,** uses `/` on every system, and is spelled as on disk, capitals included. It can't lead out of the project. A path is a name and never a pattern, so `*` is a character like any other. `.` is the root itself.
+<% words.each do |word| -%>
+
+<%= "#" * (word.path.size + 1) %> `<%= word.name %>`
+
+<%= word.text %>
+<% if word.property? -%>
+
+- **Values:** <%= word.choices.map { "`#{it}`" }.join(", ") %>
+<% if word.required? -%>
+- **Required:** yes
+<% end -%>
+<% end -%>
+<% end -%>

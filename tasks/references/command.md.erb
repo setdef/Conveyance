@@ -1,0 +1,103 @@
+<!-- `bundle exec rake references:write` writes this page, from conveyance.usage.kdl and tasks/references/command.md.erb. -->
+
+# The `<%= bin %>` command
+
+<%= about %>
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+<%= bin %> <%= usage %>
+```
+<!-- SPDX-SnippetEnd -->
+
+| Command | What it does |
+| - | - |
+<% commands.each do |command| -%>
+| [`<%= command.name %>`](#<%= anchor("#{bin} #{command.name}") %>) | <%= command.help %> |
+<% end -%>
+
+Without a command, `<%= bin %>` prints a short introduction on standard error, and exits with 2.
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+<% examples.each do |example| -%>
+# <%= example.header %>
+<%= example.code %>
+<% end -%>
+```
+<!-- SPDX-SnippetEnd -->
+<% commands.each do |command| -%>
+
+## `<%= bin %> <%= command.name %>`
+
+<%= text(command) %>
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+<%= bin %> <%= command.usage %>
+```
+<!-- SPDX-SnippetEnd -->
+<% command.args.each do |argument| -%>
+
+**`<%= argument.usage %>`** is one of <%= choices(argument).map { "`#{it}`" }.join(", ") %>. <%= text(argument) %>
+<% end -%>
+<% if command.flags.any? -%>
+
+Its flags are <%= command.flags.map { "[`#{title(it)}`](##{anchor(title(it))})" }.join(", ") %>, besides [those of every command](#flags).
+<% end -%>
+<% if command.examples.any? -%>
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+<% command.examples.each do |example| -%>
+# <%= example.header %>
+<%= example.code %>
+<% end -%>
+```
+<!-- SPDX-SnippetEnd -->
+<% end -%>
+<% end -%>
+
+## Flags
+
+A flag of a command goes after the command, and a flag of every command can go in front of it too. When a flag is there twice, the last one counts, except that each `--only` adds its paths.
+<% flags.each do |flag| -%>
+
+### `<%= flag.title %>`
+
+<%= flag.text %>
+
+<% if flag.valued -%>
+- **Usage:** `<%= flag.usage %>`
+<% end -%>
+<% if flag.choices.any? -%>
+- **Values:** <%= flag.choices.map { "`#{it}`" }.join(", ") %>
+<% end -%>
+- **Commands:** <%= flag.commands.empty? ? (flag.global ? "every command" : "none, so it goes in front of a command or stands alone") : flag.commands.map { "[`#{it}`](##{anchor("#{bin} #{it}")})" }.join(", ") %>
+<% end -%>
+
+## Exit status
+
+| Status | Meaning |
+| - | - |
+<% exit_codes.each do |exit_code| -%>
+| `<%= exit_code.code %>` | <%= exit_code.help %> |
+<% end -%>
+
+On macOS and Linux, the signal ends the program, and a shell gives such an ending the number in the table. On Windows, the program exits with the number.

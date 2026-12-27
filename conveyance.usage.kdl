@@ -1,5 +1,7 @@
 // The command line of `conveyance`, as a Usage spec: https://usage.jdx.dev/spec/
 // The settings of a project have a specification too: conveyance.schema.kdl.
+// `bundle exec rake references:write` writes docs/reference/command.md from this
+// file, so its texts are Markdown that also reads well in a terminal.
 
 min_usage_version "7.6.0"
 name "Conveyance"
