@@ -126,7 +126,36 @@ To check a download, compare its SHA-256 with the one in `SHA256SUMS`, which eac
 
 ## Get a newer version
 
-Use the command of the installer that you chose: `npm update @setdef/conveyance`, `bundle update conveyance`, `gem update conveyance`, or `mise upgrade`. The [changelog](../../CHANGELOG.md) says what changed.
+The [changelog](../../CHANGELOG.md) says what changed. `conveyance --version` prints the version that you have.
+
+| Installed with | Get the newest version with |
+| - | - |
+| npm | `npm install --save-dev @setdef/conveyance@latest` |
+| pnpm | `pnpm add --save-dev @setdef/conveyance@latest` |
+| Yarn | `yarn add --dev @setdef/conveyance@latest` |
+| Bundler | `bundle update conveyance`, once the `Gemfile` has no upper limit |
+| RubyGems | `gem update conveyance` |
+| mise | `mise upgrade` |
+| An archive | The archive of the latest release, in place of the old folder |
+
+> [!WARNING]
+> `npm update`, `pnpm update`, and Yarn 1's `yarn upgrade` can leave you on an old version without a word. When you add Conveyance 0.2.8, `package.json` gets `^0.2.8`, which ends before 0.3.0, and these commands stay in that range.
+
+Most versions of Bundler write such a range too: `~> 0.2.8`. Take it out of the line in the `Gemfile`, once:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```ruby
+gem "conveyance", group: :development
+```
+<!-- SPDX-SnippetEnd -->
+
+From then on, `bundle update conveyance` gets the newest version, and `Gemfile.lock` keeps everybody on the same one in between.
+
+pnpm 11 and mise wait until a release is a day old. pnpm stays on the version that you have until then, without a message.
 
 ## What to do next
 
