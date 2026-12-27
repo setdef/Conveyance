@@ -407,13 +407,19 @@ To compare the two on one file, run `conveyance move rdoc --as=written --only li
 
 Conveyance pairs each `.js` file with the declaration file beside it: `invoice.js` with `invoice.d.ts`, `invoice.mjs` with `invoice.d.mts`, and `invoice.cjs` with `invoice.d.cts`. It moves the comments on what the file exports, as you wrote them. Editors then show them to people who import the module, and [TypeDoc](https://typedoc.org/) prints them from the declaration files.
 
-These stay in the `.js` file:
+What an exported value has counts too, also when the file makes the value somewhere else. A comment on a method of `Till` moves with `export const till = new Till()`, and also with `makeTill()`, `spare`, or `open ? new Till() : null` in place of `new Till()`, and when a later line has `till = new Till()`.
+
+These stay in the `.js` file, and `conveyance check` doesn't report them:
 
 - comments on what the file doesn't export;
-- comments on what an exported value has, when the value is made elsewhere in the file, as in `export const till = makeTill()`, `export const till = spare`, `open ? new Till() : null`, or `till = new Till()` on a line after `export let till`. A comment on a method of `Till` then stays, and `conveyance check` doesn't report it. In `export const till = new Till()`, it moves;
+- comments in what an exported function returns, such as those on the methods in `export const makeTill = () => ({ open() {} })`;
+- comments on what an exported value has, when the code to the value goes through something that Conveyance doesn't follow, such as a loop, or a parameter that is a class, as in `makeFrom(Till)`;
+- comments on the methods of a class that an exported object has under its name, as in `export const parts = { Till }`, and in what a function from another file gets, as in `export const till = wrap({ open() {} })`. They move when the declaration file declares what they are on, such as `till.open`. For what `wrap` gets, that declaration can't have another comment;
 - comments with only types, such as `/** @extends {Setting<number>} */`;
 - comments that declare a type, with `@typedef`, `@callback`, or `@import`;
 - comments about the whole file, and directives such as `// @ts-ignore`.
+
+A comment on what an exported value has stops the move when the declaration file has the value's type from another file, as with `import { Till } from "./till.js"`. Conveyance moves comments only between two files that are beside each other. Move the comment by hand to where the type declares it, or start it with `/*` to keep it in the `.js` file.
 
 ### Where TypeScript has to be
 

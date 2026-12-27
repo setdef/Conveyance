@@ -2,8 +2,11 @@ module Conveyance
   class JavaScript
     # Something that a file documents or declares, as Reader::entry has it.
     class Subject < Data
-      # Its names, at least one.
+      # Its names, at least one, but for the subject of a Lead.
       attr_reader names: Array[Name]
+
+      # Whether it is a declaration that has a type from another file.
+      attr_reader foreign: bool
 
       # Where it stands.
       attr_reader site: Site
@@ -19,14 +22,19 @@ module Conveyance
       def self.from: (String file, Reader::entry entry, home: String) -> Subject
 
       # Makes a subject.
-      def self.new: (names: Array[Name], site: Site, parameter: bool, comments: Array[SourceComment]) -> instance
-      def initialize: (names: Array[Name], site: Site, parameter: bool, comments: Array[SourceComment]) -> void
+      def self.new: (names: Array[Name], foreign: bool, site: Site, parameter: bool, comments: Array[SourceComment]) -> instance
+      def initialize: (names: Array[Name], foreign: bool, site: Site, parameter: bool, comments: Array[SourceComment]) -> void
 
-      # The declaration that it is, in a declaration file.
+      # The declaration that it is, in a declaration file. It has each name with its class,
+      # and without.
       def declaration: () -> Declaration
 
       # A finding for each of its comments that has more than types, which go to `home`.
       def findings: (Home home) -> Array[Finding | ParameterFinding]
+
+      # Whether nothing keeps its comments from moving to `home`, which has `scope`, and
+      # each declaration that has its names has either no comment or the same.
+      def free?: (Home home, Scope scope) -> bool
 
       private def name: () -> Name
     end

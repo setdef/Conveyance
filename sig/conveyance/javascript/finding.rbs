@@ -18,8 +18,8 @@ module Conveyance
       # The comment, once for each address.
       def comments: () -> Array[Comment]
 
-      # The comment, once for each address that is an Overload, where `problems`
-      # says to move it by hand.
+      # The comment, once for each address that is ByHand, where `problems`
+      # says what to do.
       def explained: () -> Array[Comment]
 
       # What keeps the comment from moving to a file with `scope`.

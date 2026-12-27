@@ -6,6 +6,8 @@ module Conveyance
       def known? = declarations.any?
 
       def objections = declarations.flat_map(&:objections)
+
+      def free?(texts) = (declarations.map(&:text) - ["", *texts]).empty?
     end
   end
 end

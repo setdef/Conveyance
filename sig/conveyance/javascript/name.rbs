@@ -11,12 +11,25 @@ module Conveyance
       # `module.exports`.
       attr_reader text: String
 
+      # The class or interface that what has the name is in, or nil. Two classes can give
+      # one name to two things, as with `kept.open` in `export const kept: Till | Safe`.
+      attr_reader within: String?
+
       # Makes a name.
-      def self.new: (file: String, text: String) -> instance
-      def initialize: (file: String, text: String) -> void
+      def self.new: (file: String, text: String, within: String?) -> instance
+      def initialize: (file: String, text: String, within: String?) -> void
+
+      # One for each of `texts`.
+      def self.all: (Array[String] texts, file: String, within: String?) -> Array[Name]
 
       # Its text.
       def to_s: () -> String
+
+      # Whether it is the name of something that one of `owners` has, such as `till.open` in `till`.
+      def in?: (Array[Name] owners) -> bool
+
+      # The name without a class.
+      def plain: () -> Name
 
       # The name of the property that it is about: itself, or without `set `, the
       # name of a setter.

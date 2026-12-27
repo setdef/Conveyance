@@ -18,6 +18,9 @@ module Conveyance
       # The objections to sending a comment there, which are those that each of the
       # declarations has. Each is as Comment#problem takes it.
       def objections: () -> Array[parts]
+
+      # Whether no declaration there has another comment than one of those that say `texts`.
+      def free?: (Array[String] texts) -> bool
     end
   end
 end

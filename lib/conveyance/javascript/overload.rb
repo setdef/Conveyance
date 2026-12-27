@@ -2,7 +2,7 @@
 
 module Conveyance
   class JavaScript
-    class Overload < Address
+    class Overload < ByHand
       def objections
         places = declarations.flat_map { |declaration| [" and ", declaration.place] }.drop(1)
         [["is declared more than once, at ", *places, ". Move its comment by hand onto the one that it documents"], *super]

@@ -26,11 +26,12 @@ module Conveyance
       # that the check would report as unused without the comment.
       type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: String?, unsure: String?, links: Array[String], lone: Array[String] }
 
-      # Something documented or declared: its names, such as `Till#pay`, whether it is a
+      # Something documented or declared: its names, such as `Till#pay`, those that Lead
+      # has as `named` and as `guessed`, whether it has a type from another file, the class or interface it is in, whether it is a
       # function's parameter, the line it starts on, the line that a comment on it goes
       # above, what is before it on its line, and the comments that TypeScript takes for
       # its documentation.
-      type entry = { names: Array[String], parameter: bool, line: Integer, top: Integer, before: String, comments: Array[comment] }
+      type entry = { names: Array[String], named: Array[String], guessed: Array[String], foreign: bool, within: String?, parameter: bool, line: Integer, top: Integer, before: String, comments: Array[comment] }
 
       # What is in a file: its path, the first mistake that keeps TypeScript from parsing it,
       # whether TypeScript takes it for a module, the names it knows at its top, and what

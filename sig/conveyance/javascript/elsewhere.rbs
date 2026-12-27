@@ -1,0 +1,10 @@
+module Conveyance
+  class JavaScript
+    # A name in something whose type is from another file, which Conveyance doesn't read.
+    # Its declarations are those of that something.
+    class Elsewhere < ByHand
+      # That the declaration of the name is in the other file, and what a person can do.
+      def objections: () -> Array[parts]
+    end
+  end
+end

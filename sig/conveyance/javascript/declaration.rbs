@@ -12,9 +12,12 @@ module Conveyance
       # The comments that document it.
       attr_reader comments: Array[SourceComment]
 
+      # Whether it has a type from another file.
+      attr_reader foreign: bool
+
       # Makes a declaration.
-      def self.new: (site: Site, names: Array[Name], comments: Array[SourceComment]) -> instance
-      def initialize: (site: Site, names: Array[Name], comments: Array[SourceComment]) -> void
+      def self.new: (site: Site, names: Array[Name], comments: Array[SourceComment], foreign: bool) -> instance
+      def initialize: (site: Site, names: Array[Name], comments: Array[SourceComment], foreign: bool) -> void
 
       # Where it starts, without its comment.
       def place: () -> Place

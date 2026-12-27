@@ -2,7 +2,7 @@
 
 module Conveyance
   class JavaScript
-    class Declaration < Data.define(:site, :names, :comments)
+    class Declaration < Data.define(:site, :names, :comments, :foreign)
       def place = site.place
 
       def text = comments.join("\n")

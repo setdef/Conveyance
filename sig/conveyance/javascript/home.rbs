@@ -9,10 +9,24 @@ module Conveyance
       def self.new: (declarations: Array[Declaration]) -> instance
       def initialize: (declarations: Array[Declaration]) -> void
 
+      # The `names` as the declarations have them: with the class when it has one of that name that has
+      # the same, and otherwise without. Two classes in two files are the same when their
+      # names are.
+      def called: (Array[Name] names) -> Array[Name]
+
       # Where a comment goes on something that has all of `names`: an address for each
       # declaration that they lead to, under the first name that does. When none does,
-      # the address of the first name.
+      # the address of the first name, which is an Elsewhere for a name in something whose
+      # type is from another file.
       def addresses: (Array[Name] names) -> Array[Address]
+
+      # Whether something has one of `names`.
+      def declares?: (Array[Name] names) -> bool
+
+      # The first name of each declaration that `names` lead to.
+      def titles: (Array[Name] names) -> Array[Name]
+
+      private def elsewhere: (Address address) -> Address
 
       private def address: (Name name) -> Address
     end

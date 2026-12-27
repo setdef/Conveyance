@@ -2,7 +2,7 @@ module Conveyance
   class JavaScript
     # A name that several declarations have, as the overloads of a function do, so
     # that a comment on it has no one place to go.
-    class Overload < Address
+    class Overload < ByHand
       # That there are several declarations, and then what Address has.
       def objections: () -> Array[parts]
     end

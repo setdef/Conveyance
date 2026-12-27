@@ -1,0 +1,7 @@
+module Conveyance
+  class JavaScript
+    # An Address that only a person can send a comment to. Its objections say how.
+    class ByHand < Address
+    end
+  end
+end

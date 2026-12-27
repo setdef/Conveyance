@@ -409,6 +409,365 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["safe.tax 13 -> 7", "safe.total 9 -> 6", "till.open 6 -> 3", "till.shut 2 -> 2"], moves(js, ts).sort
   end
 
+  TILL = "class Till {\n  /** Opens. */\n  open() {}\n}\n"
+
+  TILL_TYPE = "declare class Till {\n  open(): void;\n}\n"
+
+  def test_finds_what_an_exported_value_has_however_it_is_made
+    [
+      "function make() { return new Till(); }\nexport const till = make();",
+      "const make = () => new Till();\nexport const till = make();",
+      "const shop = { make() { return new Till(); } };\nexport const till = shop.make();",
+      "function make(spare) {\n  if (spare) return spare;\n  return new Till();\n}\nexport const till = make();",
+      "function make(count) { return count ? make(count - 1) : new Till(); }\nexport const till = make(1);",
+      "async function make() { return new Till(); }\nexport const till = await make();",
+      "export const till = (function () { const made = new Till(); return made; }());",
+      "class Shop {\n  static till() { return (Shop.kept ??= new Till()); }\n}\nexport const till = Shop.till();",
+      "class Shop {\n  static get till() { return new Till(); }\n}\nexport const till = Shop.till;",
+      "export let till;\ntill = new Till();",
+      "export let till;\nexport function start() { till ??= new Till(); }",
+      "export let till;\ntill ||= new Till();",
+      "export const till = Math.random() ? new Till() : null;",
+      "export const till = new Till() || null;",
+      "let spare;\nexport const till = (spare = new Till());",
+      "const spare = new Till();\nexport const till = spare;",
+      "Till.make = function () { return new this(); };\nexport const till = Till.make();",
+    ].each { |made| assert_equal ["till.open 2 -> 2"], moves("#{TILL}#{made}\n", "#{TILL_TYPE}export const till: Till;\n"), made }
+  end
+
+  def test_finds_what_an_exported_value_has_that_is_part_of_another
+    [
+      "const spares = { first: new Till() };\nexport const till = spares.first;",
+      "const spares = { first: new Till() };\nexport const till = spares[\"first\"];",
+      "const make = () => ({ first: new Till() });\nexport const till = make().first;",
+      "const spares = [null, new Till()];\nexport const till = spares[1];",
+      "const spares = [new Till()];\nexport const till = spares[spares.length - 1];",
+      "export const [, till] = [null, new Till()];",
+      "const shop = { till: new Till() };\nexport const { till } = shop;",
+      "const shop = { on: { first: new Till() } };\nexport const { on: { first: till } } = shop;",
+      "const shop = {};\nexport const { till = Object.seal(new Till()) } = shop;",
+      "const shop = {};\nexport let { till } = shop;\ntill = new Till();",
+      "const shop = {};\nfunction start() { shop.till = new Till(); }\nexport const till = shop.till;",
+      "class Shop {\n  constructor() { this.first = new Till(); }\n  till() { return this.first; }\n}\nexport const till = new Shop().till();",
+      "export const till = Object.assign(new Till(), { rate: 1 });",
+      "export const till = Object.seal(new Till());",
+      "export const till = { ...new Till() };",
+    ].each { |made| assert_equal ["till.open 2 -> 2"], moves("#{TILL}#{made}\n", "#{TILL_TYPE}export const till: Till;\n"), made }
+  end
+
+  # What an exported value doesn't have, though the code that makes it does.
+  def test_leaves_the_comments_on_what_is_beside_the_value
+    [
+      "const tills = [new Till()];\nexport const till = tills.at;",
+      "const tills = [null, new Till()];\nexport const till = tills[0];",
+      "export const till = (new Till(), null);",
+      "function make() {\n  function other() { return new Till(); }\n  return {};\n}\nexport const till = make();",
+      "function* make() { return new Till(); }\nexport const till = make();",
+      "async function make() { return new Till(); }\nexport const till = make();",
+    ].each { |made| assert_stays "#{TILL}#{made}\n", "export const till: object;\n" }
+  end
+
+  def test_finds_what_a_field_gets_later
+    js = "#{TILL}export class Shop {\n  till = null;\n  constructor() { this.till = new Till(); }\n}\n"
+    ts = "#{TILL_TYPE}export class Shop {\n  till: Till;\n}\n"
+
+    assert_equal ["Shop#till.open 2 -> 2"], moves(js, ts)
+    assert_stays js.sub("this.till =", "function help() { this.till =").sub("(); }\n}", "(); } }\n}"), ts
+  end
+
+  def test_finds_what_a_function_passes_on
+    [
+      "function same(value) { return value; }\nexport const till = same(new Till());",
+      "class Safe extends Till {\n  shut() { return this; }\n}\nexport const till = new Safe().shut();",
+    ].each { |made| assert_equal ["till.open 2 -> 2"], moves("#{TILL}#{made}\n", "#{TILL_TYPE}export const till: Till;\n"), made }
+  end
+
+  def test_finds_what_a_function_gives_to_what_it_returns
+    js = "function make() {\n  const made = {};\n  /** Opens. */\n  made.open = () => {};\n  function later() {\n    /** Not of the contract. */\n    made.shut = () => {};\n  }\n  return made;\n}\nexport const till = make();\n"
+
+    assert_equal ["till.open 3 -> 2"], moves(js, "export const till: {\n  open(): void;\n};\n")
+  end
+
+  def test_finds_what_a_made_value_has_where_it_is_the_whole_module
+    js = "#{TILL}function make() { return new Till(); }\n"
+
+    assert_equal ["default.open 2 -> 2"], moves("#{js}export default make();\n", "#{TILL_TYPE}declare const till: Till;\nexport default till;\n")
+    assert_equal ["open 2 -> 2"], moves("#{js}module.exports = make();\n", "#{TILL_TYPE}declare const till: Till;\nexport = till;\n", %w[cjs d.cts])
+    assert_equal ["till.open 2 -> 2"], moves("#{js}exports.till = void 0;\nexports.till = make();\n", "#{TILL_TYPE}export const till: Till;\n", %w[cjs d.cts])
+  end
+
+  def test_finds_what_a_value_has_that_a_module_defines
+    ["value: make()", "enumerable: true, get() { return make(); }", "get: function () { return make(); }"].each do |descriptor|
+      js = "#{TILL}function make() { return new Till(); }\nObject.defineProperty(exports, \"till\", { #{descriptor} });\nObject.defineProperty(exports, \"rate\", descriptor);\n"
+
+      assert_equal ["till.open 2 -> 2"], moves(js, "#{TILL_TYPE}export const till: Till;\nexport const rate: object;\n", %w[cjs d.cts]), descriptor
+    end
+  end
+
+  def test_a_module_can_export_itself
+    parts = (1..30).map { |number| "shop.part#{number} = Part#{number};\n" }.join
+    js = "function shop() {}\n#{parts}/** Opens. */\nshop.open = () => {};\nmodule.exports = shop;\nshop.default = shop;\n"
+
+    assert_equal ["open 32 -> 3"], moves(js, "declare function shop(): void;\ndeclare namespace shop {\n  function open(): void;\n}\nexport = shop;\n", %w[cjs d.cts])
+  end
+
+  def test_finds_what_a_made_value_has_where_something_else_has_it
+    js = "#{TILL}function make() { return new Till(); }\n"
+
+    assert_equal ["shop.till.open 2 -> 2"], moves("#{js}export const shop = { till: make() };\n", "#{TILL_TYPE}export const shop: { till: Till };\n")
+    assert_equal ["Shop#till.open 2 -> 2"], moves("#{js}export class Shop {\n  till = make();\n}\n", "#{TILL_TYPE}export class Shop {\n  till: Till;\n}\n")
+  end
+
+  # As a compiler writes a class for an old browser.
+  def test_finds_what_a_class_has_that_a_function_returns
+    js = <<~JS
+      /** A till. */
+      var Till = (function () {
+        function Till(
+        /** What people call it. */
+        name) {
+          this.name = name;
+        }
+        /** Opens. */
+        Till.prototype.open = function () {};
+        return Till;
+      }());
+      exports.Till = Till;
+      exports.till = new Till("first");
+    JS
+    ts = "export class Till {\n  name: string;\n  constructor(name: string);\n  open(): void;\n}\nexport const till: Till;\n"
+
+    assert_equal ["Till 1 -> 1", "till.open 8 -> 4"], moves(js, ts, %w[cjs d.cts]).sort
+  end
+
+  def test_finds_what_either_of_two_values_has
+    js = "class Till {\n  /** Opens. */\n  open() {}\n}\nclass Safe {\n  /** Locks. */\n  lock() {}\n}\nexport const kept = Math.random() ? new Till() : new Safe();\n"
+    ts = "export const kept: {\n  open?(): void;\n  lock?(): void;\n};\n"
+
+    assert_equal ["kept.lock 6 -> 3", "kept.open 2 -> 2"], moves(js, ts).sort
+    assert_equal ["kept.lock 6 -> 5", "kept.open 2 -> 2"], moves(js, "#{TILL_TYPE}declare class Safe {\n  lock(): void;\n}\nexport {};\nexport const kept: Till | Safe;\n").sort
+  end
+
+  def test_two_values_that_have_each_other_have_an_end
+    assert_equal ["till.open 2 -> 2"], moves("#{TILL}let spare = new Till();\nexport let till = spare;\nspare = till;\n", "#{TILL_TYPE}export let till: Till;\n")
+    assert_stays "export const till = Math.random() ? new till() : null;\n", "export const till: object;\n"
+  end
+
+  def test_stops_at_what_a_made_value_has_without_a_declaration
+    assert_problem "2: till.open has no declaration. Declare it in lib/shop.d.ts.", "#{TILL}function make() { return new Till(); }\nexport const till = make();\n", "export const till: object;\n"
+    ["Object.seal(new Till())", "Object.assign({}, new Till())", "spare"].each { |made| assert_problem "2: till.open has no declaration. Declare it in lib/shop.d.ts.", "#{TILL}const spare = new Till();\nexport const till = #{made};\n", "export const till: object;\n" }
+  end
+
+  def test_tells_two_classes_apart_that_have_a_method_of_one_name
+    js = "class Till {\n  /** Opens. */\n  open() {}\n}\nclass Safe {\n  /** Opens with a key. */\n  open() {}\n}\nconst make = (open) => (open ? new Till() : new Safe());\nexport const kept = make(true);\n"
+    ts = "declare class Till {\n  open(): void;\n}\ndeclare class Safe {\n  open(): void;\n}\nexport {};\n"
+
+    assert_moved [js, "#{ts}export const kept: Till | Safe;\n"], [js.gsub(%r{  /\*\* .* \*/\n}, ""), "declare class Till {\n  /** Opens. */\n  open(): void;\n}\ndeclare class Safe {\n  /** Opens with a key. */\n  open(): void;\n}\nexport {};\nexport const kept: Till | Safe;\n"]
+    assert_problem "2: kept.open is declared more than once, at lib/shop.d.ts:2 and lib/shop.d.ts:5. Move its comment by hand onto the one that it documents.", js.sub("  /** Opens with a key. */\n", "").gsub("Till", "Drawer"), "#{ts}export const kept: Till | Safe;\n"
+  end
+
+  # Each has what `Till` has, or a part of it.
+  TYPES = <<~TYPES.lines(chomp: true).freeze
+    Till | null
+    Till | undefined
+    Till | (() => void)
+    (Till & { rate: number }) | null
+    Till & { rate: number }
+    Kept
+    Maybe<Till>
+    Wider
+    Shop["till"]
+    Box<Till>["till"]
+    If<Till>
+    typeof spare
+    { [K in keyof Till]: Till[K] }
+    InstanceType<typeof Till>
+    InstanceType<Maker>
+    ReturnType<typeof make>
+    Awaited<ReturnType<typeof load>>
+    Readonly<Till>
+    Partial<Till>
+    Required<Till>
+    Pick<Till, "open">
+    Omit<Till, "rate">
+    NonNullable<Till | null>
+    Exclude<Till | string, string>
+    Extract<Till | string, object>
+    Record<"rate", string> & Till
+  TYPES
+
+  def test_finds_what_a_value_has_through_each_way_to_write_its_type
+    js = "#{TILL}const make = () => new Till();\nexport const till = make();\n"
+    ts = <<~TS
+      #{TILL_TYPE.chomp}
+      type Kept = Till | null;
+      type Maybe<T> = T | null;
+      type If<T> = T extends object ? T : never;
+      type Maker = new () => Till;
+      interface Wider extends Till { rate: number }
+      interface Box<T> { till: T }
+      interface Shop { till: Till }
+      declare const spare: Till;
+      declare function make(): Till;
+      declare function load(): Promise<Till>;
+      export {};
+    TS
+
+    TYPES.each { |type| assert_equal ["till.open 2 -> 2"], moves(js, "#{ts}export const till: #{type};\n"), type }
+  end
+
+  def test_finds_what_the_instances_have_of_a_class_that_a_value_is
+    js = "class Till {\n  /** Makes. */\n  constructor() {}\n  /** Opens. */\n  open() {}\n}\nconst same = (value) => value;\nexport const Kept = same(Till);\n"
+    ts = "declare class Till {\n  constructor();\n  open(): void;\n}\ninterface Maker {\n  new (): Till;\n}\nexport {};\n"
+
+    ["typeof Till", "typeof Till | null", "Readonly<typeof Till> & typeof Till"].each { |type| assert_equal ["Kept#constructor 2 -> 2", "Kept#open 4 -> 3"], moves(js, "#{ts}export const Kept: #{type};\n").sort, type }
+    assert_equal ["Kept#constructor 2 -> 6", "Kept#open 4 -> 3"], moves(js, "#{ts}export const Kept: Maker;\n").sort
+    assert_equal ["Kept#open 4 -> 3"], moves(js.sub("/** Makes. */", ""), "#{ts}export const Kept: new () => Till;\n")
+  end
+
+  def test_finds_what_something_has_whose_type_depends_on_where_it_is
+    js = "#{TILL}class Safe {\n  /** Locks. */\n  lock() {}\n}\nexport const shop = { one: { kept: new Till() }, two: { kept: new Safe() } };\n"
+    ts = "#{TILL_TYPE}declare class Safe {\n  lock(): void;\n}\ninterface Box<T> {\n  kept: T | null;\n  next: Box<Box<T>>;\n}\nexport {};\nexport const shop: { one: Box<Till>; two: Readonly<Box<Safe>> };\n"
+
+    assert_equal ["shop.one.kept.open 2 -> 2", "shop.two.kept.lock 6 -> 5"], moves(js, ts).sort
+  end
+
+  def test_the_order_of_two_things_of_one_class_does_not_matter
+    js = "class Drawer {\n  /** Opens. */\n  open() {}\n}\nclass Till {\n  drawer = new Drawer();\n}\nexport const shop = { card: new Till(), cash: new Till() };\n"
+    ts = "declare class Drawer {\n  open(): void;\n}\ndeclare class Till {\n  drawer: Drawer;\n}\nexport {};\nexport const shop: { cash: Till; card: Till };\n"
+
+    assert_equal ["shop.card.drawer.open 2 -> 2"], moves(js, ts)
+  end
+
+  def test_says_what_to_do_when_the_type_is_from_another_file
+    js = "#{TILL}const make = () => new Till();\nexport const till = make();\nexport const shop = { till };\n"
+
+    [
+      "import { Till } from \"./till\";\nexport const till: Till;\n",
+      "import { Till } from \"./till\";\nexport const till: Till | null;\n",
+      "export const till: import(\"./till\").Till;\n",
+      "export const till: Till;\n",
+      "import { Base } from \"./till\";\ninterface Kept extends Base { rate: number }\ninterface Till extends Kept, Till {}\nexport const till: Till;\n",
+    ].each do |ts|
+      assert_problem "2: till.open has no declaration in lib/shop.d.ts, since the type at lib/shop.d.ts:#{ts.lines.size} is from another file. Move the comment by hand to where that type declares it, or start it with /* to keep it here.", js, ts
+      assert_stays js.sub("/** Opens", "/* Opens"), ts
+    end
+    ["export const till: any;\n", "export const tills: Till;\nexport const till: object;\n", "interface Wider extends Narrow {}\ninterface Narrow { rate: number }\nexport const till: Wider;\n"].each { |ts| assert_problem "2: till.open has no declaration. Declare it in lib/shop.d.ts.", js, ts }
+  end
+
+  def test_a_type_from_another_file_is_about_no_other_name
+    js = "#{TILL}const make = () => new Till();\nexport const till = make();\nexport const tills = make();\nexport const other = wrap(new Till());\n"
+    ts = "import { Till } from \"./till\";\nexport const till: { open(): void }[\"open\"];\nexport const other: Till;\n"
+
+    assert_problem "2: till.open has no declaration. Declare it in lib/shop.d.ts.", js, ts
+    assert_problem "2: Kept#open has no declaration in lib/shop.d.ts, since the type at lib/shop.d.ts:1 is from another file. Move the comment by hand to where that type declares it, or start it with /* to keep it here.", "#{TILL}const same = (value) => value;\nexport const Kept = same(Till);\n", "export const Kept: typeof Till;\n"
+    assert_stays "#{TILL}export const other = wrap(new Till());\n", ts
+  end
+
+  def test_a_type_of_typescripts_library_is_no_name_of_the_file
+    js = "/** Pays. See {@link Readonly}. */\nexport const pay = 1;\n"
+
+    assert_equal ["pay 1 -> 2"], moves(js, "interface Till { rate: number }\nexport const pay: Readonly<Till>;\n")
+    assert_equal ["till 1 -> 2"], moves("/** A till. */\nvar till = {};\n", "interface Till { rate: number }\ndeclare var till: Readonly<Till>;\n")
+  end
+
+  # The name of a class on the way to it doesn't make up for a value that has it.
+  def test_stops_at_what_a_value_has_that_something_else_only_names
+    till = "class Till {\n  on = {\n    /** Opens. */\n    open() {},\n  };\n}\nfunction make() { return new Till(); }\nconst spare = new Till();\n"
+
+    assert_problem "3: shop.till.on.open has no declaration. Declare it in lib/shop.d.ts.", "#{till}export const shop = { spare, till: make() };\n", "export const shop: object;\n"
+    assert_problem "3: Shop#till.on.open has no declaration. Declare it in lib/shop.d.ts.", "#{till}export class Shop {\n  till = spare;\n  constructor() { this.till = make(); }\n}\n", "export class Shop {}\n"
+  end
+
+  # Such as what a module exports for its tools.
+  def test_an_object_with_the_name_of_something_stops_at_nothing
+    js = "class Till {\n  /** Opens. */\n  open() {}\n  /** For the tests. */\n  reset() {}\n  /** Of all. */\n  static count(/** Of what. */ kind) {}\n}\nexport const parts = { Till, Other: Till };\n"
+
+    assert_stays js, "export const parts: object;\n"
+    assert_equal ["parts.Till#open 2 -> 2"], moves(js, "#{TILL_TYPE}export const parts: { Till: typeof Till };\n")
+  end
+
+  def test_a_property_that_gets_the_name_of_something_later_stops_at_nothing
+    js = "class Till {\n  /** Opens. */\n  open() {}\n}\nexport default class Shop {\n  constructor() {\n    this.till = null;\n  }\n  start() {\n    const till = new Till();\n    this.till = till;\n  }\n}\n"
+
+    assert_stays js, "export default class Shop {\n  start(): void;\n}\n"
+  end
+
+  def test_leaves_the_comment_on_a_constant_that_a_property_has_as_its_value
+    js = "/** In percent. */\nconst RATE = 5;\nexport class Till {\n  constructor() { this.rate = RATE; }\n}\nTill.first = RATE;\n"
+    ts = "export class Till {\n  static first: number;\n  constructor();\n  rate: number;\n}\n"
+
+    assert_stays js, ts
+    assert_stays js.sub("export class", "export default class"), ts.sub("export class", "export default class")
+    assert_empty plan("/** In percent. */\nconst RATE = 5;\nmodule.exports = class {\n  constructor() { this.rate = RATE; }\n};\n", "declare class Till {\n  rate: number;\n}\nexport = Till;\n", %w[cjs d.cts]).moves
+    assert_equal ["Till#pay 1 -> 2"], moves("/** Pays. */\nfunction pay() {}\nexport function Till() {}\nTill.prototype.pay = pay;\n", "export class Till {\n  pay(): void;\n}\n")
+  end
+
+  def test_a_value_with_too_many_names_ends_no_run
+    names = (1..5000).map { |number| "const till#{number} = till#{number - 1};\n" }.join
+
+    assert_equal ["rate 1 -> 1"], moves("/** The rate. */\nexport const rate = 1;\nconst till0 = {};\n#{names}export const till = till5000;\n", "export const rate: number;\nexport const till: object;\n")
+  end
+
+  def test_takes_out_a_part_of_what_a_function_from_elsewhere_gets
+    js = "export const till = wrap({ first: {\n  /** Opens. */\n  open() {},\n} }).first;\n"
+
+    assert_equal ["till.open 2 -> 2"], moves(js, "export const till: {\n  open(): void;\n};\n")
+    assert_stays js, "export const till: object;\n"
+  end
+
+  def test_goes_by_the_names_in_what_a_function_from_elsewhere_gets
+    js = "import { wrap } from \"./wrap.js\";\nexport const till = wrap({\n  /** Opens. */\n  open() {},\n  /** For the wrapper. */\n  retries: 3,\n}).on();\n"
+
+    assert_equal ["till.open 3 -> 2"], moves(js, "export const till: {\n  open(): void;\n};\n")
+    assert_stays js, "export const till: object;\n"
+  end
+
+  def test_goes_into_what_a_function_from_elsewhere_gets
+    [
+      "const tills = [new Till()];\nexport const till = tills.find(isOpen);",
+      "const tills = new Map([[\"first\", new Till()]]);\nexport const till = tills.get(\"first\");",
+      "export const till = once(() => new Till());",
+      "function make() { return make; }\nexport const till = wrap(make, [new Till()]);",
+    ].each { |made| assert_equal ["Till#open 2 -> 2"], moves("#{TILL}#{made}\n", "#{TILL_TYPE}export const till: Till;\n"), made }
+  end
+
+  def test_a_class_of_the_file_does_not_pass_on_what_it_gets
+    js = "#{TILL}export const till = wrap(new Till({\n  /** Opens it in a different way. */\n  open() {},\n}));\n"
+
+    assert_equal ["Till#open 2 -> 2"], moves(js, "#{TILL_TYPE}export const till: Till;\n")
+  end
+
+  def test_what_a_function_from_elsewhere_may_pass_on_stops_at_nothing
+    js = "export const till = wrap({\n  /** Opens. */\n  open(/** Who does. */ name) {},\n});\n"
+
+    assert_stays js, "export const till: {\n  /** Opens the drawer. */\n  open(name: string): void;\n};\n"
+    assert_stays js, "export const till: { open(name: string): void };\n"
+    assert_stays js, "export const till: {\n  open(name: string): void;\n  open(): void;\n};\n"
+    assert_stays js.sub("Opens.", "Opens like {@link help}.").concat("function help() {}\n"), "export const till: {\n  open(name: string): void;\n};\n"
+    assert_equal ["till.open 2 -> 2"], moves(js, "export const till: {\n  open(name: string): void;\n};\n")
+    assert_equal ["till.open 2 -> 3"], moves(js, "export const till: {\n  /** Opens. */\n  open(name: string): void;\n};\n")
+  end
+
+  def test_a_guess_that_leads_to_two_declarations_needs_both_of_them_free
+    js = "const kept = {\n  /** Opens. */\n  open() {},\n};\nexport const cash = wrap(kept);\nexport const card = wrap(kept);\n"
+    ts = "export const cash: {\n  open(): void;\n};\nexport const card: {\n  /** Opens the drawer. */\n  open(): void;\n};\n"
+
+    assert_stays js, ts
+    assert_equal ["card.open 2 -> 6", "cash.open 2 -> 2"], moves(js, ts.sub("Opens the drawer.", "Opens.")).sort
+  end
+
+  def test_the_names_that_a_module_exports_count_before_those_on_the_way_to_something
+    js = "export class Till {\n  /** Opens. */\n  open() {}\n}\nexport const parts = { Till };\nexport const till = wrap(new Till());\n"
+    ts = "export class Till {\n  open(): void;\n}\ndeclare class Part {\n  /** Opens the part. */\n  open(): void;\n}\nexport const parts: { Till: typeof Part };\nexport const till: Part;\n"
+
+    assert_equal ["Till#open 2 -> 2"], moves(js, ts)
+  end
+
+  def test_an_instance_does_not_have_what_makes_it
+    assert_stays "class Till {\n  /** Makes. */\n  constructor(/** What people call it. */ name) { this.name = name; }\n}\nexport const till = new Till();\n", "declare class Till {\n  name: string;\n  constructor(name: string);\n}\nexport const till: Till;\n"
+  end
+
   def test_stops_when_a_declaration_is_also_that_of_something_without_a_comment
     js = "export const cash = {\n  /** Opens the drawer. */\n  open() {},\n};\nexport const card = {\n  open() {},\n};\n"
     ts = "interface Till {\n  open(): void;\n}\nexport const cash: Till;\nexport const card: Till;\n"
