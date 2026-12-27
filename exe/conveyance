@@ -8,11 +8,12 @@ $VERBOSE = nil
 require "conveyance"
 require "conveyance/ruby"
 require "conveyance/javascript"
+require "conveyance/doxygen"
 
 console = Conveyance::Console.new(out: $stdout, err: $stderr)
 guard = Conveyance::Guard.new(console)
 status = guard.run do
-  kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new])
+  kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new, Conveyance::Doxygen::Kind.new])
   prompt = Conveyance::Prompt.new(input: $stdin, console:)
   session = Conveyance::Session.new(console:, kinds:, current: Dir.pwd, prompt:)
   Conveyance::CommandLine.new(ARGV).request.answer(session)

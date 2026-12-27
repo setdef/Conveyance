@@ -178,7 +178,7 @@ class InitTest < Minitest::Test
     message = "wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds"
 
     assert_refused message, form: nil
-    assert_refused "#{message}. For JSDoc comments: conveyance init jsdoc. For both: conveyance init rdoc jsdoc --as rdoc=markdown", kinds: [], form: nil
+    assert_refused "#{message}. For JSDoc comments: conveyance init jsdoc. For Doxygen comments: conveyance init doxygen. For several, such as RDoc and JSDoc: conveyance init rdoc jsdoc --as rdoc=markdown", kinds: [], form: nil
   end
 
   def test_the_command_that_it_says_to_type_has_the_folder
@@ -253,7 +253,7 @@ class InitTest < Minitest::Test
   end
 
   def test_a_run_that_gets_no_answer_writes_nothing_and_says_what_to_type
-    message = said("wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc. For both: conveyance init rdoc jsdoc --as rdoc=markdown")
+    message = said("wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc. For Doxygen comments: conveyance init doxygen. For several, such as RDoc and JSDoc: conveyance init rdoc jsdoc --as rdoc=markdown")
     before = names
 
     [[], ["y"]].each { |words| assert_equal [2, "", message], ask(*words), words.join(" ") }

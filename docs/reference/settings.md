@@ -30,6 +30,7 @@ leave "lib/shop/vendor" "sig/generated"
 | [`from`](#from) | In the braces of `rdoc` | One or more paths |
 | [`to`](#to) | In the braces of `rdoc` | One or more paths |
 | [`jsdoc`](#jsdoc) | In the braces of `move` | Nothing |
+| [`doxygen`](#doxygen) | In the braces of `move` | Nothing |
 | [`leave`](#leave) | On a line of its own | One or more paths |
 
 ## How Conveyance reads the file
@@ -66,6 +67,10 @@ The folders of the signatures, each with the folders in it. Without `to`, that i
 ### `jsdoc`
 
 The JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, as the project's TypeScript reads them, onto the declaration files beside them. They always move as they are written.
+
+### `doxygen`
+
+The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written.
 
 ## `leave`
 

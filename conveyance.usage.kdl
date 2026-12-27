@@ -47,7 +47,7 @@ flag "-V --version" help="Print the version, and the Ruby it runs on"
 flagset "form" {
   flag "--as <form>" var=#true help="Move rdoc comments as markdown, or as written" {
     long_help #"""
-    Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` comments always move as they are written.
+    Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` and `doxygen` comments always move as they are written.
 
     `markdown` converts them to Markdown, for pages that RDoc builds, since RDoc reads every comment in a signature file as Markdown. `written` leaves them as they are, for pages that YARD builds.
 
@@ -75,9 +75,11 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
   Without a kind, it moves every kind that the project's settings list, all of them or none. In a project without a settings file, give the kind, and `--as` for `rdoc`.
 
   To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
+
+  To read `doxygen` comments, Conveyance needs Doxygen 1.9.1 or later on your `PATH`. It gives Doxygen a copy of the project's files, and of the project's `Doxyfile` only the settings that say how to read code and comments, such as `PREDEFINED`.
   """#
-  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list" {
-    choices "rdoc" "jsdoc"
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, those that the settings list" {
+    choices "rdoc" "jsdoc" "doxygen"
   }
   use "run"
   flag "-n --dry-run" help="Write nothing; print what would move"
@@ -85,6 +87,7 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
   example "conveyance move rdoc --as=markdown" header="Without settings, for pages that RDoc builds"
   example "conveyance move rdoc --as=written" header="Without settings, for pages that YARD builds"
   example "conveyance move jsdoc" header="Move a JavaScript project's comments onto its .d.ts files"
+  example "conveyance move doxygen" header="Move a C or C++ project's comments onto its headers"
   example "conveyance move rdoc jsdoc --as rdoc=markdown" header="Without settings, in a project with both"
   example "conveyance move -C gems/shop" header="Move the comments of one gem of a monorepo"
   example "conveyance move --only lib/shop" header="Move one folder's comments"
@@ -92,8 +95,8 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
 }
 cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   long_help "Lists what `conveyance move` would move, without moving it, and exits with 1 if that is anything, for CI and commit hooks. When a comment can't move, it says why, and exits with 2."
-  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list" {
-    choices "rdoc" "jsdoc"
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, those that the settings list" {
+    choices "rdoc" "jsdoc" "doxygen"
   }
   use "run"
   example "conveyance check" header="In CI"
@@ -103,14 +106,15 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
 }
 cmd "init" effect="write" help="Write the project's settings file" {
   long_help "Writes `.config/conveyance/config.kdl`, where `move` and `check` read what moves in the project. It never changes one that is there. In a terminal, it asks what the command line leaves open. Without a terminal, or with `--no-input`, it writes nothing, says what is missing, and exits with 2."
-  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, `init` asks about each that the folder can have" {
-    choices "rdoc" "jsdoc"
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, `init` asks about each that the folder can have" {
+    choices "rdoc" "jsdoc" "doxygen"
   }
   use "form"
   example "conveyance init" header="Answer questions"
   example "conveyance init rdoc --as=markdown" header="Ask nothing, for pages that RDoc builds"
   example "conveyance init rdoc --as=written" header="Ask nothing, for pages that YARD builds"
   example "conveyance init jsdoc" header="Ask nothing, for a JavaScript project"
+  example "conveyance init doxygen" header="Ask nothing, for a C or C++ project"
   example "conveyance init rdoc jsdoc --as rdoc=markdown" header="Ask nothing, for a project with both"
 }
 cmd "help" effect="read" help="Print the help, or a command's" {
@@ -146,9 +150,10 @@ help_template #"""
 {{after_help}}
 
 Kinds of comment:
-  rdoc   What RDoc documents, from lib/ onto the RBS in sig/, unless the
-         settings give other folders
-  jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
+  rdoc     What RDoc documents, from lib/ onto the RBS in sig/, unless the
+           settings give other folders
+  jsdoc    JSDoc comments, from .js files onto the .d.ts files beside them
+  doxygen  Doxygen comments, from C and C++ files onto their headers
 
 Settings:
   .config/conveyance/config.kdl, in the project. For example:
@@ -167,7 +172,11 @@ Settings:
 
     move { jsdoc }
 
-  In a project with both:
+  In a C or C++ project:
+
+    move { doxygen }
+
+  In a project with Ruby and JavaScript:
 
     move {
         rdoc as=markdown

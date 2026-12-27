@@ -38,6 +38,9 @@ document {
             node jsdoc description="The JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, as the project's TypeScript reads them, onto the declaration files beside them. They always move as they are written." {
                 max 1
             }
+            node doxygen description="The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written." {
+                max 1
+            }
         }
     }
     node leave description="Files and folders that no run changes, such as vendored code and generated signature files. The comments in them stay, and no comment goes onto a declaration in them. A comment that only such a file declares stays too. `move` and `check` report no problem about any of these. A path where there is nothing isn't a mistake, so you can list a file before a tool writes it." {

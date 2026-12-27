@@ -12,7 +12,7 @@ class RunTest < Minitest::Test
 
   SETTINGS = ".config/conveyance/config.kdl"
 
-  UNSAID = "conveyance: this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, or jsdoc\n"
+  UNSAID = "conveyance: this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, jsdoc, or doxygen\n"
 
   # A kind of comment that takes the settings' forms, and "plain". It keeps those
   # that a run asked for.

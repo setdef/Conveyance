@@ -45,6 +45,7 @@ class SettingsTest < Minitest::Test
 
   def test_reads_a_kind_that_has_no_forms
     assert_equal({ "jsdoc" => nil }, forms("move { jsdoc }"))
+    assert_equal({ "doxygen" => nil }, forms("move { doxygen }"))
     assert_equal({ "rdoc" => "written", "jsdoc" => nil }, forms("move { rdoc as=written; jsdoc; }"))
     assert_mistake "jsdoc can't have as=markdown", "move { jsdoc as=markdown }"
     assert_mistake "jsdoc can't have from", 'move { jsdoc { from "src"; }; }'
@@ -57,7 +58,7 @@ class SettingsTest < Minitest::Test
 
   def test_refuses_a_word_it_does_not_know
     assert_mistake "the file can't have ignore, only move or leave", 'ignore "lib/shop/vendor"'
-    assert_mistake "move can't have doxygen, only rdoc or jsdoc", "move { doxygen; }"
+    assert_mistake "move can't have tsdoc, only rdoc, jsdoc, or doxygen", "move { tsdoc; }"
     assert_mistake "rdoc can't have markup=tomdoc, only as=markdown or as=written, from, or to", "move { rdoc markup=tomdoc }"
   end
 
@@ -71,6 +72,7 @@ class SettingsTest < Minitest::Test
   def test_says_how_to_write_a_word_that_is_only_in_braces
     assert_mistake "move can't have jsdoc outside braces. Write move { jsdoc }", "move jsdoc"
     assert_mistake "the file can't have jsdoc. Write move { jsdoc }", "jsdoc"
+    assert_mistake "the file can't have doxygen. Write move { doxygen }", "doxygen"
     assert_mistake 'the file can\'t have to. Write it in braces after rdoc\'s as, such as { to "sig" }', 'to "types"'
     assert_mistake 'move can\'t have from. Write it in braces after rdoc\'s as, such as { from "app" "lib" }', 'move { from "app"; }'
     assert_mistake "move can't have rdoc=markdown. Write move { rdoc as=markdown } or move { rdoc as=written }", "move rdoc=markdown"

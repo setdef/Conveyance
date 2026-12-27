@@ -5,7 +5,7 @@ module Conveyance
     def named(label) = all.find { |kind| kind.label == label } || raise(KeyError, "no kind #{label}")
 
     def chosen(labels)
-      raise Unready, "this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, or jsdoc" if labels.empty?
+      raise Unready, "this project hasn't said what to move. Run conveyance init, or give it after the command: rdoc --as=markdown, jsdoc, or doxygen" if labels.empty?
 
       # The order is that of `all`, so a run is the same in whatever order it gets them.
       all & labels.map { |label| named(label) }

@@ -43,9 +43,10 @@ Author: setdef
 License: MIT
 
 Kinds of comment:
-  rdoc   What RDoc documents, from lib/ onto the RBS in sig/, unless the
-         settings give other folders
-  jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
+  rdoc     What RDoc documents, from lib/ onto the RBS in sig/, unless the
+           settings give other folders
+  jsdoc    JSDoc comments, from .js files onto the .d.ts files beside them
+  doxygen  Doxygen comments, from C and C++ files onto their headers
 
 Settings:
   .config/conveyance/config.kdl, in the project. For example:
@@ -64,7 +65,11 @@ Settings:
 
     move { jsdoc }
 
-  In a project with both:
+  In a C or C++ project:
+
+    move { doxygen }
+
+  In a project with Ruby and JavaScript:
 
     move {
         rdoc as=markdown

@@ -5,6 +5,7 @@ module Conveyance
     PLACES = {
       "rdoc" => "move { rdoc as=markdown } or move { rdoc as=written }",
       "jsdoc" => "move { jsdoc }",
+      "doxygen" => "move { doxygen }",
       "from" => "it in braces after rdoc's as, such as { from \"app\" \"lib\" }",
       "to" => "it in braces after rdoc's as, such as { to \"sig\" }",
       "leave" => "it outside move, on a line of its own, such as leave \"lib/vendor\"",

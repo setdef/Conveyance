@@ -52,6 +52,8 @@ Without a kind, it moves every kind that the project's settings list, all of the
 
 To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
 
+To read `doxygen` comments, Conveyance needs Doxygen 1.9.1 or later on your `PATH`. It gives Doxygen a copy of the project's files, and of the project's `Doxyfile` only the settings that say how to read code and comments, such as `PREDEFINED`.
+
 <!--
 SPDX-SnippetBegin
 SPDX-License-Identifier: MIT-0
@@ -62,7 +64,7 @@ conveyance move [FLAGS] [kind]…
 ```
 <!-- SPDX-SnippetEnd -->
 
-**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list.
+**`[kind]…`** is one of `rdoc`, `jsdoc`, `doxygen`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, those that the settings list.
 
 Its flags are [`--as`](#--as), [`--only`](#--only), [`-n, --dry-run`](#-n---dry-run), besides [those of every command](#flags).
 
@@ -80,6 +82,8 @@ conveyance move rdoc --as=markdown
 conveyance move rdoc --as=written
 # Move a JavaScript project's comments onto its .d.ts files
 conveyance move jsdoc
+# Move a C or C++ project's comments onto its headers
+conveyance move doxygen
 # Without settings, in a project with both
 conveyance move rdoc jsdoc --as rdoc=markdown
 # Move the comments of one gem of a monorepo
@@ -105,7 +109,7 @@ conveyance check [--as <form>] [--only <path>…] [kind]…
 ```
 <!-- SPDX-SnippetEnd -->
 
-**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list.
+**`[kind]…`** is one of `rdoc`, `jsdoc`, `doxygen`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, those that the settings list.
 
 Its flags are [`--as`](#--as), [`--only`](#--only), besides [those of every command](#flags).
 
@@ -140,7 +144,7 @@ conveyance init [--as <form>] [kind]…
 ```
 <!-- SPDX-SnippetEnd -->
 
-**`[kind]…`** is one of `rdoc`, `jsdoc`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, `init` asks about each that the folder can have.
+**`[kind]…`** is one of `rdoc`, `jsdoc`, `doxygen`. `rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. `doxygen`: Doxygen comments in C and C++ source files, onto the declarations in the headers. Without a kind, `init` asks about each that the folder can have.
 
 Its flags are [`--as`](#--as), besides [those of every command](#flags).
 
@@ -158,6 +162,8 @@ conveyance init rdoc --as=markdown
 conveyance init rdoc --as=written
 # Ask nothing, for a JavaScript project
 conveyance init jsdoc
+# Ask nothing, for a C or C++ project
+conveyance init doxygen
 # Ask nothing, for a project with both
 conveyance init rdoc jsdoc --as rdoc=markdown
 ```
@@ -185,7 +191,7 @@ A flag of a command goes after the command, and a flag of every command can go i
 
 ### `--as`
 
-Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` comments always move as they are written.
+Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` and `doxygen` comments always move as they are written.
 
 `markdown` converts them to Markdown, for pages that RDoc builds, since RDoc reads every comment in a signature file as Markdown. `written` leaves them as they are, for pages that YARD builds.
 

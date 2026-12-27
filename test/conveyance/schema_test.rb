@@ -3,6 +3,7 @@
 require_relative "../test_helper"
 require "conveyance/ruby/tools"
 require "conveyance/javascript"
+require "conveyance/doxygen"
 
 # conveyance.schema.kdl, against what Conveyance accepts.
 class SchemaTest < Minitest::Test
@@ -61,7 +62,7 @@ class SchemaTest < Minitest::Test
 
   def forms = kinds.first.parts.first.values
 
-  PROGRAM = [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new].freeze
+  PROGRAM = [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new, Conveyance::Doxygen::Kind.new].freeze
 
   def test_the_settings_have_the_names_of_the_kinds_that_the_program_moves
     assert_equal PROGRAM.map(&:label), kinds.map(&:name)

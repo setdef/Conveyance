@@ -10,6 +10,7 @@ module Conveyance
           SettingsFoldersRule.new(name: "to"),
         ]),
         SettingsRule.new(name: "jsdoc"),
+        SettingsRule.new(name: "doxygen"),
       ]),
       SettingsPathsRule.new(name: "leave"),
     ])

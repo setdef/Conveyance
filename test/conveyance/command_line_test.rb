@@ -136,7 +136,7 @@ class CommandLineTest < Minitest::Test
     status, page, error = answer("--help")
 
     assert_equal [0, ""], [status, error]
-    ["conveyance check", "conveyance init\n", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
+    ["conveyance check", "conveyance init\n", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "\n  doxygen ", "    move { doxygen }\n", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it doesn't change any file"
   end
 
@@ -184,9 +184,9 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_names_an_unknown_kind_and_lists_those_there_are
-    assert_mistake "ruby isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "ruby", "--as=markdown"
-    assert_mistake "lib/a.rb isn't a kind of comment. The kinds: rdoc, jsdoc", "help check", "check", "rdoc", "lib/a.rb"
-    assert_mistake "help isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "help"
+    assert_mistake "ruby isn't a kind of comment. The kinds: rdoc, jsdoc, doxygen", "help move", "move", "ruby", "--as=markdown"
+    assert_mistake "lib/a.rb isn't a kind of comment. The kinds: rdoc, jsdoc, doxygen", "help check", "check", "rdoc", "lib/a.rb"
+    assert_mistake "help isn't a kind of comment. The kinds: rdoc, jsdoc, doxygen", "help move", "move", "help"
   end
 
   def test_names_an_unknown_form_and_lists_those_there_are
@@ -210,7 +210,7 @@ class CommandLineTest < Minitest::Test
 
   def test_names_an_empty_word
     assert_mistake "an empty word isn't a form. The forms: markdown, written, rdoc=markdown, rdoc=written", "help move", "move", "rdoc", "--as="
-    assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "", "--as=markdown"
+    assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc, jsdoc, doxygen", "help move", "move", "", "--as=markdown"
     assert_mistake "an empty word isn't a command. The commands: move, check, init, help", "help", ""
   end
 
@@ -241,6 +241,8 @@ class CommandLineTest < Minitest::Test
     assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "--as=rdoc=markdown"
     assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "--as=markdown"
     assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help init", "init", "jsdoc", "--as=written"
+    assert_mistake "doxygen comments always move as they are written, so leave out --as", "help move", "move", "doxygen", "--as=written"
+    assert_mistake "jsdoc and doxygen comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "doxygen", "--as=written"
   end
 
   def test_refuses_a_flag_for_the_form_without_one
