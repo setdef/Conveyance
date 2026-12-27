@@ -1,13 +1,16 @@
 module Conveyance
-  # What is wrong with the path of a folder that a settings file gives, as far as
-  # the path alone shows.
+  # What is wrong with a path that a settings file gives, as far as the path alone
+  # shows.
   class FolderFault < Data
     # The path, as the settings give it.
     attr_reader path: String
 
+    # What a message calls what the path is for, such as `folder`.
+    attr_reader noun: String
+
     # Makes a fault to look for.
-    def self.new: (path: String) -> instance
-    def initialize: (path: String) -> void
+    def self.new: (path: String, noun: String) -> instance
+    def initialize: (path: String, noun: String) -> void
 
     # What is wrong, or nil when the path is from the project's root and stays in
     # the project.

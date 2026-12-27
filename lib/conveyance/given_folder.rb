@@ -5,17 +5,21 @@ module Conveyance
     def self.literally(path) = path.gsub(/[\\\[\]{}*?]/) { |mark| "\\#{mark}" }
 
     def expect_inside
-      wrong = FolderFault.new(path: file).message
+      wrong = FolderFault.new(path: file, noun:).message
       raise FileError.about(Settings::FILE, wrong) if wrong
 
-      return unless File.directory?(full)
+      return unless there?
 
-      confined("a folder")
+      confined("a #{noun}")
       expect_spelled(Dir.glob(self.class.literally(file), base: root))
     end
 
     def expect_spelled(found)
-      raise FileError.about(file, "not spelled as the folder is. Write its name as it is on disk") unless found == [file]
+      raise FileError.about(file, "not spelled as the #{noun} is. Write its name as it is on disk") unless found == [file]
     end
+
+    private def noun = "folder"
+
+    private def there? = File.directory?(full)
   end
 end

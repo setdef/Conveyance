@@ -15,5 +15,8 @@ module Conveyance
     # path alone. A file system that takes `App` for `app` finds the folder, and
     # lists its files under the name that it has there.
     def expect_spelled: (Array[String] found) -> void
+
+    private def noun: () -> String
+    private def there?: () -> bool
   end
 end
