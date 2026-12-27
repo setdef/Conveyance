@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # Where a C or C++ project keeps its files: anywhere below a root that has a file of a build
+    # tool, or Doxygen's settings.
+    class ProjectLayout
+      SIGNS: Array[String]
+
+      # Whether the folder `path` has such a file.
+      def root?: (String path) -> bool
+
+      # The source files, headers, and Doxyfiles of `project`.
+      def read: (Project project) -> Sources
+
+      # The names of those files, for a message.
+      def to_s: () -> String
+    end
+  end
+end

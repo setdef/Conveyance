@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # The headers in a file or folder that a project leaves alone.
+    class LeftHeaders < Data
+      # The project's root.
+      attr_reader root: String
+
+      # The path of the file or folder from there.
+      attr_reader file: String
+
+      # Makes it. Nothing is looked for yet.
+      def self.new: (root: String, file: String) -> instance
+      def initialize: (root: String, file: String) -> void
+
+      # Adds those that can be read to `texts`.
+      def offer_to: (Gathering texts) -> void
+
+      private def headers: () -> Array[String]
+      private def paths: () -> Array[String]
+    end
+  end
+end
