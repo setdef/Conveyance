@@ -24,7 +24,7 @@ jobs:
     # RDoculous's workflow builds the default branch and every release tag,
     # whatever started the run. Keep this release the one mise.toml lists, so
     # that the gate checks what is published.
-    uses: setdef/RDoculous/.github/workflows/github-pages.yml@8163990d99347eb052b68ae61505ab0b17d7bae1 # v0.11.0
+    uses: setdef/RDoculous/.github/workflows/github-pages.yml@5d287c4f3c97547b73e8d8afdd6659f01427e2b6 # v0.11.1
     permissions:
       contents: read
       pages: write
