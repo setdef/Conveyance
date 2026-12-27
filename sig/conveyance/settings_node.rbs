@@ -12,6 +12,9 @@ module Conveyance
 
     # What is in it, in the order of the file.
     def words: () -> Array[_SettingsWord]
+
+    # Whether it can be a folder: an argument that is a string without a type.
+    def folder?: () -> bool
   end
 
   # A node of a KDL document, with what is in it.
@@ -30,7 +33,12 @@ module Conveyance
     # The nodes in this one.
     def nodes: () -> Array[SettingsNode]
 
+    # Its arguments, as the strings that they are.
+    def arguments: () -> Array[String]
+
     # The name of the node, and what it says about the kind of that name.
     def setting: () -> [String, KindSettings]
+
+    private def folders: () -> Folders
   end
 end

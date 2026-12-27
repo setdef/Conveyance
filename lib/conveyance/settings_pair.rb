@@ -10,5 +10,7 @@ module Conveyance
     end
 
     def to_s = "#{name}=#{value}"
+
+    def folder? = false
   end
 end

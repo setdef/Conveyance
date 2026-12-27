@@ -10,7 +10,11 @@ module Conveyance
 
     RULE = SettingsRule.new(name: "the file", parts: [
       SettingsRule.new(name: "move", parts: [
-        SettingsRule.new(name: "rdoc", parts: [SettingsProperty.new(name: "as", values: %w[markdown written])]),
+        SettingsRule.new(name: "rdoc", parts: [
+          SettingsProperty.new(name: "as", values: %w[markdown written]),
+          SettingsFolders.new(name: "from"),
+          SettingsFolders.new(name: "to"),
+        ]),
         SettingsName.new(name: "jsdoc"),
       ]),
     ])

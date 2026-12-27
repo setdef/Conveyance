@@ -12,6 +12,8 @@ module Conveyance
 
     def words = []
 
+    def folder = entry.value.as_string.to_s
+
     private attr_reader :entry
   end
 end

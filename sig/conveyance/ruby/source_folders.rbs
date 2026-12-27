@@ -1,0 +1,21 @@
+module Conveyance
+  class Ruby
+    # The folders of a Ruby project's code and signatures, `lib` and `sig` without
+    # any.
+    class SourceFolders
+      @from: Array[SourceFolder]
+      @to: Array[SourceFolder]
+
+      # Makes them of what a project's settings give.
+      def initialize: (Folders folders) -> void
+
+      # The folders, and the files in them that a run reads, with `.rdoc_options`
+      # and each `.document` file that RDoc goes by for them.
+      def layout: () -> Layout
+
+      # The signature files that match `file`, a Ruby file in a folder of the
+      # implementation: the one at the same path in each folder of signatures.
+      def homes: (String file) -> Array[String]
+    end
+  end
+end

@@ -13,7 +13,7 @@ module Conveyance
       rescue FileError => error
         error.problems
       end
-      raise new(problems) if problems.any?
+      raise new(problems.uniq) if problems.any?
     end
 
     def initialize(problems)

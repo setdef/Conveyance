@@ -15,9 +15,9 @@ module Conveyance
 
       def declarations = @texts.declarations
 
-      def comments
+      def comments(folders)
         implementation = @texts.implementation
-        Documentation.new(@options, implementation.values).subjects.flat_map { |subject| subject.doc_comments(implementation, @manner) }.reject(&:header?)
+        Documentation.new(@options, implementation.values).subjects.flat_map { |subject| subject.doc_comments(implementation, @manner, folders) }.reject(&:header?)
       end
 
       def entries = Documentation.new(@options, @texts.to_a).entries { |subject| @texts.said_of(subject, @manner) }

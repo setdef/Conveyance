@@ -5,8 +5,11 @@ module Conveyance
     # for a kind without forms.
     attr_reader form: String?
 
+    # The folders that they give it.
+    attr_reader folders: Folders
+
     # Makes what they say.
-    def self.new: (?form: String?) -> instance
-    def initialize: (?form: String?) -> void
+    def self.new: (?form: String?, ?folders: Folders) -> instance
+    def initialize: (?form: String?, ?folders: Folders) -> void
   end
 end

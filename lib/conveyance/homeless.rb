@@ -3,11 +3,17 @@
 module Conveyance
   class Homeless < Data.define(:comment, :candidates)
     def objection
-      homes = joined(comment.homes.map { |home| Path.new(file: home) }, " or ")
-      places = joined(candidates.places, " and ")
-      places.empty? ? ["has no declaration. Declare it in ", *homes] : ["is declared at ", *places, ". Keep one of them, or move it to ", *homes]
+      places = candidates.places
+      return ["has no declaration. Declare it in ", *homes] if places.empty?
+
+      ["is declared at ", *Series.new(items: places, word: "and").to_a, ". Keep one of them", *elsewhere]
     end
 
-    private def joined(parts, word) = parts.flat_map { |part| [word, part] }.drop(1)
+    private def elsewhere
+      # With declarations in two homes, moving one into a home wouldn't help.
+      candidates.several_at_home? ? [] : [", or move it to ", *homes] #: parts
+    end
+
+    private def homes = Series.new(items: comment.homes.map { |home| Path.new(file: home) }, word: "or").to_a
   end
 end

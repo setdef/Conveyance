@@ -1,0 +1,16 @@
+module Conveyance
+  class Ruby
+    # The project's root as a folder of code or signatures. A path from it is a
+    # path from the root, and every file is in it.
+    class RootFolder < SourceFolder
+      # `below` itself.
+      def pattern: (String below) -> String
+
+      # `file` itself.
+      def relative: (String file) -> String
+
+      # `file` itself.
+      def join: (String file) -> String
+    end
+  end
+end

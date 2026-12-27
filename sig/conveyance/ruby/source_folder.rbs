@@ -1,0 +1,38 @@
+module Conveyance
+  class Ruby
+    # A folder of a Ruby project's code or signatures.
+    class SourceFolder < Data
+      # Its path from the project's root, with `/` between its parts.
+      attr_reader path: String
+
+      # Makes a folder.
+      def self.new: (path: String) -> instance
+      def initialize: (path: String) -> void
+
+      # The folders of `given`, each once, or `otherwise` when `given` is empty. An
+      # empty path stays empty, so that it isn't taken for the root.
+      def self.all: (Array[String] given, otherwise: String) -> Array[SourceFolder]
+
+      # The folder at `path`, a RootFolder when the path leads to the root.
+      def self.at: (String path) -> SourceFolder
+
+      # A pattern for what `below` matches from the folder. The folder's name is
+      # escaped, since it can have what a pattern reads as more than a name.
+      def pattern: (String below) -> String
+
+      # A pattern for each `.document` file that RDoc goes by in the folder: in it,
+      # below it, and in each folder above it up to the root, since RDoc goes into
+      # a folder from there.
+      def lists: () -> Array[String]
+
+      # The path from the folder to `file`, a path from the root, or nil when the
+      # file isn't in the folder.
+      def relative: (String file) -> String?
+
+      # The path from the root to `file`, a path from the folder.
+      def join: (String file) -> String
+
+      private def above: () -> Array[SourceFolder]
+    end
+  end
+end

@@ -14,9 +14,8 @@ module Conveyance
       # run before the project is read.
       selection = session.selection(move.paths, root)
       language = choice.language
-      layout = choice.kind.layout
       report = session.report(root, quiet:, selection:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout:, selection:, report:, progress:), language) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout: language.layout, selection:, report:, progress:), language) }
     rescue Unready => error
       session.refuse(error.message)
     end

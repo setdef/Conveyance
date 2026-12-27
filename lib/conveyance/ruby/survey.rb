@@ -3,13 +3,14 @@
 module Conveyance
   class Ruby
     class Survey
-      def initialize(sources, manner)
+      def initialize(sources, manner, folders)
         @files = Files.new(sources, manner)
+        @folders = folders
       end
 
       def reading
         declarations = @files.declarations
-        found = @files.comments
+        found = @files.comments(@folders)
         comments = found.map(&:to_comment)
         homes = Homes.new(left_out: @files.left_out, declarations:)
         lost = homes.lost(comments)

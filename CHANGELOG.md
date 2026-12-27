@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- In the settings file, `rdoc` takes `from` and `to`, the folders of a project's code and of its signatures, such as `from "app" "lib"`. Without them, they are `lib` and `sig`. A comment goes to the signature file at the same path in a folder of `to` as its file has in a folder of `from`, such as from `app/models/order.rb` to `sig/models/order.rbs`.
 - `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
 - `conveyance move jsdoc` and `conveyance check jsdoc` work in a project that Yarn installs with Plug'n'Play. Conveyance finds TypeScript in the table of packages that Yarn writes, without running `.pnp.cjs`. For TypeScript 7 that Yarn keeps in a zip file, the message says to run `yarn unplug --all typescript`. With the Plug'n'Play of pnpm, the message says to use a `node_modules` folder instead.
 

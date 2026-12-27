@@ -1,0 +1,15 @@
+module Conveyance
+  # The folders that a project's settings give a kind of comment. A kind has its
+  # own folders in place of each empty list.
+  class Folders < Data
+    # The folders of the implementation, from the project's root.
+    attr_reader from: Array[String]
+
+    # The folders of the signature files, from the project's root.
+    attr_reader to: Array[String]
+
+    # Makes folders.
+    def self.new: (?from: Array[String], ?to: Array[String]) -> instance
+    def initialize: (?from: Array[String], ?to: Array[String]) -> void
+  end
+end

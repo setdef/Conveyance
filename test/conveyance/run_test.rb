@@ -26,7 +26,7 @@ class RunTest < Minitest::Test
 
     def forms = %w[markdown written]
 
-    def language(form, _root)
+    def language(form, _root, _folders = nil)
       asked << form
       made
     end
@@ -180,21 +180,23 @@ class RunTest < Minitest::Test
 
   # A second kind of comment, whose projects have a folder named src.
   class Other < Data.define(:made)
+    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[src/**/*.txt])
+
     def label = "jsdoc"
 
-    def layout = Conveyance::Layout.new(folders: %w[src], patterns: %w[src/**/*.txt])
+    def layout = LAYOUT
 
     def example = "move { jsdoc }"
 
     def forms = []
 
-    def language(_form, root) = root.path.end_with?("shop") && made
+    def language(_form, root, _folders = nil) = root.path.end_with?("shop") && made
   end
 
   # What a run says, and its status, in a project that can have either kind.
   def run_of_two(current = @root, **)
     err = StringIO.new
-    kinds = Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new)])
+    kinds = Conveyance::Kinds.new(all: [Kind.new(MadeUpLanguage.new), Other.new(MadeUpLanguage.new(layout: Other::LAYOUT))])
     [request("check", **).answer(Conveyance::Session.new(console: Conveyance::Console.new(out: StringIO.new, err:), kinds:, current:, prompt: nil)), err.string]
   end
 
@@ -232,7 +234,7 @@ class RunTest < Minitest::Test
   def test_a_mistake_in_the_settings_stops_every_run_before_the_project_is_read
     keep(SETTINGS, "move { rdoc as=html }")
     keep("lib/a.txt", "na\xEFve")
-    wrong = "config.kdl: rdoc can't have as=html, only as=markdown or as=written."
+    wrong = "config.kdl: rdoc can't have as=html, only as=markdown or as=written, from, or to."
 
     assert_equal [2, "", said(".config/conveyance/#{wrong}")], run_by_settings
     assert_equal [2, "", said("shop/.config/conveyance/#{wrong}")], run_in(@folder, "check", folder: "shop", quiet: true)

@@ -38,13 +38,22 @@ Author: setdef
 License: MIT
 
 Kinds of comment:
-  rdoc   What RDoc documents, from lib/ onto the RBS in sig/
+  rdoc   What RDoc documents, from lib/ onto the RBS in sig/, unless the
+         settings give other folders
   jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
 
 Settings:
   .config/conveyance/config.kdl, in the project. For example:
 
     move { rdoc as=markdown }
+
+  In an application with code in app/ and lib/, whose signatures are in sig/:
+
+    move {
+        rdoc as=markdown {
+            from "app" "lib"
+        }
+    }
 
   In a JavaScript project:
 

@@ -16,9 +16,9 @@ module Conveyance
       # RDoc's comments on it that say something.
       def comments: () -> Array[RDoc::Comment]
 
-      # The same for a move. `texts` has the file of each, by its path, and
-      # `manner` is how they move.
-      def doc_comments: (Hash[String, RubyText] texts, _Manner manner) -> Array[DocComment]
+      # The same for a move. `texts` has the file of each, by its path, `manner`
+      # is how they move, and `folders` gives the homes of each.
+      def doc_comments: (Hash[String, RubyText] texts, _Manner manner, SourceFolders folders) -> Array[DocComment]
 
       # Its entry, with the text that the block gives for it.
       def entry: () { (self subject) -> String } -> Entry

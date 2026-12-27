@@ -12,6 +12,12 @@ require_relative "test_helper"
 # text ends in "?" is documentation only when it is the first on its name. A
 # comment whose text starts with "[" shows readers something that was hidden.
 class MadeUpLanguage
+  attr_reader :layout
+
+  def initialize(layout: Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt]))
+    @layout = layout
+  end
+
   # A line of a file in sig/.
   class Declared < Data.define(:place, :names, :text)
     def document(comment) = [rewrite("#{names.join(',')}: #{text}#{comment.text}")]

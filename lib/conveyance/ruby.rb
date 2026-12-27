@@ -6,28 +6,28 @@ require "rbs"
 require "rdoc"
 
 module Conveyance
-  class Ruby < Data.define(:manner)
+  class Ruby < Data.define(:manner, :folders)
     OPTIONS = ".rdoc_options"
-
-    LAYOUT = Layout.new(folders: %w[lib sig], patterns: ["lib/**/*.rb", "sig/**/*.rbs", OPTIONS, ".document", "lib/**/.document", "sig/**/.document"])
 
     private_constant :OPTIONS
 
     def self.label = "rdoc"
 
-    def self.layout = LAYOUT
+    def self.layout = SourceFolders.new(Folders.new).layout
 
     def self.example = "move { rdoc as=markdown }"
 
     def self.forms = %w[markdown written]
 
-    def self.language(form, _root)
+    def self.language(form, _root, folders = Folders.new)
       raise Unready, "say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds" unless form
 
-      new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new)
+      new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new, folders: SourceFolders.new(folders))
     end
 
-    def read(sources) = Survey.new(sources, manner).reading
+    def layout = folders.layout
+
+    def read(sources) = Survey.new(sources, manner, folders).reading
 
     def objections(sources, comments) = ProgramProof.new(sources, comments).problems
 
@@ -35,6 +35,9 @@ module Conveyance
   end
 end
 
+require_relative "ruby/source_folder"
+require_relative "ruby/root_folder"
+require_relative "ruby/source_folders"
 require_relative "ruby/markup_parser"
 require_relative "ruby/hidden_note"
 require_relative "ruby/rd_parser"

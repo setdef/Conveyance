@@ -11,6 +11,9 @@ module Conveyance
     # every file that can't be read, isn't valid UTF-8, or is a link to a file
     # outside the project. It also names every folder below `folders`, or one of
     # them, that can't be listed or is a link to a folder outside the project.
+    # A folder of `folders` that isn't a path from the root, or leads out of the
+    # project, raises before anything is read, with every such folder. A file that
+    # two patterns match is read once.
     def read: (*String patterns, ?folders: Array[String]) -> Sources
 
     # The text of every file that a tree of the class `kind` finds from the root, by

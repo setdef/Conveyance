@@ -41,7 +41,8 @@ module Conveyance
     # Its name on the command line and in the settings.
     def label: () -> String
 
-    # Where the projects that have it keep their files.
+    # Where the projects that have it keep their files, which tells whether a folder
+    # is the root of one.
     def layout: () -> _Layout
 
     # A settings file that moves it, for a message.
@@ -52,14 +53,17 @@ module Conveyance
 
     # The language, with its comments moving as `form`, which is a value that `--as`
     # and the settings take, or nil when neither gives one, in the project whose folder
-    # is `root`. Raises Unready when the kind has forms and gets none, and `KeyError` for a
-    # form that it doesn't have.
-    def language: (String? form, ProjectFolder root) -> _Language
+    # is `root`, whose settings give `folders`. Raises Unready when the kind has forms
+    # and gets none, and `KeyError` for a form that it doesn't have.
+    def language: (String? form, ProjectFolder root, ?Folders folders) -> _Language
   end
 
   # Reads and renders a project's files as one language's tools do, so that
   # Plan decides what moves without reading any language.
   interface _Language
+    # Where the files of the project that it is for are.
+    def layout: () -> _Layout
+
     # The doc comments and declarations in `sources`. A comment that documents
     # several names is there once for each. The sources can be a revision of some
     # that were read before. Raises FileError, with every such file

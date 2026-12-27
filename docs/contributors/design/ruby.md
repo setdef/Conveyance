@@ -1,6 +1,6 @@
 # Ruby
 
-How the comments that RDoc prints move from a project's `lib/**/*.rb` onto the declarations in its `sig/**/*.rbs`. [How Conveyance takes a language](languages.md) covers what isn't about Ruby. The behavior of RDoc and RBS described here was read from the source of RDoc 8.2.0 and RBS 4.4.0, or seen by running them.
+How the comments that RDoc prints move from a project's Ruby files onto the declarations in its RBS files. [How Conveyance takes a language](languages.md) covers what isn't about Ruby. The behavior of RDoc and RBS described here was read from the source of RDoc 8.2.0 and RBS 4.4.0, or seen by running them.
 
 ## Who answers what
 

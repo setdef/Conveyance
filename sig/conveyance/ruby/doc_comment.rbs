@@ -14,9 +14,12 @@ module Conveyance
       # How it moves.
       attr_reader manner: _Manner
 
+      # The signature files that match its file.
+      attr_reader homes: Array[String]
+
       # Makes a doc comment.
-      def self.new: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner) -> instance
-      def initialize: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner) -> void
+      def self.new: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> instance
+      def initialize: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> void
 
       # Whether it is a copyright notice for the file, which RDoc prints all the
       # same.

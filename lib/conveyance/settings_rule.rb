@@ -12,7 +12,7 @@ module Conveyance
 
     private def mistakes_of(word)
       part = parts.find { |candidate| candidate.allows?(word) }
-      part ? part.mistakes(word.words) : ["#{name} can't have #{word}, only #{parts.join(' or ')}"]
+      part ? part.mistakes(word.words) : ["#{name} can't have #{word}, only #{Series.new(items: parts, word: 'or').to_a.join}"]
     end
 
     private def gaps(names) = parts.select { |part| part.missing?(names) }.map { |part| "#{name} needs #{part}" }

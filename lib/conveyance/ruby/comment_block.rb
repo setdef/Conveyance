@@ -15,11 +15,9 @@ module Conveyance
 
       def carried(comment, manner) = snippet.cover(manner.carry(parts, comment))
 
-      def comment_on(name, carried) = Comment.new(place:, name:, notice: snippet.notice, text: carried.words, lines: carried.lines, homes:, removal:, revealed: carried.revealed)
+      def comment_on(name, carried, homes) = Comment.new(place:, name:, notice: snippet.notice, text: carried.words, lines: carried.lines, homes:, removal:, revealed: carried.revealed)
 
       def removal = Edit.new(place:, count: parts.height, lines: staying)
-
-      private def homes = ["sig#{place.file.delete_prefix('lib')}s"]
 
       private def staying = StayingLines.new(parts, above).to_a
     end

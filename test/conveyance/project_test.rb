@@ -51,6 +51,20 @@ class ProjectTest < Minitest::Test
     assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", error.message
   end
 
+  def test_names_a_link_in_folders_that_overlap_once
+    outward("lib/shop/vendor")
+
+    assert_equal "lib/shop/vendor: a link to a folder outside the project. Remove the link.", folder_error("lib", "lib/shop")
+  end
+
+  def test_a_folder_is_given_as_it_is_spelled
+    folder = Conveyance::GivenFolder.new(root: @root, file: "Lib")
+    error = assert_raises(Conveyance::FileError) { folder.expect_spelled(["lib"]) }
+
+    assert_equal "Lib: not spelled as the folder is. Write its name as it is on disk.", error.message
+    assert_nil folder.expect_spelled(["Lib"])
+  end
+
   def test_refuses_a_link_to_a_file_outside_the_project
     keep("lib/a.rb", "")
     outside = File.join(@folder, "shopkeeper.rb")

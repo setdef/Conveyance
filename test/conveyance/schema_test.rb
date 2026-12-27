@@ -20,14 +20,26 @@ class SchemaTest < Minitest::Test
   # What each definition states, as Conveyance has it. A definition that states
   # anything else fails the test, since Conveyance would accept something else.
   def rule(node)
-    assert_empty words_in(node) - %w[max prop children], label(node)
+    assert_empty words_in(node) - %w[max prop children value], label(node)
     assert_equal 1, node.children.get_arg("max").as_integer, label(node)
+    return folders_rule(node) if words_in(node).include?("value")
+
     nodes = inside(node, "children").flat_map do |children|
       assert_equal %w[node], words_in(children).uniq, label(node)
       inside(children, "node")
     end
     parts = inside(node, "prop").map { |property| property_rule(property) } + nodes.map { |child| rule(child) }
     parts.empty? ? Conveyance::SettingsName.new(name: label(node)) : Conveyance::SettingsRule.new(name: label(node), parts:)
+  end
+
+  # A node with values takes folders, at least one.
+  def folders_rule(node)
+    assert_equal %w[max value], words_in(node), label(node)
+    value = inside(node, "value").first
+    assert_equal %w[min type], words_in(value), label(node)
+    assert_equal 1, value.children.get_arg("min").as_integer, label(node)
+    assert_equal "string", value.children.get_arg("type").as_string, label(node)
+    Conveyance::SettingsFolders.new(name: label(node))
   end
 
   def property_rule(property)

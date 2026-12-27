@@ -19,9 +19,13 @@ module Conveyance
     # Where each is.
     def places: () -> Array[Place]
 
+    # Whether more than one home has a declaration.
+    def several_at_home?: () -> bool
+
     # Where the nearest declaration is, or each of them when none is nearest.
     def reach: () -> Array[Place]
 
+    private def at_home: () -> Array[Array[_Declaration]]
     private def by_file: () -> Hash[String, Array[_Declaration]]
   end
 end

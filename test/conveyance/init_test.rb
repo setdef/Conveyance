@@ -49,7 +49,7 @@ class InitTest < Minitest::Test
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new), RunTest::Other.new(MadeUpLanguage.new)]), current:, prompt:)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [RunTest::Kind.new(MadeUpLanguage.new), RunTest::Other.new(MadeUpLanguage.new(layout: RunTest::Other::LAYOUT))]), current:, prompt:)
     status = request.answer(session)
     [status, out.string, err.string]
   end

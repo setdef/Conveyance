@@ -3,13 +3,15 @@
 module Conveyance
   class Candidates < Data.define(:declarations, :homes)
     def nearest
-      at_home = by_file.values_at(*homes).compact
-      return at_home.dig(0, 0) if at_home.one?
-
-      declarations.first if at_home.empty? && by_file.one?
+      counted = at_home.empty? ? by_file.values : at_home
+      counted.dig(0, 0) if counted.one?
     end
 
     def places = declarations.map(&:place)
+
+    def several_at_home? = at_home.size > 1
+
+    private def at_home = by_file.values_at(*homes).compact
 
     def reach = (one = nearest) ? [one.place] : places
 

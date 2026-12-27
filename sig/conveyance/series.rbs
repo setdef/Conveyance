@@ -1,0 +1,19 @@
+module Conveyance
+  # A list as a sentence has it: `a`, `a or b`, or `a, b, or c`.
+  class Series[unchecked out T] < Data
+    # What it lists.
+    attr_reader items: Array[T]
+
+    # The word before the last, such as `or`.
+    attr_reader word: String
+
+    # Makes a series.
+    def self.new: [U] (items: Array[U], word: String) -> Series[U]
+    def initialize: (items: Array[T], word: String) -> void
+
+    # The items, with what goes between them.
+    def to_a: () -> Array[T | String]
+
+    private def joined: (String separator) -> Array[T | String]
+  end
+end

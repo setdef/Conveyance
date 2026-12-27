@@ -15,6 +15,7 @@ module Conveyance
     # Why it can't move, and what to do about it.
     def objection: () -> parts
 
-    private def joined: (parts parts, String word) -> parts
+    private def elsewhere: () -> parts
+    private def homes: () -> parts
   end
 end

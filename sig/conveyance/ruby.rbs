@@ -7,17 +7,18 @@ module Conveyance
     # How the comments move.
     attr_reader manner: _Manner
 
-    # Makes the language.
-    def self.new: (manner: _Manner) -> instance
-    def initialize: (manner: _Manner) -> void
+    # Where the files that have them are.
+    attr_reader folders: SourceFolders
 
-    # Where a Ruby project keeps the files that Ruby reads.
-    LAYOUT: Layout
+    # Makes the language.
+    def self.new: (manner: _Manner, folders: SourceFolders) -> instance
+    def initialize: (manner: _Manner, folders: SourceFolders) -> void
 
     # The name of the comments that RDoc documents, `rdoc`.
     def self.label: () -> String
 
-    # LAYOUT.
+    # Where a project whose settings give no folders keeps its files, `lib` and
+    # `sig`.
     def self.layout: () -> Layout
 
     # Settings that move them.
@@ -29,10 +30,13 @@ module Conveyance
     # Ruby with its comments moving as `form`: `markdown` for AsMarkdown, or `written`
     # for AsWritten. Raises Unready for nil, and `KeyError` for any other. The same for
     # every `root`.
-    def self.language: (String? form, ProjectFolder root) -> Ruby
+    def self.language: (String? form, ProjectFolder root, ?Folders folders) -> Ruby
+
+    # Where the project's files are, in the folders that its settings give.
+    def layout: () -> Layout
 
     # The doc comments and declarations in `sources`, which have the files that
-    # LAYOUT finds. Raises FileError when Ruby or RBS can't parse one that RDoc
+    # the layout finds. Raises FileError when Ruby or RBS can't parse one that RDoc
     # reads, or RDoc can't read the project's settings.
     def read: (Sources sources) -> Reading
 

@@ -15,6 +15,9 @@ module Conveyance
     # Nothing, since an entry has no words in it.
     def words: () -> Array[_SettingsWord]
 
+    # The string of an entry that can be a folder.
+    def folder: () -> String
+
     # What KDL has of it.
     attr_reader entry: Ferro::Kdl::KdlEntry
   end

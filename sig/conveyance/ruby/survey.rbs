@@ -3,10 +3,11 @@ module Conveyance
     # What a Ruby project has to move, and what is in the way.
     class Survey
       @files: Files
+      @folders: SourceFolders
 
-      # Makes a survey of `sources`, which have the files that Ruby::LAYOUT finds.
+      # Makes a survey of `sources`, which have the files that the layout of `folders` finds.
       # `manner` is how its comments move. Raises FileError when RDoc can't read the project's settings.
-      def initialize: (Sources sources, _Manner manner) -> void
+      def initialize: (Sources sources, _Manner manner, SourceFolders folders) -> void
 
       # What the survey finds. A comment whose signature file RDoc leaves out is there
       # as a problem alone. Raises FileError when Ruby or RBS can't

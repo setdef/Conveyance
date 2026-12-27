@@ -22,7 +22,10 @@ module Conveyance
     def self.forms: () -> Array[String]
 
     # JavaScript as the TypeScript of the project in `root` reads it, whatever `form` is.
-    def self.language: (String? form, ProjectFolder root) -> JavaScript
+    def self.language: (String? form, ProjectFolder root, ?Folders folders) -> JavaScript
+
+    # Where the project's files are, as of every JavaScript project.
+    def layout: () -> PackageLayout
 
     # The doc comments and declarations in `sources`, which have the files that the
     # layout finds. Raises FileError when TypeScript can't parse some, and Unready when

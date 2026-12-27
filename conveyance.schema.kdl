@@ -16,6 +16,22 @@ document {
                     type string
                     enum markdown written
                 }
+                children {
+                    node from description="The folders of the implementation. Without this, lib." {
+                        max 1
+                        value {
+                            min 1
+                            type string
+                        }
+                    }
+                    node to description="The folders of the signature files. Without this, sig." {
+                        max 1
+                        value {
+                            min 1
+                            type string
+                        }
+                    }
+                }
             }
             node jsdoc description="JSDoc comments, as TypeScript reads them, onto the declaration files beside their .js files." {
                 max 1

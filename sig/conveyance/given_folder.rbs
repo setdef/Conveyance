@@ -1,0 +1,19 @@
+module Conveyance
+  # A folder that a settings file gives, which can lead out of the project or be
+  # spelled as it isn't.
+  class GivenFolder < Location
+    # A pattern that matches `path` and nothing else, with what a pattern reads as
+    # more than a name escaped.
+    def self.literally: (String path) -> String
+
+    # Raises FileError unless the path, which a settings file can give, is from the
+    # project's root, stays in the project, and is spelled as the folder is. A
+    # folder that isn't there passes.
+    def expect_inside: () -> void
+
+    # Raises FileError unless `found`, what the system lists for the path, is the
+    # path alone. A file system that takes `App` for `app` finds the folder, and
+    # lists its files under the name that it has there.
+    def expect_spelled: (Array[String] found) -> void
+  end
+end

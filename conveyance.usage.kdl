@@ -53,7 +53,7 @@ flagset "run" {
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
   long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. One run moves one kind. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in a node_modules folder or from Yarn's Plug'n'Play, there or in a folder above, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }
   use "run"
@@ -68,7 +68,7 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
 }
 cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   long_help "Writes nothing, prints what `conveyance move` would move, and exits with 1 if that is anything, for CI and pre-commit hooks."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }
   use "run"
@@ -78,7 +78,7 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
 }
 cmd "init" effect="write" help="Write the project's settings file" {
   long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. In a terminal, asks what the command line leaves open. Without a terminal, or with --no-input, says what is missing."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }
   use "form"
@@ -120,13 +120,22 @@ help_template #"""
 {{after_help}}
 
 Kinds of comment:
-  rdoc   What RDoc documents, from lib/ onto the RBS in sig/
+  rdoc   What RDoc documents, from lib/ onto the RBS in sig/, unless the
+         settings give other folders
   jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
 
 Settings:
   .config/conveyance/config.kdl, in the project. For example:
 
     move { rdoc as=markdown }
+
+  In an application with code in app/ and lib/, whose signatures are in sig/:
+
+    move {
+        rdoc as=markdown {
+            from "app" "lib"
+        }
+    }
 
   In a JavaScript project:
 

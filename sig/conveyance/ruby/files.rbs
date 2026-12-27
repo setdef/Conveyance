@@ -7,7 +7,7 @@ module Conveyance
       @documented: DocumentedFiles
       @texts: Texts
 
-      # Sorts `sources`, which have the files that Ruby::LAYOUT finds.
+      # Sorts `sources`, which have the files that a layout of Ruby's finds.
       # `manner` is how their comments move. Raises FileError when RDoc can't read the project's settings.
       def initialize: (Sources sources, _Manner manner) -> void
 
@@ -18,8 +18,9 @@ module Conveyance
       # them.
       def declarations: () -> Array[Declaration]
 
-      # The doc comments in the Ruby files, once for each name one documents.
-      def comments: () -> Array[DocComment]
+      # The doc comments in the Ruby files, once for each name one documents, each
+      # with its homes in `folders`.
+      def comments: (SourceFolders folders) -> Array[DocComment]
 
       # What the documentation of all the files that RDoc reads says under each name.
       def entries: () -> Hash[String, Entry]
