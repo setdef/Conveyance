@@ -161,4 +161,10 @@ class AsMarkdownTest < Minitest::Test
   def test_leaves_another_tools_directive
     assert_moves "Pays `it`.\n\n<!--\nAsk.\n-->\n", "# Pays +it+.\n# standard:disable A\n#--\n# Ask.\n# standard:disable B\n"
   end
+
+  def test_a_directive_that_is_there_twice_keeps_the_text_of_both
+    comment = "# :call-seq:\n#   pay(sum) -> receipt\n#\n# Pays.\n#\n# :call-seq:\n#   pay(sum, tip) -> receipt\n#\n# :category: Money\n# :category: Cash\n"
+
+    assert_moves "    pay(sum) -> receipt\n\n    pay(sum, tip) -> receipt\n\nPays.\n\n<!--\n:category: Money\n:category: Cash\n-->\n", comment
+  end
 end

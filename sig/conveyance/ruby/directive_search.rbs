@@ -1,0 +1,20 @@
+module Conveyance
+  class Ruby
+    # Looks for the directives of RDoc's in a comment.
+    class DirectiveSearch
+      @included: Array[String]
+
+      # Each directive but `:include:`, from the top down. One that the comment has twice is
+      # there twice, though RDoc follows only the last.
+      attr_reader found: Array[RdocDirective]
+
+      # Looks in `text`. Doesn't open the file of an `:include:` line.
+      def initialize: (String text) -> void
+
+      # Whether there is a directive, `:include:` too.
+      def any?: () -> bool
+
+      private def find: (Array[String] lines) -> Array[RdocDirective]
+    end
+  end
+end

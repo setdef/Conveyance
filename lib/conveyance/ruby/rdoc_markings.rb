@@ -11,7 +11,7 @@ module Conveyance
         @opened = text.match?(/\A#+$/)
         @format = comment.format
         @hidden = HiddenSections.new(text: "#{text}\n")
-        @directives = RdocDirectives.new(text, comment)
+        @directives = RdocDirectives.new(text)
       end
 
       def misread? = @format != "markdown" || @opened || [@hidden, @directives].any?(&:any?)

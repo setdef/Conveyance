@@ -1,0 +1,33 @@
+module Conveyance
+  class Ruby
+    # A directive of RDoc's in a comment.
+    class RdocDirective < Data
+      START: Regexp
+
+      # Its name, such as `category`.
+      attr_reader name: String
+
+      # What comes after the name: the rest of the line, or for `call-seq` the lines that it
+      # goes on in too. The empty string when there is nothing.
+      attr_reader parameter: String
+
+      # How many lines are above it in the comment.
+      attr_reader number: Integer
+
+      # The last directive of each name in `text`, which is the one that RDoc follows. The
+      # block gets the name of the file of each `:include:`, and gives the text for it.
+      def self.last_in: (String text) { (String filename, String indent) -> String } -> Array[RdocDirective]
+
+      # Makes a directive.
+      def self.new: (name: String, parameter: String, number: Integer) -> instance
+      def initialize: (name: String, parameter: String, number: Integer) -> void
+
+      # Puts a backslash in front of it in `lines`, those of its comment, so that RDoc takes
+      # it for text.
+      def escape_in: (Array[String] lines) -> void
+
+      # Its line, with a space in front.
+      def to_s: () -> String
+    end
+  end
+end

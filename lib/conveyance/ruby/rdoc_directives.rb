@@ -7,16 +7,16 @@ module Conveyance
 
       private_constant :CALLS
 
-      def initialize(text, comment)
-        @included = []
-        _said, @found = QuietComment.parse(text.gsub(/^#+/, ""), comment.location.relative_name, comment.line, :ruby) { |file| @included << file and file }
+      def initialize(text)
+        @search = DirectiveSearch.new(text.gsub(/^#+/, ""))
+        @calls, @others = @search.found.partition { |directive| directive.name == CALLS }
       end
 
-      def any? = [@found, @included].any?(&:any?)
+      def any? = @search.any?
 
-      def calls = @found.fetch(CALLS, []).first.to_s
+      def calls = @calls.map(&:parameter).join("\n\n")
 
-      def to_a = @found.except(CALLS).map { |name, (parameter, _line)| " :#{name}: #{parameter}".rstrip }
+      def to_a = @others.map(&:to_s)
     end
   end
 end
