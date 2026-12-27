@@ -27,11 +27,8 @@ module Conveyance
       # The names that mean something at the top of the file.
       def scope: () -> Scope
 
-      # What a declaration file declares.
+      # What the file documents or declares.
       def subjects: () -> Array[Subject]
-
-      # What other files may reach in a .js file.
-      def leads: () -> Array[Lead]
     end
   end
 end

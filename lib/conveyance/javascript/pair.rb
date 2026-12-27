@@ -14,7 +14,7 @@ module Conveyance
         # Every file can use what a script declares, but a script beside the
         # declarations of a module declares it for itself.
         exporting = declared.module? ? implementations.select(&:module?) : implementations
-        @subjects = exporting.flat_map(&:leads).filter_map { |lead| lead.follow(home, @scope) }
+        @subjects = exporting.flat_map(&:subjects)
         @findings = @subjects.flat_map { |subject| subject.findings(home) }
       end
 

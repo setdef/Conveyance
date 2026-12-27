@@ -13,11 +13,6 @@ module Conveyance
 
       def findings(home) = comments.select { |comment| comment.traits.says }.map { |comment| parameter ? ParameterFinding.new(name:, comment:) : Finding.new(name:, comment:, addresses: home.addresses(names)) }
 
-      def free?(home, scope)
-        text = comments.map(&:to_s).join("\n")
-        findings(home).flat_map { |finding| finding.problems(scope) }.empty? && home.addresses(names).all? { |address| address.free?(text) }
-      end
-
       private def name = names.fetch(0)
     end
   end
