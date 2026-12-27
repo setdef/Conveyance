@@ -17,7 +17,7 @@ class SpanTest < Minitest::Test
   end
 
   def test_leaves_the_code_around_it
-    assert_equal ["  int a;", "  int b;"], span("  int a;", "/* Pays. */", " int b;").removal.lines
+    assert_equal ["  int a;", "  int b;"], span("  int a; ", "/* Pays. */", " int b;").removal.lines
     assert_equal ["  int b;"], span("  ", "/* Pays. */", " int b;").removal.lines
   end
 end

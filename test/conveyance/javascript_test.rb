@@ -125,7 +125,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_a_comment_with_code_on_its_lines_leaves_the_code
     assert_moved ["export class Till {\n  /** The total. */ total = 0;\n}\n/* eslint quotes: 0 */ /** Pays.\n */ export function pay() {}\n", "export class Till {\n  total: number;\n}\nexport function pay(): void;\n"],
-      ["export class Till {\n  total = 0;\n}\n/* eslint quotes: 0 */ \nexport function pay() {}\n", "export class Till {\n  /** The total. */\n  total: number;\n}\n/** Pays.\n */\nexport function pay(): void;\n"]
+      ["export class Till {\n  total = 0;\n}\n/* eslint quotes: 0 */\nexport function pay() {}\n", "export class Till {\n  /** The total. */\n  total: number;\n}\n/** Pays.\n */\nexport function pay(): void;\n"]
   end
 
   def test_a_comment_goes_above_the_directives_about_the_next_line
