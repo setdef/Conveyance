@@ -1,5 +1,7 @@
-# The project's gate, `bundle exec rake`, on Linux, for the workflows that
-# call it. They share this one, so that both judge a commit by the same checks.
+# Every check of the project's gate, on Linux, for the workflows that call it.
+# They share this one, so that both judge a commit by the same checks. Before a
+# push, `bundle exec rake` leaves out what the change can hardly break, and
+# `rake gate:all` runs that here.
 name: Gate
 
 on:
@@ -35,5 +37,5 @@ jobs:
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install
         timeout-minutes: 10
-      - run: bundle exec rake
+      - run: bundle exec rake gate:all
         timeout-minutes: 15

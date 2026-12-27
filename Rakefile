@@ -17,5 +17,8 @@ Dir.glob("tasks/**/*.rake").each { |r| import r }
 
 # The gate runs checks only, never fixers. Mutation testing isn't one of them,
 # since its time grows with every file of lib/. `rake mutation` runs it.
-desc "Run every check"
-task(:default) { exit 1 unless Gate.new.pass? }
+desc "Run the checks that your change since trunk calls for: the gate before a commit or a push"
+task(:default) { exit 1 unless Gate.new(Change.new(__dir__)).pass? }
+
+desc "Run every check of the gate, whatever changed, as CI does"
+task("gate:all") { exit 1 unless Gate.new(nil).pass? }

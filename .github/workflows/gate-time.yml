@@ -36,10 +36,10 @@ jobs:
         run: |
           slow=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '
             def minutes: if .started_at and .completed_at then ((.completed_at | fromdate) - (.started_at | fromdate)) / 60 | floor else 0 end;
-            .jobs[] | select(any(.steps[]?; .name == "Run bundle exec rake"))
-            | . as $job | (.steps[] | select(.name == "Run bundle exec rake") | minutes) as $step
+            .jobs[] | select(any(.steps[]?; .name == "Run bundle exec rake gate:all"))
+            | . as $job | (.steps[] | select(.name == "Run bundle exec rake gate:all") | minutes) as $step
             | select($step >= 10 or ($job | minutes) >= 20)
-            | "`bundle exec rake` took \($step) of its 15 minutes, and its job \($job | minutes) of its 30"')
+            | "`bundle exec rake gate:all` took \($step) of its 15 minutes, and its job \($job | minutes) of its 30"')
           if [ -z "$slow" ]; then
             exit
           fi
