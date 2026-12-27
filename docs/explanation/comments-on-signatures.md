@@ -20,7 +20,7 @@ So a signature and a doc comment are two halves of one contract. In a project wi
 
 **Two files are open where one was.** Somebody who changes `pay` doesn't see its contract above it. That is the strongest argument against the move, and it doesn't go away. The same is true of the types already, and people who keep signatures in separate files have chosen to live with that. If you find that the distance hurts, comments in the code may be right for you.
 
-**Tools have to read signature files.** RDoc does so from 8.0, and YARD from 0.9.40. The JSDoc tool reads only JavaScript. An editor plugin that takes its documentation from Ruby code alone has nothing to show after the move. [Try yours on a few files](../how-to/move-in-parts.md) before you move everything.
+**Tools have to read signature files.** RDoc does so from 8.0, and YARD from 0.9.40. ([Some earlier versions of RDoc](../reference/compatibility.md#rdoc-before-80) do with the right `rbs` gem.) The JSDoc tool reads only JavaScript. An editor plugin that takes its documentation from Ruby code alone has nothing to show after the move. [Try yours on a few files](../how-to/move-in-parts.md) before you move everything.
 
 **Everything documented has to be declared.** A comment without a declaration has nowhere to go. In a project whose signatures are far behind its code, most of the work is to write them.
 

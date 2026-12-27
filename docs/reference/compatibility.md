@@ -20,8 +20,27 @@ There is no build for a Mac with an Intel processor, or for Linux or Windows on 
 | Ruby files | The syntax of Ruby 4.1 |
 | Comments | As RDoc 8.2 reads them, whichever RDoc the project has |
 | Signature files | The syntax of RBS 4.4 |
-| Pages built with RDoc | RDoc 8.0 or later. An earlier one doesn't read `.rbs` files, so its pages [lose the comments that moved](../how-to/move-ruby-comments.md#5-build-the-pages). |
-| Pages built with YARD | YARD 0.9.40 or later, for the same reason |
+| Pages built with RDoc | RDoc 8.0 or later, which needs Ruby 3.2 or later. [Some earlier ones](#rdoc-before-80) can do. |
+| Pages built with YARD | YARD 0.9.40 or later. The pages of an earlier one lose the comments that moved. |
+
+### RDoc before 8.0
+
+RDoc reads `.rbs` files by itself from 8.0. An earlier RDoc reads them only through a plugin in the [`rbs` gem](https://rubygems.org/gems/rbs), when the two versions fit each other:
+
+| RDoc | `rbs` gem | The pages |
+| - | - | - |
+| 6.16 to 7.2 | 3.10 or 4.4 | Have the comments that moved. RBS 4.4 warns that its plugin is deprecated. |
+| 6.10 to 6.15 | 3.10 or 4.4 | Lose the comments |
+| 6.6, of Ruby 3.3 | 3.4, of Ruby 3.3 | Have the comments |
+| 6.4, of Ruby 3.1 | 2.7, of Ruby 3.1 | Have the comments |
+| 6.14, of Ruby 3.4 | 3.8, of Ruby 3.4 | Aren't written: `rdoc` stops with an error |
+| 6.3 or 6.5, of Ruby 3.0 or 3.2 | 1.4 or 2.8, of the same Ruby | Lose the comments |
+| Any before 8.0 | None | Lose the comments |
+
+Under `bundle exec`, the `rbs` gem counts only when `Gemfile.lock` lists it.
+
+> [!WARNING]
+> When pages lose the comments, `rdoc` exits with 0 and doesn't mention it.
 
 ## JavaScript projects
 

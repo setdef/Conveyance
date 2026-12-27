@@ -106,7 +106,22 @@ If you want it all back, run `git restore .`.
 
 ## 5. Build the pages
 
-Your documentation tool has to be recent enough to read signature files: RDoc 8.0 or later, or YARD 0.9.40 or later. With an earlier one, the pages lose every comment that moved.
+Your documentation tool has to read signature files. YARD does from 0.9.40, and RDoc from 8.0. A Ruby before 4.1 comes with an earlier RDoc, so add a newer one to the `Gemfile`, and build the pages with `bundle exec rdoc`:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```ruby
+gem "rdoc", ">= 8.0", group: :development
+```
+<!-- SPDX-SnippetEnd -->
+
+If you build them without Bundler, run `gem install rdoc`. RDoc 8 needs Ruby 3.2 or later. On an older Ruby, [the reference](../reference/compatibility.md#rdoc-before-80) has the earlier versions that do.
+
+> [!WARNING]
+> An earlier RDoc or YARD can build pages without the comments that moved, and say nothing. Look for one of them on its page before you publish.
 
 - **RDoc** reads `sig/` when you run `rdoc` without arguments. If you give it files or folders, as in a `Rakefile`, add `sig`.
 - **YARD** reads `sig/` when you run `yard doc` without files. If your `.yardopts` lists files, add `sig/**/*.rbs`.
@@ -126,7 +141,7 @@ spec.extra_rdoc_files = Dir["sig/**/*.rbs"]
 ```
 <!-- SPDX-SnippetEnd -->
 
-Without the second line, `ri` shows the methods of the installed gem and none of the comments, because RubyGems documents only `lib` and what `extra_rdoc_files` lists.
+Without the second line, `ri` shows the methods of the installed gem and none of the comments, because RubyGems documents only `lib` and what `extra_rdoc_files` lists. With it, `ri` shows the comments to people whose RDoc reads signature files, such as the one of Ruby 4.1.
 
 ## 6. Commit, and keep the comments there
 
