@@ -10,6 +10,10 @@ module Conveyance
         known.empty? ? found.take(1) : known
       end
 
+      def declares?(names) = names.any? { |name| address(name).known? }
+
+      def titles(names) = addresses(names).flat_map(&:declarations).map { |declaration| declaration.names.fetch(0) }
+
       private def address(name)
         named = declarations.select { |declaration| declaration.names.include?(name) }
         ((named.size > 1) ? Overload : Address).new(name:, declarations: named)

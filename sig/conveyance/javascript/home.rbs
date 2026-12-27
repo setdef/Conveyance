@@ -14,6 +14,12 @@ module Conveyance
       # the address of the first name.
       def addresses: (Array[Name] names) -> Array[Address]
 
+      # Whether something has one of `names`.
+      def declares?: (Array[Name] names) -> bool
+
+      # The first name of each declaration that `names` lead to.
+      def titles: (Array[Name] names) -> Array[Name]
+
       private def address: (Name name) -> Address
     end
   end

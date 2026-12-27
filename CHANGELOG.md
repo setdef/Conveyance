@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move jsdoc` moves the comments on what an exported value has when the file makes the value away from its name: in a function, as in `export const till = makeTill()`, on a later line, as one of two, as in `open ? new Till() : null`, or in another variable or object. This includes the methods of a class that a compiler wrote as a function, as in `var Till = (function () { ... }())`. Those comments used to stay in the `.js` file, and `conveyance check jsdoc` said that every doc comment was on its declaration. That check can now fail for a project that passed it, and a comment on something that the declaration file doesn't declare stops the move.
+- The comments on the methods of a class move when an exported object has the class, as in `export const parts = { Till }`, and the declaration file has `typeof Till` there. The comments in what a function from another file gets, as in `export const till = wrap({ open() {} })`, move when the declaration file declares `till.open` without another comment. Neither stops a run when nothing declares them.
+- The comment on a constant no longer goes onto a property that has the constant as its value, as in `this.rate = RATE` in an exported class. To TypeScript, it is only about the constant.
+- A comment on the constructor of a class that the file doesn't export, or on one of its parameters, no longer stops the move when the file exports an instance of the class.
+
 ## [0.2.6] - 2026-12-27
 
 ### Added

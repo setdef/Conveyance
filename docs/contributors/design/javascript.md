@@ -16,6 +16,19 @@ How JSDoc comments move from a project's `.js` files onto the declarations in th
 
 **The reader follows assignments itself.** TypeScript up to 6 takes `Till.prototype.open = function () {}` and `shop.tills.count = 1` for declarations. TypeScript 7 reads only some of these forms, since its authors [left out what few projects use](https://github.com/microsoft/TypeScript/blob/v7.1.2/tsc/CHANGES.md#javascript-support). The comments in them would stay without a message. `assigned.mjs` finds them for every version, by the names that TypeScript resolves.
 
+**An exported value can be made away from its name,** as in `export const till = makeTill()`. `made.mjs` goes from the name to each place in the code that the value can come from: what a function returns, what a later line assigns, both sides of a choice, and parts of objects and arrays. What the value has is what those places have. The reader follows the code, and asks TypeScript only which declaration a name leads to, so a value has the same places with each version.
+
+**A name can be a weaker lead than one that the module exports.** `Lead` has the rule for which names count:
+
+- In `export const parts = { Till }`, the object has a class that has a name already. Modules export such objects for their tools, so a comment on a method of `Till` moves when the declaration file has `typeof Till` there, and is no problem when nothing declares it.
+- In `export const till = wrap({ open() {} })`, `wrap` is in another file, and Conveyance can only guess that it passes on what it gets. The guess counts when the names match and nothing keeps the comment from moving, so it can't stop a run by itself.
+
+The other ways to find what an exported value has that were weighed:
+
+- **The type that TypeScript infers for the name.** The type of one of two classes has only what both have, so the other comments would stay without a message. TypeScript 6.0 also overflows its stack on the types of some valid files.
+- **A problem for each comment that could be about such a value.** It would stop at what nobody expects in a declaration file, such as a method of `Till` above that is only for tests.
+- **Follow no name in an object.** The comments on what the declaration file declares through `typeof Till` would stay without a message.
+
 **What an exported instance has comes from two places.** The reader asks for the type of `new Till()`, which has what `Till` inherits. With TypeScript 7.1, that type lacks some of what the file gives the instances by assignment or with `Object.defineProperty`, so the reader also takes what it found for `Till` itself.
 
 The other ways to ask TypeScript that were weighed:
@@ -96,6 +109,8 @@ These rules keep other programs from running:
 - **A doc comment is the next line to a tool.** `// @ts-expect-error` and `// eslint-disable-next-line` are about the line below them, so a comment that moves goes above them.
 - **TypeScript ends a line at more characters than Conveyance does,** such as U+2028. The reader counts lines by newlines alone.
 - **TypeScript takes a file without imports and exports for a script,** whose functions every file can use. Beside the declarations of a module, such a file exports nothing.
+- **TypeScript up to 6 can have two symbols for one function,** once it has looked at an assignment to the function's prototype. So `assigned.mjs` keeps what a function gets by the function's first declaration.
+- **An export can have itself,** as in `shop.default = shop`, and two variables can have each other. The reader notes each node before it goes on to what the node has.
 - **`file.symbol` and `node.symbol` aren't in the published types of TypeScript up to 6.** The checker gives nothing for a CommonJS module, and nothing for a class without a name.
 - **Each question to TypeScript 7 is a trip to its program and back.** What needs hundreds of answers, such as which functions a file uses, goes in one batch. What it knows of a file stays in its memory until the reader lets go of it, and every later file takes longer until then.
 - **TypeScript 7 makes nodes that aren't in the text,** such as a method from an `@overload` tag, or a cast from `@type`. The reader leaves out the first and looks through the second.
@@ -106,6 +121,7 @@ These rules keep other programs from running:
 - It doesn't find TypeScript in the `.pnp.cjs` that pnpm writes, which has another table than Yarn's.
 - It doesn't move a comment on a parameter, such as `pay(/** How much. */ amount)`, and stops there.
 - It doesn't look in folders whose names start with a dot.
-- It doesn't find comments in what a function returns.
-- It doesn't find the comments on what an exported value has when the value is made elsewhere in the file, as in `export const till = makeTill()`, `export const till = spare`, `open ? new Till() : null`, or an assignment on a later line. They stay, without a message.
+- It doesn't find comments in what an exported function returns, or on the elements of an exported array.
+- It doesn't follow a value through a loop, a destructuring assignment, a promise that a variable has, a static method that a class inherits, or a class that is a parameter. The comments on what such a value has stay, without a message.
+- It doesn't find the comment on a method of a base class for an exported instance whose class overrides the method without a comment, though TypeScript shows it there. When an instance of the base class is exported too, and the two share a declaration, the run stops.
 - It doesn't make up for every difference between versions. In a comment whose lines have no `*`, TypeScript 7 finds only the first of two `@typedef` tags, so a link to the second is text there.

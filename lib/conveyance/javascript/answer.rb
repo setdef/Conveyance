@@ -16,6 +16,8 @@ module Conveyance
       def scope = Scope.new(file:, names: facts.fetch(:scope))
 
       def subjects = facts.fetch(:entries).map { |entry| Subject.from(file, entry, home:) }
+
+      def leads = facts.fetch(:entries).map { |entry| Lead.from(file, entry, home:) }
     end
   end
 end
