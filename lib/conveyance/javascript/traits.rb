@@ -2,10 +2,10 @@
 
 module Conveyance
   class JavaScript
-    class Traits < Data.define(:words, :apart, :snippet, :checked, :links)
+    class Traits < Data.define(:words, :apart, :snippet, :says, :checked, :links)
       def self.from(facts)
-        facts => { text:, apart:, snippet:, checked:, links: }
-        new(words: Words.in(text), apart:, snippet:, checked:, links:)
+        facts => { text:, apart:, snippet:, says:, checked:, links: }
+        new(words: Words.in(text), apart:, snippet:, says:, checked:, links:)
       end
 
       def documentation? = words.documentation? && !(apart && words.notice?)

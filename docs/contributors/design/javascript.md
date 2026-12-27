@@ -30,12 +30,13 @@ The other ways to ask TypeScript that were weighed:
 
 - **A comment on something that the module doesn't export,** such as a helper function, a private member, or a variable in a function. It isn't part of the contract, and no declaration could take it.
 - **A comment that declares a type,** with `@typedef`, `@callback`, or `@import`. TypeScript doesn't take it for the documentation of the code below it.
+- **A comment that has only types,** such as `/** @extends {Setting<number>} */`. It is there for TypeScript's check of the file, and the declaration has types already. Text anywhere in it, also after a type, makes it documentation, and so does a tag that means something alone, such as `@deprecated`.
 - **A comment about the file,** with a tag such as `@module` or `@file`. TypeScript finds it on the first thing in the file, but the person who wrote it didn't mean that.
 - **A comment with only directives for tools,** and a license notice with a blank line below it.
 
 ## What stops a move
 
-**Conveyance stops at every comment that TypeScript's check of the `.js` file can need,** in any project. TypeScript never uses a declaration file to check the `.js` file beside it, so a type that leaves is lost to the check. The reader has a list of the tags that the check passes over, and any other tag counts, so that a tag of a later TypeScript stops a move until someone has looked at it.
+**Conveyance stops at every comment with text that also has something TypeScript's check of the `.js` file can need,** in any project. TypeScript never uses a declaration file to check the `.js` file beside it, so a type that leaves is lost to the check. The reader has a list of the tags that the check passes over, and any other tag counts, so that a tag of a later TypeScript stops a move until someone has looked at it.
 
 **A `@param` tag without a type counts when the file uses the function,** by a call or as a value. With such a tag, TypeScript takes the parameters for required, and reports a call with too few arguments or a callback that needs more than it gets. Without one, every parameter is optional. Other files get the parameters from the declaration file.
 

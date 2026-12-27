@@ -14,9 +14,9 @@ module Conveyance
 
       # A comment of the form `/** ... */`: the line it starts on, its text, what is on
       # its first line before it and on its last line after it, whether a blank line is
-      # right below it, whether it is in an SPDX snippet, whether TypeScript's check of
+      # right below it, whether it is in an SPDX snippet, whether it has more than types, whether TypeScript's check of
       # the file can need it, and the names that its links lead to and the file knows.
-      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, checked: bool, links: Array[String] }
+      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: bool, links: Array[String] }
 
       # Something documented or declared: its names, such as `Till#pay`, whether it is a
       # function's parameter, the line it starts on, the line that a comment on it goes

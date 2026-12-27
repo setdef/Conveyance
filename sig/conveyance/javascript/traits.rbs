@@ -11,6 +11,9 @@ module Conveyance
       # Whether it is in an SPDX snippet.
       attr_reader snippet: bool
 
+      # Whether it has more than types: text, or a tag such as `@deprecated`.
+      attr_reader says: bool
+
       # Whether TypeScript's check of the file can need it.
       attr_reader checked: bool
 
@@ -21,8 +24,8 @@ module Conveyance
       def self.from: (Reader::comment facts) -> Traits
 
       # Makes traits.
-      def self.new: (words: Words, apart: bool, snippet: bool, checked: bool, links: Array[String]) -> instance
-      def initialize: (words: Words, apart: bool, snippet: bool, checked: bool, links: Array[String]) -> void
+      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checked: bool, links: Array[String]) -> instance
+      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checked: bool, links: Array[String]) -> void
 
       # Whether the comment documents what is below it, which a notice with a blank line
       # below it doesn't.

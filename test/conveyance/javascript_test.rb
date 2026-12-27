@@ -561,6 +561,19 @@ class JavaScriptTest < Minitest::Test
     assert_stays "/** @import { Till } from \"./till.js\" */\nexport function pay() {}\n"
   end
 
+  def test_leaves_a_comment_that_has_only_types
+    ["@param {number} amount", "@param {{ cents: number }} amount\n * @returns {void}", "@param {object} amount\n * @param {number} amount.cents", "@type {(amount: number) => void}", "@template T", "@class", "@enum {number}", "@enum {{ cents: number }}", "@param amount"].each do |tags|
+      assert_stays "/**\n * #{tags}\n */\nexport function pay(amount) {}\npay(1);\n"
+    end
+    assert_stays "/** @extends {Till<number>} */\nexport class Card extends Till {\n  /** @type {number} */\n  total = 1;\n  pay(/** @type {number} */ amount) {}\n}\n", "/** A card. */\nexport class Card extends Till<number> {\n  total: number;\n  pay(amount: number): void;\n}\n"
+  end
+
+  def test_text_anywhere_beside_the_types_is_documentation
+    ["@param {number} amount How much.", "@param {object} amount\n * @param {number} amount.cents How much.", "@type {() => void} Pays.", "@enum {number} How much.", "@type {() => void}\n * @deprecated", "@type {() => void}\n * @see Till"].each do |tags|
+      assert_problem "1: pay #{CHECKED}.", "/** #{tags} */\nexport function pay(amount) {}\n", "export function pay(amount: number): void;\n"
+    end
+  end
+
   CHECKED = "has types in its comment, or tags that TypeScript's check of the file uses, and Conveyance can't tell yet whether the check needs them. Take them out if the declaration has the types, or move the comment by hand"
 
   def test_stops_at_what_typescripts_check_of_the_file_can_need

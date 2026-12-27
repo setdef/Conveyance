@@ -11,7 +11,7 @@ module Conveyance
 
       def declaration = Declaration.new(site:, names:, comments:)
 
-      def findings(home) = comments.map { |comment| parameter ? ParameterFinding.new(name:, comment:) : Finding.new(name:, comment:, addresses: home.addresses(names)) }
+      def findings(home) = comments.select { |comment| comment.traits.says }.map { |comment| parameter ? ParameterFinding.new(name:, comment:) : Finding.new(name:, comment:, addresses: home.addresses(names)) }
 
       private def name = names.fetch(0)
     end

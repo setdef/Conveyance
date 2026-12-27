@@ -25,7 +25,7 @@ module Conveyance
       # The declaration that it is, in a declaration file.
       def declaration: () -> Declaration
 
-      # A finding for each of its comments, which go to `home`.
+      # A finding for each of its comments that has more than types, which go to `home`.
       def findings: (Home home) -> Array[Finding | ParameterFinding]
 
       private def name: () -> Name
