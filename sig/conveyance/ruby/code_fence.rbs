@@ -12,8 +12,8 @@ module Conveyance
       # What RDoc's Markdown has it as.
       def parts: () -> Array[RDoc::Markup::Element]
 
-      # Its lines, as they were written, after `mark` and `margin`.
-      def to_markdown: (mark: String, margin: String) -> String
+      # Its lines, as they were written, after what `indent` has.
+      def to_markdown: (Indent indent) -> String
     end
   end
 end

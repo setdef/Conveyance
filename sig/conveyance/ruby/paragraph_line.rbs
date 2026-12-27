@@ -25,8 +25,9 @@ module Conveyance
       def initialize: (text: String) -> void
 
       # The line that is `line` of LineEnds.split as another one than the first, after
-      # `margin` when it is below a LineEnds::JOINT, and after `hang` otherwise.
-      def self.below: (String line, hang: String, margin: String) -> String
+      # the margin of `indent` when it is below a LineEnds::JOINT, and after its hang
+      # otherwise.
+      def self.below: (String line, Indent indent) -> String
 
       # The line as the first one of a paragraph, with an escape only where it needs
       # one.

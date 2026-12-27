@@ -13,10 +13,9 @@ module Conveyance
       def parts: () -> Array[RDoc::Markup::Element]
 
       # The lines, each with a newline, none of which starts like a block of another
-      # kind. `mark` goes in front of the first, such as the mark of an item, and the
-      # others are indented as far as its last line. `margin` goes in front of a line
-      # below a LineEnds::JOINT.
-      def to_markdown: (mark: String, margin: String) -> String
+      # kind. The mark of `indent` goes in front of the first, and its hang in front of
+      # the others, except for its margin in front of a line below a LineEnds::JOINT.
+      def to_markdown: (Indent indent) -> String
     end
   end
 end

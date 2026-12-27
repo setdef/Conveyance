@@ -43,7 +43,7 @@ module Conveyance
 
       private def add(piece)
         # RDoc doesn't take the margin off the lines of an item that has a label.
-        @res << piece.to_markdown(mark: @prefix || margin, margin: labeled? ? "" : margin)
+        @res << piece.to_markdown(Indent.new(mark: @prefix || margin, margin: labeled? ? "" : margin))
         @prefix = nil
       end
     end

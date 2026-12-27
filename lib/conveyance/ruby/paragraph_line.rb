@@ -13,10 +13,10 @@ module Conveyance
 
       private_constant :BLOCK, :FIRST, :LATER, :UNDERLINE
 
-      def self.below(line, hang:, margin:)
+      def self.below(line, indent)
         # A space in front of a letter below a joint would show, unless RDoc takes it for
         # the item's margin.
-        (line.start_with?(LineEnds::JOINT) ? margin : hang) + new(text: line[1..].to_s).later
+        (line.start_with?(LineEnds::JOINT) ? indent.margin : indent.hang) + new(text: line[1..].to_s).later
       end
 
       def first = escape(FIRST)

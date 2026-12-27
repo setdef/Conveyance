@@ -1,0 +1,24 @@
+module Conveyance
+  class Ruby
+    # What goes in front of the lines of a piece of a paragraph in Markdown.
+    class Indent < Data
+      # What is in front of the first line, such as the mark of an item. It can have
+      # lines of its own, as the label of an item does.
+      attr_reader mark: String
+
+      # The indentation of the item that the piece is in.
+      attr_reader margin: String
+
+      # Makes an indent.
+      def self.new: (mark: String, margin: String) -> instance
+      def initialize: (mark: String, margin: String) -> void
+
+      # `lines`, after the mark, with the margin in front of each that has text but the
+      # first.
+      def block: (String lines) -> String
+
+      # As many spaces as the last line of the mark is wide.
+      def hang: () -> String
+    end
+  end
+end

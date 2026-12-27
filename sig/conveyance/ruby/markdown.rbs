@@ -9,9 +9,9 @@ module Conveyance
         # What RDoc has it as.
         def parts: () -> Array[RDoc::Markup::Element]
 
-        # Its Markdown, with a newline at the end. `mark` goes in front of the first
-        # line, and `margin` is the indentation of the item that the piece is in.
-        def to_markdown: (mark: String, margin: String) -> String
+        # Its Markdown, with a newline at the end, and what `indent` has in front of
+        # its lines.
+        def to_markdown: (Indent indent) -> String
       end
 
       # The Markdown for `document`, with a line for each line the comment has. Some

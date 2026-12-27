@@ -14,10 +14,7 @@ module Conveyance
 
       def parts = Parser.parse(source).parts
 
-      def to_markdown(mark:, margin:)
-        rows = source.gsub(CELL) { |cell| convert(cell) }.gsub("\n", "\n#{margin}")
-        "\n#{mark}#{rows}\n\n"
-      end
+      def to_markdown(indent) = "\n#{indent.block(source.gsub(CELL) { |cell| convert(cell) })}\n\n"
 
       private def convert(cell) = InlineMarkdown.new.attributes(cell.gsub("\\|", "|")).gsub("|", "\\|")
     end

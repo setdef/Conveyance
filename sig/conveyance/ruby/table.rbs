@@ -21,10 +21,10 @@ module Conveyance
       # What RDoc has it as.
       def parts: () -> Array[RDoc::Markup::Element]
 
-      # Its lines, after `mark` and `margin`. What Markdown writes differently in a cell
+      # Its lines, after what `indent` has. What Markdown writes differently in a cell
       # is converted, such as `+code+`. A blank line is on each side: RDoc's Markdown
       # reads a table right below a paragraph as part of it.
-      def to_markdown: (mark: String, margin: String) -> String
+      def to_markdown: (Indent indent) -> String
 
       private def convert: (String cell) -> String
     end

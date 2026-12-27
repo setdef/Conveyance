@@ -5,10 +5,9 @@ module Conveyance
     class Paragraph < Data.define(:text)
       def parts = [::RDoc::Markup::Paragraph.new(text)]
 
-      def to_markdown(mark:, margin:)
+      def to_markdown(indent)
         first, *others = LineEnds.split(text)
-        hang = " " * mark[/.*\z/].to_s.size
-        [mark + ParagraphLine.new(text: first.to_s).first, *others.map { |line| ParagraphLine.below(line, hang:, margin:) }, ""].join("\n")
+        [indent.mark + ParagraphLine.new(text: first.to_s).first, *others.map { |line| ParagraphLine.below(line, indent) }, ""].join("\n")
       end
     end
   end
