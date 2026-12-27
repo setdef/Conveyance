@@ -1,0 +1,96 @@
+# How to check doc comments in CI
+
+This guide shows you how to have a CI job fail when a doc comment is in the code and not on its declaration.
+
+The job runs one command in the project's root:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+It exits with 0 when every comment is on its declaration, with 1 when some would move, and with 2 when there is a problem. It prints the reason, so the log says what to do. Without a settings file in the repository, it doesn't know what to check, and exits with 2.
+
+## GitHub Actions, for a Ruby project
+
+If Conveyance is in the `Gemfile`:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```yaml
+name: Doc comments
+on: [push, pull_request]
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bundle exec conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+If it isn't, leave out `bundler-cache`, and use `gem install conveyance` and `conveyance check` as the last two steps.
+
+## GitHub Actions, for a JavaScript project
+
+Conveyance needs the project's TypeScript, so install the packages first:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```yaml
+name: Doc comments
+on: [push, pull_request]
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npx conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+If Conveyance isn't in `package.json`, use `npx @setdef/conveyance check`.
+
+## Another CI service
+
+Any Linux image on x86-64 will do. Install Conveyance with what the image has, npm or RubyGems, or unpack the archive in an image that has neither. On Alpine, that is the archive for musl.
+
+## A project with both
+
+`conveyance check` checks both kinds and needs Node.js. To have a Ruby job that doesn't, split it in two: `conveyance check rdoc` in one job, and `conveyance check jsdoc` in the other.
+
+## A `Rakefile`
+
+To run the check with your other tasks, add one that fails when the command does:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```ruby
+desc "Fail when a doc comment in lib/ would move onto its declaration in sig/"
+task(:conveyance) { sh "conveyance", "check" }
+```
+<!-- SPDX-SnippetEnd -->
+
+`rake` prints the command and stops when it exits with 1 or 2.
