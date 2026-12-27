@@ -4,7 +4,7 @@ module Conveyance
   # one of them.
   class Selection
     @root: Pathname
-    @named: Set[FileIdentity]
+    @named: PathSet
 
     # Takes `paths`, each from the folder `from` unless it is absolute, for a
     # project whose root is `root`. A path is what it leads to, through links.

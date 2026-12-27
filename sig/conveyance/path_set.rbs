@@ -1,0 +1,14 @@
+module Conveyance
+  # Files and folders, each by which one it is on disk, with everything in the
+  # folders.
+  class PathSet
+    @identities: Set[FileIdentity]
+
+    # Takes the identity of each.
+    def initialize: (Array[FileIdentity] identities) -> void
+
+    # Whether `path`, which leads to what is there, is one of them or is in one of
+    # them.
+    def cover?: (Pathname path) -> bool
+  end
+end
