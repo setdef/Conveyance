@@ -101,16 +101,16 @@ class MutationRunTest < Minitest::Test
     assert_path_exists store
   end
 
-  def test_a_pass_on_another_system_than_ci_s_says_that_ci_has_the_last_word
+  def test_a_pass_on_another_system_than_linux_says_that_the_weekly_run_has_the_last_word
     %w[arm64-darwin25 x64-mingw-ucrt].each do |platform|
       _passed, words = run_pym(0, rabbit("Killed"), platform:)
 
-      assert_includes words, "CI has the last word"
+      assert_includes words, "The weekly run has the last word"
     end
   end
 
-  def test_a_failure_on_another_system_than_ci_s_says_nothing_of_ci
-    refute_includes run_pym(1, rabbit("Survived"), platform: "arm64-darwin25").last, "CI"
+  def test_a_failure_on_another_system_than_linux_says_nothing_of_the_weekly_run
+    refute_includes run_pym(1, rabbit("Survived"), platform: "arm64-darwin25").last, "weekly"
   end
 
   # Whether the run passed, and what was printed.

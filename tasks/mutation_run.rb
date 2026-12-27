@@ -18,7 +18,7 @@ class MutationRun
     If one never gets an answer, its change may make the tests run forever, or end their process. Change the code or the tests then.
   TEXT
 
-  LAST_WORD = "pym passed on this system. CI has the last word: it runs pym on Linux, where Ruby can behave differently."
+  LAST_WORD = "pym passed on this system. The weekly run has the last word: it runs pym on Linux, where Ruby can behave differently."
 
   def initialize(root, platform: RUBY_PLATFORM)
     @root = root
@@ -27,7 +27,7 @@ class MutationRun
 
   # Runs +command+, which is pym with its arguments, and returns whether the
   # tests detect every red rabbit. Says what pym doesn't: which ones it can't
-  # tell about, and that a pass on another system than CI's isn't final.
+  # tell about, and that a pass on another system than the weekly run's isn't final.
   def pass?(environment, *command)
     # An earlier run's log would pass for this one's when pym writes none.
     FileUtils.rm_f(path(LOG))

@@ -76,7 +76,7 @@ class MutationScopeTest < Minitest::Test
     write("test/price_test.rb", PRICE_TEST.lines.first)
 
     assert_equal [%w[lib/price.rb], <<~TEXT], scope_and_words
-      rake mutation: verifying lib/price.rb. CI verifies every other file of lib/.
+      rake mutation: verifying lib/price.rb. The weekly run verifies every other file of lib/.
       test/price_test.rb lost lines. Of the files it runs, only lib/price.rb is selected for that.
       To verify every file now, run: bundle exec rake mutation CI=true
     TEXT
@@ -92,19 +92,19 @@ class MutationScopeTest < Minitest::Test
     write("test/shop_test.rb", "")
 
     assert_equal [[], <<~TEXT], scope_and_words
-      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so CI verifies them all.
+      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so the weekly run verifies them all.
       test/shop_test.rb lost lines, and selects no file, because there is no lib/shop.rb.
       To verify every file now, run: bundle exec rake mutation CI=true
     TEXT
   end
 
-  def test_a_change_that_can_affect_every_test_is_named_and_left_to_ci
+  def test_a_change_that_can_affect_every_test_is_named_and_left_to_the_weekly_run
     write("Gemfile.lock", "")
     write("lib/price.rb", "class Price\n  def cents = 3\nend\n")
     write("test/test_helper.rb", "")
 
     assert_equal [%w[lib/price.rb], <<~TEXT], scope_and_words
-      rake mutation: verifying lib/price.rb. CI verifies every other file of lib/.
+      rake mutation: verifying lib/price.rb. The weekly run verifies every other file of lib/.
       Gemfile.lock changed, which can affect every test.
       test/test_helper.rb changed, which can affect every test.
       To verify every file now, run: bundle exec rake mutation CI=true
@@ -116,7 +116,7 @@ class MutationScopeTest < Minitest::Test
     write("test/tasks/quality_test.rb", "")
 
     assert_equal [[], <<~TEXT], scope_and_words
-      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so CI verifies them all.
+      rake mutation: skipped. Your change since origin/trunk selects no file of lib/, so the weekly run verifies them all.
       To verify every file now, run: bundle exec rake mutation CI=true
     TEXT
   end

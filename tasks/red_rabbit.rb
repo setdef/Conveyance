@@ -32,11 +32,17 @@ class RedRabbit
     end
   end
 
-  # Where it is, what it changes, and pym's reason for its status.
-  def to_s
+  # Whether the tests passed with it, or none of them ran it.
+  def missed? = %w[Survived NoCoverage].include?(@entry.fetch("status"))
+
+  # Where it is, and what it changes.
+  def change
     line, column = @entry.fetch("location").fetch("start").values_at("line", "column")
-    "#{@path}:#{line}:#{column} #{@entry.fetch('mutatorName')}: #{@entry.fetch('replacement')}\n#{reason.gsub(/^/, '  ')}"
+    "#{@path}:#{line}:#{column} #{@entry.fetch('mutatorName')}: #{@entry.fetch('replacement')}"
   end
+
+  # The change, and pym's reason for its status.
+  def to_s = "#{change}\n#{reason.gsub(/^/, '  ')}"
 
   private def stops_loading? = @entry.fetch("testsCompleted").zero? && LOAD_ERROR.match?(reason)
 

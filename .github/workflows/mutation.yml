@@ -1,0 +1,115 @@
+# Mutation testing with pym over every file of lib/, once a week. The gate
+# leaves it out, because its time grows with the project. What it finds goes
+# into an issue. The build cop follows ci.yml and per-push.yml alone, so a run
+# here reverts nothing and holds back no release.
+name: Mutation testing
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+# Two runs at once would each open an issue.
+concurrency:
+  group: mutation
+  cancel-in-progress: false
+
+env:
+  # mise reads only a mise.toml it trusts, so the workflow trusts the
+  # repository's.
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+
+jobs:
+  # reports/pym-incremental.json isn't kept, so the mutants all run: a stored
+  # result could come from a run nobody trusts.
+  verify:
+    runs-on: ubuntu-24.04
+    # Above the limits of its steps, so that a slow step fails by its own limit
+    # and the job goes on to keep its log.
+    timeout-minutes: 270
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.verify.outcome }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # pym, and what the tests that it runs need.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.14
+          install_args: github:outfit-rb/builds rust http:libclang http:clang-headers node http:typescript http:typescript-7 http:typescript-7-program github:setdef/PokaYokeMutation
+          add_shims_to_path: false
+      - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
+      - run: bundle install
+        timeout-minutes: 10
+      # A run that finds something leaves the job green: the report below says
+      # it, and a red mark on trunk's newest commit would say that the commit
+      # is at fault. The limit is many times what a run takes, so that it holds
+      # as lib/ grows.
+      - id: verify
+        run: bundle exec rake mutation
+        timeout-minutes: 240
+        continue-on-error: true
+      - run: |
+          if [ -f reports/mutation/mutation.json ]; then
+            ruby tasks/mutation_report.rb reports/mutation/mutation.json > reports/mutation/findings.md
+          fi
+        timeout-minutes: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: ignore
+
+  # Opens, updates, or closes the one issue about these runs. It runs none of
+  # the repository's code, since it can write issues.
+  report:
+    needs: verify
+    # A run that failed or ran out of time reaches a person too.
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - id: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mutation-report
+          path: report
+        continue-on-error: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ needs.verify.outputs.outcome }}
+          TITLE: "Internal (${{ github.repository }}): Answer what the weekly mutation testing found"
+        run: |
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --limit 500 \
+            --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
+          if [ -s report/findings.md ]; then
+            {
+              echo "The weekly mutation testing of $GITHUB_SHA found what follows, in [this run]($run). \`bundle exec rake mutation CI=true\` runs it again. This issue closes once a weekly run finds nothing."
+              echo
+              cat report/findings.md
+            } > body.md
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --repo "$GITHUB_REPOSITORY" --body-file body.md
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --label internal --body-file body.md
+            fi
+          elif [ "$OUTCOME" = success ]; then
+            if [ -n "$number" ]; then
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "[This run]($run) found nothing."
+            fi
+          else
+            words="[This run]($run) of the weekly mutation testing didn't finish, so nothing says whether the tests miss any defect."
+            if [ -n "$number" ]; then
+              gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$words"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --label internal --body "$words"
+            fi
+          fi
