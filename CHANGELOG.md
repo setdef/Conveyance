@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Where TypeScript checks the file with `noUnusedLocals`, a comment stops the move when one of its links is all that uses an import or a function in the `.js` file. After such a move, TypeScript used to report that import or function as unused.
 - Where TypeScript checks the file, a comment with a `@param` tag without a type stops the move also when the file uses the function as part of something else, as in `run(new Till())` or a class that implements an interface. TypeScript's check used to miss mistakes after such a move. A function in an object that the file only exports no longer counts as used.
 - `conveyance move jsdoc` and `conveyance check jsdoc` find the comments in an object that a CommonJS file exports by name, as in `exports.shop = { ... }`, in an object that is a prototype, as in `Till.prototype = { ... }`, and on what a file adds, as in `shop.tills.count = ...` and `Object.defineProperty(shop, "rate", ...)`. Those comments used to stay in the `.js` file, and no message said so.
 - `conveyance` lists the comment above `module.exports = class Till {}` once, not twice.

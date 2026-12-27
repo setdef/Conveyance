@@ -95,6 +95,29 @@ class CheckingTest < Minitest::Test
     end
   end
 
+  # What the settings make of a comment with a link to each name.
+  def lone_links(code, names)
+    js = "import { Drawer, Coin } from \"./drawer.js\";\nfunction help() {}\n/** Pays. #{names.map { |name| "{@link #{name}}" }.join(' ')} */\nexport function pay() {}\n#{code}\n"
+    ts = "import { Drawer, Coin } from \"./drawer.js\";\ndeclare function help(): void;\nexport function pay(): void;\n"
+    VERSIONS.map do |typescript|
+      language = Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root))
+      Conveyance::Plan.new(language, Conveyance::Sources.new("shop.js" => js, "shop.d.ts" => ts)).problems.map { |problem| problem.to_s[/links to (\w+), which nothing else/, 1] }
+    end.uniq
+  end
+
+  def test_a_name_that_only_a_link_uses_stops_where_typescript_reports_it
+    keep "jsconfig.json" => { compilerOptions: { checkJs: true, noUnusedLocals: true } }
+
+    assert_equal [%w[Drawer help]], lone_links("", %w[Drawer help pay Drawer])
+    assert_equal [[]], lone_links("/** @type {Drawer} */\nlet drawer = { Coin };\nhelp();", %w[Drawer Coin help])
+    keep "jsconfig.json" => CHECK
+
+    assert_equal [[]], lone_links("", %w[Drawer])
+    keep "jsconfig.json" => { compilerOptions: { noUnusedLocals: true } }
+
+    assert_equal [[]], lone_links("", %w[Drawer])
+  end
+
   def test_a_link_to_settings_outside_the_project_is_not_followed
     keep "package.json" => {}
     File.write(File.join(@folder, "settings.json"), "{}")

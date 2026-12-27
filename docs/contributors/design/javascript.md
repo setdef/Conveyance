@@ -40,7 +40,7 @@ The other ways to ask TypeScript that were weighed:
 
 **A `@param` tag without a type counts when the file uses the function,** by a call, as a value, or as part of something else, such as an instance that it passes on or a class that implements an interface. With such a tag, TypeScript up to 6 takes the parameters for required. It then reports a call with too few arguments, and a use where a type has fewer parameters. Without one, every parameter is optional. `uses.mjs` finds the uses by name and never asks which types are compared, so it finds more than TypeScript reports. Other files get the parameters from the declaration file.
 
-**A link has to lead somewhere in the declaration file too.** An editor resolves the names in `{@link Till}` where the comment is, so a name that only the `.js` file has would become plain text.
+**A link has to lead somewhere in the declaration file too.** An editor resolves the names in `{@link Till}` where the comment is, so a name that only the `.js` file has would become plain text. To TypeScript, a link also uses the name, so where the settings have `noUnusedLocals`, an import that only a link uses would be reported once the comment has left.
 
 **A function with several declarations has no one place for its comment.** Only a person knows which of the overloads the text is about.
 

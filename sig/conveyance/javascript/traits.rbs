@@ -20,12 +20,16 @@ module Conveyance
       # The names that its links lead to and that its file knows.
       attr_reader links: Array[String]
 
+      # Those of the names in `links` that TypeScript would report as unused without the
+      # comment.
+      attr_reader lone: Array[String]
+
       # Those of the comment that `facts` are about.
       def self.from: (Reader::comment facts) -> Traits
 
       # Makes traits.
-      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String]) -> instance
-      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String]) -> void
+      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String], lone: Array[String]) -> instance
+      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String], lone: Array[String]) -> void
 
       # Whether the comment documents what is below it, which a notice with a blank line
       # below it doesn't.
@@ -34,6 +38,8 @@ module Conveyance
       # What there is against moving the comment to a file with `scope`, as
       # Comment#problem takes it.
       def objections: (Scope scope) -> Array[parts]
+
+      private def unused: () -> Array[parts]
     end
   end
 end

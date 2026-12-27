@@ -16,8 +16,9 @@ module Conveyance
       # its first line before it and on its last line after it, whether a blank line is
       # right below it, whether it is in an SPDX snippet, whether it has more than types, what has
       # TypeScript check the file, as Check has it, when the check uses something in the
-      # comment, and the names that its links lead to and the file knows.
-      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: String?, links: Array[String] }
+      # comment, the names that its links lead to and the file knows, and those of them
+      # that the check would report as unused without the comment.
+      type comment = { line: Integer, before: String, text: String, after: String, apart: bool, snippet: bool, says: bool, checked: String?, links: Array[String], lone: Array[String] }
 
       # Something documented or declared: its names, such as `Till#pay`, whether it is a
       # function's parameter, the line it starts on, the line that a comment on it goes
