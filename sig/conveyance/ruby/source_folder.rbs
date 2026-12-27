@@ -9,15 +9,10 @@ module Conveyance
       def self.new: (path: String) -> instance
       def initialize: (path: String) -> void
 
-      # The folders of `given`, each once, or `otherwise` when `given` is empty. An
-      # empty path stays empty, so that it isn't taken for the root.
+      # The folders of `given`, each once, or `otherwise` when `given` is empty.
       def self.all: (Array[String] given, otherwise: String) -> Array[SourceFolder]
 
-      # Each of `given`, spelled as `at` has it, with `word`, the word of the settings
-      # that gives them.
-      def self.words: (Array[String] given, String word) -> Hash[String, String]
-
-      # The folder at `path`, a RootFolder when the path leads to the root.
+      # The folder at `path`, a RootFolder for `.`.
       def self.at: (String path) -> SourceFolder
 
       # A pattern for what `below` matches from the folder. The folder's name is

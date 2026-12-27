@@ -6,7 +6,7 @@ module Conveyance
       def initialize(folders)
         @from = SourceFolder.all(folders.from, otherwise: "lib")
         @to = SourceFolder.all(folders.to, otherwise: "sig")
-        @given = SourceFolder.words(folders.to, "to").merge(SourceFolder.words(folders.from, "from"))
+        @given = folders.given
       end
 
       def layout

@@ -12,7 +12,7 @@ module Conveyance
     # `rdoc`.
     attr_reader listed: Hash[String, KindSettings]
 
-    # The files and folders that `leave` lists, as the file has them.
+    # The files and folders that `leave` lists, each as the shortest path to it.
     attr_reader left: Array[String]
 
     # Makes settings.

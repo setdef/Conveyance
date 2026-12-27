@@ -11,5 +11,9 @@ module Conveyance
     # Makes folders.
     def self.new: (?from: Array[String], ?to: Array[String]) -> instance
     def initialize: (?from: Array[String], ?to: Array[String]) -> void
+
+    # The word of the settings that gives each folder, `from` or `to`. `from` for one
+    # that both give.
+    def given: () -> Hash[String, String]
   end
 end

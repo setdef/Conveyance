@@ -14,7 +14,7 @@ module Conveyance
     def words: () -> Array[_SettingsWord]
 
     # The folder that it can be, for an argument that is a string without a type, or
-    # else nil.
+    # else nil. It is the shortest path to the same place, such as `lib` for `./lib/`.
     def folder: () -> String?
   end
 

@@ -4,8 +4,7 @@ module Conveyance
   class LeftAlone
     def initialize(paths, root:)
       @root = root
-      # Pathname makes `.` of an empty string.
-      @paths = paths.map { |path| path.empty? ? path : Pathname(path).cleanpath.to_s }
+      @paths = paths
     end
 
     def locations = @paths.map { |file| LeftPath.new(root: @root, file:) }

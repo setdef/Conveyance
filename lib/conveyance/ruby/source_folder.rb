@@ -8,13 +8,7 @@ module Conveyance
         paths.map { |path| at(path) }.uniq
       end
 
-      def self.words(given, word) = given.to_h { |path| [at(path).path, word] }
-
-      def self.at(path)
-        # Pathname makes `.` of an empty string.
-        cleaned = path.empty? ? path : Pathname(path).cleanpath.to_s
-        ((cleaned == ".") ? RootFolder : self).new(path: cleaned)
-      end
+      def self.at(path) = ((path == ".") ? RootFolder : self).new(path:)
 
       def pattern(below) = "#{GivenFolder.literally(path)}/#{below}"
 

@@ -20,6 +20,7 @@ class SettingsTest < Minitest::Test
 
   def test_reads_the_folders_of_what_moves
     assert_equal [%w[app lib], ["sig"]], folders(%(move { rdoc as=markdown { from "app" "lib"; to "sig"; }; }))
+    assert_equal [["app", "."], ["sig", ""]], folders(%(move { rdoc as=markdown { from "./app/" "app/.."; to "sig/" ""; }; }))
     assert_equal [["my app", "true"], []], folders(%(move { rdoc as=markdown { from "my app" "true"; }; }))
     assert_equal [[], []], folders("move { rdoc as=markdown }")
     assert_equal [[], []], folders("move { jsdoc }")
@@ -108,6 +109,7 @@ class SettingsTest < Minitest::Test
   def test_reads_the_files_and_folders_to_leave_alone
     assert_equal ["lib/shop/vendor", "sig/*"], left(%(move { rdoc as=markdown }\nleave "lib/shop/vendor" "sig/*"))
     assert_equal ["lib"], left("leave lib")
+    assert_equal ["lib/vendor", "../elsewhere", ".", "/tmp", ""], left('leave "./lib//vendor/" "lib/../../elsewhere" "./" "/tmp/" ""')
     assert_equal [], left("move { jsdoc }")
     assert_equal [], Conveyance::NoSettings.new.left
   end

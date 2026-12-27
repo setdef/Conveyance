@@ -118,7 +118,7 @@ class LeftAloneTest < Minitest::Test
       "#{settings}: \"/tmp\" isn't a path from the project's root. Name a file or folder in the project.",
       "#{settings}: \"\" isn't a path from the project's root. Name a file or folder in the project.",
       "#{settings}: leave has outside: a link to a file or folder outside the project. Remove the link.",
-    ], refusals("lib/../../elsewhere", "/tmp", "", "outside")
+    ], refusals("../elsewhere", "/tmp", "", "outside")
   end
 
   # Where capitals don't count, `Lib` finds the folder `lib`. Elsewhere it isn't there.
