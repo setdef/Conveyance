@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # What each thing in a project is documented with.
+    class Documentation
+      @things: Hash[Name, Array[Member | Compound]]
+
+      @names: NameIndex
+
+      @known: Hash[Mark, DocComment]
+
+      # Takes what has each name, the names of what headers declare, and the comments whose marks
+      # Doxygen read.
+      def initialize: (Hash[Name, Array[Member | Compound]] things, NameIndex names, Array[DocComment] comments) -> void
+
+      # An entry for each name, documented or not.
+      def entries: () -> Hash[_Name, Entry]
+
+      # The comments on what has `name`. Raises `KeyError` when nothing does.
+      def comments: (Name name) -> Array[DocComment]
+
+      private def about: (Name name) -> Documented
+      private def place: (Name name, Array[Member | Compound] things) -> Place
+    end
+  end
+end

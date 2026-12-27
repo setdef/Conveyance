@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # Whether something is a constant that C++ keeps in its file.
+    class Constancy
+      TYPE: Regexp
+
+      @type: String
+
+      @traits: Traits
+
+      @source: String
+
+      # Takes the type of something, its traits, and the source file that has it, or nil.
+      def initialize: (String type, Traits traits, String? source) -> void
+
+      # Whether it is.
+      def kept?: () -> bool
+
+      private def constant?: () -> bool
+    end
+  end
+end

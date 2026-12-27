@@ -1,0 +1,29 @@
+module Conveyance
+  class Doxygen
+    # A file, a class, a namespace, or another thing that has members.
+    class Compound
+      @namespaces: Array[String]
+
+      # What its members are in.
+      attr_reader scope: Scope
+
+      # Where it is, or nil for a file.
+      attr_reader place: Place?
+
+      # The path of the file that it is, or nil.
+      attr_reader file: String?
+
+      # The halves of marks in its documentation.
+      attr_reader marks: Array[[ Mark, String ]]
+
+      # Takes what Doxygen says about it, and the names of the files.
+      def initialize: (Definition definition, Catalog catalog) -> void
+
+      # Its name, as an entry of the documentation has it.
+      def name: () -> Name
+
+      # Whether it is a file with `namespace` in it.
+      def opens?: (Compound namespace) -> bool
+    end
+  end
+end

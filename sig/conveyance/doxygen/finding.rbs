@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # A comment of a source file on something that other files can use.
+    class Finding
+      @judgment: Judgment
+
+      # What it is about.
+      attr_reader aim: Aim
+
+      # The comment, as a plan takes it.
+      attr_reader to_comment: Comment
+
+      # Takes the comment, the headers that belong to its file, and what it is about.
+      def initialize: (DocComment comment, Array[String] homes, Aim aim) -> void
+
+      # Whether nothing but a missing declaration can keep it from having one.
+      def placed?: () -> bool
+
+      # What stops it. `declarations` has the ones it could go onto.
+      def problems: (DeclarationList declarations) -> Array[Problem]
+    end
+  end
+end

@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # Everything in a project's code that Doxygen knows.
+    class Census
+      # The files, classes, and namespaces.
+      attr_reader compounds: Array[Compound]
+
+      # What is in them.
+      attr_reader members: Array[Member]
+
+      # The macros that Doxygen took for functions.
+      attr_reader macros: Macros
+
+      # Takes what Doxygen says about each compound and its members, and the files' names.
+      def initialize: (Hash[Definition, Array[Definition]] pages, Catalog catalog) -> void
+
+      # What has each name, by `names`: a compound, or a member, which can be there more than
+      # once.
+      def things: (NameIndex names) -> Hash[Name, Array[Member | Compound]]
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # What a comment is about, and the declarations that it could go onto.
+    class Aim < Data
+      # The name of what it is about.
+      attr_reader name: Name
+
+      # The declarations of that, none when no header declares it.
+      attr_reader statements: Array[Statement]
+
+      # What keeps the comment from having a declaration to go to, or nil.
+      attr_reader obstacle: Obstacle?
+
+      # Makes an aim.
+      def self.new: (name: Name, ?statements: Array[Statement], ?obstacle: Obstacle?) -> instance
+      def initialize: (name: Name, ?statements: Array[Statement], ?obstacle: Obstacle?) -> void
+
+      # Whether the comment counts as one on what has the name.
+      def counted?: () -> bool
+
+      # The declarations in the headers `homes`, or all when none is there.
+      def nearest: (Array[String] homes) -> Array[Statement]
+    end
+  end
+end

@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # Reads C and C++ projects.
+    class Reader
+      @press: Press
+
+      @surveys: Hash[Array[[ String, String ]], Survey]
+
+      # Has `press` ask Doxygen.
+      def initialize: (Press press) -> void
+
+      # What is in `sources`. The same sources are read once.
+      def survey: (Sources sources) -> Survey
+
+      private def read: (Hash[String, String] files, Dialect dialect) -> Survey
+    end
+  end
+end

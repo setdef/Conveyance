@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # What was found out about the comments of a project's source files.
+    class Findings
+      @findings: Array[Finding]
+
+      @lost: Array[Finding]
+
+      @declarations: DeclarationList
+
+      # Takes a finding for each comment that doesn't stay where it is. `documentation` has the
+      # comments of the headers.
+      def initialize: (Array[Finding] findings, Documentation documentation) -> void
+
+      # The comments, and the declarations that could take them.
+      def reading: () -> Reading
+
+      private def problems: () -> Array[Problem]
+      private def comments: (Array[Finding] findings) -> Array[Comment]
+    end
+  end
+end

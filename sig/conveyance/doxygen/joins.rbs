@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # Which members are one thing: a definition and its declarations.
+    class Joins
+      @members: Array[Member]
+
+      @defined: Hash[[ Place, String ]?, Signature]
+
+      # Takes everything that has a name.
+      def initialize: (Array[Member] members) -> void
+
+      # The signature of `member`, which is that of its definition when it has one.
+      def signature: (Member member) -> Signature
+
+      # The members that are one thing, under their signature.
+      def groups: () -> Hash[Signature, Array[Member]]
+    end
+  end
+end

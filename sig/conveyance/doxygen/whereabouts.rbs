@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # Where something is, as Doxygen has it.
+    class Whereabouts
+      PARTS: Hash[String, String]
+
+      # Where its page says that it is.
+      attr_reader place: Place?
+
+      # Where its definition is, or nil.
+      attr_reader body: Place?
+
+      # Where headers have it.
+      attr_reader declared: Array[Place]
+
+      # The source file that has it, or nil.
+      attr_reader source: String?
+
+      # Takes the attributes of its location, and the names of the files.
+      def initialize: (Hash[String, String] location, Catalog catalog) -> void
+    end
+  end
+end

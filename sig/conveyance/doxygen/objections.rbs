@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # What in a comment keeps it from moving as it is.
+    class Objections < Data
+      NOTICE: String
+
+      DIRECTIVE: String
+
+      SNIPPET: String
+
+      # The comment.
+      attr_reader comment: DocComment
+
+      # Makes objections.
+      def self.new: (comment: DocComment) -> instance
+      def initialize: (comment: DocComment) -> void
+
+      # Each, as Comment#problem takes it.
+      def to_a: () -> Array[parts]
+    end
+  end
+end

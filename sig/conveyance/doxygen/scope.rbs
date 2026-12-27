@@ -1,0 +1,35 @@
+module Conveyance
+  class Doxygen
+    # What members are in: a file, a class, a namespace, or something else.
+    class Scope
+      TYPES: Array[String]
+
+      @kind: String?
+
+      @source: String?
+
+      # Its name, with those around it, such as `shop::Till`.
+      attr_reader name: String
+
+      # Takes what it is, its name, and the source file that has it, or nil.
+      def initialize: (String? kind, String name, String? source) -> void
+
+      # Whether it is a class or another type.
+      def type?: () -> bool
+
+      # Whether it is a namespace.
+      def namespace?: () -> bool
+
+      # Whether no other file can name it: a namespace without a name, and a type that a source
+      # file defines.
+      def local?: () -> bool
+
+      # What is in front of the names of its members.
+      def to_s: () -> String
+
+      # The signature of the member that `definition` is about. `file` is the only one that can
+      # use it, or nil.
+      def signature: (Definition definition, String? file) -> Signature
+    end
+  end
+end

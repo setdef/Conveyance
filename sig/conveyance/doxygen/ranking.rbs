@@ -1,0 +1,14 @@
+module Conveyance
+  class Doxygen
+    # The order of the things in a project's code.
+    class Ranking
+      @signatures: Array[Signature]
+
+      # Takes what has each signature.
+      def initialize: (Hash[Signature, Array[Member]] members) -> void
+
+      # The name of each, with its rank among those with the same one.
+      def names: () -> Hash[Signature, Name]
+    end
+  end
+end

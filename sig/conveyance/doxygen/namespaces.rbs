@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # The namespaces of a project.
+    class Namespaces
+      @compounds: Array[Compound]
+
+      # Takes the project's files and namespaces.
+      def initialize: (Array[Compound] compounds) -> void
+
+      # The one that the comment with `mark` documents, or nil.
+      def documented_by: (Mark mark) -> Compound?
+
+      # The headers that a comment on `namespace` could go into: those of `homes` that open it, or
+      # else all that do.
+      def headers: (Compound namespace, Array[String] homes) -> Array[String]
+    end
+  end
+end

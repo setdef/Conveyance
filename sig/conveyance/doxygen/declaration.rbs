@@ -1,0 +1,34 @@
+module Conveyance
+  class Doxygen
+    # A declaration in a header that comments can go onto.
+    class Declaration < Data
+      # Its code.
+      attr_reader statement: Statement
+
+      # What it declares that comments are about, at least one.
+      attr_reader names: Array[Name]
+
+      # The header's comments on it.
+      attr_reader comments: Array[DocComment]
+
+      # Makes a declaration.
+      def self.new: (statement: Statement, names: Array[Name], comments: Array[DocComment]) -> instance
+      def initialize: (statement: Statement, names: Array[Name], comments: Array[DocComment]) -> void
+
+      # Where it starts, without its comment.
+      def place: () -> Place
+
+      # What its comments say, or the empty string when it has none.
+      def text: () -> String
+
+      # The edit that puts `comment` above it, or behind it.
+      def document: (Comment comment) -> Array[Edit]
+
+      # The edits that take its comments off it.
+      def undocument: () -> Array[Edit]
+
+      # What keeps `comment` from going onto it.
+      def objections: (DocComment comment) -> Array[parts]
+    end
+  end
+end

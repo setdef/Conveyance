@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # The statements in a project's files, looked for when they are needed.
+    class Files
+      @texts: Hash[String, String]
+
+      @statements: Hash[String, Statements]
+
+      # The paths of the headers.
+      attr_reader headers: Array[String]
+
+      # Takes the text of each file under its path.
+      def initialize: (Hash[String, String] texts) -> void
+
+      # Those of the file `path`.
+      def statements: (String path) -> Statements
+
+      # Those of the files `paths` whose code matches `pattern`.
+      def like: (Regexp pattern, Array[String] paths) -> Array[Statement]
+
+      # Where a header declares something called `word`, or nil.
+      def mention: (String word) -> Place?
+    end
+  end
+end

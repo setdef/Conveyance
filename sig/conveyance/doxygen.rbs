@@ -1,5 +1,26 @@
 module Conveyance
-  # C and C++ with Doxygen comments, and header files.
-  class Doxygen
+  # C and C++ with Doxygen comments, as Doxygen reads them, and header files. It is a
+  # language that Plan can read a project with.
+  class Doxygen < Data
+    # What asks Doxygen.
+    attr_reader reader: Reader
+
+    # Makes the language.
+    def self.new: (reader: Reader) -> instance
+    def initialize: (reader: Reader) -> void
+
+    # Where the project's files are, as of every C or C++ project.
+    def layout: () -> ProjectLayout
+
+    # The doc comments of the source files in `sources`, and the declarations that they
+    # can go onto. Raises Unready when there is no Doxygen to ask, or an old one.
+    def read: (Sources sources) -> Reading
+
+    # None, since `read` has what stops each comment.
+    def objections: (Sources sources, Array[Comment] comments) -> Array[Problem]
+
+    # What each thing in `sources` is documented with: the comments that Doxygen takes to be
+    # about it, wherever they are.
+    def render: (Sources sources) -> Hash[_Name, Entry]
   end
 end

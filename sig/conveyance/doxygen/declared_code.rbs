@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # The declarations of what a comment is on.
+    class DeclaredCode
+      @files: Files
+
+      @definition: DefinedCode
+
+      # Takes a comment in one of `files`.
+      def initialize: (Files files, DocComment comment) -> void
+
+      # Those of `name`, which Doxygen has at `places`: the ones with the parameters of the code
+      # below the comment, or else all.
+      def statements: (Name name, Array[Place] places) -> Array[Statement]
+    end
+  end
+end

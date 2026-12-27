@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # The macros that Doxygen took for the names of functions.
+    class Macros
+      MISREAD: Regexp
+
+      UNTYPED: Regexp
+
+      @names: Set[String]
+
+      # Finds them among `definitions`, what Doxygen says about each member.
+      def initialize: (Array[Definition] definitions) -> void
+
+      # Whether `name` is one of them.
+      def include?: (Name name) -> bool
+
+      private def misread?: (Definition definition) -> bool
+    end
+  end
+end

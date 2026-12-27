@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # The names of everything in a project.
+    class NameIndex
+      @joins: Joins
+
+      @names: Hash[Signature, Name]
+
+      @places: Hash[Name, Array[Place]]
+
+      # Takes everything that has a name.
+      def initialize: (Array[Member] members) -> void
+
+      # The name of `member`, which is the same after a comment has moved.
+      def name: (Member member) -> Name
+
+      # Where headers declare what has `name`.
+      def places: (Name name) -> Array[Place]
+    end
+  end
+end

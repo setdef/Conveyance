@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # What tells functions with one name apart. Doxygen can give a definition the types of its
+    # declaration, and does so once that has a comment, so a signature holds for one reading.
+    class Signature < Data
+      # The name, without a rank.
+      attr_reader name: Name
+
+      # The types of its parameters.
+      attr_reader types: Array[String]
+
+      # What else tells two methods apart, such as `const`.
+      attr_reader qualifiers: Array[String?]
+
+      # Makes a signature.
+      def self.new: (name: Name, types: Array[String], qualifiers: Array[String?]) -> instance
+      def initialize: (name: Name, types: Array[String], qualifiers: Array[String?]) -> void
+    end
+  end
+end

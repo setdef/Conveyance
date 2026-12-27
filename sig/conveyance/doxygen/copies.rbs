@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # The copies of a project's files.
+    class Copies
+      @copies: Hash[String, Copy]
+
+      # The names of the copies.
+      attr_reader catalog: Catalog
+
+      # Copies `originals`, the text of each file under its path. Raises FileError
+      # with each file in which Doxygen would lose comments.
+      def initialize: (Hash[String, String] originals, Vocabulary vocabulary) -> void
+
+      # The comments that have a mark in the copies.
+      def comments: () -> Array[DocComment]
+
+      # The text of each copy under its name.
+      def texts: () -> Hash[String, String]
+    end
+  end
+end

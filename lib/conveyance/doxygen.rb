@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Doxygen
+  class Doxygen < Data.define(:reader)
+    def layout = ProjectLayout.new
+
+    def read(sources) = reader.survey(sources).reading
+
+    def objections(_sources, _comments) = []
+
+    def render(sources) = reader.survey(sources).entries
   end
 end
 
@@ -35,7 +42,9 @@ require_relative "doxygen/setting_value"
 require_relative "doxygen/setting"
 require_relative "doxygen/doxyfile"
 require_relative "doxygen/dialect"
+require_relative "doxygen/catalog"
 require_relative "doxygen/configuration"
+require_relative "doxygen/copies"
 require_relative "doxygen/release"
 require_relative "doxygen/installation"
 require_relative "doxygen/scratch"
@@ -48,6 +57,14 @@ require_relative "doxygen/parameter"
 require_relative "doxygen/parameters"
 require_relative "doxygen/tight_code"
 require_relative "doxygen/pattern"
+require_relative "doxygen/name"
+require_relative "doxygen/signature"
+require_relative "doxygen/scope"
+require_relative "doxygen/compound"
+require_relative "doxygen/whereabouts"
+require_relative "doxygen/constancy"
+require_relative "doxygen/linkage"
+require_relative "doxygen/member"
 require_relative "doxygen/ending"
 require_relative "doxygen/fault"
 require_relative "doxygen/statement"
@@ -55,8 +72,37 @@ require_relative "doxygen/statement_draft"
 require_relative "doxygen/lines"
 require_relative "doxygen/statement_reader"
 require_relative "doxygen/statements"
+require_relative "doxygen/declaration"
 require_relative "doxygen/homes"
+require_relative "doxygen/files"
+require_relative "doxygen/joins"
+require_relative "doxygen/ranking"
+require_relative "doxygen/name_index"
+require_relative "doxygen/mark_index"
+require_relative "doxygen/namespaces"
+require_relative "doxygen/macros"
+require_relative "doxygen/census"
+require_relative "doxygen/obstacle"
+require_relative "doxygen/aim"
+require_relative "doxygen/defined_code"
+require_relative "doxygen/declared_code"
+require_relative "doxygen/member_aims"
+require_relative "doxygen/stray_aim"
+require_relative "doxygen/other_aims"
+require_relative "doxygen/inquiry"
+require_relative "doxygen/objections"
+require_relative "doxygen/judgment"
+require_relative "doxygen/movable_comment"
+require_relative "doxygen/finding"
+require_relative "doxygen/documented"
+require_relative "doxygen/documentation"
+require_relative "doxygen/header_comments"
+require_relative "doxygen/declaration_list"
+require_relative "doxygen/findings"
+require_relative "doxygen/survey"
 require_relative "doxygen/press"
+require_relative "doxygen/reader"
 require_relative "doxygen/left_headers"
 require_relative "doxygen/source_tree"
 require_relative "doxygen/project_layout"
+require_relative "doxygen/kind"

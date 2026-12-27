@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # Doxygen comments, as a person asks for them by name.
+    class Kind
+      # The name of Doxygen comments, `doxygen`.
+      def label: () -> String
+
+      # Where a C or C++ project keeps its files.
+      def layout: () -> ProjectLayout
+
+      # Settings that move them.
+      def example: () -> String
+
+      # What `init` asks about them.
+      def question: () -> String
+
+      # None, since a comment always moves as it is written.
+      def forms: () -> Array[String]
+
+      # C and C++ as the installed Doxygen reads them in the project in `root`, whatever `form`
+      # is.
+      def language: (String? form, ProjectFolder root, ?Folders folders) -> Doxygen
+    end
+  end
+end

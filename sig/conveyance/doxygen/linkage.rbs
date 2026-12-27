@@ -1,0 +1,29 @@
+module Conveyance
+  class Doxygen
+    # Which files can use something.
+    class Linkage
+      SHARED: Array[String]
+
+      @traits: Traits
+
+      @scope: Scope
+
+      @kept: Constancy
+
+      @word: String
+
+      # Takes what Doxygen says about it, what it is in, and the source file that has it, or nil.
+      def initialize: (Definition definition, Scope scope, String? source) -> void
+
+      # Whether no other file can use it, whatever that declares.
+      def local?: () -> bool
+
+      # Whether no other file can use it unless a header shares it: a constant in C++, or an
+      # inline function.
+      def unshared?: () -> bool
+
+      private def free?: () -> bool
+      private def alone?: () -> bool
+    end
+  end
+end

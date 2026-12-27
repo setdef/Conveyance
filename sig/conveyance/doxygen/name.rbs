@@ -1,0 +1,29 @@
+module Conveyance
+  class Doxygen
+    # The name of something in C or C++.
+    class Name < Data
+      # The namespaces and classes around it, such as `shop::Till::`, or the empty string.
+      attr_reader scope: String
+
+      # The name without them.
+      attr_reader word: String
+
+      # The file, for something that only one can use, or nil.
+      attr_reader file: String?
+
+      # How many others with the same name come before it in the code, such as functions with
+      # other parameters.
+      attr_reader rank: Integer
+
+      # Makes a name.
+      def self.new: (word: String, ?scope: String, ?file: String?, ?rank: Integer) -> instance
+      def initialize: (word: String, ?scope: String, ?file: String?, ?rank: Integer) -> void
+
+      # A copy with another rank.
+      def with: (rank: Integer) -> Name
+
+      # The name as people read it, such as `shop::Till::pay`.
+      def to_s: () -> String
+    end
+  end
+end

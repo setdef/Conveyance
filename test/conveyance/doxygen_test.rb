@@ -1,0 +1,453 @@
+# frozen_string_literal: true
+
+require_relative "../doxygen"
+
+class DoxygenTest < Minitest::Test
+  include DoxygenProject
+
+  def test_a_comment_moves_as_it_is_written_and_takes_the_margin_of_its_declaration
+    assert_moved({ "order.c" => <<~C, "order.h" => <<~H }, { "order.c" => <<~MOVED_C, "order.h" => <<~MOVED_H })
+      #include "order.h"
+
+      /**
+       * Pays \\p amount cents.
+       *
+       *     pay(1);
+       * @param amount How much.
+       */
+      int pay(int amount)
+      {
+        return amount; /* Now. */
+      }
+    C
+      #ifndef ORDER_H
+      #define ORDER_H
+      #ifdef __cplusplus
+      extern "C" {
+      #endif
+        /* Money. */
+        int pay(int);
+      #ifdef __cplusplus
+      }
+      #endif
+      #endif
+    H
+      #include "order.h"
+
+      int pay(int amount)
+      {
+        return amount; /* Now. */
+      }
+    MOVED_C
+      #ifndef ORDER_H
+      #define ORDER_H
+      #ifdef __cplusplus
+      extern "C" {
+      #endif
+        /* Money. */
+        /**
+         * Pays \\p amount cents.
+         *
+         *     pay(1);
+         * @param amount How much.
+         */
+        int pay(int);
+      #ifdef __cplusplus
+      }
+      #endif
+      #endif
+    MOVED_H
+  end
+
+  def test_every_style_of_comment_moves
+    ["/** Pays. */", "/*! Pays. */", "/// Pays.\n/// Now.", "//! Pays.\n//!\n//! Now.", "/*!\n  Pays.\n*/"].each do |comment|
+      assert_moved({ "order.c" => "#{comment}\nint pay(void) { return 1; }\n", "order.h" => "int pay(void);\n" },
+        { "order.c" => "int pay(void) { return 1; }\n", "order.h" => "#{comment}\nint pay(void);\n" })
+    end
+  end
+
+  def test_a_comment_behind_what_it_documents_goes_behind_the_declaration
+    assert_moved({ "order.c" => "int paid = 0; /**< How much was paid. */\nint owed = 0; ///< What is owed,\n              ///< in cents.\n", "order.h" => "  extern int paid;\n  extern int owed;\nint pay(void);\n" },
+      { "order.c" => "int paid = 0;\nint owed = 0;\n", "order.h" => "  extern int paid; /**< How much was paid. */\n  extern int owed; ///< What is owed,\n                ///< in cents.\nint pay(void);\n" })
+  end
+
+  # The names in a project of C++, which declares each on a line of its own.
+  TILL = <<~CPP
+    #pragma once
+    namespace shop {
+    template <typename T> class Drawer {
+    public:
+      T take(T most);
+    };
+    class Till {
+    public:
+      Till(int start);
+      ~Till();
+      explicit operator bool() const;
+      int pay(int amount);
+      int pay(double amount);
+      int total() const;
+      int &total();
+      Till &operator+=(int amount);
+      static int opened;
+      struct Slip {
+        int number(int);
+      };
+      template <class T> T count(T coins);
+    protected:
+      virtual void close() noexcept;
+    };
+    bool operator==(const Till &a, const Till &b);
+    int open(int amount);
+    template <class T>
+    T most(T a, T b);
+    }
+  CPP
+
+  # A definition of each, with the line of its declaration.
+  DEFINED = {
+    "template <typename T> T Drawer<T>::take(T most) { return most; }" => 5,
+    "Till::Till(int start) : total_(start) {}" => 9,
+    "Till::~Till() {}" => 10,
+    "Till::operator bool() const { return true; }" => 11,
+    "int Till::pay(int amount) { return amount; }" => 12,
+    "int Till::pay(double amount) { return 1; }" => 13,
+    "int Till::total() const { return 1; }" => 14,
+    "int &Till::total() { return total_; }" => 15,
+    "Till &Till::operator+=(int amount) { return *this; }" => 16,
+    "int Till::opened = 0;" => 17,
+    "int Till::Slip::number(int) { return 1; }" => 19,
+    "template <class T> T Till::count(T coins) { return coins; }" => 21,
+    "void Till::close() noexcept {}" => 23,
+    "bool operator==(const Till &a, const Till &b) { return true; }" => 25,
+    "int open(int amount) { return amount; }" => 26,
+    "template <class T> T most(T a, T b) { return a; }" => 27,
+  }.freeze
+
+  def test_finds_what_people_write_in_cpp
+    code = DEFINED.keys.each_with_index.map { |definition, index| "/// Number #{index}.\n#{definition}\n" }
+    found = plan({ "till.cpp" => "#include \"till.hpp\"\nnamespace shop {\n#{code.join}}\n", "till.hpp" => TILL })
+
+    assert_empty found.problems.map(&:to_s)
+    assert_equal DEFINED.values, found.moves.map { |move| move.declaration.place.line }
+    assert_equal ["shop::Drawer::take", "shop::Till::Till", "shop::Till::~Till", "shop::Till::operator bool"], found.moves.first(4).map { |move| move.comment.name.to_s }
+  end
+
+  def test_what_only_its_source_file_can_use_keeps_its_comment
+    [
+      "static int pay(void) { return 1; }",
+      "struct slip { int number; /**< The number. */ };",
+      "enum coin { CENT };",
+      "typedef int cents;",
+      "#define CENT 1",
+      "inline int pay(void) { return 1; }",
+      "int main(void) { return 0; }",
+    ].each { |code| assert_stays({ "order.c" => "/** Theirs alone. */\n#{code}\n", "order.h" => "int refund(void);\n" }) }
+    [
+      "namespace {\n/** Pays. */\nint pay() { return 1; }\n}",
+      "/** Most. */\nconst int kMost = 3;",
+      "/** Most. */\nconstexpr int kMost = 3;",
+      "/** A till. */\nclass Till {\n/** Pays. */\nint pay();\n};\n/** Pays now. */\nint Till::pay() { return 1; }",
+    ].each { |code| assert_stays({ "order.cpp" => "#{code}\n", "order.hpp" => "int refund();\n" }) }
+  end
+
+  def test_what_other_files_can_use_has_to_be_declared
+    declared = { "order.h" => "int refund(void);\n" }
+
+    assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems(declared.merge("order.c" => "/** Pays. */\nint pay(void) { return 1; }\n"))
+    assert_equal ["order.c:1: most has no declaration. Declare it in order.h."], problems(declared.merge("order.c" => "/** Most. */\nconst int most = 1;\n"))
+    assert_equal ["order.cpp:1: names has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Names. */\nconst char *names = 0;\n"))
+    assert_equal ["order.cpp:1: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Pays. */\nint Till::pay() { return 1; }\n"))
+  end
+
+  def test_a_constant_that_a_header_shares_moves
+    assert_equal ["order.cpp:1: kMost -> order.h:1"], moves({ "order.cpp" => "/** Most. */\nconst int kMost = 3;\n", "order.h" => "extern const int kMost;\n" })
+  end
+
+  PAY = "/** Pays. */\nint pay(int amount) { return amount; }\n"
+
+  def test_the_header_that_belongs_to_the_source_file_comes_first
+    header = "int pay(int amount);\n"
+
+    assert_equal ["src/order.c:1: pay -> include/shop/order.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => header })
+    assert_equal ["src/order.c:1: pay -> include/all.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => "" })
+    assert_equal ["src/order.c:1: pay is declared at include/a.h:1 and include/b.h:1. Keep one of them, or move it to src/order.h."], problems({ "src/order.c" => PAY, "include/a.h" => header, "include/b.h" => header })
+  end
+
+  def test_a_function_in_a_namespace_goes_into_the_header_that_belongs_to_its_file
+    header = "namespace shop {\nint pay(int amount);\n}\n"
+    code = "namespace shop {\n#{PAY}}\n"
+
+    assert_equal ["order.cpp:2: shop::pay -> order.h:2"], moves({ "order.cpp" => code, "all.h" => header, "order.h" => header })
+  end
+
+  def test_the_comments_of_every_branch_move
+    code = <<~C
+      #ifdef _WIN32
+      /** Opens. */
+      int open_till(int port) {
+        if (port) {
+      #else
+      /** Closes. */
+      int close_till(int port) {
+        if (port) {
+      #endif
+          return 1;
+        }
+        return 0;
+      }
+      #if 0
+      /** Gone. */
+      int gone(void) { return 1; }
+      #endif
+      /** Pays. */
+      int pay(void) { return 1; }
+    C
+
+    assert_equal ["order.c:2: open_till -> order.h:1", "order.c:6: close_till -> order.h:2", "order.c:18: pay -> order.h:3"],
+      moves({ "order.c" => code, "order.h" => "int open_till(int port);\nint close_till(int port);\nint pay(void);\n" })
+  end
+
+  def test_a_function_that_two_files_define_goes_onto_its_declaration
+    files = { "order.h" => "int pay(int amount);\n", "unix.c" => PAY, "windows.c" => "int pay(int a) { return a; }\n" }
+
+    assert_equal ["unix.c:1: pay -> order.h:1"], moves(files)
+    assert_equal ["unix.c:1: pay -> order.h:1"], moves(files.merge("another.c" => files["windows.c"]))
+    assert_equal ["windows.c:1: pay has another comment at unix.c:1. Keep one of the two."], problems(files.merge("windows.c" => PAY))
+  end
+
+  def test_a_declaration_can_say_the_types_in_another_way
+    assert_equal ["order.cpp:1: pay -> order.h:1"], moves({ "order.cpp" => "/** Pays. */\nint pay() { return 1; }\n", "order.h" => "int pay(void);\n" })
+  end
+
+  def test_overloads_keep_apart_when_their_lines_get_other_numbers
+    header = "int pay(int amount);\n#{"\n" * 7}int pay(double amount);\n"
+
+    assert_equal ["order.cpp:1: pay -> a.h:1"], moves({ "order.cpp" => "/// Pays.\n/// Now.\nint pay(int amount) { return 1; }\nint pay(double amount) { return 1; }\n", "a.h" => header })
+  end
+
+  def test_a_callback_of_another_type_is_another_function
+    code = "/** Calls. */\nint call(void (*f)(two)) { return 1; }\n"
+
+    assert_equal ["order.cpp:1: call -> order.h:2"], moves({ "order.cpp" => code, "order.h" => "int call(void (*f)(one));\nint call(void (*f)(two));\n" })
+  end
+
+  def test_a_callback_of_a_type_with_a_name_is_told_from_another
+    # Doxygen takes the two for one.
+    header = "typedef void (*one)(int);\ntypedef void (*two)(int);\nint call(one *f, int a[2]);\nint call(two *f, int a[2]);\n"
+    calls = %w[one two].map { |type| moves({ "order.cpp" => "/** Calls. Now. */\nint call(#{type} *g, int b[2]) { return 1; }\n", "order.h" => header }) }
+
+    assert_equal [["order.cpp:1: call -> order.h:3"], ["order.cpp:1: call -> order.h:4"]], calls
+  end
+
+  def test_a_comment_never_goes_onto_the_constructor_for_another_callback
+    header = "typedef void (*one)(int);\ntypedef void (*two)(int, int);\nclass Call {\npublic:\n  Call(one f, bool now);\n  Call(two f, bool now = true);\n};\n"
+    found = %w[one two].map { |type| plan({ "call.cpp" => "/** Calls. */\nCall::Call(#{type} f, bool now) {}\n", "call.h" => header }) }
+
+    assert_equal ["call.cpp:1: Call::Call -> call.h:5"], found.first.moves.map(&:to_s)
+    assert_empty found.first.problems
+    assert_equal ["call.cpp:1: Call::Call -> call.h:6"], found.last.moves.map(&:to_s)
+    # The pages of Doxygen 1.18.0 have the comment on the wrong one, and a move would change
+    # that. Those of the versions up to 1.14.0 don't.
+    assert_empty found.last.problems.map(&:to_s).grep_v(/ Call::Call would read differently /)
+  end
+
+  def test_an_interrupted_run_is_finished_by_the_next
+    assert_moved({ "order.c" => PAY, "order.h" => "/** Pays. */\nint pay(int amount);\n" }, { "order.c" => PAY.lines.last, "order.h" => "/** Pays. */\nint pay(int amount);\n" })
+  end
+
+  def test_a_declaration_with_another_comment_stops
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:2. Keep one of the two."], problems({ "order.c" => PAY, "order.h" => "/** Pays it. */\nint pay(int amount);\n" })
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:1. Keep one of the two."], problems({ "order.c" => PAY, "order.h" => "int pay(int amount); ///< Pays it.\n" })
+  end
+
+  def in_order(comment, header = "int pay(int amount);\n") = { "order.c" => "#{comment}\nint pay(int amount) { return amount; }\n", "order.h" => header }
+
+  def test_a_comment_about_something_else_stays
+    [
+      "/** @file order.c\n * Payments. */",
+      "/** \\fn int pay(int amount)\n * Pays. */",
+      "/** @defgroup money Money\n * @{\n */",
+      "/** @} */",
+      "//! @{",
+      "/** \\overload int pay(int)\n */",
+      "/** @name Money */",
+      "/** \\addtogroup money */",
+      "/** */",
+      "/******************/",
+      "//////////",
+      "/* Pays. */",
+      "// Pays.",
+      "/***\n * Pays. */",
+    ].each { |comment| assert_stays(in_order(comment)) }
+  end
+
+  def test_a_comment_that_only_mentions_such_a_command_moves
+    ["/** Pays.\n * @code\n * /// @file till.c\n * @endcode */", "/** Pays, unlike \\\\fn. */", "/** Pays @filed amounts. */", "/** @ingroup money\n * Pays. */", "/** @copydoc refund */", "/** Pays. @relates till */", "/** @overload */"].each do |comment|
+      assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order(comment)), comment
+    end
+  end
+
+  def test_an_alias_counts_as_what_it_stands_for
+    doxyfile = "ALIASES = \"part=@defgroup\" piece{1}=\"@part \\1\" \\\n  \"cents=in cents\"\n"
+
+    assert_stays(in_order("/** @part money */").merge("Doxyfile" => doxyfile))
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays @part of it. */").merge("Doxyfile" => "ALIASES = part @defgroup\n"))
+    assert_stays(in_order("/** @piece{money} */").merge("doc/Doxyfile.in" => doxyfile))
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays, @cents. */").merge("Doxyfile" => doxyfile))
+  end
+
+  def test_what_is_for_a_program_or_a_lawyer_stays
+    ["/** Copyright 2026 A shop. */\n", "/// SPDX-License-Identifier: MIT\n", "/** @copyright A shop. */\n#include \"order.h\"", "/// NOLINTNEXTLINE(misc-unused)", "/** clang-format off */", "/*! NOLINT */"].each do |comment|
+      assert_stays(in_order(comment))
+    end
+  end
+
+  def test_a_comment_that_is_also_for_a_program_or_a_lawyer_stops
+    assert_equal ["order.c:1: pay has a license or copyright notice in its comment. Put the notice in another comment, with a blank line below it."], problems(in_order("/** Pays.\n * Copyright 2026 A shop. */"))
+    assert_equal ["order.c:1: pay has a directive for a tool in its comment. Put the directive in another comment, which starts with // or /*."], problems(in_order("/// Pays. NOLINT(misc-unused)"))
+    assert_equal ["order.c:2: pay is in an SPDX snippet, and its comment would leave the license there. Move the comment by hand, with the snippet's notice."], problems(in_order("// SPDX-SnippetBegin\n/** Pays. */"))
+    assert_equal ["order.c:3: pay -> order.h:1"], moves(in_order("// SPDX-SnippetBegin\n// SPDX-SnippetEnd\n/** Pays. */"))
+  end
+
+  def test_a_comment_in_a_function_stays
+    assert_stays({ "order.c" => "int pay(int amount)\n{\n  /** Now. */\n  return amount;\n}\n", "order.h" => "int pay(int amount);\n" })
+  end
+
+  def test_a_comment_on_a_parameter_stops
+    message = "pay has a comment on one of its parameters. Write it in the comment of the function, with \\param."
+    code = "int pay(int amount /**< How much. */) { return amount; }\n"
+
+    assert_equal ["order.c:1: #{message}"], problems({ "order.c" => code, "order.h" => "int pay(int amount);\n" })
+    assert_equal ["order.c:2: #{message}"], problems({ "order.c" => "/** Pays. */\n#{code}", "order.h" => "int pay(int amount);\n" })
+    assert_stays({ "order.c" => "static #{code}", "order.h" => "" })
+  end
+
+  UNLIKE = "and Doxygen doesn't take that for the same thing. Give its parameters the same types in both, say in PREDEFINED in the project's Doxyfile what a macro in front of it stands for, or take the declaration out of a @cond."
+
+  def test_a_declaration_that_doxygen_does_not_take_for_one_stops
+    ["LIB(int) pay(int amount);\n", "int pay(unsigned amount);\n", "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"].each do |header|
+      line = header.lines.index { |text| text.include?("pay") } + 1
+
+      assert_equal ["order.c:1: pay is declared at order.h:#{line}, #{UNLIKE}"], problems(in_order("/** Pays. */", header))
+    end
+    assert_equal ["order.c:1: pay is declared at order.h:1, #{UNLIKE}"], problems({ "order.c" => "/** Pays. */\nint pay(a) int a; { return a; }\n", "order.h" => "int pay();\n" })
+  end
+
+  def test_what_compilers_know_beside_the_language_makes_no_difference
+    ["__declspec(dllexport) int pay(int amount);\n", "__attribute__((noinline)) int pay(int amount);\n", "int pay(int amount) __attribute__((pure));\n", "SHOP_API int pay(int amount) SHOP_FORMAT(1, 2);\n"].each do |header|
+      assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays. */", header)), header
+    end
+  end
+
+  def test_two_comments_on_one_function_stop
+    assert_equal ["order.c:2: pay has another comment at order.c:1. Keep one of the two."], problems(in_order("/** Pays. */\n/** Now. */"))
+  end
+
+  def test_a_header_that_only_uses_a_function_does_not_declare_it
+    assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems(in_order("/** Pays. */", "#define PAY pay(1)\nstatic inline int twice(void) { pay(1); return pay(2); }\n"))
+  end
+
+  EXPORT = "SHOP_API(int) pay(int amount)"
+
+  def test_what_the_doxyfile_says_a_macro_stands_for_counts
+    files = { "order.c" => "/** Pays. */\n#{EXPORT} { return amount; }\n", "order.h" => "#{EXPORT};\n" }
+
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(files.merge("docs/Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = SHOP_API(x)=x\n"))
+    assert_equal ["order.c:1: SHOP_API is a macro, and Doxygen takes it for the name of a function. Say in the project's Doxyfile what it stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"SHOP_API(x)=x\"."], problems(files)
+  end
+
+  def test_a_declaration_that_a_macro_makes_takes_a_comment_on_its_line
+    files = { "order.c" => "/** Pays. */\nint shop_pay(void) { return 1; }\n", "order.h" => "SHOP_DECLARE(pay)\nint refund(void);\n", "Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = \"SHOP_DECLARE(x)=int shop_##x(void);\"\n" }
+
+    assert_equal ["order.c:1: shop_pay -> order.h:1"], moves(files)
+    assert_equal ["windows.c:1: shop_pay has another comment at order.c:1. Keep one of the two."], problems(files.merge("windows.c" => files["order.c"]))
+  end
+
+  def test_a_macro_of_the_project_never_renames_a_function
+    # In the branch without IPv6, the name is another function's.
+    header = "#if IPV6\nint show(int address);\n#else\n#define show(address) show4(address)\n#endif\nint show4(int address);\n"
+    files = { "address.c" => "/** Shows. */\nint show(int address) { return address; }\n", "address.h" => header, "Doxyfile" => "MACRO_EXPANSION = YES\nEXPAND_ONLY_PREDEF = NO\n" }
+
+    assert_equal ["address.c:1: show -> address.h:2"], moves(files)
+  end
+
+  def test_a_function_that_is_a_macro_in_another_branch_moves
+    assert_equal ["order.c:1: pay -> order.h:2"], moves(in_order("/** Pays. */", "#if PAYS\nint pay(int amount);\n#else\n#define pay(amount)\n#endif\n"))
+  end
+
+  def test_a_section_that_the_doxyfile_enables_is_documented
+    header = "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"
+
+    assert_equal ["order.c:1: pay -> order.h:2"], moves(in_order("/** Pays. */", header).merge("Doxyfile" => "ENABLED_SECTIONS = PRIVATE\n"))
+    assert_stays({ "order.cpp" => "/** @cond PRIVATE */\n/** Pays. */\nint Till::pay() { return 1; }\n/** @endcond */\n", "order.h" => "" })
+  end
+
+  def test_the_comment_on_a_namespace_moves_when_one_header_is_for_it
+    code = "/** A shop. */\nnamespace shop {\n}\n"
+    header = "namespace shop {\nint pay();\n}\n"
+
+    assert_equal ["till.cpp:1: shop -> till.h:1"], moves({ "till.cpp" => code, "till.h" => header, "order.h" => header })
+    assert_equal ["till.cpp:1: shop -> order.h:1"], moves({ "till.cpp" => code, "order.h" => header })
+    assert_equal ["till.cpp:1: shop is a namespace that several headers open. Move its comment by hand to the one that it belongs in, or start it with /* to keep it here."], problems({ "till.cpp" => code, "a.h" => header, "b.h" => header })
+    assert_stays({ "till.cpp" => code, "a.h" => "" })
+  end
+
+  def test_a_declaration_behind_other_code_stops
+    assert_equal ["order.c:1: pay is declared behind other code at order.h:1. Start a line with its declaration."], problems(in_order("/** Pays. */", "int refund(void); int pay(int amount);\n"))
+    assert_equal ["order.c:1: paid has a comment behind it, and its declaration at order.h:1 has other code behind it. End a line with its declaration."], problems({ "order.c" => "int paid = 0; ///< Paid.\n", "order.h" => "extern int paid; extern int owed;\n" })
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays. */", "/** Pays. */ int pay(int amount);\n"))
+  end
+
+  def test_two_names_with_one_declaration
+    code = "/** What was paid. */\nint paid = 0;\nint owed = 0;\n"
+
+    assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => code, "order.h" => "extern int paid, owed;\n" })
+    assert_equal ["order.c:3: owed gets a different comment at order.c:1 for the same declaration, order.h:1. Make the two the same."], problems({ "order.c" => code.sub("int owed", "/** What is owed. */\nint owed"), "order.h" => "extern int paid, owed;\n" })
+  end
+
+  def test_a_comment_goes_above_what_belongs_to_the_declaration
+    header = "SHOP_BEGIN_DECLS\n// NOLINTNEXTLINE(misc)\n[[nodiscard]]\nint\npay(int amount,\n    int tip);\n"
+    code = "/** Pays. */\nint pay(int amount, int tip) { return amount + tip; }\n"
+
+    assert_moved({ "order.cpp" => code, "order.h" => header }, { "order.cpp" => code.lines.last, "order.h" => header.sub("// NOLINT", "/** Pays. */\n// NOLINT") })
+  end
+
+  def test_an_operator_that_is_also_a_friend_moves
+    header = "class Till {\n  friend bool operator==(const Till &a, const Till &b);\n};\nbool operator==(const Till &a, const Till &b);\n"
+    found = plan({ "till.cpp" => "/** Whether the two have the same. */\nbool operator==(const Till &a, const Till &b) { return true; }\n", "till.h" => header })
+
+    assert_equal [["till.cpp:1: operator== -> till.h:4"], []], [found.moves.map(&:to_s), found.problems.map(&:to_s)]
+  end
+
+  def test_nothing_in_a_comment_or_a_string_is_a_command_to_doxygen
+    secret = File.join(DoxygenProject::FOLDER, "secret.h")
+    File.write(secret, "int leaked(void);\n")
+    code = <<~CPP
+      #include "#{secret}"
+      const char *text = "/** \\include #{secret} */", *raw = R"x(" /** \\include #{secret} */)x";
+      const char quote = '"'; int many = 1'000;
+      /** Pays. \\include #{secret} \\htmlinclude #{secret} \\inc */
+      int pay(int amount) { return amount; }
+    CPP
+    survey = DoxygenProject::READER.survey(Conveyance::Sources.new({ "order.cpp" => code, "order.h" => "int pay(int amount);\n", "Doxyfile" => "ALIASES = inc=\"@include #{secret}\"\nPREDEFINED = \"X=/** @include #{secret} */\"\nMACRO_EXPANSION = YES\n" }))
+
+    assert_equal ["Pays."], survey.entries.values.map(&:text).reject(&:empty?).map { |text| text[/\A\S+/] }.uniq
+    refute_includes survey.entries.keys.map(&:to_s), "leaked"
+  end
+
+  def test_a_brace_that_stays_open_stops
+    files = in_order("/** Pays. */").merge("odd.c" => "void odd(void) { {\n}\n/** Even. */\nvoid even(void);\n", "fine.c" => "")
+
+    assert_match(/\Aodd\.c:1: a \{ has no \} /, assert_raises(Conveyance::FileError) { plan(files) }.message)
+  end
+
+  def test_a_comment_with_nothing_below_it_stays
+    assert_stays({ "order.c" => "int a;\n/** The end. */", "order.h" => "extern int a;\n" })
+    assert_stays({ "order.c" => "/** A shop. */\nstruct shop;\n", "order.h" => "" })
+  end
+
+  def test_a_project_without_code_has_nothing_to_move
+    assert_stays({ "Doxyfile" => "" })
+  end
+end

@@ -1,0 +1,46 @@
+module Conveyance
+  class Doxygen
+    # A function, a variable, or something else that a compound has.
+    class Member
+      @whereabouts: Whereabouts
+
+      @source: String?
+
+      @traits: Traits
+
+      # What tells it from others with the same name.
+      attr_reader signature: Signature
+
+      # Which files can use it.
+      attr_reader linkage: Linkage
+
+      # The halves of marks in its documentation.
+      attr_reader marks: Array[[ Mark, String ]]
+
+      # Takes what Doxygen says about it, what it is in, and where it is.
+      def initialize: (Definition definition, Scope scope, Whereabouts whereabouts) -> void
+
+      # Where its page says that it is.
+      def place: () -> Place?
+
+      # Where headers declare it.
+      def declared: () -> Array[Place]
+
+      # Whether it is the declaration of a friend in a class, and not the friend.
+      def friend?: () -> bool
+
+      # Whether other files can use it by the declaration that this is.
+      def shared?: () -> bool
+
+      # Whether it is where the thing is defined, and not where a header declares it.
+      def definition?: () -> bool
+
+      # How little it is what a comment in `file` is about. The lowest is.
+      def strangeness: (String file) -> Integer
+
+      # Where its definition is, and its name without what is around it, or nil when it isn't
+      # defined. Two members with the same are one thing.
+      def body: () -> [ Place, String ]?
+    end
+  end
+end

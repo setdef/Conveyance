@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # The code below a comment, which is the definition of what the comment is on.
+    class DefinedCode
+      @code: TightCode?
+
+      # Finds the code below `comment` in the project's `files`.
+      def initialize: (Files files, DocComment comment) -> void
+
+      # The member of a class that the code defines outside of the class, or nil.
+      def member: () -> String?
+
+      # Those of `statements` that have `word` with the same parameters as the code, or none
+      # when the code isn't a function of that name.
+      def declared_by: (Array[Statement] statements, String word) -> Array[Statement]
+    end
+  end
+end
