@@ -436,6 +436,9 @@ jobs:
           version: 2026.12.14
           install_args: node http:typescript http:typescript-7 http:typescript-7-program
           add_shims_to_path: false
+          # mise.linux.toml takes variables from tools that this job doesn't
+          # install, so mise can't work them out, and no step here needs them.
+          env: false
       - run: |
           cp -r "$(mise where node)" tmp/check/node
           cp -r "$(mise where http:typescript)" tmp/check/typescript-6
