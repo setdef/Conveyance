@@ -9,7 +9,7 @@ When a comment can't move, Conveyance says why and doesn't change any file.
 
 ## Where to start
 
-- **If you haven't used Conveyance yet,** follow a lesson on a small practice project: Move a gem's comments, or Move a package's comments for JavaScript.
+- **If you haven't used Conveyance yet,** follow a lesson on a small practice project: [Move a gem's comments](tutorials/move-a-gems-comments.md), or [Move a package's comments](tutorials/move-a-packages-comments.md) for JavaScript.
 - **If you have a project whose comments you want to move,** install Conveyance, and then move the comments of your Ruby or JavaScript project.
 - **If a run stopped with a message,** find it in How to fix what stops a move.
 - **If you wonder whether comments belong in signature files,** read About doc comments on signatures.
