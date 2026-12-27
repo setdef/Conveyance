@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-27
+
 ### Added
 
 - In the settings file, `leave` lists files and folders to leave alone, from the project's root, such as `leave "lib/shop/vendor" "sig/generated"`: code that the project doesn't maintain or hasn't come to, and signature files that a tool writes again. Comments in them stay, no comment goes onto a declaration in them, and `move` and `check` report no problem about them. A comment that only such a file declares stays too, and so does one without a declaration whose signature file is left alone. A `*` or a `[` in a name is that character, not a pattern, and a path that isn't there is fine.
@@ -139,7 +141,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/setdef/Conveyance/releases/tag/v0.2.6
 [0.2.5]: https://github.com/setdef/Conveyance/releases/tag/v0.2.5
 [0.2.4]: https://github.com/setdef/Conveyance/releases/tag/v0.2.4
 [0.2.3]: https://github.com/setdef/Conveyance/releases/tag/v0.2.3
