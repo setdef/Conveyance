@@ -1,0 +1,18 @@
+module Conveyance
+  # Candidates of which none is nearest: there are none, or several files have one and
+  # the homes don't settle which.
+  class Unsettled < Data
+    # The candidates.
+    attr_reader candidates: Candidates
+
+    # Holds them.
+    def self.new: (candidates: Candidates) -> instance
+    def initialize: (candidates: Candidates) -> void
+
+    # Why the comment that they are for can't move, and what to do about it.
+    def objection: () -> parts
+
+    private def elsewhere: () -> parts
+    private def homes: () -> parts
+  end
+end

@@ -15,7 +15,7 @@ module Conveyance
 
     def objection
       move = self.move
-      move ? move.objection : Homeless.new(comment:, candidates:).objection
+      move ? move.objection : Unsettled.new(candidates:).objection
     end
   end
 end
