@@ -4,7 +4,7 @@ How Conveyance reads what a project moves from `.config/conveyance/config.kdl`, 
 
 ## How a run learns what moves
 
-The command line says what one run is about, and the settings what every run is about. `Choice` takes the two and gives the run a language for each kind that moves. A project without a settings file has `NoSettings`, which has nothing to add to the command line. So the rest of the run never asks where an answer came from.
+The command line says what one run is about, and the settings what every run is about. `Choice` takes the two and makes the planning of the run, with a language for each kind that moves. What the command line gives counts in place of the settings, for the kinds and for the form of each, and only `Choice` has that rule. A project without a settings file has `NoSettings`, which has nothing to add to the command line. So the rest of the run never asks where an answer came from.
 
 Conveyance reads the settings before it reads the project, since a mistake in them stops the run whatever the command line gives. A run that passed over a mistake could report that all is well while a comment that the project meant to move stays.
 

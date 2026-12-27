@@ -10,8 +10,6 @@ module Conveyance
 
     def initialize(form: nil, folders: Folders.new) = super
 
-    def language(kind, root, form:) = kind.language(form || self.form, root, folders)
-
     def line(name) = [name, form].compact.join(" as=")
   end
 end

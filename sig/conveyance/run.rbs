@@ -1,8 +1,6 @@
 module Conveyance
   # A request to work on a project.
   class Run < Data
-    LISTED: Hash[String, Integer]
-
     # What to do: `move`, `dry-run`, which is a move that writes nothing, or
     # `check`.
     attr_reader action: String
@@ -23,7 +21,5 @@ module Conveyance
     # project's root leaves every file as it is, and so does any problem that is found
     # before the first file is written.
     def answer: (Session session) -> Integer
-
-    private def carry_out: (Work work) -> Integer
   end
 end

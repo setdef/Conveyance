@@ -9,19 +9,22 @@ module Conveyance
     # The project's folder.
     attr_reader root: ProjectFolder
 
+    # What the run is about, as the command line says it.
+    attr_reader selection: _Selection
+
     # Holds what the run works with, and what the command line gives. The settings
-    # aren't read yet.
+    # aren't read yet. Raises Unready for a path of the command line that leads
+    # nowhere.
     def initialize: (session: Session, move: CommandText) -> void
 
-    # The language of each kind of comment that moves, in the form chosen. Raises Unready
-    # when the folder isn't a project's root, or when nothing says what moves, or how. It
-    # also does when the settings file can't be read, has a mistake, or doesn't list a kind.
-    def languages: () -> Array[_Language]
+    # The planning of the run: the project, without what its settings leave alone, and
+    # the language of each kind of comment that moves, in the form chosen. Raises
+    # Unready when the folder isn't a project's root, or when nothing says what moves,
+    # or how. It also does when the settings file can't be read, has a mistake, or
+    # doesn't list a kind.
+    def planning: () -> Planning
 
-    # The project that the run reads, without what its settings leave alone. Ask it
-    # after `languages`.
-    def project: () -> Project
-
+    private def languages: () -> Array[_Language]
     private def settings: () -> (Settings | NoSettings)
     private def kinds: () -> Array[_Kind]
   end

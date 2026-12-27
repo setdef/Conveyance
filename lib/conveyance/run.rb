@@ -2,27 +2,12 @@
 
 module Conveyance
   class Run < Data.define(:action, :move, :quiet)
-    # The exit status of each action that only lists, when a comment would move.
-    LISTED = { "check" => ExitStatus::WOULD_MOVE, "dry-run" => ExitStatus::DONE }.freeze
-
-    private_constant :LISTED
-
     def answer(session)
       choice = Choice.new(session:, move:)
-      root = choice.root
-      # A path that isn't there is a mistake on the command line, which stops the
-      # run before the project is read.
-      selection = session.selection(move.paths, root)
-      planning = Planning.new(languages: choice.languages, project: choice.project, selection:)
-      report = session.report(root, quiet:, selection:)
-      carry_out(Work.new(planning:, report:, progress: session.progress(quiet:)))
+      report = session.report(choice.root, quiet:, selection: choice.selection)
+      Work.new(planning: choice.planning, report:, progress: session.progress(quiet:)).carry_out(action)
     rescue Unready => error
       session.refuse(error.message)
-    end
-
-    private def carry_out(work)
-      status = LISTED[action]
-      status ? work.list(status) : work.move
     end
   end
 end

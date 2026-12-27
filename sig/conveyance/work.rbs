@@ -2,6 +2,8 @@ module Conveyance
   # The work of a run on one project. A problem found before the first file is written
   # leaves every file as it is.
   class Work
+    LISTED: Hash[String, Integer]
+
     @planning: Planning
     @report: Report
     @progress: Progress
@@ -10,13 +12,12 @@ module Conveyance
     # `progress` how far it has got.
     def initialize: (planning: Planning, report: Report, progress: Progress) -> void
 
-    # Reports the doc comments that would move. Writes nothing. Returns `status`, or
-    # the exit status when nothing would move or there is a problem.
-    def list: (Integer status) -> Integer
+    # Does what `action` says, which Run#action has the words for, and returns the exit
+    # status. `check` and `dry-run` report the doc comments that would move, and write
+    # nothing. `move` moves them, and reports the moves.
+    def carry_out: (String action) -> Integer
 
-    # Moves the doc comments, reports the moves, and returns the exit status.
-    def move: () -> Integer
-
+    private def write: (WholePlan plan) -> Integer
     private def planned: () { (WholePlan plan) -> Integer } -> Integer
   end
 end
