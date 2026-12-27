@@ -10,7 +10,10 @@ module Conveyance
         known.empty? ? found.take(1) : known
       end
 
-      private def address(name) = Address.new(name:, declarations: declarations.select { |declaration| declaration.names.include?(name) })
+      private def address(name)
+        named = declarations.select { |declaration| declaration.names.include?(name) }
+        ((named.size > 1) ? Overload : Address).new(name:, declarations: named)
+      end
     end
   end
 end

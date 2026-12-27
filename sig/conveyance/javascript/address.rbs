@@ -15,11 +15,9 @@ module Conveyance
       # Whether there is a declaration.
       def known?: () -> bool
 
-      # The objections to sending a comment there: that there are several declarations,
-      # and those that each of them has. Each is as Comment#problem takes it.
+      # The objections to sending a comment there, which are those that each of the
+      # declarations has. Each is as Comment#problem takes it.
       def objections: () -> Array[parts]
-
-      private def overloads: () -> Array[parts]
     end
   end
 end
