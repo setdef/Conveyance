@@ -31,7 +31,7 @@ module Conveyance
 
       def top(whole, type)
         above = @above
-        return [@site, whole] if above.nil? || whole.apart_from?(above.code, type)
+        return [@site, whole] unless above && MacroLine.new(code: above.code).part_of?(whole, type)
 
         above.top(above.code.in_front_of(whole), type)
       end

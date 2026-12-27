@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # A macro that is all that a line has.
+    class MacroLine < Data
+      COMPLETE: Regexp
+
+      # The macro.
+      attr_reader code: TightCode
+
+      # Makes a line.
+      def self.new: (code: TightCode) -> instance
+      def initialize: (code: TightCode) -> void
+
+      # Whether it is part of `below`, the code on the lines below it, which is in the class
+      # `type`, or in none.
+      def part_of?: (TightCode below, String? type) -> bool
+    end
+  end
+end

@@ -6,8 +6,6 @@ module Conveyance
 
       MACRO: Regexp
 
-      COMPLETE: Regexp
-
       TYPE: Regexp
 
       SPACE: Regexp
@@ -36,10 +34,6 @@ module Conveyance
 
       # The code with `other` on the lines below it.
       def in_front_of: (TightCode other) -> TightCode
-
-      # Whether `macro`, on the line above it, is no part of it. The code is in the class
-      # `type`, or in none.
-      def apart_from?: (TightCode macro, String? type) -> bool
 
       # Whether it matches `pattern`.
       def match?: (Regexp pattern) -> bool
