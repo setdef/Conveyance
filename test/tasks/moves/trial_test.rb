@@ -61,6 +61,16 @@ class MovesTrialTest < Minitest::Test
     assert_empty found.map(&:to_s)
   end
 
+  def test_a_line_that_stays_can_be_there_twice
+    ["#---\n# Pays.\n#---\n", "#---\n# Pays.\n"].zip(["#---\n# Pays.\n", "# Pays.\n"]) do |comment, came|
+      moved = { "lib/till.rb" => "#---\nclass Till\nend\n", "sig/till.rbs" => "#{came}class Till\nend\n" }
+      till = project({ "lib/till.rb" => "#{comment}class Till\nend\n", "sig/till.rbs" => "class Till\nend\n" })
+      found = Dir.mktmpdir { |folder| Moves::Trial.new(till, conveyance: StandIn.new(moved:, out: LISTED.lines.first), folder: File.join(folder, "project")).findings }
+
+      assert_empty found.map(&:to_s)
+    end
+  end
+
   def test_a_project_without_a_comment_has_nothing_to_stop
     nothing = Moves::Project.new(name: "empty", files: { "lib/a.rb" => "x = 1\n" }, kind: %w[rdoc], language: Moves::RubyComments)
 

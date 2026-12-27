@@ -15,6 +15,10 @@ module Moves
   class Gems
     FORMS = %w[written markdown].freeze
 
+    # A file with more bytes than this was written by a program. Such files take most
+    # of the time, and their comments repeat.
+    LARGEST = 200_000
+
     def self.installed = Bundler.load.specs.reject { |spec| spec.name == "conveyance" }.sort_by(&:name).to_h { |spec| [spec.full_name, spec.full_gem_path] }
 
     # +folders+ has the folder of each gem by its name.
@@ -24,7 +28,7 @@ module Moves
 
     def projects
       @folders.flat_map do |name, folder|
-        files = Dir.glob("lib/**/*.rb", base: folder).sort.to_h { |path| [path, File.read(File.join(folder, path), encoding: Encoding::UTF_8)] }
+        files = Dir.glob("lib/**/*.rb", base: folder).sort.reject { |path| File.size(File.join(folder, path)) > LARGEST }.to_h { |path| [path, File.read(File.join(folder, path), encoding: Encoding::UTF_8)] }
         readable = files.select { |_path, text| text.valid_encoding? }
         signatures = readable.to_h { |path, text| [path.sub(%r{\Alib/(.+)\z}, 'sig/\1s'), signature(text)] }
         next [] if readable.empty?

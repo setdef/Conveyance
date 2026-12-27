@@ -96,6 +96,27 @@ jobs:
   linux:
     uses: ./.github/workflows/linux.yml
 
+  # Shows that a move loses no word of a comment: moves the comments of the gems in
+  # Gemfile.lock and of made-up projects, and compares the text. A release waits for
+  # it. It is one job, and Per-push doesn't run it, since the jobs on GitHub are few.
+  moves:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.14
+          install_args: github:outfit-rb/builds rust http:libclang http:clang-headers
+          add_shims_to_path: false
+      - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
+      - run: bundle install
+        timeout-minutes: 10
+      - run: bundle exec rake moves
+        timeout-minutes: 30
+
   # The app for x86-64 Windows. Linux builds it, and the windows job checks it.
   windows-app:
     uses: ./.github/workflows/windows-app.yml
@@ -377,7 +398,7 @@ jobs:
   # workflow files the run's token may not tag or push. That environment
   # refuses the build cop's bisect/ branches, which release nothing.
   release:
-    needs: [version, plan, gate, linux, app-macos-on-linux, macos, windows-app, windows, archives]
+    needs: [version, plan, gate, moves, linux, app-macos-on-linux, macos, windows-app, windows, archives]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
     uses: setdef/Cutter/.github/workflows/release.yml@4e28f74d631b4f62a37bd2c60df0059fd254a6c4 # v2.5.0
     permissions:

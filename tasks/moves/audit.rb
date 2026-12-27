@@ -71,9 +71,13 @@ module Moves
     private def altered(comment, stayed, came)
       wanted, found, kept = [comment, came, stayed].map { |lines| @language.said(lines) }
       wanted, found, kept = [wanted, found, kept].map { |lines| Intended.sure_lines(lines) } if kept.any?
-      kept.each { |line| wanted.delete_at(wanted.index(line) || wanted.size) }
-      wanted.join unless found.join.include?(wanted.join.chomp)
+      # When a line that stays is there twice, either can be the one.
+      texts = [wanted, wanted.reverse].map { |lines| without(kept, lines) }
+      texts = [texts.first, texts.last.reverse].map(&:join)
+      texts.first if texts.none? { |text| found.join.include?(text.chomp) }
     end
+
+    private def without(kept, lines) = kept.reduce(lines) { |left, line| (index = left.index(line)) ? left.first(index) + left.drop(index + 1) : left }
 
     private def finding(kind, move, detail)
       Finding.new(kind:, project: @project, place: move, detail: "#{detail}\nin:\n#{comment(move).join}")
