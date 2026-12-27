@@ -36,57 +36,6 @@ jobs:
     permissions:
       contents: read
 
-  # Says whether the run takes a Mac and a Windows computer, and why, and names
-  # what one compiled, in the Actions cache. tasks/ci_plan.rb decides.
-  plan:
-    needs: version
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      mac: ${{ steps.plan.outputs.mac }}
-      windows: ${{ steps.plan.outputs.windows }}
-      gems_key: ${{ steps.plan.outputs.gems_key }}
-      bundle_key: ${{ steps.plan.outputs.bundle_key }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The plan compares this commit with an earlier one.
-          fetch-depth: 0
-          persist-credentials: false
-      # The plan reads Ruby with Prism, which the runner's Ruby lacks. On
-      # Linux, mise's environment reads where libclang and its headers are.
-      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          install_args: github:outfit-rb/builds http:libclang http:clang-headers
-          add_shims_to_path: false
-      # A newer push replaces a waiting run, so the plan looks at what changed
-      # since the last run that passed, not at this push alone. The build
-      # cop's search, on a bisect/ branch, takes a Mac or a Windows computer
-      # only when the job that failed on trunk ran on one, or when GitHub can't
-      # say.
-      - id: plan
-        timeout-minutes: 2
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
-          base=$(gh api "$runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" --jq '.workflow_runs[].head_sha') || base=
-          case $GITHUB_REF_NAME in
-            bisect/*)
-              failed=$(gh api "$runs?branch=trunk&status=failure&per_page=1" --jq '.workflow_runs[].id') &&
-                jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$failed/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name') ||
-                jobs="macos windows"
-              export FAILED_JOBS="$jobs"
-              ;;
-          esac
-          BASE=$base ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
-          cat "$GITHUB_OUTPUT"
-
   # The project's gate, on Linux.
   gate:
     uses: ./.github/workflows/gate.yml
@@ -123,60 +72,126 @@ jobs:
       - run: bundle exec rake moves
         timeout-minutes: 30
 
-  # The app for x86-64 Windows. Linux builds it, and the windows job checks it.
-  windows-app:
-    uses: ./.github/workflows/windows-app.yml
-
-  # Builds the Mac app on Linux, from the gems that a Mac compiled before, when
-  # the Actions cache has them for this commit. When it doesn't, the macos job
-  # builds the app. The build cop's search always builds it, since this job may
-  # be the one that failed, and it passes when it does nothing.
-  app-macos-on-linux:
-    needs: plan
+  # Says whether the run takes a Mac and a Windows computer, and why, and names
+  # what one compiled, in the Actions cache: tasks/ci_plan.rb decides. Then
+  # builds on Linux the app for Windows and, when a Mac compiled its gems
+  # before, the Mac app. The plan and the Mac app's build can each take seconds,
+  # and each job waits for a computer of its own, so the three share one.
+  #
+  # When the Actions cache has no gems of the Mac app for this commit, the macos
+  # job builds it. The build cop's search always builds it, since its build here
+  # may be what failed, and it passes when it does nothing.
+  apps-on-linux:
+    needs: version
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # Above the limits of its steps, so that a step that hangs fails, and the
+    # build cop can revert the commit that made it hang.
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      built: ${{ steps.gems.outputs.cache-hit }}
+      mac: ${{ steps.plan.outputs.mac }}
+      windows: ${{ steps.plan.outputs.windows }}
+      gems_key: ${{ steps.plan.outputs.gems_key }}
+      bundle_key: ${{ steps.plan.outputs.bundle_key }}
+      mac_built: ${{ steps.gems.outputs.cache-hit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The plan compares this commit with an earlier one.
+          fetch-depth: 0
           persist-credentials: false
+      # The plan reads Ruby with Prism, which the runner's Ruby lacks. Fledge
+      # builds the apps. On Linux, mise's environment reads where libclang and
+      # its headers are.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.14
+          install_args: github:outfit-rb/builds github:setdef/Fledge rust http:libclang http:clang-headers
+          add_shims_to_path: false
+      # A newer push replaces a waiting run, so the plan looks at what changed
+      # since the last run that passed, not at this push alone. The build
+      # cop's search, on a bisect/ branch, takes a Mac or a Windows computer
+      # only when the job that failed on trunk ran on one, or when GitHub can't
+      # say.
+      - id: plan
+        timeout-minutes: 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
+          base=$(gh api "$runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" --jq '.workflow_runs[].head_sha') || base=
+          case $GITHUB_REF_NAME in
+            bisect/*)
+              failed=$(gh api "$runs?branch=trunk&status=failure&per_page=1" --jq '.workflow_runs[].id') &&
+                jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$failed/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name') ||
+                jobs="macos windows"
+              export FAILED_JOBS="$jobs"
+              ;;
+          esac
+          BASE=$base ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
+      # The app for x86-64 Windows, which the windows job checks. Fledge
+      # compiles its gems with llvm-mingw, which needs glibc 2.34 or later, so
+      # this can't run in the image that linux.yml builds in. Rust's standard
+      # library for Windows is what the gems' Rust extensions are compiled with.
+      - run: rustup target add x86_64-pc-windows-gnullvm
+        timeout-minutes: 5
+      # The app's version is the one in lib/conveyance/version.rb. Each app goes
+      # into a folder of its own, since both builds write the main package for
+      # npm.
+      - run: fledge build --target x64-mingw-ucrt --out tmp/dist/windows
+        timeout-minutes: 10
+      # Fledge writes a platform that RubyGems doesn't have for Windows. The
+      # runner's own RubyGems, 3.4, reads it as the right one and would leave
+      # the gem as it is, so the script runs on the Ruby that mise installed.
+      - run: ruby tasks/gem_platform.rb tmp/dist/windows/conveyance-*-x64-mingw-ucrt.gem
+        timeout-minutes: 5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archive-x64-mingw-ucrt
+          path: |
+            tmp/dist/windows/Conveyance-x64-mingw-ucrt.zip
+            tmp/dist/windows/conveyance-*-x64-mingw-ucrt.gem
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-x64-mingw-ucrt
+          path: tmp/dist/windows/setdef-conveyance-*.tgz
+          if-no-files-found: error
+          retention-days: 7
+      # The gems of the Mac app, which a Mac compiled. They come after the
+      # Windows build, which then has none of them in front of it.
       - id: gems
-        if: needs.plan.outputs.mac == 'true' || startsWith(github.ref, 'refs/heads/bisect/')
+        if: steps.plan.outputs.mac == 'true' || startsWith(github.ref, 'refs/heads/bisect/')
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor/fledge
-          key: gems-arm64-darwin-${{ needs.plan.outputs.gems_key }}
-      # On Linux, mise's environment reads where libclang and its headers are.
+          key: gems-arm64-darwin-${{ steps.plan.outputs.gems_key }}
       - if: steps.gems.outputs.cache-hit == 'true'
-        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
-        with:
-          version: 2026.12.14
-          install_args: github:outfit-rb/builds github:setdef/Fledge http:libclang http:clang-headers
-          add_shims_to_path: false
-      - if: steps.gems.outputs.cache-hit == 'true'
-        run: fledge build --target arm64-darwin --out tmp/dist
+        run: fledge build --target arm64-darwin --out tmp/dist/mac
         timeout-minutes: 10
-      # Fledge writes a platform that RubyGems doesn't have for a Mac. The
-      # runner's own RubyGems, 3.4, reads it as the right one and would leave
-      # the gem as it is, so the script runs on the Ruby that mise installed.
+      # As for Windows above.
       - if: steps.gems.outputs.cache-hit == 'true'
-        run: ruby tasks/gem_platform.rb tmp/dist/conveyance-*-arm64-darwin.gem
+        run: ruby tasks/gem_platform.rb tmp/dist/mac/conveyance-*-arm64-darwin.gem
         timeout-minutes: 5
       - if: steps.gems.outputs.cache-hit == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-arm64-darwin
           path: |
-            tmp/dist/Conveyance-arm64-darwin.tar.gz
-            tmp/dist/conveyance-*-arm64-darwin.gem
+            tmp/dist/mac/Conveyance-arm64-darwin.tar.gz
+            tmp/dist/mac/conveyance-*-arm64-darwin.gem
           if-no-files-found: error
           retention-days: 7
       - if: steps.gems.outputs.cache-hit == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-arm64-darwin
-          path: tmp/dist/setdef-conveyance-*.tgz
+          path: tmp/dist/mac/setdef-conveyance-*.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -188,81 +203,81 @@ jobs:
   # reads only the caches that its own branch or trunk saved, so no run of
   # another branch writes what a release from trunk or from a tag carries.
   macos:
-    needs: [plan, app-macos-on-linux]
-    runs-on: ${{ needs.plan.outputs.mac == 'true' && 'macos-26' || 'ubuntu-24.04' }}
+    needs: apps-on-linux
+    runs-on: ${{ needs.apps-on-linux.outputs.mac == 'true' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       # The tests and the check of the app, below, read the repository.
-      - if: needs.plan.outputs.mac == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # The gems of the tests, which were compiled for macOS.
       - id: bundle
-        if: needs.plan.outputs.mac == 'true'
+        if: needs.apps-on-linux.outputs.mac == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/bundle
-          key: bundle-arm64-darwin-${{ needs.plan.outputs.bundle_key }}
+          key: bundle-arm64-darwin-${{ needs.apps-on-linux.outputs.bundle_key }}
       # The gems of the app, compiled for macOS, when Linux found none for this
       # commit. Those of an earlier commit spare compiling what hasn't changed.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor/fledge
-          key: gems-arm64-darwin-${{ needs.plan.outputs.gems_key }}
+          key: gems-arm64-darwin-${{ needs.apps-on-linux.outputs.gems_key }}
           restore-keys: gems-arm64-darwin-
       # The Ruby of the tests and the check, for macOS, and Rust and Fledge
       # only when this job compiles with them.
-      - if: needs.plan.outputs.mac == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true'
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
           install_args: >-
             github:outfit-rb/builds node http:typescript http:typescript-7 http:typescript-7-program
-            ${{ (steps.bundle.outputs.cache-hit != 'true' || needs.app-macos-on-linux.outputs.built != 'true') && 'rust' || '' }}
-            ${{ needs.app-macos-on-linux.outputs.built != 'true' && 'github:setdef/Fledge' || '' }}
+            ${{ (steps.bundle.outputs.cache-hit != 'true' || needs.apps-on-linux.outputs.mac_built != 'true') && 'rust' || '' }}
+            ${{ needs.apps-on-linux.outputs.mac_built != 'true' && 'github:setdef/Fledge' || '' }}
           add_shims_to_path: false
       # Only a Mac compiles the tests' gems for macOS.
-      - if: needs.plan.outputs.mac == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true'
         run: |
           echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
           BUNDLE_PATH=$RUNNER_TEMP/bundle bundle install
         timeout-minutes: 10
       # Saved here, since only this job has them.
-      - if: needs.plan.outputs.mac == 'true' && steps.bundle.outputs.cache-hit != 'true' && github.ref == 'refs/heads/trunk'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && steps.bundle.outputs.cache-hit != 'true' && github.ref == 'refs/heads/trunk'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/bundle
-          key: bundle-arm64-darwin-${{ needs.plan.outputs.bundle_key }}
+          key: bundle-arm64-darwin-${{ needs.apps-on-linux.outputs.bundle_key }}
       # Some code depends on the system, such as on its files and signals.
-      - if: needs.plan.outputs.mac == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true'
         run: bundle exec rake test
         timeout-minutes: 5
       # Only a Mac compiles the app's gems for macOS. fledge takes nothing of
       # the tests' gems, so it gets no BUNDLE_PATH.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true'
         run: env -u BUNDLE_PATH fledge vendor --prune
         timeout-minutes: 15
       # Saved here, since only a Mac has them.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true' && github.ref == 'refs/heads/trunk'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true' && github.ref == 'refs/heads/trunk'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: vendor/fledge
-          key: gems-arm64-darwin-${{ needs.plan.outputs.gems_key }}
+          key: gems-arm64-darwin-${{ needs.apps-on-linux.outputs.gems_key }}
       # Linux couldn't build the app without these gems, and checking it takes
       # a Mac, so it is built here rather than in a second job on a Mac.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true'
         run: bundle exec rake build
         timeout-minutes: 10
       # The archive, the gem, and the packages for npm that Linux built, to
       # check below.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: archive-arm64-darwin
           path: tmp/dist
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-arm64-darwin
@@ -271,7 +286,7 @@ jobs:
       # Ctrl-C there, from its archive, its gem, and its package for npm. A
       # release waits for this. The check of the package runs on the Ruby that
       # the archive carries, since a person who has it from npm needs none.
-      - if: needs.plan.outputs.mac == 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true'
         run: |
           ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
           ruby tasks/check_app.rb tmp/dist/conveyance-*-arm64-darwin.gem
@@ -280,7 +295,7 @@ jobs:
         timeout-minutes: 10
       # What this job built and checked, which the release takes, and the
       # packages for npm.
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-arm64-darwin
@@ -289,7 +304,7 @@ jobs:
             tmp/dist/conveyance-*-arm64-darwin.gem
           if-no-files-found: error
           retention-days: 7
-      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+      - if: needs.apps-on-linux.outputs.mac == 'true' && needs.apps-on-linux.outputs.mac_built != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-arm64-darwin
@@ -301,8 +316,8 @@ jobs:
   # can't, each step says why, and a run with nothing to show on Windows runs it
   # on Linux, where it does nothing.
   windows:
-    needs: [plan, windows-app]
-    runs-on: ${{ needs.plan.outputs.windows == 'true' && 'windows-2025' || 'ubuntu-24.04' }}
+    needs: apps-on-linux
+    runs-on: ${{ needs.apps-on-linux.outputs.windows == 'true' && 'windows-2025' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     defaults:
       run:
@@ -310,21 +325,21 @@ jobs:
         shell: bash
     steps:
       # The tests and the check of the app, below, read the repository.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # The gems of the tests, which were compiled for Windows, with the
       # compiler that mise.windows.toml lists.
       - id: bundle
-        if: needs.plan.outputs.windows == 'true'
+        if: needs.apps-on-linux.outputs.windows == 'true'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/bundle
-          key: bundle-x64-mingw-ucrt-${{ needs.plan.outputs.bundle_key }}-${{ hashFiles('mise.windows.toml') }}
+          key: bundle-x64-mingw-ucrt-${{ needs.apps-on-linux.outputs.bundle_key }}-${{ hashFiles('mise.windows.toml') }}
       # The Ruby of the tests, with MSYS2 and libclang, which mise.windows.toml
       # reads, and Rust only when this job compiles with it.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
@@ -333,29 +348,29 @@ jobs:
             ${{ steps.bundle.outputs.cache-hit != 'true' && 'rust' || '' }}
           add_shims_to_path: false
       # Linux compiles the app's gems for Windows, but not those of the tests.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         run: |
           echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
           BUNDLE_PATH=$RUNNER_TEMP/bundle bundle install
         timeout-minutes: 15
       # Saved here, since only this job has them.
-      - if: needs.plan.outputs.windows == 'true' && steps.bundle.outputs.cache-hit != 'true' && github.ref == 'refs/heads/trunk'
+      - if: needs.apps-on-linux.outputs.windows == 'true' && steps.bundle.outputs.cache-hit != 'true' && github.ref == 'refs/heads/trunk'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/bundle
-          key: bundle-x64-mingw-ucrt-${{ needs.plan.outputs.bundle_key }}-${{ hashFiles('mise.windows.toml') }}
+          key: bundle-x64-mingw-ucrt-${{ needs.apps-on-linux.outputs.bundle_key }}-${{ hashFiles('mise.windows.toml') }}
       # Some code depends on the system, such as on its files and signals.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         run: bundle exec rake test
         timeout-minutes: 5
       # The archive, the gem, and the packages for npm that Linux built, to
       # check below.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: archive-x64-mingw-ucrt
           path: tmp/dist
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: npm-x64-mingw-ucrt
@@ -365,7 +380,7 @@ jobs:
       # release waits for this. The checks run on the Ruby that the archive
       # carries, which Windows' own tar unpacks. The gem is installed with the
       # `gem` on PATH, and the package needs no Ruby.
-      - if: needs.plan.outputs.windows == 'true'
+      - if: needs.apps-on-linux.outputs.windows == 'true'
         run: |
           "$SYSTEMROOT/System32/tar.exe" -xf tmp/dist/Conveyance-x64-mingw-ucrt.zip -C tmp/dist
           ruby=tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe
@@ -380,8 +395,8 @@ jobs:
   # check runs in an image of its own, gets the folder of its files and the
   # repository to read, and runs whether or not the one before it passed.
   #
-  # It runs once the Linux apps are built, also when the macos or the windows
-  # job failed, so that their failure leaves no Linux app unchecked.
+  # It runs once the Linux apps are built, and checks them also when the macos
+  # or the windows job failed.
   check-and-gather:
     needs: [linux, macos, windows]
     if: ${{ !cancelled() && needs.linux.result == 'success' }}
@@ -500,7 +515,7 @@ jobs:
   # workflow files the run's token may not tag or push. That environment
   # refuses the build cop's bisect/ branches, which release nothing.
   release:
-    needs: [version, plan, gate, moves, linux, app-macos-on-linux, macos, windows-app, windows, check-and-gather]
+    needs: [version, apps-on-linux, gate, moves, linux, macos, windows, check-and-gather]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
     uses: setdef/Cutter/.github/workflows/release.yml@4e28f74d631b4f62a37bd2c60df0059fd254a6c4 # v2.5.0
     permissions:

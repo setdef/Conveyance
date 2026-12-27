@@ -146,7 +146,7 @@ class CiPlanTest < Minitest::Test
 
   def test_the_build_cops_search_takes_windows_only_after_a_failure_there
     assert_equal ["the job that failed ran on a Windows computer"], windows({}, failed_jobs: %w[windows])
-    assert_empty windows({ "lib/door.rb" => "nil\n" }, failed_jobs: ["macos", "windows-app / app"])
+    assert_empty windows({ "lib/door.rb" => "nil\n" }, failed_jobs: ["macos", "apps-on-linux"])
   end
 
   def test_writes_what_the_workflow_reads_and_says_why
