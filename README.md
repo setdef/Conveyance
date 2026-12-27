@@ -1,25 +1,28 @@
 # Conveyance
 
-Conveyance moves each doc comment in your code onto the matching declaration in your signature files, and keeps it there.
+Put your docs where your types are, and keep them there.
 
-[![Version on npm](https://img.shields.io/npm/v/@setdef/conveyance)](https://www.npmjs.com/package/@setdef/conveyance)
-[![Version on RubyGems.org](https://img.shields.io/gem/v/conveyance)](https://rubygems.org/gems/conveyance)
-[![License: MIT](https://img.shields.io/npm/l/@setdef/conveyance)](#license)
-[![Documentation](https://img.shields.io/badge/docs-conveyance.setdef.com-blue)](https://conveyance.setdef.com/)
+[![Release](https://img.shields.io/github/v/release/setdef/Conveyance?sort=semver&color=a2c93e)](https://github.com/setdef/Conveyance/releases/latest) [![npm](https://img.shields.io/npm/v/@setdef/conveyance?label=npm&color=a2c93e)](https://www.npmjs.com/package/@setdef/conveyance) [![Gem](https://img.shields.io/gem/v/conveyance?label=gem&color=a2c93e)](https://rubygems.org/gems/conveyance) [![CI](https://img.shields.io/github/actions/workflow/status/setdef/Conveyance/ci.yml?branch=trunk&label=CI)](https://github.com/setdef/Conveyance/actions/workflows/ci.yml?query=branch%3Atrunk) [![Downloads](https://img.shields.io/github/downloads/setdef/Conveyance/total?color=a2c93e)](https://github.com/setdef/Conveyance/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-a2c93e)](#license)  
+[![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-a2c93e)](#compatibility) [![Docs](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fconveyance.setdef.com%2Fdocs%2Fllms.txt&search=v%5Cd%2B%5C.%5Cd%2B%5C.%5Cd%2B&label=docs&color=1d4ed8&logo=readthedocs&logoColor=white)](https://conveyance.setdef.com/) [![For agents: llms.txt](https://img.shields.io/badge/for%20agents-llms.txt-6d28d9?logo=markdown&logoColor=white)](https://conveyance.setdef.com/docs/llms.txt)  
+[![Forum: Discussion](https://img.shields.io/badge/forum-discussion-5865F2.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/discussion) [![Forum: Bug Reports](https://img.shields.io/badge/forum-bug_reports-4954d5.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/bug) [![Forum: Announcements](https://img.shields.io/badge/forum-announcements-3b44ac.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/announcement) [![Certified Shovelware](https://justin.searls.co/img/shovelware.svg)](https://justin.searls.co/shovelware/)
 
-It is for Ruby projects with [RBS](https://github.com/ruby/rbs) signatures, and for JavaScript packages with `.d.ts` files that people write by hand.
+Your `.d.ts` file says that `percent` is a number. It also can't be more than 50, and you say so in a comment in your `.js` file. Nobody who uses your package sees that comment, because their editor reads the `.d.ts` file. A Ruby project with [RBS](https://github.com/ruby/rbs) signatures has the same split: types in `sig/`, docs in `lib/`.
 
-In such a project, the contract of each method is in two files. For a method that takes a discount, the signature says that `percent` is an integer, and the comment above the code says that it can't be more than 50. Somebody who opens one of the files sees half. In JavaScript, an editor shows the people who use your package what is in the `.d.ts` file, and none of the comments in the `.js` file.
+With one command, Conveyance moves every doc comment in your code onto the signature it documents. Your users then find the whole contract in one file: what to give, what comes back, and what can go wrong. Your code keeps the comments that are about the code. When a comment has nowhere to go, Conveyance says which one and what to do about it, and leaves every file as it was.
 
-Conveyance puts each comment on its signature, and takes it out of the `.rb` or `.js` file. The code itself stays the same. When a comment can't move, Conveyance says why, and doesn't change any file.
+It is for Ruby developers who write RBS, in gems and in Rails applications, and for JavaScript developers who write `.d.ts` files.
 
-## Alternatives
+## How Conveyance compares
 
-- **You can move the comments by hand.** Conveyance compares what the documentation says before and after a move, and stops when the two differ. Afterwards, `conveyance check` fails your build when somebody writes a doc comment above the code again.
-- **`rbs annotate`,** a command of [RBS](https://github.com/ruby/rbs), copies the comments that [RDoc](https://github.com/ruby/rdoc) has read into your `.rbs` files. The comment in the code stays the original, and the copy is as old as the last time you ran the command.
-- **[rbs-inline](https://github.com/soutaro/rbs-inline), [Sord](https://github.com/AaronC81/sord), and [`tsc --declaration`](https://www.typescriptlang.org/docs/handbook/declaration-files/dts-from-js.html)** write signature files from your code, and copy the comments into them. If you use one of these, keep your comments in the code. The next time the tool runs, it writes the signature files again.
-
-[About doc comments on signatures](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/comments-on-signatures.md) has the case for the move, and what it costs you.
+- **Show your docs in your users' editors.** With the comments in your `.js` files, people who point at your function see its types and none of your words. With Conveyance, they see both.
+- **Maintain one copy.** With [`rbs annotate`](https://github.com/ruby/rbs), each comment is in your code and again in your signatures, and the second goes stale when you edit the first. With Conveyance, each comment is in one place.
+- **Keep your words, line for line.** `rbs annotate` refills your paragraphs, and runs [YARD](https://yardoc.org/)'s `@param` tags together on one line. With Conveyance, every line stays a line.
+- **Keep the types you wrote.** Run [`tsc --declaration`](https://www.typescriptlang.org/docs/handbook/declaration-files/dts-from-js.html) on a `.js` file that has no types in its comments, and it writes `percent: any` over the `percent: number` in your `.d.ts` file. Conveyance never changes a type.
+- **Keep types out of your code.** With [rbs-inline](https://github.com/soutaro/rbs-inline) and [Sord](https://github.com/AaronC81/sord), your types are comments in your Ruby files, and a parameter without one becomes `untyped`. With Conveyance, your types stay in `sig/`, and your docs join them.
+- **Know that nothing got lost.** Cut and paste a comment onto the wrong method, and nothing tells you. Conveyance compares your documentation before and after the move, and changes your files only when every entry still says the same.
+- **Move once, and stay there.** Tidy up by hand, and the next doc comment lands in the code again. With `conveyance check` in CI or a commit hook, that commit fails until the comment is on its signature. Checking Conveyance's 270 Ruby files takes less than a second on a Mac with Apple silicon.
+- **Ruby and JavaScript, in one run.** `rbs annotate`, rbs-inline, and Sord are for Ruby, and `tsc` is for JavaScript. Conveyance moves the comments of both.
+- **No Ruby in your JavaScript project? Fine.** `npm install` brings Conveyance with the Ruby that it runs on, already compiled.
 
 ## Example
 
@@ -97,11 +100,11 @@ end
 ```
 <!-- SPDX-SnippetEnd -->
 
-The comment inside the method is about how the code works, so it is still in `lib/price.rb`.
+The comment inside the method is still in `lib/price.rb`, beside the code it is about.
 
-On the command line, `rdoc` stands for the comments that RDoc and [YARD](https://yardoc.org/) read above Ruby code. `--as=markdown` converts them to Markdown, because that is what RDoc reads in a signature file. If YARD builds your pages, `--as=written` moves each comment as you wrote it.
+`rdoc` stands for the comments that [RDoc](https://github.com/ruby/rdoc) and [YARD](https://yardoc.org/) read above Ruby code. Does RDoc build your pages? It reads Markdown in signature files, so `--as=markdown` turned `+percent+` into `` `percent` ``. Does YARD? Then `--as=written` moves every character as it is.
 
-In a JavaScript package, `conveyance move jsdoc` moves a comment from `price.js` onto the declaration in `price.d.ts`, where editors find it:
+In a JavaScript package, run `conveyance move jsdoc`. This is `price.d.ts` after it, and what an editor shows to everybody who calls `discount`:
 
 <!--
 SPDX-SnippetBegin
@@ -118,7 +121,7 @@ export function discount(cents: number, percent: number): number
 ```
 <!-- SPDX-SnippetEnd -->
 
-For a whole project, look at [Conveyance's signatures](https://github.com/setdef/Conveyance/tree/trunk/sig/conveyance), where Conveyance keeps the project's doc comments.
+To see a whole project after the move, open [Conveyance's signatures](https://github.com/setdef/Conveyance/tree/trunk/sig/conveyance).
 
 ## Compatibility
 
@@ -142,8 +145,8 @@ It works with:
 | TypeScript, to read JSDoc comments | 4.9 to 6.0, and 7.1 or a later 7 |
 | [Node.js](https://nodejs.org/), to run TypeScript | 18 or later, and 20.16 or later for TypeScript 7 |
 
-- **Everything that you document has to be declared.** Conveyance doesn't write declarations.
-- **It doesn't read `.ts` files.** They have the types and the comments in one place already.
+- **What you document has to be declared,** and you write the declarations. Conveyance passes over a `.js` file that has no `.d.ts` file beside it.
+- **TypeScript code doesn't need it.** A `.ts` file has the types and the comments in one place already.
 - **Types in JSDoc comments can stop a move.** When TypeScript checks your `.js` files, it needs the types that are in their comments, so [you choose what becomes of them](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/types-in-jsdoc-comments.md).
 
 [Compatibility](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/compatibility.md) has the details, such as Yarn's Plug'n'Play.
@@ -181,8 +184,6 @@ Then type `npx conveyance` or `bundle exec conveyance` wherever this page has `c
 To have the command in every project, run `gem install conveyance` instead.
 
 On a Linux system whose RubyGems is older than 3.3.21, such as Debian 12 or Ubuntu 22.04, `bundle add` can't find the gem. [The installation guide](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md) says what to do there. It also covers pnpm, Yarn, mise, and an archive for a computer with neither npm nor RubyGems.
-
-Conveyance takes up about 110 to 135 MB, depending on the system.
 
 ## Usage
 
@@ -249,7 +250,7 @@ conveyance check
 
 It lists each comment and where it would go, and never changes a file.
 
-Expect the first run in a large project to list problems instead. Each line says where the comment is, what is wrong, and what to do:
+In a large project, the first run usually finds what you documented and never declared. Each line says where the comment is, what is wrong, and what to do:
 
 <!--
 SPDX-SnippetBegin
@@ -318,7 +319,7 @@ The [changelog](https://github.com/setdef/Conveyance/blob/trunk/CHANGELOG.md) li
 - [Tutorials](https://github.com/setdef/Conveyance/blob/trunk/docs/tutorials/README.md): a lesson of 15 minutes for Ruby, and one for JavaScript, on a practice project.
 - [How-to guides](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/README.md): steps for one task in your project, such as moving its comments, choosing folders, or checking in CI.
 - [Reference](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/README.md): every command, flag, setting, and exit status, and which comments move.
-- [Explanation](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/README.md): why comments belong on signatures, and how Conveyance makes sure that none is lost.
+- [Explanation](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/README.md): why comments belong on signatures, when to keep them in the code, and how Conveyance makes sure that none is lost.
 - [Changelog](https://github.com/setdef/Conveyance/blob/trunk/CHANGELOG.md): what each version added, changed, and fixed.
 
 [conveyance.setdef.com](https://conveyance.setdef.com/) has the documentation of the latest release.
