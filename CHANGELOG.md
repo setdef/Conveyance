@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Install Conveyance from RubyGems.org, with `gem install conveyance` or `bundle add conveyance --group development`, or from npm as `@setdef/conveyance`, with npm, pnpm, or Yarn. `npx @setdef/conveyance` runs it without an install.
+
+### Fixed
+
+- `gem install conveyance` gives a command that runs on Linux with glibc with RubyGems 3.2 up to 3.3.20, such as those of Debian 12, Ubuntu 22.04, and AlmaLinux 9. With 0.2.7, they installed the gem for musl, whose command can't start.
+
 ## [0.2.7] - 2026-12-27
 
 ### Fixed

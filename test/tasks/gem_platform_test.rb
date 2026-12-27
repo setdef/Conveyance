@@ -17,8 +17,39 @@ class GemPlatformTest < Minitest::Test
     end
   end
 
+  # RubyGems before 3.3.21 takes a gem for musl on a system with glibc too,
+  # where its command can't run.
+  def test_keeps_the_gem_for_musl_from_a_rubygems_that_would_install_it_for_glibc
+    with_gem("x86_64-linux-musl-gnu") do |path|
+      GemPlatform.new(path).normalize
+
+      requirement = Gem::Package.new(path).spec.required_rubygems_version
+      older, first = %w[3.3.20 3.3.21].map { |number| requirement.satisfied_by?(Gem::Version.new(number)) }
+
+      assert_equal [false, true], [older, first]
+    end
+  end
+
+  def test_lets_every_rubygems_take_the_gems_for_other_systems
+    with_gem("arm64-darwin-gnu") do |path|
+      GemPlatform.new(path).normalize
+
+      assert_equal Gem::Requirement.default, Gem::Package.new(path).spec.required_rubygems_version
+    end
+  end
+
+  def test_writes_a_gem_for_musl_that_it_wrote_before_no_second_time
+    with_gem("x86_64-linux-musl-gnu") do |path|
+      GemPlatform.new(path).normalize
+      bytes = File.binread(path)
+      GemPlatform.new(path).normalize
+
+      assert_equal bytes, File.binread(path)
+    end
+  end
+
   def test_leaves_a_gem_whose_platform_is_written_so
-    with_gem("x86_64-linux-musl") do |path|
+    with_gem("arm64-darwin") do |path|
       bytes = File.binread(path)
       GemPlatform.new(path).normalize
 

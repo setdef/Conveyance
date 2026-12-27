@@ -125,6 +125,8 @@ Conveyance runs on these systems, and brings the Ruby that it runs on:
 | Linux on x64 with glibc | glibc 2.28, as in Debian 10, Ubuntu 20.04, and AlmaLinux 8 |
 | Linux on x64 with musl | musl 1.2.5, as in Alpine 3.20 |
 
+On another system, such as Linux on ARM64 or a Mac with an Intel processor, `gem install` answers `Could not find a valid gem 'conveyance'`. npm, pnpm, and Yarn install the package all the same, and its command prints a message such as `conveyance: there is no build for linux-arm64.` and exits with 1.
+
 It moves comments in these languages:
 
 | | Ruby | JavaScript |
@@ -140,9 +142,16 @@ Conveyance doesn't move comments in TypeScript's `.ts` files, whose declaration 
 
 ## Installation
 
-### macOS and Linux
+Each way installs the same app, which brings the Ruby that it runs on. Choose the one that fits your project:
 
-Download the archive for your system, unpack it, and link the command into a folder on your `PATH`. On a Mac:
+- [npm, pnpm, or Yarn](#with-npm-pnpm-or-yarn), for a project with a `package.json`
+- [RubyGems or Bundler](#with-rubygems), for a Ruby project
+- [mise](#with-mise), for a project that pins its tools in `mise.toml`
+- [an archive](#from-an-archive), on a computer without Ruby or Node.js
+
+### With npm, pnpm, or Yarn
+
+With [Node.js](https://nodejs.org/) 18 or later, add [`@setdef/conveyance`](https://www.npmjs.com/package/@setdef/conveyance) to your project's development dependencies, with the command of your package manager:
 
 <!-- SPDX-SnippetBegin -->
 <!--
@@ -150,36 +159,55 @@ Download the archive for your system, unpack it, and link the command into a fol
   SPDX-License-Identifier: MIT-0
 -->
 ```sh
-mkdir -p ~/.local/opt ~/.local/bin
-curl -fsSL https://github.com/setdef/Conveyance/releases/latest/download/Conveyance-arm64-darwin.tar.gz | tar -xz -C ~/.local/opt
-ln -s ~/.local/opt/Conveyance-arm64-darwin/conveyance ~/.local/bin/conveyance
+npm install --save-dev @setdef/conveyance
+pnpm add -D @setdef/conveyance
+yarn add -D @setdef/conveyance
 ```
 <!-- SPDX-SnippetEnd -->
 
-On Linux, write `x86_64-linux` in place of `arm64-darwin`, or `x86_64-linux-musl` on a system with musl, such as Alpine. If your shell can't find `conveyance` afterward, add `~/.local/bin` to your `PATH`.
-
-macOS stops the app when you downloaded the archive in a web browser. Run `xattr -dr com.apple.quarantine ~/.local/opt/Conveyance-arm64-darwin` once.
-
-### Windows
-
-In [PowerShell](https://learn.microsoft.com/powershell/), download the archive and unpack it:
+Then run it as `npx conveyance`, `pnpm exec conveyance`, or `yarn conveyance`. Where this README says `conveyance`, write one of these:
 
 <!-- SPDX-SnippetBegin -->
 <!--
   SPDX-SnippetCopyrightText: 2026 setdef
   SPDX-License-Identifier: MIT-0
 -->
-```powershell
-curl.exe -fsSLO https://github.com/setdef/Conveyance/releases/latest/download/Conveyance-x64-mingw-ucrt.zip
-Expand-Archive -LiteralPath Conveyance-x64-mingw-ucrt.zip -DestinationPath "$HOME\.local\opt"
+```sh
+npx conveyance --version
+pnpm exec conveyance --version
+yarn conveyance --version
 ```
 <!-- SPDX-SnippetEnd -->
 
-Then add `%USERPROFILE%\.local\opt\Conveyance-x64-mingw-ucrt` to your `Path`: open **Edit environment variables for your account** from the Start menu, and choose **Path**. Open a new terminal.
+To run it once, without installing it:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```sh
+npx @setdef/conveyance check
+```
+<!-- SPDX-SnippetEnd -->
+
+Or install it for every project on your computer:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```sh
+npm install --global @setdef/conveyance
+```
+<!-- SPDX-SnippetEnd -->
+
+npm downloads the app as a second package, for your system only. Don't turn optional dependencies off, since that package is one. [Yarn](https://yarnpkg.com/) 4 waits a day after a release before it installs it.
 
 ### With RubyGems
 
-Each release also has the app as a gem for each system. Your Ruby installs it and starts it, and nothing is compiled. Download the `.gem` file for your system from [the newest release](https://github.com/setdef/Conveyance/releases/latest), and install it:
+With Ruby 3.0 or later, and the [RubyGems](https://rubygems.org/) 3.2.3 or later that comes with it, install [`conveyance`](https://rubygems.org/gems/conveyance):
 
 <!-- SPDX-SnippetBegin -->
 <!--
@@ -187,13 +215,24 @@ Each release also has the app as a gem for each system. Your Ruby installs it an
   SPDX-License-Identifier: MIT-0
 -->
 ```sh
-gem install ~/Downloads/conveyance-*.gem
+gem install conveyance
 ```
 <!-- SPDX-SnippetEnd -->
 
-In PowerShell, write `"$HOME\Downloads\conveyance-*.gem"`.
+Or add it to your project with [Bundler](https://bundler.io/), and run it as `bundle exec conveyance`:
 
-On Windows, RubyGems starts the app through a batch file, and some characters in an argument change on the way: `&`, `|`, `<`, `>`, `^`, `%`, and quotes. This matters for a path that has one of them. From Git Bash, or with the app from the `.zip` file, Conveyance gets the path as you typed it.
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```sh
+bundle add conveyance --group development
+bundle exec conveyance --version
+```
+<!-- SPDX-SnippetEnd -->
+
+RubyGems downloads the gem for your system, and compiles nothing. The Ruby that comes with macOS, 2.6, is too old, and its `gem install` answers `Could not find a valid gem`.
 
 ### With mise
 
@@ -212,12 +251,66 @@ On Windows, RubyGems starts the app through a batch file, and some characters in
 
 By default, mise passes over a release that is less than 24 hours old. To keep everyone on one version, write it in place of `latest`.
 
-> [!WARNING]
-> Keep `strip_components` and `bin_path`. Without them, mise puts the app's `ruby` and `gem` on your `PATH`, and not `conveyance`.
+> **Warning:** Keep `strip_components` and `bin_path`. Without them, mise puts the app's `ruby` and `gem` on your `PATH`, and not `conveyance`.
+
+### From an archive
+
+On macOS or Linux, download the archive for your system, unpack it, and link the command into a folder on your `PATH`. On a Mac:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```sh
+mkdir -p ~/.local/opt ~/.local/bin
+curl -fsSL https://github.com/setdef/Conveyance/releases/latest/download/Conveyance-arm64-darwin.tar.gz | tar -xz -C ~/.local/opt
+ln -s ~/.local/opt/Conveyance-arm64-darwin/conveyance ~/.local/bin/conveyance
+```
+<!-- SPDX-SnippetEnd -->
+
+On Linux, write `x86_64-linux` in place of `arm64-darwin`, or `x86_64-linux-musl` on a system with musl, such as Alpine. If your shell can't find `conveyance` afterward, add `~/.local/bin` to your `PATH`.
+
+macOS stops the app when you downloaded the archive in a web browser. Run `xattr -dr com.apple.quarantine ~/.local/opt/Conveyance-arm64-darwin` once.
+
+On Windows, in [PowerShell](https://learn.microsoft.com/powershell/), download the archive and unpack it:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```powershell
+curl.exe -fsSLO https://github.com/setdef/Conveyance/releases/latest/download/Conveyance-x64-mingw-ucrt.zip
+Expand-Archive -LiteralPath Conveyance-x64-mingw-ucrt.zip -DestinationPath "$HOME\.local\opt"
+```
+<!-- SPDX-SnippetEnd -->
+
+Then add `%USERPROFILE%\.local\opt\Conveyance-x64-mingw-ucrt` to your `Path`: open **Edit environment variables for your account** from the Start menu, and choose **Path**. Open a new terminal.
 
 ### Updating
 
-To update an app that you unpacked by hand, delete its folder, and download and unpack the archive again. The link and your `PATH` stay as they are.
+| How you installed it | How to update |
+| - | - |
+| npm | `npm install --save-dev @setdef/conveyance@latest` |
+| pnpm | `pnpm add -D @setdef/conveyance@latest` |
+| Yarn | `yarn add -D @setdef/conveyance@latest` |
+| `gem install` | `gem update conveyance` |
+| Bundler | `bundle update conveyance` |
+| mise, with `latest` | `mise upgrade` |
+| an archive | Delete its folder, and download and unpack the archive again. The link and your `PATH` stay as they are. |
+
+### Characters in arguments on Windows
+
+On Windows, some characters in an argument, such as a path, can change on the way to Conveyance. These do:
+
+| How you run it | In PowerShell | In Git Bash |
+| - | - | - |
+| the gem's command | `&`, `\|`, `<`, `>`, `^`, `%`, `'`, `"` | `'` |
+| npm's command | `"` | none |
+| the app from the `.zip` file | `'`, `"` | `'` |
+
+In `cmd.exe`, put a path that has `&`, `|`, `<`, `>`, `^`, or `'` in double quotes, and it arrives as you typed it.
 
 ## Usage
 
@@ -348,7 +441,7 @@ repos:
 ```
 <!-- SPDX-SnippetEnd -->
 
-pre-commit adds the names of the staged files after `--only`, so the hook checks only those. In any other hook, run `conveyance check --quiet`, which checks the whole project.
+In a project that installs Conveyance with npm, write `npx conveyance` as the start of `entry`, and with Bundler, `bundle exec conveyance`. pre-commit adds the names of the staged files after `--only`, so the hook checks only those. In any other hook, run `conveyance check --quiet`, which checks the whole project.
 
 ### In CI
 
@@ -375,7 +468,7 @@ jobs:
 ```
 <!-- SPDX-SnippetEnd -->
 
-In a JavaScript project, install the project's packages first, with a step such as `npm ci`. In a project with both languages, a job without Node.js can run `conveyance check rdoc`. The job takes the newest release each time. To stay on one version, write `releases/download/v` and the version in place of `releases/latest/download`.
+In a project that has Conveyance in its `package.json` or its `Gemfile`, install the project's dependencies with `npm ci` or `bundle install`, and run `npx conveyance check` or `bundle exec conveyance check` in place of the download. In a JavaScript project with the download, install the project's packages first, with a step such as `npm ci`. In a project with both languages, a job without Node.js can run `conveyance check rdoc`. The job takes the newest release each time. To stay on one version, write `releases/download/v` and the version in place of `releases/latest/download`.
 
 ## Ruby projects
 
@@ -398,8 +491,7 @@ With `as=written`, RDoc's pages show other markup as text. `+nil+` has its plus 
 | `+nil+` | `nil` | +nil+ |
 | `[tax] comes last` | a list with the label "tax" | [tax] comes last |
 
-> [!WARNING]
-> RDoc hides the text between `#--` and `#++` in a Ruby file, and not in a signature file. With `as=written`, RDoc's pages show that text. With `as=markdown`, it is in the source of the HTML page, and `ri` prints it. Conveyance says so when a comment has such text, before and after the move. Take out what nobody should read before you publish your pages.
+> **Warning:** RDoc hides the text between `#--` and `#++` in a Ruby file, and not in a signature file. With `as=written`, RDoc's pages show that text. With `as=markdown`, it is in the source of the HTML page, and `ri` prints it. Conveyance says so when a comment has such text, before and after the move. Take out what nobody should read before you publish your pages.
 
 To compare the two on one file, run `conveyance move rdoc --as=written --only lib/shop/invoice.rb`, build your pages, and undo it with Git.
 
@@ -439,11 +531,11 @@ When a `jsconfig.json` or `tsconfig.json` is in a folder above the project, up t
 
 ### If the JSDoc tool builds your pages
 
-> [!WARNING]
-> The [`jsdoc`](https://github.com/jsdoc/jsdoc) command reads your `.js` files and not your declaration files. After a move, its pages lose every comment that moved, and a class without a comment has no page. To keep the comments on your pages, build them with TypeDoc, from the declaration files.
+> **Warning:** The [`jsdoc`](https://github.com/jsdoc/jsdoc) command reads your `.js` files and not your declaration files. After a move, its pages lose every comment that moved, and a class without a comment has no page. To keep the comments on your pages, build them with TypeDoc, from the declaration files.
 
 ## Documentation
 
+- [RubyGems.org](https://rubygems.org/gems/conveyance) and [npm](https://www.npmjs.com/package/@setdef/conveyance) list the releases of the gem and of the package.
 - [conveyance.setdef.com](https://conveyance.setdef.com/) has this README, the changelog, and the security policy, for trunk, where the next release comes from, and for the newest release of each minor version after 0.2.5.
 - [The changelog](https://github.com/setdef/Conveyance/blob/trunk/CHANGELOG.md) says what changed in each release, breaking changes marked.
 - [`conveyance.usage.kdl`](https://github.com/setdef/Conveyance/blob/trunk/conveyance.usage.kdl) describes the command line as a [Usage](https://usage.jdx.dev/) spec, from which `usage` writes shell completions and a man page.
