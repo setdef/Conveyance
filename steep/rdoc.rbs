@@ -18,6 +18,10 @@ module RDoc
     class BlankLine < Element
     end
 
+    class Heading < Element
+      def text: () -> String
+    end
+
     class Verbatim < Element
       def parts: () -> Array[String]
     end
@@ -68,12 +72,15 @@ module RDoc
       attr_accessor indent: Integer
       attr_reader list_type: Array[Symbol]
 
+      @headings: Hash[Integer, Array[String]]
       @indent: Integer
       @prefix: String?
       @list_type: Array[Symbol]
 
       def start_accepting: () -> void
       def use_prefix: () -> String?
+      def accept_heading: (Heading heading) -> void
+      def accept_rule: (Element rule) -> void
       def accept_verbatim: (Verbatim verbatim) -> void
       def accept_raw: (Raw raw) -> void
       def accept_block_quote: (Element block_quote) -> void

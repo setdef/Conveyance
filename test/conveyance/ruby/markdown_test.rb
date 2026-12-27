@@ -60,6 +60,17 @@ class MarkdownTest < Minitest::Test
     assert_converts "### Example\n\nText", "=== Example\nText"
   end
 
+  def test_a_heading_of_any_level_is_one
+    assert_converts "###### Coins", "======= Coins"
+    assert_converts "* ###### Coins", "* ========== Coins"
+  end
+
+  # RDoc prints an empty heading for it, and Markdown has none.
+  def test_a_line_of_only_equals_signs_is_a_rule
+    ["=", "=====", "=" * 20].each { |line| assert_equal "Till.\n\n---\n\nCoins.", convert("Till.\n#{line}\nCoins.") }
+    assert_equal "* ---", convert("* =======")
+  end
+
   def test_links
     assert_converts "[the guide](https://example.com/a_b) and [Till](rdoc-ref:Shop::Till)", "{the guide}[https://example.com/a_b] and Till[rdoc-ref:Shop::Till]"
     assert_converts "See rdoc-ref:Shop::Till.", "See rdoc-ref:Shop::Till."

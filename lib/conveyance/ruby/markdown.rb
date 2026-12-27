@@ -5,6 +5,14 @@ module Conveyance
     class Markdown < ListMarkdown
       def self.from(document) = document.accept(new).rstrip
 
+      def start_accepting
+        super
+        # RDoc prints a deeper heading as one of the sixth level.
+        @headings.default = @headings[6]
+      end
+
+      def accept_heading(heading) = heading.text.empty? ? accept_rule(heading) : super
+
       def accept_verbatim(_verbatim)
         @res.apart
         super
