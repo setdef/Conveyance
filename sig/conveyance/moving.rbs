@@ -1,0 +1,25 @@
+module Conveyance
+  # Which kinds of comment a run moves, and how, as the command line and the project's
+  # settings choose it. What the command line gives counts in place of the settings.
+  class Moving
+    @kinds: Kinds
+    @given: Array[String]
+    @forms: Hash[String, String]
+    @root: ProjectFolder
+    @settings: (Settings | NoSettings)?
+
+    # Holds the kinds that there are, what the command line gives, and the project's folder.
+    # The settings aren't read yet.
+    def initialize: (kinds: Kinds, move: CommandText, root: ProjectFolder) -> void
+
+    # The files and folders that the project leaves alone.
+    def left: () -> Array[String]
+
+    # The language of each kind of comment that moves, in the form chosen. Raises Unready
+    # when the folder isn't a project's root, or when nothing says what moves, or how, and
+    # FileError when the settings file can't be read, has a mistake, or doesn't list a kind.
+    def languages: () -> Array[_Language]
+
+    private def settings: () -> (Settings | NoSettings)
+  end
+end
