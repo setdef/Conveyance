@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-27
+
 ### Changed
 
 - The help says what it left out or said unclearly: which files `jsdoc` is about, what a run does when a comment can't move, that `--only` takes every word after it and which problems outside its paths still stop a run, and what `-q`, `--no-input`, and `-C` do.
@@ -166,7 +168,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.8...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/setdef/Conveyance/releases/tag/v0.2.9
 [0.2.8]: https://github.com/setdef/Conveyance/releases/tag/v0.2.8
 [0.2.7]: https://github.com/setdef/Conveyance/releases/tag/v0.2.7
 [0.2.6]: https://github.com/setdef/Conveyance/releases/tag/v0.2.6
