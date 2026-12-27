@@ -17,7 +17,7 @@ jobs:
     # computer for one. A canceled rerun is different: the build cop runs its
     # jobs again.
     if: ${{ !(github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.run_attempt == 1) }}
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@4e28f74d631b4f62a37bd2c60df0059fd254a6c4 # v2.5.0
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@c41af2bd8b5912cf8029a16388043864e177ecee # v2.8.0
     permissions:
       contents: write
       actions: write
