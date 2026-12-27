@@ -51,7 +51,17 @@ Under `bundle exec`, the `rbs` gem counts only when `Gemfile.lock` lists it.
 | Node.js, with an earlier TypeScript | 18 or later |
 | Yarn's Plug'n'Play | With TypeScript up to 6 as Yarn installs it. TypeScript 7 has to be unplugged: `yarn unplug --all typescript`. |
 
-A project that moves only [`rdoc` comments](ruby.md) needs none of these.
+A project that doesn't move [`jsdoc` comments](javascript.md) needs none of these.
+
+## C and C++ projects
+
+| Part | Versions |
+| - | - |
+| Doxygen | 1.9.1 or later, such as the one in Debian 12 or Ubuntu 22.04 |
+| C and C++ code | What your Doxygen can read |
+| Pages built with Doxygen | Any version, when it reads the headers |
+
+A project that doesn't move `doxygen` comments doesn't need Doxygen.
 
 ## Installers
 
