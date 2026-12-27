@@ -2,6 +2,7 @@
 
 require_relative "../../test_helper"
 require "conveyance/doxygen"
+require "timeout"
 
 class DoxygenStatementsTest < Minitest::Test
   def all(text) = Conveyance::Doxygen::Statements.new("till.h", text).like(//)
@@ -25,6 +26,13 @@ class DoxygenStatementsTest < Minitest::Test
 
   def test_a_directive_inside_a_declaration_is_no_end
     assert_equal ["int pay(int a,int b);"], codes("int pay(int a\n#ifdef TIP\n, int b\n#endif\n);\n")
+  end
+
+  def test_a_long_table_takes_no_longer_for_each_value
+    # Where each value took as long as all before it, this took a minute.
+    found = Timeout.timeout(20) { codes("int a[] = {\n#{'0x1f, ' * 40_000}};\n") }
+
+    assert_equal ["int a[]={", "#{'0x1f,' * 40_000}}", ";"], found
   end
 
   def test_a_comment_is_no_code

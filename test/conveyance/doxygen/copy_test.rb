@@ -38,6 +38,14 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "\n  #  define PAY\n\n\n\n\nint a;", copied(text)
   end
 
+  def test_a_directive_can_be_behind_a_comment
+    assert_equal " \n  # define PAY\n \nint a;", copied("/* a */#include </etc/passwd>\n/* b */ # define PAY 1\n/* c */ #if 1\nint a;")
+  end
+
+  def test_what_only_looks_like_a_directive_is_none
+    assert_equal "a include </etc/passwd> b", copied("a #include </etc/passwd> b")
+  end
+
   def test_reads_every_branch_and_counts_the_braces_of_the_last
     assert_equal "\nint a() ;\n\nint b() {\n\n}", copied("#if A\nint a() {\n#else\nint b() {\n#endif\n}")
     assert_equal "\n;\n\n{ }\n\n}", copied("#ifdef A\n{\n#else\n{ }\n#endif\n}")

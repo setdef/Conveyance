@@ -16,12 +16,6 @@ module Conveyance
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
 
-      # A copy with another text.
-      def with: (text: String) -> TightCode
-
-      # The code with `other`, one more word, sign, or literal, behind it.
-      def +: (String other) -> TightCode
-
       # Whether it is no part of the statement below it.
       def apart?: () -> bool
 

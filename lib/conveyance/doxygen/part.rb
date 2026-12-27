@@ -11,9 +11,9 @@ module Conveyance
 
       def to_s
         # What is in a literal decides nothing, and Doxygen could take it for a comment. Outside
-        # comments, it reads no character that starts a command of its own.
+        # comments, no character is left that could start a command or a directive.
         quote, inside = text.match(LITERAL)&.captures
-        quote ? "#{quote}#{inside.to_s.gsub(/\W/, '_')}#{quote}#{lines}" : text.delete("\\\\@'")
+        quote ? "#{quote}#{inside.to_s.gsub(/\W/, '_')}#{quote}#{lines}" : text.delete("\\\\@'#")
       end
     end
   end

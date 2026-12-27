@@ -15,7 +15,7 @@ module Conveyance
       def initialize: (Lines lines, Lexer lexer) -> void
 
       private def take: (String kind, String text, Lexer lexer) -> void
-      private def code: (String text, Span span) -> void
+      private def code: (String text, Lexer lexer) -> void
     end
   end
 end

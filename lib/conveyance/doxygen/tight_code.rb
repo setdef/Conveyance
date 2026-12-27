@@ -13,11 +13,6 @@ module Conveyance
 
       def self.of(code) = new(text: code.strip.gsub(SPACE, "").gsub(/\s+/, " "))
 
-      def +(other)
-        # Two words need something between them.
-        with(text: "#{text} #{other}".sub(/(?:\A|(?<=\W)) (?=\S+\z)| (?=\W+\z)/, ""))
-      end
-
       def apart? = text.match?(APART)
 
       def match?(pattern) = text.match?(pattern)

@@ -16,20 +16,20 @@ module Conveyance
         if kind == "directive"
           @draft = nil unless @nesting.inside?
         elsif text.match?(/\S/)
-          code(text, lexer.span(text))
+          code(text, lexer)
         elsif @draft&.apart?
           # Whatever is behind a label of a class or such a macro, there is a space in between.
           @draft = nil
         end
       end
 
-      private def code(text, span)
-        draft = @draft ||= StatementDraft.new(@lines.site(span.place, span.before))
+      private def code(text, lexer)
+        draft = @draft ||= lexer.span(text).then { |start| StatementDraft.new(@lines.site(start.place, start.before)) }
         draft.add(text)
         @nesting = @nesting.take(text, 0)
         return unless @nesting.whole?(text)
 
-        @found << draft.ended_by(span)
+        @found << draft.ended_by(lexer.span(text))
         @draft = nil
       end
     end

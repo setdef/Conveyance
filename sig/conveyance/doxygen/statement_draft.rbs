@@ -4,7 +4,11 @@ module Conveyance
     class StatementDraft
       @site: Site
 
-      @code: TightCode
+      # Its code, tight.
+      @parts: Array[String]
+
+      # Whether the last part ends with a word.
+      @word: bool
 
       # Takes where it starts.
       def initialize: (Site site) -> void
@@ -17,6 +21,8 @@ module Conveyance
 
       # The statement, which the part at `span` ends.
       def ended_by: (Span span) -> Statement
+
+      private def tight_code: () -> TightCode
     end
   end
 end
