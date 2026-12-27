@@ -1,7 +1,7 @@
 # Conveyance
 
 [![Release](https://img.shields.io/github/v/release/setdef/Conveyance)](https://github.com/setdef/Conveyance/releases/latest)
-[![CI](https://github.com/setdef/Conveyance/actions/workflows/ci.yml/badge.svg?branch=trunk)](https://github.com/setdef/Conveyance/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/badge/CI-GitHub_Actions-blue)](https://github.com/setdef/Conveyance/actions/workflows/ci.yml?query=branch%3Atrunk)
 [![Documentation](https://img.shields.io/badge/docs-conveyance.setdef.com-blue)](https://conveyance.setdef.com/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/MIT.txt)
 

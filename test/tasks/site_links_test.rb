@@ -21,10 +21,10 @@ class SiteLinksTest < Minitest::Test
   end
 
   # The files of the repository that +file+ links to by address. A workflow's
-  # page and badge are under actions/workflows/, and its file under .github/.
+  # page is under actions/workflows/, and its file under .github/.
   private def linked_files(file)
     File.read(File.join(ROOT, file), encoding: Encoding::UTF_8).scan(ADDRESS).map do |(path)|
-      path.sub(%r{\Aworkflows/}, ".github/workflows/").delete_suffix("/badge.svg")
+      path.sub(%r{\Aworkflows/}, ".github/workflows/")
     end
   end
 
