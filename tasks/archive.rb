@@ -23,10 +23,13 @@ class Archive
   # The command that unpacks the archive into +folder+.
   def unpack(folder) = [tar, "-xf", path, "-C", folder]
 
-  # The Ruby that the app unpacked into +folder+ runs on.
-  def ruby(folder) = File.join(folder, name, "bin", "ruby")
+  # The app's folder in +folder+, once it is unpacked there.
+  def app(folder) = File.join(folder, name)
 
-  def program(folder) = File.join(folder, name, "conveyance")
+  # The Ruby that the app unpacked into +folder+ runs on.
+  def ruby(folder) = File.join(app(folder), "bin", "ruby")
+
+  def program(folder) = File.join(app(folder), "conveyance")
 
   def command(folder) = [program(folder)]
 
@@ -55,7 +58,7 @@ class Archive
       @system_root = system_root
     end
 
-    def ruby(folder) = File.join(folder, name, "ruby", "bin", "ruby.exe")
+    def ruby(folder) = File.join(app(folder), "ruby", "bin", "ruby.exe")
 
     def program(folder) = "#{super}.exe"
 

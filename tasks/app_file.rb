@@ -9,6 +9,7 @@ require_relative "npm_package"
 # the app, and asks each the same:
 #
 # install(folder)::     Puts the app in +folder+, the way a person installs it.
+# app(folder)::         The app's folder there, which has its notices.
 # ruby(folder)::        The Ruby that the installed app runs on.
 # command(folder)::     The words that start the app.
 # environment(folder):: What the app gets of an environment.

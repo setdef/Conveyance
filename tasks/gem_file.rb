@@ -40,6 +40,8 @@ class GemFile
     @shell.system(environment(folder), *command, chdir: File.dirname(path), unsetenv_others: true, exception: true)
   end
 
+  def app(folder) = Dir[File.join(gem_home(folder), "gems", "conveyance-*", "libexec")].fetch(0)
+
   def ruby(folder) = File.join(app(folder), "bin", "ruby")
 
   def command(folder) = [File.join(gem_home(folder), "bin", "conveyance")]
@@ -70,8 +72,6 @@ class GemFile
   private def extensions = [""]
 
   private def gem_home(folder) = File.join(folder, "gems")
-
-  private def app(folder) = Dir[File.join(gem_home(folder), "gems", "conveyance-*", "libexec")].fetch(0)
 
   # One for Windows, where the command is a batch file.
   class Windows < self

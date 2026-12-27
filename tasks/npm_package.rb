@@ -53,6 +53,8 @@ class NpmPackage
     says_there_is_no_package(folder)
   end
 
+  def app(folder) = File.join(folder, "project", "node_modules", "@setdef", "conveyance-#{node_platform}", "app")
+
   def ruby(folder) = File.join(app(folder), "bin", "ruby")
 
   def command(folder) = [File.join(folder, "project", "node_modules", ".bin", "conveyance")]
@@ -71,8 +73,6 @@ class NpmPackage
   private def tools = @tools ||= File.dirname(Environment.program("node", path: @inherited.fetch("PATH")))
 
   private def tool(name) = Environment.program(name, path: tools, extensions: [".cmd", ".exe", ""])
-
-  private def app(folder) = File.join(folder, "project", "node_modules", "@setdef", "conveyance-#{node_platform}", "app")
 
   private def make(folder, name, files = {})
     File.join(folder, name).tap do |made|
