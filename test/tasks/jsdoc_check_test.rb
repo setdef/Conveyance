@@ -3,6 +3,7 @@
 require_relative "../test_helper"
 require "conveyance/javascript"
 require_relative "../../tasks/typescript_packages"
+require_relative "../../tasks/app_check"
 require_relative "../../tasks/jsdoc_check"
 
 class JsdocCheckTest < Minitest::Test
@@ -14,7 +15,7 @@ class JsdocCheckTest < Minitest::Test
     command = [RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), script].map { |word| %("#{word}") }.join(" ")
     File.write(app, Gem.win_platform? ? "@#{command} %*\r\n" : "#!/bin/sh\nexec #{command} \"$@\"\n")
     File.chmod(0o755, app)
-    JsdocCheck.new(app:, typescript:, node: NODE).call
+    JsdocCheck.new(app: AppCheck::Run.new([app], environment: { "PATH" => NODE }), typescript:).call
   end
 
   def test_passes_an_app_that_moves_the_comments
@@ -34,6 +35,17 @@ class JsdocCheckTest < Minitest::Test
       error = assert_raises(JsdocCheck::Failure) { check(folder, script) }
 
       assert_match(/exited with 1:\nno Node\.js/, error.message)
+    end
+  end
+
+  def test_fails_an_app_that_leaves_a_file_in_the_project
+    Dir.mktmpdir do |folder|
+      script = File.join(folder, "script.rb")
+      File.write(script, "File.write('.left', '')\nload #{File.expand_path('../../exe/conveyance', __dir__).dump}\n")
+      error = assert_raises(JsdocCheck::Failure) { check(folder, script) }
+
+      assert_match(/\AThe project's files/, error.message)
+      assert_match(/\.left/, error.message)
     end
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# ruby tasks/check_app.rb FILE
+# ruby tasks/check_app.rb FILE [TYPESCRIPT...]
 #
 # Installs the app from FILE, which is an archive, a gem, or a package for npm
 # as `rake build` writes it. Checks its notices with AppNotices, and the app with
@@ -9,15 +9,23 @@
 # something the file lacks. For a package for npm, FILE is the package of the
 # computer's platform, and the main package and those of other platforms are
 # beside it.
+#
+# With a TYPESCRIPT, also checks with JsdocCheck that the app moves JSDoc
+# comments, which takes Node.js on PATH. Each is the folders of one version's
+# packages, TypeScript's own first, separated as folders on PATH are.
 
 require "tmpdir"
 require_relative "app_check"
 require_relative "app_file"
 require_relative "app_notices"
+require_relative "environment"
+require_relative "jsdoc_check"
+require_relative "typescript_packages"
 
 app_file = AppFile.at(File.expand_path(ARGV.fetch(0)))
 version = File.read(File.expand_path("../lib/conveyance/version.rb", __dir__))[/VERSION = "([^"]+)"/, 1]
 help = File.read(File.expand_path("help.txt", __dir__))
+typescripts = ARGV.drop(1).map { |folders| TypeScriptPackages.new(folders.split(File::PATH_SEPARATOR)) }
 
 begin
   Dir.mktmpdir do |folder|
@@ -32,7 +40,17 @@ begin
     stop = app_file.ctrl_c(folder, **cleared)
     AppCheck.new(app:, stop:, interrupted: app_file.interrupted, version:, ruby:, help:, words: app_file.words).call
     puts "#{app_file.path}: has its notices, lists, moves, and stops at Ctrl-C on #{ruby}"
+    next if typescripts.empty?
+
+    environment = app_file.environment(folder)
+    node = File.dirname(Environment.program("node", path: ENV.fetch("PATH"), extensions: [".exe", ""]))
+    environment = Environment.adding(node, environment)
+    javascript = AppCheck::Run.new(app_file.command(folder), environment:, unsetenv_others: true)
+    typescripts.each do |typescript|
+      JsdocCheck.new(app: javascript, typescript:).call
+      puts "#{app_file.path}: moves JSDoc comments with TypeScript #{typescript.version}"
+    end
   end
-rescue AppCheck::Failure => failure
+rescue AppCheck::Failure, JsdocCheck::Failure => failure
   abort "#{app_file.path}: #{failure.message}"
 end

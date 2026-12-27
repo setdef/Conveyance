@@ -15,6 +15,13 @@ module Environment
     { "PATH" => folders.join(system ? ";" : ":"), "HOME" => home, "USERPROFILE" => home, **inherited.slice(*SYSTEM) }
   end
 
+  # +environment+ with +folder+ on its PATH too. Node.js on Windows stops as it
+  # starts without SystemRoot, which every program there has.
+  def self.adding(folder, environment, inherited: ENV)
+    path = [environment.fetch("PATH"), folder].join(File::PATH_SEPARATOR)
+    { **inherited.slice(*SYSTEM), **environment, "PATH" => path }
+  end
+
   # The file that a shell would run for +name+.
   def self.program(name, path: ENV.fetch("PATH"), extensions: ["", ".exe", ".cmd"])
     candidates = path.split(File::PATH_SEPARATOR).product(extensions).map { |folder, extension| File.join(folder, "#{name}#{extension}") }

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "tmpdir"
+require_relative "app_check"
 require_relative "gem_platform"
 require_relative "jsdoc_check"
 require_relative "typescript_packages"
@@ -45,7 +46,8 @@ desc "Move the comments of a JavaScript project with the built app, and check th
 task "build:check:jsdoc" do
   node = File.dirname(IO.popen(%w[node -p process.execPath], &:read).chomp)
   TypeScriptPackages.pinned.each do |typescript|
-    Bundler.with_unbundled_env { JsdocCheck.new(app: built_app, typescript:, node:).call }
+    app = AppCheck::Run.new([built_app], environment: { "PATH" => node })
+    Bundler.with_unbundled_env { JsdocCheck.new(app:, typescript:).call }
     puts "#{built_app}: moves the comments of a JavaScript project that has TypeScript #{typescript.version}"
   end
 end

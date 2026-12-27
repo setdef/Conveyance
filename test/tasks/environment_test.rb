@@ -5,6 +5,16 @@ require "tmpdir"
 require_relative "../../tasks/environment"
 
 class EnvironmentTest < Minitest::Test
+  # As ENV is on Windows, where a shell can spell a name in capitals: a lookup
+  # finds it in any case, and the Hash of it has it as the shell spelled it.
+  class OfWindows
+    def initialize(variables) = @variables = variables
+
+    def slice(*names) = names.to_h { |name| [name, @variables.find { |key, _| key.casecmp?(name) }&.last] }.compact
+
+    def to_h = @variables
+  end
+
   def test_has_nothing_of_the_computers_but_the_folders_given
     cleared = Environment.cleared(home: "/home/a", path: ["/opt/a", "/opt/b"], inherited: { "PATH" => "/usr/bin", "SECRET" => "1" })
 
@@ -17,6 +27,13 @@ class EnvironmentTest < Minitest::Test
 
     assert_equal "C:/node;C:/Windows/System32", cleared["PATH"]
     assert_equal %w[C:/Windows cmd.exe], cleared.values_at("SystemRoot", "ComSpec")
+  end
+
+  def test_adds_a_folder_to_path_and_what_the_programs_of_windows_cant_do_without
+    inherited = OfWindows.new("SYSTEMROOT" => "C:/Windows", "SECRET" => "1")
+    added = Environment.adding("node", { "PATH" => "app" }, inherited:)
+
+    assert_equal({ "PATH" => ["app", "node"].join(File::PATH_SEPARATOR), "SystemRoot" => "C:/Windows" }, added)
   end
 
   def test_finds_the_file_that_a_shell_would_run

@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
 require "fileutils"
-require "open3"
 require "tmpdir"
 
 # Uses an app on a JavaScript project of its own, the way a person would, and
-# raises Failure when a file isn't what it should be after that. The archive
-# check can't do this, since it runs where there is no Node.js.
+# raises Failure when a file isn't what it should be after that.
+#
+# tasks/check_app.rb runs this file too, so it keeps to Ruby 3.2 and the
+# standard library.
 class JsdocCheck
   class Failure < StandardError; end
 
@@ -45,22 +46,28 @@ class JsdocCheck
     AFTER
   }.freeze
 
-  # +app+ is the path of the app, +typescript+ the TypeScriptPackages to use, and
-  # +node+ the folder that Node.js is in.
-  def initialize(app:, typescript:, node:)
+  # +app+ is an AppCheck::Run that finds Node.js, and +typescript+ the
+  # TypeScriptPackages to use.
+  def initialize(app:, typescript:)
     @app = app
     @typescript = typescript
-    @node = node
   end
 
   def call
     Dir.mktmpdir do |root|
       set_up(root)
-      out, status = Open3.capture2e({ "PATH" => @node }, @app, "move", "jsdoc", chdir: root)
-      raise Failure, "#{@app} exited with #{status.exitstatus}:\n#{out}" unless status.success?
+      out, err, status = @app.call(root, "move", "jsdoc")
+      raise Failure, "move jsdoc with TypeScript #{@typescript.version} exited with #{status}:\n#{out}#{err}" unless status == 0
 
-      PROJECT.each { |path, (_before, after)| expect(path, File.binread(File.join(root, path)), after) }
+      expect("The project's files", files(root), PROJECT.keys.sort)
+      PROJECT.each { |path, (_before, after)| expect(path, File.binread(File.join(root, path)), after.b) }
     end
+  end
+
+  # All but what npm installed, hidden files too.
+  private def files(root)
+    paths = Dir.glob("**/*", File::FNM_DOTMATCH, base: root).reject { |path| path.start_with?("node_modules/") }
+    paths.reject { |path| File.directory?(File.join(root, path)) }.sort
   end
 
   private def set_up(root)
@@ -71,7 +78,7 @@ class JsdocCheck
     @typescript.install(root)
   end
 
-  private def expect(path, actual, expected)
-    raise Failure, "#{path}: expected\n#{expected}\nbut got\n#{actual}" unless actual == expected.b
+  private def expect(what, actual, expected)
+    raise Failure, "#{what}: expected\n#{expected}\nbut got\n#{actual}" unless actual == expected
   end
 end

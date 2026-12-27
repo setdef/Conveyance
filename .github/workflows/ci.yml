@@ -282,16 +282,19 @@ jobs:
         with:
           name: npm-arm64-darwin
           path: tmp/dist
-      # Only a Mac runs the app: that it starts, moves comments, and stops at
-      # Ctrl-C there, from its archive, its gem, and its package for npm. A
-      # release waits for this. The check of the package runs on the Ruby that
-      # the archive carries, since a person who has it from npm needs none.
+      # Only a Mac runs the app: that it starts, moves comments, JSDoc comments
+      # too with each TypeScript, and stops at Ctrl-C there, from its archive,
+      # its gem, and its package for npm. A release waits for this. The check of
+      # the package runs on the Ruby that the archive carries, since a person
+      # who has it from npm needs none.
       - if: needs.apps-on-linux.outputs.mac == 'true'
         run: |
-          ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
-          ruby tasks/check_app.rb tmp/dist/conveyance-*-arm64-darwin.gem
+          ts6=$(mise where http:typescript)
+          ts7=$(mise where http:typescript-7):$(mise where http:typescript-7-program)
+          ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz "$ts6" "$ts7"
+          ruby tasks/check_app.rb tmp/dist/conveyance-*-arm64-darwin.gem "$ts6" "$ts7"
           tar -xzf tmp/dist/Conveyance-arm64-darwin.tar.gz -C tmp/dist
-          tmp/dist/Conveyance-arm64-darwin/bin/ruby tasks/check_app.rb tmp/dist/setdef-conveyance-darwin-arm64-*.tgz
+          tmp/dist/Conveyance-arm64-darwin/bin/ruby tasks/check_app.rb tmp/dist/setdef-conveyance-darwin-arm64-*.tgz "$ts6" "$ts7"
         timeout-minutes: 10
       # What this job built and checked, which the release takes, and the
       # packages for npm.
@@ -375,18 +378,21 @@ jobs:
         with:
           name: npm-x64-mingw-ucrt
           path: tmp/dist
-      # Only Windows runs the app: that it starts, moves comments, and stops at
-      # Ctrl-C there, from its archive, its gem, and its package for npm. A
-      # release waits for this. The checks run on the Ruby that the archive
+      # Only Windows runs the app: that it starts, moves comments, JSDoc comments
+      # too with each TypeScript, and stops at Ctrl-C there, from its archive,
+      # its gem, and its package for npm. A release waits for this. The checks
+      # run on the Ruby that the archive
       # carries, which Windows' own tar unpacks. The gem is installed with the
       # `gem` on PATH, and the package needs no Ruby.
       - if: needs.apps-on-linux.outputs.windows == 'true'
         run: |
           "$SYSTEMROOT/System32/tar.exe" -xf tmp/dist/Conveyance-x64-mingw-ucrt.zip -C tmp/dist
           ruby=tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe
-          "$ruby" tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip
-          "$ruby" tasks/check_app.rb tmp/dist/conveyance-*-x64-mingw-ucrt.gem
-          "$ruby" tasks/check_app.rb tmp/dist/setdef-conveyance-win32-x64-*.tgz
+          ts6=$(mise where http:typescript)
+          ts7="$(mise where http:typescript-7);$(mise where http:typescript-7-program)"
+          "$ruby" tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip "$ts6" "$ts7"
+          "$ruby" tasks/check_app.rb tmp/dist/conveyance-*-x64-mingw-ucrt.gem "$ts6" "$ts7"
+          "$ruby" tasks/check_app.rb tmp/dist/setdef-conveyance-win32-x64-*.tgz "$ts6" "$ts7"
         timeout-minutes: 10
 
   # Checks the Linux apps where they weren't built, then gathers the files of
@@ -423,6 +429,19 @@ jobs:
           pattern: npm-x86_64-linux*
           merge-multiple: true
           path: tmp/check/npm
+      # The Node.js and TypeScript that the checks of JSDoc comments use, where
+      # each container can read them.
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          version: 2026.12.14
+          install_args: node http:typescript http:typescript-7 http:typescript-7-program
+          add_shims_to_path: false
+      - run: |
+          cp -r "$(mise where node)" tmp/check/node
+          cp -r "$(mise where http:typescript)" tmp/check/typescript-6
+          cp -r "$(mise where http:typescript-7)" tmp/check/typescript-7
+          cp -r "$(mise where http:typescript-7-program)" tmp/check/typescript-7-program
+        timeout-minutes: 5
       # Each archive is checked where no Ruby is, so the check runs on the Ruby
       # that the archive carries. AlmaLinux 8 has the oldest glibc that the app
       # runs on. Alpine 3.20 has musl 1.2.5, the oldest that it runs on: the
@@ -433,7 +452,9 @@ jobs:
           docker run --rm --init -v "$PWD:/project:ro" -w /project/tmp/check/x86_64-linux
           almalinux:8.10@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
           sh -c 'tar -xzf Conveyance-x86_64-linux.tar.gz -C /tmp &&
-          /tmp/Conveyance-x86_64-linux/bin/ruby /project/tasks/check_app.rb Conveyance-x86_64-linux.tar.gz'
+          PATH=/project/tmp/check/node/bin:$PATH
+          /tmp/Conveyance-x86_64-linux/bin/ruby /project/tasks/check_app.rb Conveyance-x86_64-linux.tar.gz
+          /project/tmp/check/typescript-6 /project/tmp/check/typescript-7:/project/tmp/check/typescript-7-program'
         timeout-minutes: 5
       - name: Check the archive on Alpine 3.20
         if: ${{ !cancelled() }}
@@ -442,6 +463,17 @@ jobs:
           alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
           sh -c 'tar -xzf Conveyance-x86_64-linux-musl.tar.gz -C /tmp &&
           /tmp/Conveyance-x86_64-linux-musl/bin/ruby /project/tasks/check_app.rb Conveyance-x86_64-linux-musl.tar.gz'
+        timeout-minutes: 5
+      # Alpine 3.20 has no Node.js that the check can bring with it, so the
+      # archive moves JSDoc comments on Node.js's image for musl.
+      - name: Check that the archive for musl moves JSDoc comments
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --init -v "$PWD:/project:ro" -w /project/tmp/check/x86_64-linux-musl
+          node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+          sh -c 'tar -xzf Conveyance-x86_64-linux-musl.tar.gz -C /tmp &&
+          /tmp/Conveyance-x86_64-linux-musl/bin/ruby /project/tasks/check_app.rb Conveyance-x86_64-linux-musl.tar.gz
+          /project/tmp/check/typescript-6 /project/tmp/check/typescript-7:/project/tmp/check/typescript-7-program'
         timeout-minutes: 5
       # Each gem is installed from its file where a person has Ruby and no
       # compiler, on an image of Ruby's maintainers.
