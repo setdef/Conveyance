@@ -442,49 +442,6 @@ class JavaScriptTest < Minitest::Test
     assert_empty language.read(sources(js, "export function pay(amount: number): void;\nexport function refund(): void;\n")).explained
   end
 
-  def test_finds_what_an_exported_value_has_however_it_is_made
-    till = "class Till {\n  /** Opens. */\n  open() {}\n}\n"
-    ts = "declare class Till {\n  open(): void;\n}\nexport const till: Till;\n"
-
-    [
-      "function make() { return new Till(); }\nexport const till = make();\n",
-      "const make = () => new Till();\nexport const till = make();\n",
-      "const shop = { make() { return new Till(); } };\nexport const till = shop.make();\n",
-      "function make(spare) {\n  if (spare) return spare;\n  return new Till();\n}\nexport const till = make();\n",
-      "function make(n) { return n ? make(n - 1) : new Till(); }\nexport const till = make(1);\n",
-      "async function make() { return new Till(); }\nexport const till = await make();\n",
-      "export let till;\ntill = new Till();\n",
-      "export let till;\nexport function start() { till ??= new Till(); }\n",
-      "export let till = null;\ntill ||= new Till();\n",
-      "export const till = Math.random() ? new Till() : null;\n",
-      "export const till = globalThis.till || new Till();\n",
-      "export const till = (0, new Till());\n",
-      "const spare = new Till();\nexport const till = spare;\n",
-      "const spares = { first: new Till() };\nexport const till = spares.first;\n",
-    ].each do |made|
-      found = plan(till + made, ts)
-
-      assert_empty found.problems.map(&:to_s), made
-      assert_equal ["till.open"], found.moves.map { |move| move.comment.name.to_s }, made
-    end
-  end
-
-  def test_finds_what_a_made_value_has_where_something_else_has_it
-    js = "class Till {\n  /** Opens. */\n  open() {}\n}\nfunction make() { return new Till(); }\n"
-    ts = "declare class Till {\n  open(): void;\n}\n"
-
-    assert_equal ["shop.till.open 2 -> 2"], moves("#{js}export const shop = { till: make() };\n", "#{ts}export const shop: { till: Till };\n")
-    assert_equal ["Shop#till.open 2 -> 2"], moves("#{js}export class Shop {\n  till = make();\n}\n", "#{ts}export class Shop {\n  till: Till;\n}\n")
-  end
-
-  def test_finds_what_a_made_value_has_where_it_is_the_whole_module
-    till = "class Till {\n  /** Opens. */\n  open() {}\n}\nfunction make() { return new Till(); }\n"
-    ts = "declare class Till {\n  open(): void;\n}\n"
-
-    assert_equal ["default.open 2 -> 2"], moves("#{till}export default make();\n", "#{ts}declare const till: Till;\nexport default till;\n")
-    assert_equal ["open 2 -> 2"], moves("#{till}module.exports = make();\n", "#{ts}declare const till: Till;\nexport = till;\n", %w[cjs d.cts])
-  end
-
   def test_pairs_each_kind_of_file_with_its_declarations
     [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
       assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first

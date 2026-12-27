@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- `conveyance move jsdoc` moves the comments on what an exported value has when a function in the file returns the value, as in `export const till = makeTill()`, when a later line assigns it, and when it is one of two, as in `open ? new Till() : null`. Those comments stayed in the `.js` file, and `conveyance check jsdoc` said that every doc comment was on its declaration. A project with such a comment can fail that check, and a comment whose declaration file lacks a declaration for it stops the move.
-
 ## [0.2.6] - 2026-12-27
 
 ### Added

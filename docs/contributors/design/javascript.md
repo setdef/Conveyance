@@ -18,13 +18,6 @@ How JSDoc comments move from a project's `.js` files onto the declarations in th
 
 **What an exported instance has comes from two places.** The reader asks for the type of `new Till()`, which has what `Till` inherits. With TypeScript 7.1, that type lacks some of what the file gives the instances by assignment or with `Object.defineProperty`, so the reader also takes what it found for `Till` itself.
 
-**An exported value can be made away from its name,** as in `export const till = makeTill()`. `made.mjs` goes from the name to each expression that the value can come from: what a function in the file returns, what a later line assigns, and both sides of a choice. It follows the code, and asks TypeScript only what a name and a call lead to.
-
-The other ways to find what such a value has that were weighed:
-
-- **The type that TypeScript infers for the name.** The properties of a type that is one of two classes are those that both have, so the comments on the others would stay without a message.
-- **A problem for every comment that could be about such a value.** It would stop moves that Conveyance can make.
-
 The other ways to ask TypeScript that were weighed:
 
 - **A parser of JSDoc in Ruby.** TypeScript has many rules for which comment belongs to what. A comment behind other code on the same line belongs to nothing, for example. A second set of those rules would differ from the project's TypeScript.
@@ -113,6 +106,5 @@ These rules keep other programs from running:
 - It doesn't find TypeScript in the `.pnp.cjs` that pnpm writes, which has another table than Yarn's.
 - It doesn't move a comment on a parameter, such as `pay(/** How much. */ amount)`, and stops there.
 - It doesn't look in folders whose names start with a dot.
-- It doesn't find comments in what an exported function returns.
-- It doesn't follow a value out of an array, or into a function of another file. Comments on what such a value has stay, without a message.
+- It doesn't find comments in what a function returns.
 - It doesn't make up for every difference between versions. In a comment whose lines have no `*`, TypeScript 7 finds only the first of two `@typedef` tags, so a link to the second is text there.
