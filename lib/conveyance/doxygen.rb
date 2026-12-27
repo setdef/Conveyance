@@ -5,6 +5,7 @@ module Conveyance
   end
 end
 
+require_relative "doxygen/source_path"
 require_relative "doxygen/part"
 require_relative "doxygen/condition"
 require_relative "doxygen/directive"
@@ -29,3 +30,15 @@ require_relative "doxygen/comment_run"
 require_relative "doxygen/surroundings"
 require_relative "doxygen/doc_comments"
 require_relative "doxygen/copy"
+require_relative "doxygen/parameter"
+require_relative "doxygen/parameters"
+require_relative "doxygen/tight_code"
+require_relative "doxygen/pattern"
+require_relative "doxygen/ending"
+require_relative "doxygen/fault"
+require_relative "doxygen/statement"
+require_relative "doxygen/statement_draft"
+require_relative "doxygen/lines"
+require_relative "doxygen/statement_reader"
+require_relative "doxygen/statements"
+require_relative "doxygen/homes"

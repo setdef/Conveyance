@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # What the tight code of a statement looks like that has some word.
+    class Pattern
+      @word: String
+
+      # Takes the word, such as `pay` or `operator bool`.
+      def initialize: (String word) -> void
+
+      # Any statement that has it.
+      def name: () -> Regexp
+
+      # One that declares something of a type with that name.
+      def declaration: () -> Regexp
+
+      # One that opens the namespace that it is the full name of.
+      def namespace: () -> Regexp
+
+      # One that has a function with that name, with what is in its parentheses as `parameters`.
+      def head: () -> Regexp
+    end
+  end
+end

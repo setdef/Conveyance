@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # A statement, while it is read.
+    class StatementDraft
+      @site: Site
+
+      @code: TightCode
+
+      # Takes where it starts.
+      def initialize: (Site site) -> void
+
+      # Adds the next part of its code.
+      def add: (String text) -> void
+
+      # Whether what is there so far is no part of the statement below it.
+      def apart?: () -> bool
+
+      # The statement, which the part at `span` ends.
+      def ended_by: (Span span) -> Statement
+    end
+  end
+end

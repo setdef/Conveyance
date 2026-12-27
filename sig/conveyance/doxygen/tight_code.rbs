@@ -1,0 +1,38 @@
+module Conveyance
+  class Doxygen
+    # Code without comments, and without the spaces that decide nothing.
+    class TightCode < Data
+      APART: Regexp
+
+      SPACE: Regexp
+
+      # The code.
+      attr_reader text: String
+
+      # `code`, which has no comment, without such spaces.
+      def self.of: (String code) -> TightCode
+
+      # Makes tight code of a text that is.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # A copy with another text.
+      def with: (text: String) -> TightCode
+
+      # The code with `other`, one more word, sign, or literal, behind it.
+      def +: (String other) -> TightCode
+
+      # Whether it is no part of the statement below it.
+      def apart?: () -> bool
+
+      # Whether it matches `pattern`.
+      def match?: (Regexp pattern) -> bool
+
+      # The parameters of the function `word` in it, or nil.
+      def parameters: (String word) -> Parameters?
+
+      # The member that it defines outside of its class, such as `Till::pay`, or nil.
+      def member: () -> String?
+    end
+  end
+end

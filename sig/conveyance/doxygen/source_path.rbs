@@ -1,0 +1,37 @@
+module Conveyance
+  class Doxygen
+    # The path of a file of a C or C++ project, which says what the file is for.
+    class SourcePath < Data
+      # The end of the path of a source file, whose comments move.
+      SOURCE: Regexp
+
+      # The end of the path of a header, which takes comments.
+      HEADER: Regexp
+
+      # The end of either.
+      CODE: Regexp
+
+      # The path from the project's root.
+      attr_reader path: String
+
+      # Makes a path. Doesn't look at the disk.
+      def self.new: (path: String) -> instance
+      def initialize: (path: String) -> void
+
+      # Whether it is a source file in C, and not in C++.
+      def c?: () -> bool
+
+      # Its ending, such as `.cpp`, or the empty string.
+      def ending: () -> String
+
+      # Its name without the folders and the ending.
+      def stem: () -> String
+
+      # How little its folders have in common with those of `other`. The lowest is the nearest.
+      def distance: (SourcePath other) -> [ Integer, Integer ]
+
+      # The names of the folders that it is in, from the root.
+      def folders: () -> Array[String]
+    end
+  end
+end

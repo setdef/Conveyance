@@ -1,0 +1,12 @@
+module Conveyance
+  class Doxygen
+    # What ends a statement: a `;` or a brace, and what is around it on its line.
+    class Ending < Span
+      # Whether nothing else is behind it on the line.
+      def last?: () -> bool
+
+      # The edit that puts a comment with `lines` behind it.
+      def addition: (Array[String] lines) -> Edit
+    end
+  end
+end

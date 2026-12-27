@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # Which header belongs to a source file.
+    class Homes
+      @headers: Array[SourcePath]
+
+      @ending: String
+
+      # Takes the paths of the project's headers.
+      def initialize: (Array[String] paths) -> void
+
+      # The headers with the name of the source file `path`, in the folders most like its own.
+      # When there are none, the one that could be added beside it.
+      def of: (String path) -> Array[String]
+    end
+  end
+end
