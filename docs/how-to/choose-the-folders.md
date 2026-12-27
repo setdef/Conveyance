@@ -2,7 +2,7 @@
 
 This guide shows you how to tell Conveyance where a Ruby project keeps its code and its signatures, when that isn't `lib` and `sig`. A Rails application is an example, with code in `app` and `lib`.
 
-A JavaScript project doesn't need this. Conveyance finds its files wherever they are.
+A project in JavaScript, C, or C++ doesn't need this. Conveyance finds its files wherever they are, and a C or C++ project's headers in whichever folder they are, such as `include`.
 
 ## Give the folders of the code
 

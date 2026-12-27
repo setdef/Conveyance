@@ -46,7 +46,7 @@ If the messages are about files that Conveyance can't read, correct those first,
    ```
    <!-- SPDX-SnippetEnd -->
 
-   A comment is in the run when its own file is there, or the file of its declaration. So `--only sig/shop/money.rbs` works too.
+   A comment is in the run when its own file is there, or the file of its declaration. So `--only sig/shop/money.rbs` works too. In a C or C++ project, naming a header is often the shortest way, as in `--only include/shop/money.h`.
 
 2. [Act on the messages.](fix-what-stops-a-move.md) They are about this part alone.
 

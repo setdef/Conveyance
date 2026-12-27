@@ -28,8 +28,26 @@ A path may lead to nothing. So you can list a folder that is only there after a 
 | Code | Its comments stay where they are. |
 | A signature file | No comment goes onto a declaration in it. A comment that only this file declares stays in the code, without a message. |
 | A JavaScript file or its declaration file | Neither changes, since the two are read together. |
+| A C or C++ header | No comment goes into it. A comment on what only this header declares stays in the source file, without a message. |
 
 `conveyance check` says nothing about any of these, so it can pass while the comments of a vendored folder are in its code.
+
+## Choose what to list in a C or C++ project
+
+Many C and C++ projects have libraries of other people in folders such as `third_party` or `extern`. List them, or Conveyance moves the comments there too:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```kdl
+move { doxygen }
+leave "third_party" "src/sqlite3.c"
+```
+<!-- SPDX-SnippetEnd -->
+
+You don't have to list Git submodules, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
 
 ## Choose what to list for generated signatures
 

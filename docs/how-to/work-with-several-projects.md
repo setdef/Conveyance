@@ -1,10 +1,10 @@
 # How to work in a repository with several projects
 
-This guide shows you how to use Conveyance where gems or packages are side by side in one repository.
+This guide shows you how to use Conveyance where gems, packages, or libraries are side by side in one repository.
 
 ## Give each project a settings file
 
-Conveyance works on one project at a time, from its root: the folder that has `lib` and `sig`, or `package.json`. Write the settings of each:
+Conveyance works on one project at a time, from its root: the folder that has `lib` and `sig`, `package.json`, or [a file such as `CMakeLists.txt`](../reference/c-and-cpp.md#files). Write the settings of each:
 
 <!--
 SPDX-SnippetBegin
@@ -14,10 +14,13 @@ SPDX-SnippetCopyrightText: 2026 setdef
 ```sh
 conveyance init rdoc --as=markdown -C gems/shop
 conveyance init jsdoc -C packages/till
+conveyance init doxygen -C libraries/drawer
 ```
 <!-- SPDX-SnippetEnd -->
 
 It never looks for settings in the folders above, so one file at the top of the repository doesn't count for the projects in it.
+
+A C or C++ repository often has a `CMakeLists.txt` in every folder, for one project. Write the settings once then, at the top: Conveyance finds the headers of one folder for the source files of another only when both are in the same project.
 
 ## Run it for one project
 
@@ -65,9 +68,9 @@ exit $status
 
 Save it as a script, such as `bin/check-comments`, since `exit` would close the shell that you type it in.
 
-## Move Ruby and JavaScript comments in one project
+## Move the comments of several languages in one project
 
-When one folder is a gem and a package at once, one [settings file](../reference/settings.md) lists both:
+When one folder is a gem and a package at once, or a gem with a library in C, one [settings file](../reference/settings.md) lists each kind:
 
 <!--
 SPDX-SnippetBegin
@@ -78,11 +81,12 @@ SPDX-SnippetCopyrightText: 2026 setdef
 move {
     rdoc as=markdown
     jsdoc
+    doxygen
 }
 ```
 <!-- SPDX-SnippetEnd -->
 
-A run then moves both kinds or none, and a check needs Node.js. In a job that has no Node.js, `conveyance check rdoc` checks the Ruby comments alone.
+A run then moves every kind or none, and a check needs Node.js for `jsdoc` and Doxygen for `doxygen`. In a job that has neither, `conveyance check rdoc` checks the Ruby comments alone.
 
 ## Share one TypeScript
 
