@@ -1,0 +1,20 @@
+module Conveyance
+  class JavaScript
+    # The comments of the JavaScript, under each name of what they document.
+    class ImplementationComments
+      @texts: Hash[Name, Array[String]]
+
+      # Holds the comments of `subjects`.
+      def initialize: (Array[Subject] subjects) -> void
+
+      # Whether the JavaScript has something under one of `names`, documented or not.
+      def has?: (Array[Name] names) -> bool
+
+      # What the comments under `names` say, each text once, as when a getter and a
+      # setter have the same comment.
+      def texts: (Array[Name] names) -> Array[String]
+
+      private def add: (Array[Name] names, Array[String] texts) -> void
+    end
+  end
+end

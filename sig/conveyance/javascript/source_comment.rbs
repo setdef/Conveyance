@@ -27,6 +27,9 @@ module Conveyance
       # What it says.
       def words: () -> Words
 
+      # What it says, without its marks.
+      def to_s: () -> String
+
       # Whether it documents what is below it, which a notice with a blank line below it
       # doesn't.
       def documents?: () -> bool

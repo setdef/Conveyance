@@ -14,11 +14,13 @@ module Conveyance
 
     def self.language(_form, root) = new(reader: Reader.new(TypeScript.new(root: root.path)))
 
-    def read(sources) = Survey.new(reader.answers(sources)).reading
+    def read(sources) = survey(sources).reading
 
     def objections(_sources, _comments) = []
 
-    def render(sources) = Documentation.new(read(sources)).entries
+    def render(sources) = survey(sources).documentation.entries
+
+    private def survey(sources) = Survey.new(reader.answers(sources))
   end
 end
 
@@ -46,4 +48,5 @@ require_relative "javascript/address"
 require_relative "javascript/home"
 require_relative "javascript/pair"
 require_relative "javascript/survey"
+require_relative "javascript/implementation_comments"
 require_relative "javascript/documentation"

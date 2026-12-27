@@ -7,8 +7,13 @@ module Conveyance
       # Holds what TypeScript finds in each file.
       def initialize: (Array[Answer] answers) -> void
 
+      # What both files say about each declaration.
+      def documentation: () -> Documentation
+
       # The comments, the declarations, and what keeps a comment where it is.
       def reading: () -> Reading
+
+      private def declarations: () -> Array[Declaration]
     end
   end
 end

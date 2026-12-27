@@ -19,6 +19,14 @@ module Conveyance
       # Where it starts, without its comment.
       def place: () -> Place
 
+      # Its names, those of a property and of its setter together, which are about one
+      # thing.
+      def properties: () -> Array[Array[Name]]
+
+      # Its entry in the documentation, under a name that the JavaScript says
+      # `implemented` about: that, then what the declaration's comments say.
+      def entry: (Array[String] implemented) -> Entry
+
       # What its comments say, or the empty string when it has none.
       def text: () -> String
 

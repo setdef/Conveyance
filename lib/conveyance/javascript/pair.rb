@@ -3,7 +3,7 @@
 module Conveyance
   class JavaScript
     class Pair
-      attr_reader :declarations, :findings
+      attr_reader :declarations, :subjects, :findings
 
       def initialize(answers)
         homes, implementations = answers.partition(&:home?)
@@ -14,7 +14,8 @@ module Conveyance
         # Every file can use what a script declares, but a script beside the
         # declarations of a module declares it for itself.
         exporting = declared.module? ? implementations.select(&:module?) : implementations
-        @findings = exporting.flat_map(&:subjects).flat_map { |subject| subject.findings(home) }
+        @subjects = exporting.flat_map(&:subjects)
+        @findings = @subjects.flat_map { |subject| subject.findings(home) }
       end
 
       def problems = findings.flat_map { |finding| finding.problems(@scope) }

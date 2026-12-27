@@ -7,6 +7,9 @@ module Conveyance
       # The declarations.
       attr_reader declarations: Array[Declaration]
 
+      # What the JavaScript exports, documented or not.
+      attr_reader subjects: Array[Subject]
+
       # The comments on what the JavaScript exports.
       attr_reader findings: Array[Finding | ParameterFinding]
 

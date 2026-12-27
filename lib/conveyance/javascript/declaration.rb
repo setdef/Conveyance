@@ -5,7 +5,11 @@ module Conveyance
     class Declaration < Data.define(:site, :names, :comments)
       def place = site.place
 
-      def text = comments.map(&:words).join("\n")
+      def text = comments.join("\n")
+
+      def entry(implemented) = Entry.new(place:, text: [*implemented, text].reject(&:empty?).join("\n"))
+
+      def properties = names.group_by(&:property).values
 
       def document(comment) = [site.addition(comment.lines)]
 

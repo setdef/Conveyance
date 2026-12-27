@@ -56,6 +56,7 @@ Conveyance doesn't run a project's code, and the project's TypeScript is the one
 
 ## Traps
 
+- **A declaration can be that of two things,** such as two objects with one interface. So the documentation that Conveyance compares has an entry for each name that the `.js` file has, documented or not.
 - **When a comment leaves, the one above it takes its place.** TypeScript takes the last comment above something for its documentation. The comparison of the documentation finds this, and the move stops.
 - **A doc comment is the next line to a tool.** `// @ts-expect-error` and `// eslint-disable-next-line` are about the line below them, so a comment that moves goes above them.
 - **TypeScript ends a line at more characters than Conveyance does,** such as U+2028. The reader counts lines by newlines alone.

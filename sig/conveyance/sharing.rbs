@@ -1,0 +1,16 @@
+module Conveyance
+  # The names that have one declaration between them, when only some of them have a
+  # comment that moves.
+  class Sharing
+    @comments: Hash[Place, Comment]
+    @places: Hash[_Name, Place]
+
+    # Holds the comments that move, by their names, and the entries of the
+    # documentation as it is.
+    def initialize: (Hash[_Name, Comment] moved, Hash[_Name, Entry] before) -> void
+
+    # A problem at the comment that moves onto the declaration of `name`, when none of
+    # those that move is on `name`. Nil when there is none.
+    def problem: (_Name name) -> Problem?
+  end
+end

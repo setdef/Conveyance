@@ -395,6 +395,22 @@ class JavaScriptTest < Minitest::Test
     assert_equal ["safe.tax 13 -> 7", "safe.total 9 -> 6", "till.open 6 -> 3", "till.shut 2 -> 2"], moves(js, ts).sort
   end
 
+  def test_stops_when_a_declaration_is_also_that_of_something_without_a_comment
+    js = "export const cash = {\n  /** Opens the drawer. */\n  open() {},\n};\nexport const card = {\n  open() {},\n};\n"
+    ts = "interface Till {\n  open(): void;\n}\nexport const cash: Till;\nexport const card: Till;\n"
+
+    assert_problem "2: cash.open is declared at lib/shop.d.ts:2, which declares card.open too, so card.open would get its comment. Declare the two apart, or give them the same comment.", js, ts
+    assert_equal ["card.open 6 -> 2", "cash.open 2 -> 2"], moves(js.sub("= {\n  open", "= {\n  /** Opens the drawer. */\n  open"), ts).sort
+    assert_equal ["cash.open 2 -> 2"], moves(js.sub("export const card", "const card"), ts)
+  end
+
+  def test_stops_when_a_property_shares_a_declaration_with_one_that_has_no_comment
+    js = "export const cash = {\n  /** In cents. */\n  get total() { return 1; },\n};\nexport const card = {\n  get total() { return 2; },\n};\n"
+    ts = "interface Till {\n  total: number;\n}\nexport const cash: Till;\nexport const card: Till;\n"
+
+    assert_problem "2: cash.total is declared at lib/shop.d.ts:2, which declares card.total too, so card.total would get its comment. Declare the two apart, or give them the same comment.", js, ts
+  end
+
   def test_a_declaration_file_can_start_with_a_byte_order_mark
     assert_moved ["/** Pays. */\nexport function pay() {}\n", "\uFEFFexport function pay(): void;\n"],
       ["export function pay() {}\n", "\uFEFF/** Pays. */\nexport function pay(): void;\n"]

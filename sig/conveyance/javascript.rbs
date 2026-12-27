@@ -32,8 +32,11 @@ module Conveyance
     # None, since `read` has what stops each comment.
     def objections: (Sources sources, Array[Comment] comments) -> Array[Problem]
 
-    # What each declaration in `sources` is documented with, by its first name: its own
-    # comment, and those of the .js files on what it declares.
+    # What each declaration in `sources` is documented with, under each name that the
+    # .js files have of it: its own comment, and those of the .js files on what has the
+    # name.
     def render: (Sources sources) -> Hash[_Name, Entry]
+
+    private def survey: (Sources sources) -> Survey
   end
 end

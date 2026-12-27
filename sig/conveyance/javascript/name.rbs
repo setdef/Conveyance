@@ -17,6 +17,10 @@ module Conveyance
 
       # Its text.
       def to_s: () -> String
+
+      # The name of the property that it is about: itself, or without `set `, the
+      # name of a setter.
+      def property: () -> Name
     end
   end
 end

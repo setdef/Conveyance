@@ -8,7 +8,11 @@ module Conveyance
         @pairs = answers.group_by(&:home).values.map { |alike| Pair.new(alike) }
       end
 
-      def reading = Reading.new(comments: @pairs.flat_map(&:findings).flat_map(&:comments), declarations: @pairs.flat_map(&:declarations), problems: @pairs.flat_map(&:problems))
+      def documentation = Documentation.new(declarations:, subjects: @pairs.flat_map(&:subjects))
+
+      def reading = Reading.new(comments: @pairs.flat_map(&:findings).flat_map(&:comments), declarations:, problems: @pairs.flat_map(&:problems))
+
+      private def declarations = @pairs.flat_map(&:declarations)
     end
   end
 end

@@ -10,11 +10,13 @@ module Conveyance
 
       def words = Words.in(span.text)
 
+      def to_s = words.to_s
+
       def documents? = words.documentation? && !(apart && words.notice?)
 
       def objections(scope) = Objections.new(comment: self, scope:).to_a
 
-      def on(name) = Comment.new(place: span.place, name:, notice: "", text: words.text, lines: span.lines, home: name.file, removal: span.removal, revealed: "")
+      def on(name) = Comment.new(place: span.place, name:, notice: "", text: to_s, lines: span.lines, home: name.file, removal: span.removal, revealed: "")
     end
   end
 end
