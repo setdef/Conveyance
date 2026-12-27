@@ -14,12 +14,11 @@ module Conveyance
 
     private_constant :MOVES, :FORM
 
-    def moves?(kind) = answer(MOVES.fetch(kind.label)) == "yes"
+    def moves?(kind) = command.kinds.any? || answer(MOVES.fetch(kind.label)) == "yes"
 
-    def form(kind)
-      forms = kind.forms
-      answer(Question.new(text: FORM, answers: forms.to_h { [it, it] })) if forms.any?
-    end
+    def form(kind) = command.forms[kind.label] || asked(kind.forms)
+
+    private def asked(forms) = (answer(Question.new(text: FORM, answers: forms.to_h { [it, it] })) if forms.any?)
 
     private def answer(question) = prompt.ask(question) || raise(Unready, Unanswered.new(command:).to_s)
   end

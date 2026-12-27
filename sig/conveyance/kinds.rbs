@@ -11,11 +11,13 @@ module Conveyance
     # The kind named `label`. Raises `KeyError` when there is none.
     def named: (String label) -> _Kind
 
-    # The one kind that is named in `labels`. Raises Unready, saying what to do, when
-    # they are more than one or none, since a run moves one kind.
-    def only: (Array[String] labels) -> _Kind
+    # The kinds that are named in `labels`, in the order of `all`. Raises Unready, saying
+    # what to do, when there are none.
+    def chosen: (Array[String] labels) -> Array[_Kind]
 
-    # The layouts of the kinds named in `labels`, or of every kind when it is empty.
-    def layouts: (Array[String] labels) -> Layouts
+    # What the root of a project has for the kinds named in `labels`: the layout of each.
+    # When there are none, the layout of any kind will do. A folder is a root when it has
+    # one of the choices in each.
+    def layouts: (Array[String] labels) -> Array[Layouts]
   end
 end

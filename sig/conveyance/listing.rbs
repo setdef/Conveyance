@@ -19,6 +19,6 @@ module Conveyance
     def revealed: (Array[Move] moves) -> void
 
     # A line on standard error for each problem, in the order given.
-    def problems: (Array[Problem | FileProblem] problems) -> void
+    def problems: (Array[Problem | unread] problems) -> void
   end
 end

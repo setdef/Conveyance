@@ -6,18 +6,18 @@ module Conveyance
     attr_reader plans: Array[Plan]
 
     # What kept the files of the other languages from being read.
-    attr_reader unread: Array[FileProblem]
+    attr_reader unread: Array[unread]
 
     # Makes a plan of plans.
-    def self.new: (plans: Array[Plan], unread: Array[FileProblem]) -> instance
-    def initialize: (plans: Array[Plan], unread: Array[FileProblem]) -> void
+    def self.new: (plans: Array[Plan], unread: Array[unread]) -> instance
+    def initialize: (plans: Array[Plan], unread: Array[unread]) -> void
 
     # The moves of every plan.
     def moves: () -> Array[Move]
 
     # Everything that stops the run: what couldn't be read, and then the problems of
     # every plan, sorted by place.
-    def problems: () -> Array[Problem | FileProblem]
+    def problems: () -> Array[Problem | unread]
 
     # The files that the run changes, each language's signature files before its
     # implementation. Empty when there is a problem in any language, so that a project

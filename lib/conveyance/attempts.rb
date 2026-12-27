@@ -5,10 +5,10 @@ module Conveyance
     attr_reader :results
 
     def initialize(items)
-      failures = [] #: Array[FileError]
+      failures = [] #: Array[FileError | Unready]
       @results = items.filter_map do |item|
         yield item
-      rescue FileError => error
+      rescue FileError, Unready => error
         failures << error
         nil
       end

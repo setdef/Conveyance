@@ -22,8 +22,9 @@ module Conveyance
     # Whether there is a folder at the path.
     def exist?: () -> bool
 
-    # Raises Unready unless the folder can be a project's root by one of `layouts`.
-    def confirm: (Layouts layouts) -> void
+    # Raises Unready unless the folder can be a project's root by one layout in each of
+    # `choices`.
+    def confirm: (Array[Layouts] choices) -> void
 
     # The path as it goes from the folder `current`, or the absolute path when
     # none does.

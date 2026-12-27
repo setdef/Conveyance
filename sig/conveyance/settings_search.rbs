@@ -4,12 +4,12 @@ module Conveyance
     # The project's folder.
     attr_reader root: ProjectFolder
 
-    # What the root of a project without a settings file has.
-    attr_reader layouts: Layouts
+    # What the root of a project without a settings file has: one of the choices in each.
+    attr_reader layouts: Array[Layouts]
 
     # Makes a search. Nothing is read yet.
-    def self.new: (root: ProjectFolder, layouts: Layouts) -> instance
-    def initialize: (root: ProjectFolder, layouts: Layouts) -> void
+    def self.new: (root: ProjectFolder, layouts: Array[Layouts]) -> instance
+    def initialize: (root: ProjectFolder, layouts: Array[Layouts]) -> void
 
     # The settings in the project's file, or NoSettings when there is none. Raises
     # Unready when the folder isn't a project's root, and FileError when the file can't be

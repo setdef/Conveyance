@@ -2,18 +2,21 @@
 
 module Conveyance
   class GivenFlags
-    attr_reader :paths
-
     def initialize(output)
-      flags = output.flags
-      @values = flags.to_h { |flag, value| [flag.name, value.to_s] }
-      @paths = flags.values.flat_map { |value| value.try_as_multi_string.to_a }
+      @values = output.flags.transform_keys(&:name)
     end
 
-    def folder = @values.fetch("project", ".")
+    def folder = @values.fetch("project", ".").to_s
 
-    def forms = @values.values_at("as").compact
+    def paths = list("only")
+
+    def forms(kinds) = GivenForms.new(kinds:, values: list("as"))
+
+    def words(kinds) = CommandText.new(kinds:, forms: forms(kinds).by_kind, folder:, paths:)
 
     def set?(name) = @values.key?(name)
+
+    # Its to_s would quote each value for a shell.
+    private def list(name) = @values[name]&.try_as_multi_string.to_a
   end
 end

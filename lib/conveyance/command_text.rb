@@ -6,7 +6,7 @@ module Conveyance
   class CommandText < Data.define(:kinds, :forms, :folder, :paths)
     def init = ["conveyance", "init", *kinds, *manner, place].compact.join(" ")
 
-    private def manner = forms.values.map { |form| "--as=#{form}" }
+    def manner = forms.map { |kind, form| kinds.one? ? "--as=#{form}" : "--as #{kind}=#{form}" }
 
     private def place
       "-C #{Shellwords.escape(folder)}" unless folder == "."

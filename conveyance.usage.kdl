@@ -33,12 +33,14 @@ flag "--no-input" global=#true help="Never ask a question; say what is missing i
 flag "-h --help" global=#true help="Print help, or a command's help after its name"
 flag "-V --version" help="Print the version, and the Ruby it runs on"
 
-// How comments move, for move, check, and init. Parse.parse_partial, which
+// How comments move, for move, check, and init. With several kinds on the
+// command line, the value has its kind, so a kind that gets forms later doesn't
+// change what a command line means. Parse.parse_partial, which
 // Conveyance calls, doesn't check `requires`, so Conveyance does.
 flagset "form" {
-  flag "--as <form>" help="Move rdoc comments as markdown, or as written" {
-    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. For a run of move or check, a form given here counts in place of the project's settings."
-    choices "markdown" "written"
+  flag "--as <form>" var=#true help="Move rdoc comments as markdown, or as written" {
+    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. For a run of move or check, a form given here counts in place of the project's settings. With more than one kind, write --as rdoc=markdown."
+    choices "markdown" "written" "rdoc=markdown" "rdoc=written"
     requires "kind"
   }
 }
@@ -52,7 +54,7 @@ flagset "run" {
 }
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
-  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. One run moves one kind. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in a node_modules folder or from Yarn's Plug'n'Play, there or in a folder above, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
+  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. A run that moves both kinds moves all their comments or none. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in a node_modules folder or from Yarn's Plug'n'Play, there or in a folder above, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
   arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
     choices "rdoc" "jsdoc"
   }
@@ -62,6 +64,7 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
   example "conveyance move rdoc --as=markdown" header="Without settings, for pages that RDoc builds"
   example "conveyance move rdoc --as=written" header="Without settings, for pages that YARD builds"
   example "conveyance move jsdoc" header="Move a JavaScript project's comments onto its .d.ts files"
+  example "conveyance move rdoc jsdoc --as rdoc=markdown" header="Without settings, in a project with both"
   example "conveyance move -C gems/shop" header="Move the comments of one gem of a monorepo"
   example "conveyance move --only lib/shop" header="Move one folder's comments"
   example "conveyance move rdoc --as=markdown --only lib/shop/invoice.rb" header="Try a form on one file, without settings"
@@ -73,6 +76,7 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   }
   use "run"
   example "conveyance check" header="In CI"
+  example "conveyance check rdoc" header="In a CI job without Node.js, in a project with both"
   example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
   example "conveyance check --quiet --only lib/shop/invoice.rb" header="In a hook, for the files of a commit"
 }
@@ -86,6 +90,7 @@ cmd "init" effect="write" help="Write the project's settings file" {
   example "conveyance init rdoc --as=markdown" header="Ask nothing, for pages that RDoc builds"
   example "conveyance init rdoc --as=written" header="Ask nothing, for pages that YARD builds"
   example "conveyance init jsdoc" header="Ask nothing, for a JavaScript project"
+  example "conveyance init rdoc jsdoc --as rdoc=markdown" header="Ask nothing, for a project with both"
 }
 cmd "help" effect="read" help="Print this help, or a command's" {
   arg "[command]" help="A command, such as move" {
@@ -140,6 +145,13 @@ Settings:
   In a JavaScript project:
 
     move { jsdoc }
+
+  In a project with both:
+
+    move {
+        rdoc as=markdown
+        jsdoc
+    }
 
 Exit status:
   0         Done. After check: no doc comment would move

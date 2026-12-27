@@ -34,6 +34,10 @@ class WholePlanTest < Minitest::Test
     assert_equal({ "sig/till.txt" => "pay: Takes it.\n", "lib/till.txt" => "", "sig/app.txt" => "pay: Opens the till.\r\n", "lib/app.txt" => "" }, new_texts(both))
   end
 
+  def test_changes_the_signature_files_of_each_language_before_its_implementation
+    assert_equal %w[sig/till.txt lib/till.txt sig/app.txt lib/app.txt], whole(TILL, WEB).changes.map(&:file)
+  end
+
   def test_a_problem_in_one_language_leaves_the_files_of_every_other
     assert_empty whole(TILL, LOST).changes
     assert_empty whole(TILL, unread: [UNREAD]).changes

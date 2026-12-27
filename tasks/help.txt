@@ -59,6 +59,13 @@ Settings:
 
     move { jsdoc }
 
+  In a project with both:
+
+    move {
+        rdoc as=markdown
+        jsdoc
+    }
+
 Exit status:
   0         Done. After check: no doc comment would move
   1         After check: at least one doc comment would move

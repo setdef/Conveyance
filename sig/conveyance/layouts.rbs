@@ -1,6 +1,6 @@
 module Conveyance
-  # The layouts that a project can have, when the command line and the settings
-  # haven't said which kind of comment moves.
+  # The layouts that a project can have: that of one kind of comment, or of every kind
+  # when the command line and the settings haven't said which moves.
   class Layouts < Data
     # The layouts, at least one.
     attr_reader layouts: Array[_Layout]

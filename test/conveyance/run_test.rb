@@ -169,9 +169,10 @@ class RunTest < Minitest::Test
     assert_equal ["written"], @kind.asked
   end
 
-  # A second kind of comment, whose projects have a folder named src.
+  # A second kind of comment, whose projects have a folder named src, and files that end
+  # in .web.
   class Other < Data.define(:made)
-    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[src/**/*.txt])
+    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[lib/**/*.web sig/**/*.web])
 
     def label = "jsdoc"
 
@@ -196,10 +197,6 @@ class RunTest < Minitest::Test
 
     assert_equal [1, said("1 doc comment would move")], run_of_two
     assert_equal [0, said("every doc comment is on its declaration")], run_of_two(kinds: ["jsdoc"])
-  end
-
-  def test_refuses_two_kinds_in_one_run
-    assert_equal [2, said("one run can't move rdoc and jsdoc together yet. Give one of them after the command")], run_of_two(kinds: %w[rdoc jsdoc])
   end
 
   def test_says_what_the_root_of_a_project_has_for_the_kinds_that_the_run_can_be_about
@@ -471,8 +468,8 @@ class RunTest < Minitest::Test
 
   # A language during whose reading an editor saves a file.
   class Saving < MadeUpLanguage
-    def initialize(path)
-      super()
+    def initialize(path, **)
+      super(**)
       @path = path
     end
 

@@ -8,11 +8,11 @@ module Conveyance
     attr_reader problems: Array[Problem]
 
     # What couldn't be read.
-    attr_reader unread: Array[FileProblem]
+    attr_reader unread: Array[unread]
 
     # Holds what a plan found. Nothing is counted yet.
-    def self.new: (places: Set[Place], problems: Array[Problem], unread: Array[FileProblem]) -> instance
-    def initialize: (places: Set[Place], problems: Array[Problem], unread: Array[FileProblem]) -> void
+    def self.new: (places: Set[Place], problems: Array[Problem], unread: Array[unread]) -> instance
+    def initialize: (places: Set[Place], problems: Array[Problem], unread: Array[unread]) -> void
 
     # How many of the doc comments can't be placed, such as `2 of 14 doc
     # comments can't be placed`, or how many problems there are when none is at

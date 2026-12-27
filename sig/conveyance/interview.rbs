@@ -16,13 +16,15 @@ module Conveyance
     def self.new: (command: CommandText, prompt: _Prompt) -> instance
     def initialize: (command: CommandText, prompt: _Prompt) -> void
 
-    # Whether the comments of `kind` are to move.
+    # Whether the comments of `kind` are to move. Kinds on the command line are, without
+    # a question.
     def moves?: (_Kind kind) -> bool
 
-    # The form that the comments of `kind` are to move in, or nil, without a
-    # question, when the kind has none.
+    # The form that the comments of `kind` are to move in: the one on the command line,
+    # or the answer to a question. Nil, without a question, when the kind has none.
     def form: (_Kind kind) -> String?
 
+    private def asked: (Array[String] forms) -> String?
     private def answer: (Question question) -> String
   end
 end

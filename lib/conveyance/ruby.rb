@@ -20,7 +20,7 @@ module Conveyance
     def self.forms = %w[markdown written]
 
     def self.language(form, _root, folders = Folders.new)
-      raise Unready, "say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds" unless form
+      raise Unready, "say how rdoc comments move: --as rdoc=markdown, for pages that RDoc builds, or --as rdoc=written, for pages that YARD builds" unless form
 
       new(manner: { "markdown" => AsMarkdown, "written" => AsWritten }.fetch(form).new, folders: SourceFolders.new(folders))
     end

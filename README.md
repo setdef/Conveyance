@@ -242,7 +242,7 @@ In a repository with several projects, run Conveyance for each, such as `conveya
 
 ### Settings
 
-The settings file is `.config/conveyance/config.kdl`, in [KDL](https://kdl.dev/). Commit it, so that every person, hook, and CI job moves the same comments. It lists what to move: `rdoc`, for Ruby, or `jsdoc`, for JavaScript. This is what `conveyance init rdoc --as=markdown` writes:
+The settings file is `.config/conveyance/config.kdl`, in [KDL](https://kdl.dev/). Commit it, so that every person, hook, and CI job moves the same comments. It lists what to move: `rdoc`, for Ruby, `jsdoc`, for JavaScript, or both. This is what `conveyance init rdoc --as=markdown` writes:
 
 <!-- SPDX-SnippetBegin -->
 <!--
@@ -256,9 +256,24 @@ move { rdoc as=markdown }
 
 Conveyance reads Ruby code in `lib/` and signatures in `sig/`.
 
-A project with both languages lists both, and gives one of them on each command line, since one run moves one of them: `conveyance check rdoc`, and `conveyance check jsdoc`.
+A project with both languages lists both:
 
-You can do without the file: `conveyance move rdoc --as=markdown` and `conveyance move jsdoc` say it all.
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```kdl
+move {
+    rdoc as=markdown
+    jsdoc
+}
+```
+<!-- SPDX-SnippetEnd -->
+
+One run then moves the comments of both, and a problem in either keeps it from changing any file. To move or check one of them alone, name it: `conveyance check rdoc`.
+
+You can do without the file: `conveyance move rdoc --as=markdown` and `conveyance move jsdoc` say it all. For both, `--as` takes the kind too: `conveyance move rdoc jsdoc --as rdoc=markdown`.
 
 ### In a commit hook
 
@@ -307,7 +322,7 @@ jobs:
 ```
 <!-- SPDX-SnippetEnd -->
 
-In a JavaScript project, install the project's packages first, with a step such as `npm ci`. The job takes the newest release each time. To stay on one version, write `releases/download/v` and the version in place of `releases/latest/download`.
+In a JavaScript project, install the project's packages first, with a step such as `npm ci`. In a project with both languages, a job without Node.js can run `conveyance check rdoc`. The job takes the newest release each time. To stay on one version, write `releases/download/v` and the version in place of `releases/latest/download`.
 
 ## Ruby projects
 

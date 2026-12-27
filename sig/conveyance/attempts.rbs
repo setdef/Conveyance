@@ -2,16 +2,16 @@ module Conveyance
   # The same step of a run for each of several things, where a failure at one doesn't
   # keep the others from their turn.
   class Attempts[T]
-    @failures: Array[FileError]
+    @failures: Array[FileError | Unready]
 
     # What the step gave for each item that it didn't fail at, in the order of the items.
     attr_reader results: Array[T]
 
-    # Yields each of `items`. When the block raises FileError for one, goes on with the
-    # next.
+    # Yields each of `items`. When the block raises FileError or Unready for one, goes
+    # on with the next.
     def initialize: [I] (Array[I] items) { (I) -> T } -> void
 
-    # The problems in every FileError, each once.
-    def problems: () -> Array[FileProblem]
+    # The problems in everything it raised, each once.
+    def problems: () -> Array[unread]
   end
 end

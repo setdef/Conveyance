@@ -23,7 +23,8 @@ module Conveyance
     # The names of the kinds that the file lists.
     def kinds: () -> Array[String]
 
-    # The settings as a file says them, on one line.
+    # The settings as a file has them, on one line for one kind, and with a line for each of
+    # several.
     def to_s: () -> String
 
     # What the file says about `kind`. Raises FileError when the file doesn't list

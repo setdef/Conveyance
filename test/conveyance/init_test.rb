@@ -105,8 +105,31 @@ class InitTest < Minitest::Test
     assert_equal({ "jsdoc" => nil }, Conveyance::Settings.parse(settings).listed.transform_values(&:form))
   end
 
-  def test_writes_one_kind_at_a_time
-    assert_refused "one run can't move rdoc and jsdoc together yet. Give one of them after the command", kinds: %w[rdoc jsdoc]
+  BOTH = "move {\n    rdoc as=markdown\n    jsdoc\n}\n"
+
+  def test_writes_both_kinds
+    keep("src/a.txt", "")
+
+    assert_equal [0, "", "#{said("wrote #{SETTINGS}:")}#{BOTH}"], init(kinds: %w[jsdoc rdoc])
+    assert_equal BOTH, settings
+    assert_equal({ "rdoc" => "markdown", "jsdoc" => nil }, Conveyance::Settings.parse(settings).listed.transform_values(&:form))
+  end
+
+  def test_writes_no_kind_that_the_folder_is_not_a_root_for
+    assert_refused "the current folder isn't a project's root, which has #{SETTINGS}, or src/. Go to the root, or give it with -C", kinds: %w[rdoc jsdoc]
+  end
+
+  def test_asks_how_the_one_with_forms_moves_when_the_command_line_gives_both
+    keep("src/a.txt", "")
+
+    assert_equal 0, ask("markdown", kinds: %w[rdoc jsdoc]).first
+    assert_equal [BOTH, 1], [settings, @person.asked.size]
+  end
+
+  def test_says_how_to_give_the_form_when_the_command_line_has_both
+    keep("src/a.txt", "")
+
+    assert_refused "wrote no settings file. Say what moves and how: conveyance init rdoc jsdoc --as rdoc=markdown, for pages that RDoc builds, or with --as rdoc=written, for pages that YARD builds", kinds: %w[rdoc jsdoc], form: nil
   end
 
   def test_writes_in_the_folder_it_is_given_and_shows_the_path_to_it
@@ -155,7 +178,7 @@ class InitTest < Minitest::Test
     message = "wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds"
 
     assert_refused message, form: nil
-    assert_refused "#{message}. For JSDoc comments: conveyance init jsdoc", kinds: [], form: nil
+    assert_refused "#{message}. For JSDoc comments: conveyance init jsdoc. For both: conveyance init rdoc jsdoc --as rdoc=markdown", kinds: [], form: nil
   end
 
   def test_the_command_that_it_says_to_type_has_the_folder
@@ -181,7 +204,7 @@ class InitTest < Minitest::Test
     assert_equal "#{WRITTEN}\n", settings
   end
 
-  def test_asks_about_each_kind_that_the_folder_has_until_one_is_to_move
+  def test_asks_about_each_kind_that_the_folder_has
     keep("src/a.txt", "")
 
     assert_equal 0, ask("n", "y").first
@@ -189,12 +212,19 @@ class InitTest < Minitest::Test
     assert_equal ["Move the comments that RDoc documents, from lib/ to sig/? [y/n]", "Move the JSDoc comments in .js files onto the .d.ts files beside them? [y/n]"], @person.asked
   end
 
-  def test_asks_no_more_once_a_kind_is_to_move
+  def test_asks_how_a_kind_moves_before_it_asks_about_the_next
     keep("src/a.txt", "")
-    ask("y", "markdown")
 
-    assert_equal 2, @person.asked.size
-    assert_equal "#{WRITTEN}\n", settings
+    assert_equal 0, ask("y", "markdown", "y").first
+    assert_equal BOTH, settings
+    assert_equal ["Move the comments", "RDoc hides what is", "Move the JSDoc"], @person.asked.map { |text| text.split.first(text.start_with?("RDoc") ? 4 : 3).join(" ") }
+  end
+
+  def test_writes_nothing_when_one_of_several_questions_gets_no_answer
+    keep("src/a.txt", "")
+
+    assert_equal 2, ask("y", "markdown").first
+    assert_equal false, File.exist?(File.join(@root, SETTINGS))
   end
 
   def test_asks_only_about_the_kinds_that_the_folder_has
@@ -223,7 +253,7 @@ class InitTest < Minitest::Test
   end
 
   def test_a_run_that_gets_no_answer_writes_nothing_and_says_what_to_type
-    message = said("wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc")
+    message = said("wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc. For both: conveyance init rdoc jsdoc --as rdoc=markdown")
     before = names
 
     [[], ["y"]].each { |words| assert_equal [2, "", message], ask(*words), words.join(" ") }

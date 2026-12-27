@@ -1,0 +1,17 @@
+module Conveyance
+  # A problem that keeps a run from reading some files of a project.
+  type unread = FileProblem | PlacelessProblem
+
+  # A problem that is at no place in the project, such as a program that isn't there.
+  class PlacelessProblem < Data
+    # What is wrong, and what to do about it, without the last period.
+    attr_reader message: String
+
+    # Makes a problem.
+    def self.new: (message: String) -> instance
+    def initialize: (message: String) -> void
+
+    # The problem as the user reads it, which is the same from every folder.
+    def line_from: (String folder) -> String
+  end
+end

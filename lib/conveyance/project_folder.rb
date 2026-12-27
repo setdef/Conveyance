@@ -8,8 +8,9 @@ module Conveyance
 
     def exist? = File.directory?(path)
 
-    def confirm(layouts)
-      raise Unready, Misplacement.new(folder: self, layouts:).to_s unless layouts.root?(path)
+    def confirm(choices)
+      lacking = choices.find { |layouts| !layouts.root?(path) }
+      raise Unready, Misplacement.new(folder: self, layouts: lacking).to_s if lacking
     end
 
     def path_from(current) = Route.new(from: current, to: path).to_s

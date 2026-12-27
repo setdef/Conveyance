@@ -14,5 +14,7 @@ module Conveyance
     # The reason and what to do about it, without a period, or the empty string when
     # nothing is wrong.
     def to_s: () -> String
+
+    private def reason: (String form) -> String
   end
 end

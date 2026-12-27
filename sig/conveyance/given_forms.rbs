@@ -4,7 +4,7 @@ module Conveyance
     # The kinds of comment on the command line.
     attr_reader kinds: Array[String]
 
-    # What each `--as` gives, such as `markdown`.
+    # What each `--as` gives, such as `markdown`, or `rdoc=markdown`.
     attr_reader values: Array[String]
 
     # Makes forms.
@@ -14,5 +14,8 @@ module Conveyance
     # The form for each kind that has one, by the kind's name. The last value for a kind
     # counts. Called only for forms that StrayForm finds nothing wrong with.
     def by_kind: () -> Hash[String, String]
+
+    # The last value that has no kind, such as `markdown`, or nil.
+    def bare: () -> String?
   end
 end

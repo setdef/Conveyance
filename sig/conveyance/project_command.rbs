@@ -20,7 +20,6 @@ module Conveyance
 
     private def run: () -> Run
     private def words: () -> CommandText
-    private def forms: () -> GivenForms
     private def quiet: () -> bool
   end
 end

@@ -28,6 +28,9 @@ module Conveyance
 
     def of(kind) = listed.fetch(kind.label) { raise FileError.about(FILE, "nothing in it says to move #{kind.label}, such as #{kind.example}") }
 
-    def to_s = "move { #{listed.map { |name, kind| [name, kind.form].compact.join(' as=') }.join('; ')} }"
+    def to_s
+      lines = listed.map { |name, kind| kind.line(name) }
+      lines.one? ? "move { #{lines.first} }" : ["move {", *lines.map { |line| "    #{line}" }, "}"].join("\n")
+    end
   end
 end

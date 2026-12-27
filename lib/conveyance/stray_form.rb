@@ -3,11 +3,17 @@
 module Conveyance
   class StrayForm < Data.define(:command, :forms)
     def to_s
-      kinds = forms.kinds
-      return "" if forms.values.empty? || kinds.include?("rdoc")
-      return "jsdoc comments always move as they are written, so leave out --as" if kinds.any?
+      given = forms.values.last
+      given ? reason(given.delete_prefix("rdoc=")) : ""
+    end
 
-      "--as needs a kind of comment: conveyance #{command} rdoc --as=#{forms.values.last}"
+    private def reason(form)
+      kinds = forms.kinds
+      return "--as needs a kind of comment: conveyance #{command} rdoc --as=#{form}" if kinds.empty?
+      return "jsdoc comments always move as they are written, so leave out --as" unless kinds.include?("rdoc")
+
+      bare = forms.bare
+      (bare && kinds.size > 1) ? "with more than one kind, --as takes the kind too: --as rdoc=#{bare}" : ""
     end
   end
 end

@@ -421,8 +421,8 @@ class RubyTest < Minitest::Test
     spec = Ferro::UsageLib::Spec.parse_file(File.expand_path("../../conveyance.usage.kdl", __dir__))
     forms = %w[move check].map { |command| spec.cmd.subcommands.fetch(command).flags.find { |flag| flag.name == "as" }.arg.choices.choices }
 
-    assert_equal [%w[markdown written]] * 2, forms
-    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
+    assert_equal [%w[markdown written rdoc=markdown rdoc=written]] * 2, forms
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.first(2).map { |form| Conveyance::Ruby.language(form, nil).manner.class }
   end
 
   def test_a_startdoc_in_a_comment_still_counts_for_the_code_below_it

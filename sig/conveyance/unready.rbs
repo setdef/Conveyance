@@ -1,5 +1,8 @@
 module Conveyance
-  # Raised when a run can't start. Its message says why, and what to do.
+  # Raised when a run can't start, or when a program that a language needs isn't there.
+  # Its message says why, and what to do.
   class Unready < Error
+    # The message as the one problem that a run lists among others.
+    def problems: () -> Array[PlacelessProblem]
   end
 end

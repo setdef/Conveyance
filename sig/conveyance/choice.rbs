@@ -4,8 +4,6 @@ module Conveyance
   class Choice
     @session: Session
     @move: CommandText
-    @kind: _Kind?
-    @settings: (Settings | NoSettings)?
 
     # The project's folder.
     attr_reader root: ProjectFolder
@@ -14,16 +12,11 @@ module Conveyance
     # aren't read yet.
     def initialize: (session: Session, move: CommandText) -> void
 
-    # The kind of comment that moves. Raises Unready when the folder isn't a project's
-    # root, when nothing says what moves, or when that is more than one kind. Raises
-    # FileError when the settings file can't be read or has a mistake.
-    def kind: () -> _Kind
+    # The language of each kind of comment that moves, in the form chosen. Raises Unready
+    # when the folder isn't a project's root, or when nothing says what moves, or how. It
+    # also does when the settings file can't be read, has a mistake, or doesn't list a kind.
+    def languages: () -> Array[_Language]
 
-    # The language whose comments move, in the form chosen. Raises Unready for what
-    # `kind` raises, and when nothing says how the comments move.
-    def language: () -> _Language
-
-    private def listed: () -> Array[String]
-    private def settings: () -> (Settings | NoSettings)
+    private def kinds: ((Settings | NoSettings) settings) -> Array[_Kind]
   end
 end

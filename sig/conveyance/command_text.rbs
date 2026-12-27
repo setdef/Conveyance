@@ -24,7 +24,10 @@ module Conveyance
     # a POSIX shell.
     def init: () -> String
 
-    private def manner: () -> Array[String]
+    # The flags that say how they move. With several kinds, each has its kind, such as
+    # `--as rdoc=markdown`.
+    def manner: () -> Array[String]
+
     private def place: () -> String?
   end
 end

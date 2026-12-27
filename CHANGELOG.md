@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- One run moves both the RDoc comments and the JSDoc comments of a project. Its settings list both, as in `move { rdoc as=markdown; jsdoc; }`, or the command line gives both: `conveyance move rdoc jsdoc --as rdoc=markdown`. With more than one kind there, `--as` takes the kind too. The moves are in one sorted list, and a problem in either language keeps the run from changing any file. `conveyance check rdoc` still checks the Ruby comments alone, without Node.js.
+- `conveyance init` writes settings for both, from `conveyance init rdoc jsdoc --as rdoc=markdown` or from its questions. In a folder that has `lib/`, `sig/`, and `package.json`, it asks about each. It used to stop asking at the first yes.
 - In the settings file, `rdoc` takes `from` and `to`, the folders of a project's code and of its signatures, such as `from "app" "lib"`. Without them, they are `lib` and `sig`. A comment goes to the signature file at the same path in a folder of `to` as its file has in a folder of `from`, such as from `app/models/order.rb` to `sig/models/order.rbs`.
 - `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
 - `conveyance move jsdoc` and `conveyance check jsdoc` work in a project that Yarn installs with Plug'n'Play. Conveyance finds TypeScript in the table of packages that Yarn writes, without running `.pnp.cjs`. For TypeScript 7 that Yarn keeps in a zip file, the message says to run `yarn unplug --all typescript`. With the Plug'n'Play of pnpm, the message says to use a `node_modules` folder instead.
@@ -17,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The summary of `conveyance check` and `conveyance move --dry-run` says how many doc comments would move, such as `conveyance: 2 doc comments would move`, and has no command to copy.
+- When Node.js or TypeScript is missing, `move` and `check` also end with the summary that other problems have, such as `conveyance: changed no file: 1 problem`. `-q` leaves it out.
 - A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
 
 ### Fixed

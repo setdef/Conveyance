@@ -14,5 +14,14 @@ module Conveyance
     # Makes what they say.
     def self.new: (?form: String?, ?folders: Folders) -> instance
     def initialize: (?form: String?, ?folders: Folders) -> void
+
+    # The language of `kind`, which these settings are about, in the project whose folder
+    # is `root`. `form` counts in place of the form here, unless it is nil. Raises Unready
+    # when neither gives a form that the kind needs.
+    def language: (_Kind kind, ProjectFolder root, form: String?) -> _Language
+
+    # What a settings file has for the kind called `name`, such as `rdoc as=markdown`,
+    # without the folders.
+    def line: (String name) -> String
   end
 end

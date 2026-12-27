@@ -1,10 +1,7 @@
 module Conveyance
   # The flags that a command line gives, each by its name in the spec.
   class GivenFlags
-    # The files and folders that `--only` names, or none.
-    attr_reader paths: Array[String]
-
-    @values: Hash[String, String]
+    @values: Hash[String, Ferro::UsageLib::Parse::ParseValue]
 
     # Reads the flags in what usage-lib made of the command line.
     def initialize: (Ferro::UsageLib::Parse::ParseOutput output) -> void
@@ -12,10 +9,19 @@ module Conveyance
     # The project's folder, or `.`.
     def folder: () -> String
 
-    # What `--as` gives, or none.
-    def forms: () -> Array[String]
+    # What each `--as` gives, on a command line with `kinds`.
+    def forms: (Array[String] kinds) -> GivenForms
+
+    # What a command line with `kinds` and these flags says about the comments of a
+    # project. Called only when StrayForm finds nothing wrong with the forms.
+    def words: (Array[String] kinds) -> CommandText
+
+    # The files and folders that `--only` names, or none.
+    def paths: () -> Array[String]
 
     # Whether the flag `name` is there.
     def set?: (String name) -> bool
+
+    private def list: (String name) -> Array[String]
   end
 end

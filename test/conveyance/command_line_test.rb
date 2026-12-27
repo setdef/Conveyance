@@ -36,7 +36,9 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of("dry-run"), request(*MOVE, "--dry-run")
     assert_equal run_of("dry-run"), request(*MOVE, "-n")
     assert_equal run_of(kinds: ["jsdoc"], form: nil), request("move", "jsdoc")
-    assert_equal run_of("check", kinds: %w[rdoc jsdoc]), request("check", "rdoc", "jsdoc", "--as=markdown")
+    assert_equal run_of("check", kinds: %w[rdoc jsdoc]), request("check", "rdoc", "jsdoc", "--as", "rdoc=markdown")
+    assert_equal run_of("check", kinds: %w[jsdoc rdoc], form: nil), request("check", "jsdoc", "rdoc")
+    assert_equal run_of, request("move", "rdoc", "--as=rdoc=markdown")
   end
 
   def test_leaves_what_the_words_do_not_say_to_the_settings
@@ -90,6 +92,7 @@ class CommandLineTest < Minitest::Test
 
   def test_the_last_value_counts
     assert_equal run_of(form: "written", folder: "b"), request("-C", "a", *MOVE, "-C", "b", "--as=written")
+    assert_equal run_of(form: "written"), request(*MOVE, "--as=rdoc=written")
   end
 
   def test_a_kind_that_is_there_twice_counts_once
@@ -186,8 +189,8 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_names_an_unknown_form_and_lists_those_there_are
-    assert_mistake "html isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as=html"
-    assert_mistake "-q isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as=-q"
+    assert_mistake "html isn't a form. The forms: markdown, written, rdoc=markdown, rdoc=written", "help move", "move", "rdoc", "--as=html"
+    assert_mistake "-q isn't a form. The forms: markdown, written, rdoc=markdown, rdoc=written", "help move", "move", "rdoc", "--as=-q"
   end
 
   def test_names_an_unknown_flag
@@ -205,7 +208,7 @@ class CommandLineTest < Minitest::Test
   end
 
   def test_names_an_empty_word
-    assert_mistake "an empty word isn't a form. The forms: markdown, written", "help move", "move", "rdoc", "--as="
+    assert_mistake "an empty word isn't a form. The forms: markdown, written, rdoc=markdown, rdoc=written", "help move", "move", "rdoc", "--as="
     assert_mistake "an empty word isn't a kind of comment. The kinds: rdoc, jsdoc", "help move", "move", "", "--as=markdown"
     assert_mistake "an empty word isn't a command. The commands: move, check, init, help", "help", ""
   end
@@ -223,7 +226,16 @@ class CommandLineTest < Minitest::Test
     assert_mistake "--as needs a kind of comment: conveyance check rdoc --as=markdown", "help check", "check", "--as", "markdown"
   end
 
+  def test_a_form_has_its_kind_when_the_command_line_gives_several
+    message = "with more than one kind, --as takes the kind too: --as rdoc="
+
+    assert_mistake "#{message}markdown", "help move", "move", "rdoc", "jsdoc", "--as=markdown"
+    assert_mistake "#{message}written", "help init", "init", "jsdoc", "rdoc", "--as", "rdoc=markdown", "--as", "written"
+    assert_mistake "--as needs a kind of comment: conveyance move rdoc --as=markdown", "help move", "move", "--as=rdoc=markdown"
+  end
+
   def test_a_kind_without_forms_takes_none
+    assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "--as=rdoc=markdown"
     assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help move", "move", "jsdoc", "--as=markdown"
     assert_mistake "jsdoc comments always move as they are written, so leave out --as", "help init", "init", "jsdoc", "--as=written"
   end

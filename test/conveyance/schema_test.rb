@@ -74,7 +74,7 @@ class SchemaTest < Minitest::Test
   def test_the_command_line_takes_the_kinds_and_forms_that_the_settings_do
     USAGE.values_at("move", "check", "init").each do |command|
       assert_equal kinds.map(&:name), command.args.first.choices.choices
-      assert_equal forms, command.flags.find { |flag| flag.name == "as" }.arg.choices.choices
+      assert_equal forms + forms.map { |form| "rdoc=#{form}" }, command.flags.find { |flag| flag.name == "as" }.arg.choices.choices
     end
   end
 
@@ -83,7 +83,7 @@ class SchemaTest < Minitest::Test
   end
 
   def test_comments_can_move_in_each_form
-    assert_equal "say how rdoc comments move: --as=markdown, for pages that RDoc builds, or --as=written, for pages that YARD builds", assert_raises(Conveyance::Unready) { Conveyance::Ruby.language(nil, nil) }.message
+    assert_equal "say how rdoc comments move: --as rdoc=markdown, for pages that RDoc builds, or --as rdoc=written, for pages that YARD builds", assert_raises(Conveyance::Unready) { Conveyance::Ruby.language(nil, nil) }.message
     assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
   end
 end

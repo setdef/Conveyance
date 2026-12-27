@@ -5,7 +5,7 @@ module Conveyance
     # What keeps a run from changing a file.
     interface _Obstacle
       # What is wrong, each problem in the order to list it.
-      def problems: () -> Array[Problem | FileProblem]
+      def problems: () -> Array[Problem | unread]
 
       # How much is wrong, for a summary.
       def shortfall: () -> (Shortfall | Tally)
@@ -34,7 +34,7 @@ module Conveyance
 
     # The moves a run made before the problems that stopped its writing.
     # ExitStatus::PROBLEM.
-    def stopped: (Array[Move] made, Array[Problem | FileProblem] problems) -> Integer
+    def stopped: (Array[Move] made, Array[Problem | unread] problems) -> Integer
 
     # The moves a run made before a signal stopped its writing.
     def interrupted: (Array[Move] made) -> void

@@ -26,7 +26,7 @@ module Conveyance
     end
 
     def wrote(settings)
-      @summary.say("wrote #{Path.new(file: Settings::FILE).from(@listing.from)}:", settings.to_s)
+      @summary.say("wrote #{Path.new(file: Settings::FILE).from(@listing.from)}:", *settings.to_s.lines(chomp: true))
       ExitStatus::DONE
     end
 

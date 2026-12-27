@@ -10,10 +10,10 @@ module Conveyance
     def initialize: (command: CommandText) -> void
 
     # The reason, without a period, with every form there is and a command to
-    # run. For a command without a kind, it has a command for each.
+    # run. For a command without a kind, it has a command for each, and for both.
     def to_s: () -> String
 
-    private def others: () -> String?
-    private def example: (String kind, Hash[String, String] forms) -> String
+    private def others: () -> String
+    private def about: (Array[String] kinds, ?form: String) -> CommandText
   end
 end

@@ -2,5 +2,6 @@
 
 module Conveyance
   class Unready < Error
+    def problems = [PlacelessProblem.new(message:)]
   end
 end

@@ -21,6 +21,18 @@ A language asks the tools of that language. It doesn't answer from a syntax tree
 
 A comment that is in both places already, with the same text, needs only to leave the implementation. That is how the next run finishes a move that stopped. To compare documentation then, the core renders the project without the copies on the declarations, since a tool prints both.
 
+## A run in several languages
+
+**Each language gets a plan, and the run writes once.** `Planning` has every language read its files, then makes a `Plan` for each. `WholePlan` has them all, and with them the rule that a project moves whole or not at all: it changes a file only when no plan has a problem. What stops one language, such as a file that can't be parsed or a missing Node.js, doesn't keep the others from their turn, so one run lists everything that is wrong.
+
+The languages never meet before that. A `Till` in Ruby and a `Till` in JavaScript are two names, though the core compares names by what they say, and a language gets only the files that it asked for.
+
+The other ways that were weighed:
+
+- **One language made of several,** so that a single plan has everything. The core would then pair a comment in one language with a declaration in another. To prevent that, the language would have to mark every name, comment, and declaration with where it came from, and deal the comments out again for each question. A missing Node.js would also hide what is wrong with the Ruby comments, since reading all of it is one step.
+- **The whole work for each language in turn.** The first would have written its files when the second finds a problem.
+- **A plan for each language, and then a writing for each.** Before it writes, Conveyance compares every file with what it read. For the second language, that would come after the first has written.
+
 ## Why it divides here
 
 The other ways to take a language that were weighed:
@@ -35,5 +47,6 @@ The other ways to take a language that were weighed:
 - **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move. When that problem says why the comment has no one declaration to go to, the language also lists the comment as explained, so the core doesn't judge the declaration that it would have taken.
 - **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. A kind without forms gets none. The kind's layout recognizes the projects that have it and reads their files. The core passes the form on without knowing what it means.
 - **A name is whatever the language makes it.** The core compares names and prints them. JavaScript's have the module in them, because two modules can export the same name.
-- **A run moves one kind of comment.** `Kinds` refuses more than one.
+- **Two languages can't change the same file.** Each plans its new text from what the file said, so the second would undo the first. No two kinds share files: a second reading of the comments in `.rb` files, such as YARD's, needs a rule for this first.
+- **Only what a language raises while it reads is a problem among others.** What `_Kind#language` raises, such as for a missing form, is a mistake in the command line, and stops the run at once.
 - **Adding a language takes a change to Conveyance and a release.** Nobody can add one for their project alone.

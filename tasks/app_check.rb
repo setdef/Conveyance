@@ -93,7 +93,7 @@ class AppCheck
 
   WROTE = "conveyance: wrote .config/conveyance/config.kdl:\nmove { rdoc as=markdown }\n"
 
-  UNANSWERED = "conveyance: wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc\n"
+  UNANSWERED = "conveyance: wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc. For both: conveyance init rdoc jsdoc --as rdoc=markdown\n"
 
   # Words that a shell or a wrapper of a command can change on their way to the
   # app. Each is a path that isn't there, and the message about it repeats what
