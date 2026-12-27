@@ -13,6 +13,7 @@ require_relative "archive"
 
 archive = Archive.at(File.expand_path(ARGV.fetch(0)))
 version = File.read(File.expand_path("../lib/conveyance/version.rb", __dir__))[/VERSION = "([^"]+)"/, 1]
+help = File.read(File.expand_path("help.txt", __dir__))
 
 Dir.mktmpdir do |folder|
   system(*archive.unpack(folder), exception: true)
@@ -25,7 +26,7 @@ Dir.mktmpdir do |folder|
 
   app = AppCheck::Run.new([archive.program(folder)], **cleared)
   stop = archive.ctrl_c(folder, **cleared)
-  AppCheck.new(app:, stop:, interrupted: archive.interrupted, version:, ruby:).call
+  AppCheck.new(app:, stop:, interrupted: archive.interrupted, version:, ruby:, help:, words: archive.words).call
   puts "#{archive.path}: lists, moves, and stops at Ctrl-C on #{ruby}"
 rescue AppCheck::Failure => failure
   abort "#{archive.path}: #{failure.message}"

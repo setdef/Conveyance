@@ -32,6 +32,9 @@ class Archive
   # How Ctrl-C ends the app: on macOS and Linux, the signal itself does.
   def interrupted = "SIGINT"
 
+  # The words of AppCheck::WORDS that reach the app as they are.
+  def words = AppCheck::WORDS
+
   private def name = File.basename(path, ".tar.gz")
 
   private def tar = "tar"
@@ -53,6 +56,10 @@ class Archive
 
     # Windows has no ending by a signal, so the app exits with 128 and SIGINT's number.
     def interrupted = 130
+
+    # The program is no batch file, so it gets every word that a file's name on
+    # Windows can have, and the rest of these too.
+    def words = AppCheck::WORDS - ["a\"b", "a|b", "<c>", "*.rb"]
 
     private def name = File.basename(path, ".zip")
 

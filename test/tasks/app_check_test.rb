@@ -24,6 +24,8 @@ class AppCheckTest < Minitest::Test
 
     def call(root, word, *words)
       return @version if word == "--version"
+      return ["usage\n", "", 0] if word == "--help"
+      return refused(words.last) if AppCheck::WORDS.include?(words.last)
       if word == "init"
         @asked = words.any?
         return initialized(root)
@@ -33,6 +35,8 @@ class AppCheckTest < Minitest::Test
       write(root, check ? @check_writes : @writes)
       check ? checked(words) : @move
     end
+
+    private def refused(path) = ["", "conveyance: --only can't find #{path}: No such file or directory\n", 2]
 
     private def initialized(root)
       return ["", AppCheck::UNANSWERED, 2] unless @asked
@@ -51,8 +55,8 @@ class AppCheckTest < Minitest::Test
     private def write(root, files) = files.each { |path, text| File.binwrite(File.join(root, path), text) }
   end
 
-  def check(app: App.new, stop: -> (*) { STOPPED }, interrupted: "SIGINT", version: "1.2.3", ruby: "ruby 9")
-    AppCheck.new(app:, stop:, interrupted:, version:, ruby:).call
+  def check(app: App.new, stop: -> (*) { STOPPED }, interrupted: "SIGINT", version: "1.2.3", ruby: "ruby 9", help: "usage\n", words: AppCheck::WORDS)
+    AppCheck.new(app:, stop:, interrupted:, version:, ruby:, help:, words:).call
   end
 
   def assert_fails(start, **)
@@ -66,6 +70,19 @@ class AppCheckTest < Minitest::Test
     def app.call(root, word, *words) = words.include?("--only") ? ["", "conveyance: check has no --only flag\n", 2] : super
 
     assert_fails("a check of one file", app:)
+  end
+
+  def test_fails_an_app_that_prints_another_help
+    assert_fails("--help:", help: "other\n")
+  end
+
+  # An app behind a command that drops what comes after an ampersand.
+  class Cutting < App
+    def call(root, word, *words) = super(root, word, *words.map { |part| part[/\A[^&]*/] })
+  end
+
+  def test_fails_an_app_that_gets_a_word_otherwise_than_it_was_typed
+    assert_fails("the word a&b:", app: Cutting.new, words: ["a&b"])
   end
 
   def test_passes_an_app_that_answers_as_conveyance_does
@@ -82,7 +99,8 @@ class AppCheckTest < Minitest::Test
       STOPPED
     end
 
-    check(app:, stop:, version: Conveyance::VERSION, ruby: RUBY_DESCRIPTION)
+    help = File.read(File.join(ROOT, "tasks", "help.txt"))
+    check(app:, stop:, version: Conveyance::VERSION, ruby: RUBY_DESCRIPTION, help:)
 
     out, *ending = printed
 

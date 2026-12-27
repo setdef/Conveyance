@@ -136,6 +136,12 @@ class CommandLineTest < Minitest::Test
     assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
   end
 
+  # tasks/check_archive.rb compares each app that a release has with this file,
+  # where it has no Ruby to run exe/conveyance with.
+  def test_the_help_is_the_one_that_the_checks_of_the_apps_expect
+    assert_equal File.read(File.expand_path("../../tasks/help.txt", __dir__)), answer("--help")[1]
+  end
+
   def test_each_help_page_fits_in_80_columns
     [[], ["move"], ["check"], ["init"]].each { |command| assert_operator answer("help", *command)[1].lines(chomp: true).map(&:size).max, :<=, 80 }
   end

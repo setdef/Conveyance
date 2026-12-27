@@ -1,0 +1,60 @@
+Moves each doc comment in a project's implementation onto the matching
+declaration in its signature files, and removes it from the implementation. When
+Conveyance can't place every comment, it changes no file, and says which
+comments it can't place and why. Running it again is always safe.
+
+Usage: conveyance [FLAGS] <SUBCOMMAND>
+
+Commands:
+  check  Exit with 1 if a doc comment would move
+  help   Print this help, or a command's
+  init   Write the project's settings file
+  move   Move doc comments onto their declarations
+
+Flags:
+  -C, --project <dir>  Work on the project in this folder, not the current one
+  -q, --quiet          Leave out the summary, and the moves that were made
+      --no-input       Never ask a question; say what is missing instead
+  -h, --help           Print help, or a command's help after its name
+  -V, --version        Print the version, and the Ruby it runs on
+
+Examples:
+  Choose what moves, and how:
+    $ conveyance init
+
+  Look first:
+    $ conveyance move --dry-run
+
+  Move the comments that the settings list:
+    $ conveyance move
+
+  Move them in a project without settings:
+    $ conveyance move rdoc --as=markdown
+
+  Keep them there, in CI or a pre-commit hook:
+    $ conveyance check
+
+Author: setdef
+License: MIT
+
+Kinds of comment:
+  rdoc   What RDoc documents, from lib/ onto the RBS in sig/
+  jsdoc  JSDoc comments, from .js files onto the .d.ts files beside them
+
+Settings:
+  .config/conveyance/config.kdl, in the project. For example:
+
+    move { rdoc as=markdown }
+
+  In a JavaScript project:
+
+    move { jsdoc }
+
+Exit status:
+  0         Done. After check: no doc comment would move
+  1         After check: at least one doc comment would move
+  2         There is a problem, and standard error says what it is
+  130, 143  A signal, such as Ctrl-C, stopped the run; run it again to finish
+
+Documentation:     https://conveyance.setdef.com/
+Report a problem:  https://forum.setdef.com/c/conveyance

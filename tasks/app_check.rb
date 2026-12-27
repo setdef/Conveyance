@@ -93,6 +93,11 @@ class AppCheck
 
   UNANSWERED = "conveyance: wrote no settings file. Say what moves and how: conveyance init rdoc --as=markdown, for pages that RDoc builds, or with --as=written, for pages that YARD builds. For JSDoc comments: conveyance init jsdoc\n"
 
+  # Words that a shell or a wrapper of a command can change on their way to the
+  # app. Each is a path that isn't there, and the message about it repeats what
+  # the app got.
+  WORDS = ["two words", "100%", "%PATH%", "$HOME", "it's", 'a"b', "a&b", "a|b", "a^b", "<c>", "*.rb", "a;b,c=d", "(e)", "!f!", "g\\h"].freeze
+
   # Methods whose move lines, about 250 bytes each, fill more than any pipe
   # holds before a writer has to wait: 64 KiB on Linux and macOS.
   LONG_NAMES = (1..1000).map { |number| "total_#{number}_#{'x' * 200}" }.freeze
@@ -102,8 +107,11 @@ class AppCheck
   # status, or the name of the signal that ended it. +stop+ presses Ctrl-C
   # while the app is printing, and +interrupted+ is how that ends an app on
   # this system. +ruby+ is the RUBY_DESCRIPTION of the Ruby that the app has to
-  # run on.
-  def initialize(app:, stop:, interrupted:, version:, ruby:)
+  # run on, +help+ what --help has to print, and +words+ those of WORDS that the
+  # app has to get as they are.
+  def initialize(app:, stop:, interrupted:, version:, ruby:, help:, words:)
+    @help = help
+    @words = words
     @app = app
     @stop = stop
     @interrupted = interrupted
@@ -113,14 +121,29 @@ class AppCheck
 
   def call
     reports_its_version
+    prints_its_help
     lists_and_moves(before, *COMMENTS)
     lists_and_moves(before) { |root| writes_the_settings(root) }
+    takes_words_as_they_are
     stops_at_ctrl_c
   end
 
   private def reports_its_version
     in_project(before) do |root|
       expect("--version", @app.call(root, "--version"), ["conveyance #{@version}\n#{@ruby}\n", "", 0])
+    end
+  end
+
+  private def prints_its_help
+    in_project({}) { |root| expect("--help", @app.call(root, "--help"), [@help, "", 0]) }
+  end
+
+  private def takes_words_as_they_are
+    in_project(before) do |root|
+      @words.each do |word|
+        refusal = "conveyance: --only can't find #{word}: No such file or directory\n"
+        expect("the word #{word}", @app.call(root, "check", *COMMENTS, "--only", word), ["", refusal, 2])
+      end
     end
   end
 
