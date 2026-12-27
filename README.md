@@ -68,6 +68,9 @@ Move the comments:
 -->
 ```console
 $ conveyance move rdoc --as=markdown
+conveyance: reading the project
+conveyance: working out the moves
+conveyance: writing the files
 lib/shop/invoice.rb:2: Shop::Invoice -> sig/shop/invoice.rbs:2
 lib/shop/invoice.rb:4: Shop::Invoice#total -> sig/shop/invoice.rbs:3
 conveyance: moved 2 doc comments
@@ -174,6 +177,27 @@ Expand-Archive -LiteralPath Conveyance-x64-mingw-ucrt.zip -DestinationPath "$HOM
 
 Then add `%USERPROFILE%\.local\opt\Conveyance-x64-mingw-ucrt` to your `Path`: open **Edit environment variables for your account** from the Start menu, and choose **Path**. Open a new terminal.
 
+### With RubyGems
+
+Each release also has the app as a gem for each system. Your Ruby installs it and starts it, and nothing is compiled. Download the `.gem` file for your system from [the newest release](https://github.com/setdef/Conveyance/releases/latest), and install it from any folder but the one it is in:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```sh
+gem install ~/Downloads/conveyance-*.gem
+```
+<!-- SPDX-SnippetEnd -->
+
+In PowerShell, write `"$HOME\Downloads\conveyance-*.gem"`.
+
+> [!WARNING]
+> In the folder that has the file, `gem install` can stop with `Unable to find spec`.
+
+On Windows, RubyGems starts the app through a batch file, and some characters in an argument change on the way: `&`, `|`, `<`, `>`, `^`, `%`, and quotes. This matters for a path that has one of them. From Git Bash, or with the app from the `.zip` file, Conveyance gets the path as you typed it.
+
 ### With mise
 
 [mise](https://mise.jdx.dev/) installs the app for everyone who works on a project, and in CI. Add it to the project's `mise.toml`:
@@ -254,7 +278,24 @@ move { rdoc as=markdown }
 ```
 <!-- SPDX-SnippetEnd -->
 
-Conveyance reads Ruby code in `lib/` and signatures in `sig/`.
+Conveyance reads Ruby code in `lib/` and signatures in `sig/`. An application with code in other folders lists them:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```kdl
+move {
+    rdoc as=markdown {
+        from "app" "lib"
+        to "sig"
+    }
+}
+```
+<!-- SPDX-SnippetEnd -->
+
+The comments in `app/models/order.rb` then go to `sig/models/order.rbs`.
 
 A project with both languages lists both:
 
@@ -272,6 +313,21 @@ move {
 <!-- SPDX-SnippetEnd -->
 
 One run then moves the comments of both, and a problem in either keeps it from changing any file. To move or check one of them alone, name it: `conveyance check rdoc`.
+
+To leave files and folders alone, such as vendored code and signature files that a tool writes, list them after `move`:
+
+<!-- SPDX-SnippetBegin -->
+<!--
+  SPDX-SnippetCopyrightText: 2026 setdef
+  SPDX-License-Identifier: MIT-0
+-->
+```kdl
+move { rdoc as=markdown }
+leave "lib/shop/vendor" "sig/generated"
+```
+<!-- SPDX-SnippetEnd -->
+
+Their comments stay, and no comment goes onto a declaration in them.
 
 You can do without the file: `conveyance move rdoc --as=markdown` and `conveyance move jsdoc` say it all. For both, `--as` takes the kind too: `conveyance move rdoc jsdoc --as rdoc=markdown`.
 
@@ -363,11 +419,19 @@ These stay in the `.js` file:
 
 ### Where TypeScript has to be
 
-Conveyance reads your comments with your project's TypeScript, in the project's `node_modules` folder. Install the project's packages before you run it, with [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/), or [Yarn](https://yarnpkg.com/). Yarn 2 and later make that folder when `.yarnrc.yml` has `nodeLinker: node-modules`.
+Conveyance reads your comments with your project's TypeScript, so install the project's packages before you run it:
+
+| Your package manager | Where Conveyance finds TypeScript |
+| - | - |
+| [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/), or [Yarn](https://yarnpkg.com/), with a `node_modules` folder | in the project's `node_modules` folder, or in one above it, as in a monorepo |
+| Yarn with Plug'n'Play | among the project's packages. If a message says that TypeScript 7 is in a zip file, run `yarn unplug --all typescript`. |
+| pnpm with Plug'n'Play | nowhere, since it can't read pnpm's `.pnp.cjs`. Have pnpm make a `node_modules` folder instead. |
 
 ### When TypeScript checks your `.js` files
 
 With `checkJs` or `// @ts-check`, TypeScript takes types from the comments in a `.js` file, and never from the declaration file beside it. A comment such as `@param {number} sum The total.` has both text and types that the check uses, so it stops the move, and the message says where the check is turned on. Move the text by hand and leave the types, or take the types out.
+
+When a `jsconfig.json` or `tsconfig.json` is in a folder above the project, up to the top of its Git repository, Conveyance takes the check to be on, because it doesn't read settings there. If the check is off, write `"checkJs": false` in the project's `jsconfig.json` or `tsconfig.json`.
 
 ### If the JSDoc tool builds your pages
 

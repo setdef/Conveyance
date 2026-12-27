@@ -11,10 +11,10 @@ If you aren't sure that a problem is a vulnerability, report it privately anyway
 
 ## What to include
 
-- The Conveyance version, from `conveyance --version`.
-- Your system: its operating system and processor, and your Ruby version.
+- What `conveyance --version` prints: the version of Conveyance, and the Ruby that it runs on.
+- Your system: its operating system and processor. For a JavaScript project, also your versions of Node.js and TypeScript.
 - How to reproduce the problem: the language and files involved, the command you ran, and what happened.
 
 ## Which versions get fixes
 
-[The README's Compatibility section](README.md#compatibility) lists the languages, Ruby versions, and systems that Conveyance supports. It makes no promise that an earlier release gets a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest).
+[The README's Compatibility section](README.md#compatibility) lists the systems and languages that Conveyance supports, and their versions. It makes no promise that an earlier release gets a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest).
