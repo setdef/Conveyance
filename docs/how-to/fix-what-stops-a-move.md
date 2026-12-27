@@ -11,7 +11,7 @@ Find your message by a few words of it. Fix the messages at the top of the list 
 The comment is about something that no signature file declares under that name.
 
 - If callers may use it, add its declaration to the file in the message.
-- If they may not, the comment isn't part of the contract. In Ruby, make the method private or mark it `# :nodoc:`. In JavaScript, don't export it, or start the comment with `/*`, so that it isn't a doc comment.
+- If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it, or start the comment with `/*`, so that it isn't a doc comment.
 - If you think that it is declared, compare the names. The message has the full name, such as `Shop::Till#pay`, and a declaration in another class or module is another name.
 
 If you see this for many comments at once, the project may lack signatures altogether. In Ruby, `rbs prototype rb` writes a first version from the code.

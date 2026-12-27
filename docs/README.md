@@ -25,4 +25,4 @@ When a comment can't move, Conveyance says why and doesn't change any file.
 
 ## Get help
 
-Ask on [the Conveyance forum](https://forum.setdef.com/c/conveyance), also when a page here is wrong. Say which command you ran, what it printed, and what `conveyance --version` prints. Report a vulnerability as the [security policy](../SECURITY.md) says instead.
+Ask on [the Conveyance forum](https://forum.setdef.com/c/conveyance), also when a page here is wrong. Say which command you ran, what it printed, and what `conveyance --version` prints. Report a vulnerability as the [security policy](../SECURITY.md) says instead. To work on Conveyance itself, start with [CONTRIBUTING.md](../CONTRIBUTING.md).

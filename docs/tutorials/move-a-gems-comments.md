@@ -44,7 +44,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 ```sh
 mkdir till
 cd till
-mkdir lib sig
+mkdir lib
+mkdir sig
 git init --quiet
 ```
 <!-- SPDX-SnippetEnd -->

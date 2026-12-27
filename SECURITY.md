@@ -17,4 +17,4 @@ If you aren't sure that a problem is a vulnerability, report it privately anyway
 
 ## Which versions get fixes
 
-No earlier release is promised a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest).
+No earlier release is promised a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest). [Compatibility](docs/reference/compatibility.md) lists the systems and versions that it runs on and works with.
