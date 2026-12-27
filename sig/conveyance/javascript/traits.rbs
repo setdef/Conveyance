@@ -14,22 +14,18 @@ module Conveyance
       # Whether it has more than types: text, or a tag such as `@deprecated`.
       attr_reader says: bool
 
-      # The check of the file, when TypeScript uses something in the comment for it.
-      attr_reader checks: Array[Check | PossibleCheck]
-
       # The names that its links lead to and that its file knows.
       attr_reader links: Array[String]
 
-      # Those of the names in `links` that TypeScript would report as unused without the
-      # comment.
-      attr_reader lone: Array[String]
+      # What TypeScript's check of the file has at stake.
+      attr_reader stake: Stake
 
       # Those of the comment that `facts` are about.
       def self.from: (Reader::comment facts) -> Traits
 
       # Makes traits.
-      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check | PossibleCheck], links: Array[String], lone: Array[String]) -> instance
-      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check | PossibleCheck], links: Array[String], lone: Array[String]) -> void
+      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, links: Array[String], stake: Stake) -> instance
+      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, links: Array[String], stake: Stake) -> void
 
       # Whether the comment documents what is below it, which a notice with a blank line
       # below it doesn't.
@@ -38,8 +34,6 @@ module Conveyance
       # What there is against moving the comment to a file with `scope`, as
       # Comment#problem takes it.
       def objections: (Scope scope) -> Array[parts]
-
-      private def unused: () -> Array[parts]
     end
   end
 end

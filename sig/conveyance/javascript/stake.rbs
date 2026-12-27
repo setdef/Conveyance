@@ -1,0 +1,25 @@
+module Conveyance
+  class JavaScript
+    # What TypeScript's check of a .js file would lose, or find amiss, without one of the
+    # file's comments.
+    class Stake < Data
+      # The check of the file, when it uses something in the comment.
+      attr_reader checks: Array[Check | PossibleCheck]
+
+      # The names that TypeScript would report as unused without the comment.
+      attr_reader lone: Array[String]
+
+      # That of the comment that `facts` are about.
+      def self.from: (Reader::comment facts) -> Stake
+
+      # Makes one.
+      def self.new: (checks: Array[Check | PossibleCheck], lone: Array[String]) -> instance
+      def initialize: (checks: Array[Check | PossibleCheck], lone: Array[String]) -> void
+
+      # What there is against moving the comment, as Comment#problem takes it.
+      def objections: () -> Array[parts]
+
+      private def unused: () -> Array[parts]
+    end
+  end
+end
