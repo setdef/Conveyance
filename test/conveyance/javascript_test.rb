@@ -416,6 +416,18 @@ class JavaScriptTest < Minitest::Test
       ["export function pay() {}\n", "\uFEFF/** Pays. */\nexport function pay(): void;\n"]
   end
 
+  def test_one_message_for_a_comment_on_a_function_that_is_declared_more_than_once
+    ts = "/** Charges. */\nexport function pay(amount: number): void;\nexport function pay(amount: string): void;\n"
+
+    assert_problem "1: pay is declared more than once, at lib/shop.d.ts:2 and lib/shop.d.ts:3. Move its comment by hand onto the one that it documents.", "/** Pays. */\nexport function pay(amount) {}\n", ts
+  end
+
+  def test_explains_only_the_comments_that_have_several_declarations_to_go_to
+    js = "export function pay(/** How much. */ amount) {}\n/** Pays. */\nexport function refund() {}\n"
+
+    assert_empty language.read(sources(js, "export function pay(amount: number): void;\nexport function refund(): void;\n")).explained
+  end
+
   def test_pairs_each_kind_of_file_with_its_declarations
     [%w[js d.ts], %w[jsx d.ts], %w[mjs d.mts], %w[cjs d.cts]].each do |endings|
       assert_equal ["pay 1 -> 1"], moves("/** Pays. */\nexport function pay() {}\n", "export function pay(): void;\n", endings), endings.first

@@ -16,5 +16,8 @@ module Conveyance
 
     # A problem for each comment that doesn't.
     def problems: () -> Array[Problem]
+
+    # These, without the placements of `comments`.
+    def without: (Array[Comment] comments) -> Placements
   end
 end

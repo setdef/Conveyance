@@ -32,7 +32,7 @@ The other ways to take a language that were weighed:
 ## What to know before you change it
 
 - **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
-- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move.
+- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move. When that problem says why the comment has no one declaration to go to, the language also lists the comment as explained, so the core doesn't judge the declaration that it would have taken.
 - **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. A kind without forms gets none. The kind's layout recognizes the projects that have it and reads their files. The core passes the form on without knowing what it means.
 - **A name is whatever the language makes it.** The core compares names and prints them. JavaScript's have the module in them, because two modules can export the same name.
 - **A run moves one kind of comment.** `Kinds` refuses more than one.

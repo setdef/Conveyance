@@ -6,6 +6,7 @@ module Conveyance
 
     def initialize(reading, selection)
       declarations = Declarations.new(reading.declarations)
+      @explained = reading.explained
       @placements = Placements.new(reading.comments.map { |comment| declarations.placement(comment) })
       @scope = Scope.new(selection, @placements.list)
     end
@@ -14,7 +15,7 @@ module Conveyance
 
     def destinations = Destination.among(moves)
 
-    def problems = @scope.placements.problems + contested.flat_map(&:problems)
+    def problems = @scope.placements.without(@explained).problems + contested.flat_map(&:problems)
 
     private def contested
       # A comment outside the run can want the declaration of one that moves.

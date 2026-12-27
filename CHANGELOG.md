@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A comment goes above a `// @ts-ignore`, `// @ts-expect-error`, or `disable-next-line` line that is right above its declaration. It used to go between the two, out of the directive's reach.
 - The comments on what an exported instance has, as with `export const till = new Till()`, move onto the declarations of `till.open` and the rest. They used to stay in the `.js` file, and no message said so.
 - A comment no longer turns up on something that had none. When two exported things share a declaration, as two objects of one interface do, and only one of them has a comment on what they share, the move stops and names both.
+- A comment on a function that is declared more than once gets one message. A second one used to say to keep one of two comments, which didn't help.
 - A byte order mark at the start of a `.d.ts` file no longer stops the run with a message that the declaration on the first line is behind other code.
 - A move keeps the byte order mark of a file whose first line is a comment that moves.
 
