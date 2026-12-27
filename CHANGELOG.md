@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-27
+
 ### Added
 
 - `conveyance move doxygen` moves the Doxygen comments in a C or C++ project's source files onto the declarations in its headers. Each goes as it is written, onto the declaration that Doxygen takes it to document, in the header that belongs to the source file or in the only one that declares it. The comments in every branch of an `#if` move. `check`, `init`, `--only`, `leave`, and the settings file, with `move { doxygen }`, work as they do for the other kinds. It needs Doxygen 1.9.1 or later on your `PATH`, and you don't have to build the project first. Conveyance reads `PREDEFINED` and the other settings about reading code from the project's `Doxyfile`, and doesn't run any program that the file names.
@@ -172,7 +174,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.9...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.10...HEAD
+[0.2.10]: https://github.com/setdef/Conveyance/releases/tag/v0.2.10
 [0.2.9]: https://github.com/setdef/Conveyance/releases/tag/v0.2.9
 [0.2.8]: https://github.com/setdef/Conveyance/releases/tag/v0.2.8
 [0.2.7]: https://github.com/setdef/Conveyance/releases/tag/v0.2.7
