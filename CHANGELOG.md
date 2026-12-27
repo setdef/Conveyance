@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The help says what it left out or said unclearly: which files `jsdoc` is about, what a run does when a comment can't move, that `--only` takes every word after it and which problems outside its paths still stop a run, and what `-q`, `--no-input`, and `-C` do.
+
 ## [0.2.8] - 2026-12-27
 
 ### Added

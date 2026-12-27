@@ -12,7 +12,7 @@ repository "https://github.com/setdef/Conveyance"
 
 about "Move each doc comment onto the signature it documents, and keep it there"
 long_about #"""
-Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When Conveyance can't place every comment, it changes no file, and says which comments it can't place and why. Running it again is always safe.
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When Conveyance can't place every comment, it doesn't change any file, and says which comments it can't place and why. Running it again is always safe.
 """#
 
 // Usage's built-in -h, -?, and help are off, so -h, --help, and help print the
@@ -26,10 +26,15 @@ subcommand_required #true
 // without it, because no argument takes any word but those in its choices.
 
 flag "-C --project <dir>" global=#true help="Work on the project in this folder, not the current one" {
+  long_help "Works on the project in this folder, not the current one. The folder has to be the project's root, since Conveyance doesn't look in the folders above it."
   complete type="dir"
 }
-flag "-q --quiet" global=#true help="Leave out the summary, and the moves that were made"
-flag "--no-input" global=#true help="Never ask a question; say what is missing instead"
+flag "-q --quiet" global=#true help="Leave out the summary, and the moves that were made" {
+  long_help "Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and every problem is still printed."
+}
+flag "--no-input" global=#true help="Never ask a question; say what is missing instead" {
+  long_help "Never asks a question. Only `init` asks any, and with this flag it says what is missing instead."
+}
 flag "-h --help" global=#true help="Print help, or a command's help after its name"
 flag "-V --version" help="Print the version, and the Ruby it runs on"
 
@@ -39,7 +44,15 @@ flag "-V --version" help="Print the version, and the Ruby it runs on"
 // Conveyance calls, doesn't check `requires`, so Conveyance does.
 flagset "form" {
   flag "--as <form>" var=#true help="Move rdoc comments as markdown, or as written" {
-    long_help "Moves rdoc comments as markdown, which converts them: for RDoc's pages, since RDoc reads signature files as Markdown. Or as written, which leaves them as they are: for YARD's pages, which stay the same. RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file. As written, its pages then show that text. As markdown, the text is in the source of the page, and ri prints it. For a run of move or check, a form given here counts in place of the project's settings. With more than one kind, write --as rdoc=markdown."
+    long_help #"""
+    Says how `rdoc` comments move, and needs `rdoc` on the command line too. `jsdoc` comments always move as they are written.
+
+    `markdown` converts them to Markdown, for pages that RDoc builds, since RDoc reads every comment in a signature file as Markdown. `written` leaves them as they are, for pages that YARD builds.
+
+    RDoc hides what is between `#--` and `#++` in a Ruby file, and not in a signature file. As written, RDoc's pages then show that text. As Markdown, it is in the source of the page, and `ri` prints it.
+
+    For a run of `move` or `check`, a form given here counts in place of the one in the settings. With more than one kind, write `--as rdoc=markdown`.
+    """#
     choices "markdown" "written" "rdoc=markdown" "rdoc=written"
     requires "kind"
   }
@@ -49,13 +62,19 @@ flagset "form" {
 flagset "run" {
   use "form"
   flag "--only <path>..." help="Leave alone every comment outside these files and folders" {
-    long_help "Leaves alone every comment outside these files and folders, each from the current folder. A comment is inside when its file or its declaration's file is, so a commit hook can give the files of a commit."
+    long_help "Leaves alone every comment outside these files and folders. Every word after it is a path, up to the next flag, so write the kind in front of it. Each path starts from the current folder, whatever `-C` is, and something has to be there. A comment is inside when its file or its declaration's file is, so a commit hook can give the files of a commit. A problem with a comment outside doesn't stop the run. A file that Conveyance can't read stops it, wherever the file is."
   }
 }
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
-  long_help "Moves doc comments onto their declarations, and lists the moves: all that the project's settings list, or only the kinds given here. A project without a settings file gives the kind here. A run that moves both kinds moves all their comments or none. For jsdoc, the project needs TypeScript 4.9 to 6.0, or 7.1 or a later 7, in a node_modules folder or from Yarn's Plug'n'Play, there or in a folder above, and you need Node.js. Pages that the JSDoc tool builds from .js files lose the comments that move."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  long_help #"""
+  Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it doesn't change any file.
+
+  Without a kind, it moves every kind that the project's settings list, all of them or none. In a project without a settings file, give the kind, and `--as` for `rdoc`.
+
+  To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
+  """#
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list" {
     choices "rdoc" "jsdoc"
   }
   use "run"
@@ -70,8 +89,8 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
   example "conveyance move rdoc --as=markdown --only lib/shop/invoice.rb" header="Try a form on one file, without settings"
 }
 cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
-  long_help "Writes nothing, prints what `conveyance move` would move, and exits with 1 if that is anything, for CI and pre-commit hooks."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  long_help "Lists what `conveyance move` would move, without moving it, and exits with 1 if that is anything, for CI and commit hooks. When a comment can't move, it says why, and exits with 2."
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, those that the settings list" {
     choices "rdoc" "jsdoc"
   }
   use "run"
@@ -81,8 +100,8 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   example "conveyance check --quiet --only lib/shop/invoice.rb" header="In a hook, for the files of a commit"
 }
 cmd "init" effect="write" help="Write the project's settings file" {
-  long_help "Writes .config/conveyance/config.kdl, which says what move and check do in the project, and never changes one that is there. In a terminal, asks what the command line leaves open. Without a terminal, or with --no-input, says what is missing."
-  arg "[kind]..." help="rdoc: what RDoc documents, from lib/ onto the RBS in sig/, or between the folders that the settings give. jsdoc: JSDoc comments, from .js files onto the .d.ts files beside them" {
+  long_help "Writes `.config/conveyance/config.kdl`, where `move` and `check` read what moves in the project. It never changes one that is there. In a terminal, it asks what the command line leaves open. Without a terminal, or with `--no-input`, it writes nothing, says what is missing, and exits with 2."
+  arg "[kind]..." help="`rdoc`: what RDoc documents in `.rb` files, from `lib/` onto the RBS in `sig/`, or between the folders in the settings. `jsdoc`: JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, onto the `.d.ts`, `.d.mts`, or `.d.cts` files beside them. Without a kind, `init` asks about each that the folder can have" {
     choices "rdoc" "jsdoc"
   }
   use "form"
@@ -92,8 +111,8 @@ cmd "init" effect="write" help="Write the project's settings file" {
   example "conveyance init jsdoc" header="Ask nothing, for a JavaScript project"
   example "conveyance init rdoc jsdoc --as rdoc=markdown" header="Ask nothing, for a project with both"
 }
-cmd "help" effect="read" help="Print this help, or a command's" {
-  arg "[command]" help="A command, such as move" {
+cmd "help" effect="read" help="Print the help, or a command's" {
+  arg "[command]" help="The command that the help is about" {
     choices "move" "check" "init"
   }
 }
@@ -104,9 +123,9 @@ example "conveyance move" header="Move the comments that the settings list"
 example "conveyance move rdoc --as=markdown" header="Move them in a project without settings"
 example "conveyance check" header="Keep them there, in CI or a pre-commit hook"
 
-exit_code 0 "Conveyance did what the command line asks for. After check, no doc comment would move."
-exit_code 1 "After check only: at least one doc comment would move, and there is no problem."
-exit_code 2 "There is a problem, and standard error says what it is."
+exit_code 0 "Conveyance did what the command line asks for. After `check`, that means that no doc comment would move."
+exit_code 1 "After `check` only: at least one doc comment would move, and there is no problem."
+exit_code 2 "There is a problem, such as a comment that can't move or a mistake on the command line, and standard error says what it is."
 exit_code 130 "Ctrl-C (SIGINT) stopped the run. Run the same command again to finish."
 exit_code 143 "SIGTERM stopped the run. Run the same command again to finish."
 

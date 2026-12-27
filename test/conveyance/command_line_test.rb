@@ -137,7 +137,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal [0, ""], [status, error]
     ["conveyance check", "conveyance init\n", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
-    assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it changes no file"
+    assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it doesn't change any file"
   end
 
   # tasks/check_app.rb compares each app that a release has with this file,
@@ -154,7 +154,7 @@ class CommandLineTest < Minitest::Test
     %w[move check init].each do |command|
       page = answer("help", command)[1].squeeze(" \n").tr("\n", " ").squeeze(" ")
 
-      assert_includes page, "RDoc hides what is between #-- and #++ in a Ruby file, and not in a signature file."
+      assert_includes page, "RDoc hides what is between `#--` and `#++` in a Ruby file, and not in a signature file."
     end
   end
 

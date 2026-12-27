@@ -1,20 +1,25 @@
 Moves each doc comment in a project's implementation onto the matching
 declaration in its signature files, and removes it from the implementation. When
-Conveyance can't place every comment, it changes no file, and says which
+Conveyance can't place every comment, it doesn't change any file, and says which
 comments it can't place and why. Running it again is always safe.
 
 Usage: conveyance [FLAGS] <SUBCOMMAND>
 
 Commands:
   check  Exit with 1 if a doc comment would move
-  help   Print this help, or a command's
+  help   Print the help, or a command's
   init   Write the project's settings file
   move   Move doc comments onto their declarations
 
 Flags:
-  -C, --project <dir>  Work on the project in this folder, not the current one
-  -q, --quiet          Leave out the summary, and the moves that were made
-      --no-input       Never ask a question; say what is missing instead
+  -C, --project <dir>  Works on the project in this folder, not the current one.
+                       The folder has to be the project's root, since Conveyance
+                       doesn't look in the folders above it.
+  -q, --quiet          Leaves out the summary, what a run is doing, and the
+                       moves that were made. `check` and `--dry-run` still list
+                       what would move, and every problem is still printed.
+      --no-input       Never asks a question. Only `init` asks any, and with
+                       this flag it says what is missing instead.
   -h, --help           Print help, or a command's help after its name
   -V, --version        Print the version, and the Ruby it runs on
 
