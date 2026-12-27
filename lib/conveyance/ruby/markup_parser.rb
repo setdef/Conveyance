@@ -11,6 +11,12 @@ module Conveyance
         parsed
       end
 
+      def build_list(margin)
+        tokens = @tokens.dup
+        list = super
+        LastLabels.new(tokens: tokens.first(tokens.size - @tokens.size), list:).keep
+      end
+
       private def keep_mark(item, column)
         type, mark, start, = @current_token
         item.label ||= ((type == :BULLET) ? mark : "#{mark}.").ljust(column - start)

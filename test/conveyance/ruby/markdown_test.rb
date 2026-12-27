@@ -190,6 +190,13 @@ class MarkdownTest < Minitest::Test
     assert_converts "a\n\n---\n\n* one", "a\n---\n* one"
   end
 
+  # RDoc leaves these out of the page.
+  def test_the_last_labels_of_a_list_stay_when_no_text_is_beside_them
+    assert_equal "cash\n:   Coins.\n\ncard\n:   \n\n* debit", convert("cash:: Coins.\ncard::\n* debit")
+    assert_equal "cash\n:   * coins\n\ncard\ncheck\n:   \n\n* debit", convert("[cash]\n  * coins\n[card]\n[check]\n\n* debit")
+    ["cash::\n* debit", "cash::", "cash:: Coins.\ncard::", "cash:: Coins.\n* debit"].each { |text| assert_equal text.scan(/\w+/), convert(text).scan(/\w+/) }
+  end
+
   def test_a_labeled_list_keeps_its_lines
     assert_converts "rate\n:   The tax\n    on it.\n\nround\n:   Whether to.\n\nThen.", "rate:: The tax\n       on it.\n\nround:: Whether to.\nThen."
   end
