@@ -3,7 +3,7 @@
 require_relative "../test_helper"
 
 class SettingsTest < Minitest::Test
-  def forms(text) = Conveyance::Settings.parse(text).forms
+  def forms(text) = Conveyance::Settings.parse(text).listed.transform_values(&:form)
 
   def assert_mistake(message, text)
     error = assert_raises(Conveyance::FileError, text) { forms(text) }
@@ -78,7 +78,7 @@ class SettingsTest < Minitest::Test
   def test_the_setting_of_a_node_is_its_first_value
     node = Conveyance::SettingsNode.all(Ferro::Kdl::KdlDocument.parse("rdoc as=written as=markdown")).first
 
-    assert_equal %w[rdoc written], node.setting
+    assert_equal ["rdoc", Conveyance::KindSettings.new(form: "written")], node.setting
   end
 
   def test_a_project_without_settings_lists_nothing

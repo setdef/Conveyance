@@ -4,6 +4,6 @@ module Conveyance
   class NoSettings
     def kinds = []
 
-    def form(_kind, move) = move.form
+    def of(_kind) = KindSettings.new
   end
 end

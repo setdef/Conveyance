@@ -5,7 +5,7 @@ module Conveyance
     def settings(root)
       interview = Interview.new(command:, prompt:)
       kind = named || asked(interview, root)
-      Settings.new(forms: { kind.label => command.form || interview.form(kind) })
+      Settings.new(listed: { kind.label => KindSettings.new(form: command.form || interview.form(kind)) })
     end
 
     private def named

@@ -14,13 +14,13 @@ module Conveyance
     # values.
     RULE: SettingsRule
 
-    # The form that the comments of each kind move in, by the kind's name, such as
-    # `rdoc`, or nil for a kind without forms.
-    attr_reader forms: Hash[String, String?]
+    # What the file says about each kind that it lists, by the kind's name, such as
+    # `rdoc`.
+    attr_reader listed: Hash[String, KindSettings]
 
     # Makes settings.
-    def self.new: (forms: Hash[String, String?]) -> instance
-    def initialize: (forms: Hash[String, String?]) -> void
+    def self.new: (listed: Hash[String, KindSettings]) -> instance
+    def initialize: (listed: Hash[String, KindSettings]) -> void
 
     # The settings in `text`. Raises FileError, with one mistake alone, when it isn't
     # KDL version 2, or isn't what RULE allows.
@@ -32,9 +32,8 @@ module Conveyance
     # The settings as a file says them, on one line.
     def to_s: () -> String
 
-    # The form that the comments of `kind` go in: the one in `move`, or
-    # else the one that the file has. Raises FileError when the file doesn't list the
-    # kind.
-    def form: (_Kind kind, CommandText move) -> String?
+    # What the file says about `kind`. Raises FileError when the file doesn't list
+    # it.
+    def of: (_Kind kind) -> KindSettings
   end
 end

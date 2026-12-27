@@ -13,7 +13,12 @@ module Conveyance
     def kind = @kind ||= @session.kinds.only(listed)
 
     def language
-      @session.explaining(root) { kind.language(settings.form(kind, @move), root) }
+      @session.explaining(root) do
+        # Asked first, since a kind that the settings don't list stops the run
+        # whatever the command line gives.
+        listed = settings.of(kind)
+        kind.language(@move.form || listed.form, root)
+      end
     end
 
     private def listed

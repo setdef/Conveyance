@@ -5,7 +5,7 @@ module Conveyance
     # Empty, since only a settings file lists kinds.
     def kinds: () -> Array[String]
 
-    # The form in `move`, or nil when it has none. The same for every `kind`.
-    def form: (_Kind kind, CommandText move) -> String?
+    # Nothing, for every `kind`.
+    def of: (_Kind kind) -> KindSettings
   end
 end

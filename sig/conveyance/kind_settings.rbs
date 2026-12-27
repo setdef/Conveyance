@@ -1,0 +1,12 @@
+module Conveyance
+  # What a project's settings say about one kind of comment.
+  class KindSettings < Data
+    # The form that its comments move in, or nil when the settings give none, as
+    # for a kind without forms.
+    attr_reader form: String?
+
+    # Makes what they say.
+    def self.new: (?form: String?) -> instance
+    def initialize: (?form: String?) -> void
+  end
+end

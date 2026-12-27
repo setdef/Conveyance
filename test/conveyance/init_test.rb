@@ -102,7 +102,7 @@ class InitTest < Minitest::Test
     keep("src/a.txt", "")
 
     assert_equal [0, "", "#{said("wrote #{SETTINGS}:")}move { jsdoc }\n"], init(kinds: ["jsdoc"], form: nil)
-    assert_equal({ "jsdoc" => nil }, Conveyance::Settings.parse(settings).forms)
+    assert_equal({ "jsdoc" => nil }, Conveyance::Settings.parse(settings).listed.transform_values(&:form))
   end
 
   def test_writes_one_kind_at_a_time

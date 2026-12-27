@@ -17,6 +17,6 @@ module Conveyance
 
     def nodes = @node.children&.then { |document| self.class.all(document) }.to_a
 
-    def setting = [name, @entries.first&.value]
+    def setting = [name, KindSettings.new(form: @entries.first&.value)]
   end
 end
