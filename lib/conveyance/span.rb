@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+module Conveyance
+  class Span < Data.define(:place, :before, :text, :after)
+    def lines = text.gsub(/\n[ \t]{0,#{margin.size}}/, "\n").split("\n")
+
+    def removal = Edit.new(place:, count: text.lines.size, lines: [before, margin + after.lstrip].grep(/\S/))
+
+    private def margin = before[/[ \t]*/].to_s
+  end
+end

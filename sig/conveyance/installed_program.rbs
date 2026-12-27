@@ -1,0 +1,26 @@
+module Conveyance
+  # A program that a person has installed, and that a language asks about comments. Each
+  # program has a class of its own, with what to say when it isn't there.
+  class InstalledProgram < Data
+    # The folders to look in, as `PATH` has them.
+    attr_reader search_path: String
+
+    # The program's file name.
+    attr_reader name: String
+
+    # The one that `PATH` leads to under `name`, which is without the ending that programs
+    # have on Windows.
+    def self.named: (String name) -> instance
+
+    # Holds where to look, and for what. Nothing is looked for yet.
+    def self.new: (search_path: String, name: String) -> instance
+    def initialize: (search_path: String, name: String) -> void
+
+    # The absolute path of the first one. A folder that isn't given from the root of
+    # the disk doesn't count. Raises Unready, saying how to get the program, when there is
+    # none.
+    def path: () -> String
+
+    private def absence: () -> String
+  end
+end
