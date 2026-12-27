@@ -183,7 +183,7 @@ Then type `npx conveyance` or `bundle exec conveyance` wherever this page has `c
 
 To have the command in every project, run `gem install conveyance` instead.
 
-On a Linux system whose RubyGems is older than 3.3.21, such as Debian 12 or Ubuntu 22.04, `bundle add` can't find the gem. [The installation guide](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md) says what to do there. It also covers pnpm, Yarn, mise, and an archive for a computer with neither npm nor RubyGems.
+On Linux, every computer that runs Bundler in the project needs RubyGems 3.3.21 or later. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one, so [update it first](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md#with-an-older-rubygems-on-linux). [The installation guide](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md) also covers pnpm, Yarn, mise, and an archive for a computer with neither npm nor RubyGems.
 
 ## Usage
 

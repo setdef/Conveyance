@@ -2,7 +2,7 @@
 
 This guide shows you how to put the `conveyance` command on your computer or in your project. The app has its own Ruby inside. So nothing is compiled, and it runs the same whichever Ruby you have, or without one.
 
-There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64. [Compatibility](../reference/compatibility.md#systems) has the versions of each.
+There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64. [Compatibility](../reference/compatibility.md#systems) has the versions of each. Installed, Conveyance takes up about 110 to 135 MB.
 
 ## In a JavaScript project
 
@@ -47,10 +47,65 @@ bundle exec conveyance --version
 ```
 <!-- SPDX-SnippetEnd -->
 
-If you work on Linux with a RubyGems before 3.3.21, which `gem --version` prints, `bundle add` fails with "can no longer be found in that source". Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with such a RubyGems. The `Gemfile.lock` that the failed command leaves makes `bundle install` fail too. Bring back the `Gemfile` and `Gemfile.lock` that you had, and then do one of these:
+> [!WARNING]
+> On Linux, every computer that runs Bundler in the project needs RubyGems 3.3.21 or later: yours, a colleague's, a CI runner. `gem --version` prints yours. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one. [Update it](#with-an-older-rubygems-on-linux) before you add the gem, since an older one can break `Gemfile.lock` for everybody without a message.
 
-- Update RubyGems with `gem update --system`, and run `bundle add` again.
-- [Install the gem for yourself](#for-yourself-with-rubygems) instead, and leave it out of the `Gemfile`.
+### With an older RubyGems on Linux
+
+Update RubyGems before anybody runs Bundler in a project that has Conveyance. With the Ruby of Debian 12, Ubuntu 22.04, or AlmaLinux 9:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+sudo gem install rubygems-update --version 3.3.21
+sudo "$(command -v update_rubygems)"
+```
+<!-- SPDX-SnippetEnd -->
+
+With a Ruby from elsewhere, run `gem update --system 3.3.21`. The `gem` of Debian and Ubuntu refuses that command.
+
+If you can't update RubyGems, [install the gem for yourself](#for-yourself-with-rubygems), and leave it out of the `Gemfile`.
+
+### Repair a `Gemfile.lock`
+
+An older RubyGems reads `x86_64-linux-gnu` in `Gemfile.lock` as `x86_64-linux`, a gem that doesn't exist. `bundle add` then fails with "can no longer be found in that source". `bundle install` can pass, and write the wrong name into `Gemfile.lock` the next time, so that it fails for everybody else.
+
+The name is wrong when `Gemfile.lock` lists `conveyance (0.2.8-x86_64-linux)`, or a later version, without `-gnu` at the end. To put it right:
+
+1. On a computer whose RubyGems is 3.3.21 or later, such as one with Ruby 3.4 or later, run this in the project:
+
+   <!--
+   SPDX-SnippetBegin
+   SPDX-License-Identifier: MIT-0
+   SPDX-SnippetCopyrightText: 2026 setdef
+   -->
+   ```sh
+   bundle remove conveyance
+   bundle add conveyance --group development
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+2. Commit `Gemfile` and `Gemfile.lock`.
+
+3. On each computer with an older RubyGems, uninstall what it installed under the wrong name, in the project's folder:
+
+   <!--
+   SPDX-SnippetBegin
+   SPDX-License-Identifier: MIT-0
+   SPDX-SnippetCopyrightText: 2026 setdef
+   -->
+   ```sh
+   folder=$(bundle info conveyance --path)
+   sudo gem uninstall conveyance --all --executables --install-dir "${folder%/gems/*}"
+   ```
+   <!-- SPDX-SnippetEnd -->
+
+   If you leave this out, a later `bundle update conveyance` can bring the wrong name back.
+
+4. [Update RubyGems](#with-an-older-rubygems-on-linux) there, get the repaired files, and run `bundle install`.
 
 ## For yourself, with RubyGems
 

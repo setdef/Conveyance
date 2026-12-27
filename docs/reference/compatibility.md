@@ -57,8 +57,8 @@ A project that moves only [`rdoc` comments](ruby.md) needs none of these.
 
 | [Installer](../how-to/install-conveyance.md) | Versions |
 | - | - |
-| RubyGems | 3.2 or later. On Linux with musl, 3.3.21 or later. |
-| Bundler, on Linux | With RubyGems 3.3.21 or later |
+| RubyGems, for `gem install` | 3.2 or later. On Linux with musl, 3.3.21 or later. |
+| Bundler, on Linux | With [RubyGems 3.3.21 or later](../how-to/install-conveyance.md#with-an-older-rubygems-on-linux), on every computer that runs Bundler in the project |
 
 ## Versions of Conveyance
 
