@@ -13,6 +13,8 @@ module Conveyance
         found.map { |name, (parameter, number)| new(name:, parameter: parameter.to_s, number:) }
       end
 
+      def named?(names) = names.include?(name.downcase)
+
       def escape_in(lines) = lines[number] = lines.fetch(number).sub(START) { |start| "#{start}\\" }
 
       def to_s = " :#{name}: #{parameter}".rstrip

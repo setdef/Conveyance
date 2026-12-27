@@ -22,6 +22,9 @@ module Conveyance
       def self.new: (name: String, parameter: String, number: Integer) -> instance
       def initialize: (name: String, parameter: String, number: Integer) -> void
 
+      # Whether its name is one of `names`, which are in lower case.
+      def named?: (Array[String] names) -> bool
+
       # Puts a backslash in front of it in `lines`, those of its comment, so that RDoc takes
       # it for text.
       def escape_in: (Array[String] lines) -> void

@@ -15,27 +15,20 @@ module Conveyance
         Objection.new(Directives::UNCLEAR, "has a line that looks like a directive for a tool, %<name>s. Put it below a line that is only #--, or if it is documentation, move this comment onto its declaration by hand"),
       ].freeze
 
-      TORN_TYPE = "has a type for RBS that would read differently once the documentation is gone. Put the type below the documentation, under a line that is only #--"
-
-      private_constant :TO_ANY_LINE, :RUN_ON, :TO_WHAT_WOULD_MOVE, :TORN_TYPE
+      private_constant :TO_ANY_LINE, :RUN_ON, :TO_WHAT_WOULD_MOVE
 
       def initialize(parts, staying)
         @parts = parts
         @staying = staying
       end
 
-      def to_a = to_lines + to_types
+      def to_a = to_lines + TornTypes.new(text: @parts.text, staying: @staying).to_a
 
       private def to_lines
         found_in(@parts.text, TO_ANY_LINE) + found_in(@parts.printed, [RUN_ON]) + found_in(@parts.documentation, TO_WHAT_WOULD_MOVE)
       end
 
       private def found_in(text, objections) = objections.filter_map { |objection| objection.to(text) }
-
-      private def to_types
-        before = InlineTypes.new(comment: @parts.text)
-        before.same?(InlineTypes.new(comment: @staying.join("\n"))) ? [] : [TORN_TYPE]
-      end
     end
   end
 end

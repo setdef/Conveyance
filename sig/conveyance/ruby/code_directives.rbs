@@ -8,8 +8,8 @@ module Conveyance
       SHOWING: Array[String]
 
       OPENING: Regexp
-      NOWHERE: String
 
+      @opening: String
       @found: Array[String]
       @others: Array[String]
 
@@ -23,8 +23,6 @@ module Conveyance
 
       # The comment without them.
       def rest: () -> String
-
-      private def numbers_in: (String text, Array[String] names) -> Array[Integer]
     end
   end
 end

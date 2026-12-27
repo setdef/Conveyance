@@ -1,0 +1,25 @@
+module Conveyance
+  class Ruby
+    # The types for RBS in a comment that would read differently once the documentation
+    # has left.
+    class TornTypes < Data
+      OBJECTION: String
+
+      # The comment as it stands in its file.
+      attr_reader text: String
+
+      # The lines of it that stay.
+      attr_reader staying: Array[String]
+
+      # Makes the types.
+      def self.new: (text: String, staying: Array[String]) -> instance
+      def initialize: (text: String, staying: Array[String]) -> void
+
+      # What is wrong, for a message that starts with the name of what the comment
+      # documents, or none.
+      def to_a: () -> Array[String]
+
+      private def in_comment: (String comment) -> InlineTypes
+    end
+  end
+end

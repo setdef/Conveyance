@@ -5,7 +5,6 @@ module Conveyance
       TO_ANY_LINE: Array[Objection]
       RUN_ON: Objection
       TO_WHAT_WOULD_MOVE: Array[Objection]
-      TORN_TYPE: String
 
       @parts: CommentParts
       @staying: Array[String]
@@ -20,7 +19,6 @@ module Conveyance
 
       private def to_lines: () -> Array[String]
       private def found_in: (String text, Array[Objection] objections) -> Array[String]
-      private def to_types: () -> Array[String]
     end
   end
 end
