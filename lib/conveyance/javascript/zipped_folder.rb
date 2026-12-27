@@ -5,13 +5,13 @@ require "zip"
 module Conveyance
   class JavaScript
     class ZippedFolder < Data.define(:archive, :name)
-      PATH = %r{\A(.+\.zip)/(.+)\z}
+      PATH = %r{(.+\.zip)/(.+)}
 
       private_constant :PATH
 
       def self.at(path)
         archive, name = path.match(PATH)&.captures
-        new(archive:, name:) if archive && name && File.file?(archive)
+        new(archive:, name: name.to_s) if archive && File.file?(archive)
       end
 
       def path = File.join(archive, name)

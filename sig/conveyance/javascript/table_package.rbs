@@ -12,16 +12,16 @@ module Conveyance
       # The absolute path of its folder. It can lead into a zip file.
       attr_reader folder: String
 
-      # What it means by the name of each package that it uses.
-      attr_reader references: Hash[String, String | [String, String]]
+      # What it means by the name of each package that it uses, or nil for one that
+      # is missing.
+      attr_reader references: Hash[String, (String | [String, String])?]
 
-      # Makes one from what the table in the folder `folder` has. A package that it uses
-      # and that is missing isn't in it.
+      # Makes one from what the table in the folder `folder` has.
       def self.from: (facts facts, folder: String) -> TablePackage
 
       # Makes one.
-      def self.new: (folder: String, references: Hash[String, String | [String, String]]) -> instance
-      def initialize: (folder: String, references: Hash[String, String | [String, String]]) -> void
+      def self.new: (folder: String, references: Hash[String, (String | [String, String])?]) -> instance
+      def initialize: (folder: String, references: Hash[String, (String | [String, String])?]) -> void
 
       # The one of `packages` that it means by `name`, or nil when it doesn't use one.
       def used: (String name, Hash[locator, TablePackage] packages) -> TablePackage?

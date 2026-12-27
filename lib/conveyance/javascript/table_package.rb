@@ -5,7 +5,7 @@ module Conveyance
     class TablePackage < Data.define(:folder, :references)
       def self.from(facts, folder:)
         facts => { packageLocation: location, packageDependencies: references }
-        new(folder: File.expand_path(location, folder), references: references.to_h.compact)
+        new(folder: File.expand_path(location, folder), references: references.to_h)
       end
 
       def used(name, packages)
