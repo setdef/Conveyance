@@ -7,7 +7,7 @@ module Conveyance
     private def write(file, root)
       file.expect_none
       root.confirm(session.kinds.layouts(command.kinds))
-      Answers.new(session:, command:, prompt:).settings(root).tap { file.create("#{it}\n") }
+      Answers.new(session:, command:, prompt:).block(root).tap { file.create("#{it}\n") }
     end
   end
 end

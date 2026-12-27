@@ -8,7 +8,7 @@ class WholePlanTest < Minitest::Test
   include NewTexts
 
   # The plan of one language for the files of its project.
-  def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files))
+  def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), left: NOTHING_LEFT)
 
   # A plan for each of `projects`, which have the files of one language each.
   def whole(*projects, unread: []) = Conveyance::WholePlan.new(plans: projects.map { |files| plan(files) }, unread:)

@@ -15,11 +15,11 @@ module Conveyance
     def self.new: (session: Session, command: CommandText, prompt: _Prompt) -> instance
     def initialize: (session: Session, command: CommandText, prompt: _Prompt) -> void
 
-    # The settings for the project in `root`. When no kind is on the command line, asks
+    # The `move` block for the project in `root`. When no kind is on the command line, asks
     # about each kind that the folder can be a root for, and how it moves before the next.
     # Raises Unready when the answer is that nothing moves, and, with the command to type,
     # when a question isn't answered.
-    def settings: (ProjectFolder root) -> Settings
+    def block: (ProjectFolder root) -> MoveBlock
 
     private def kinds: (ProjectFolder root) -> Array[_Kind]
   end

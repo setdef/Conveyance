@@ -2,13 +2,13 @@
 
 module Conveyance
   class Answers < Data.define(:session, :command, :prompt)
-    def settings(root)
+    def block(root)
       interview = Interview.new(command:, prompt:)
       # One kind at a time, so that a person says how it moves before the next question.
       moving = kinds(root).filter_map { |kind| [kind.label, KindSettings.new(form: interview.form(kind))] if interview.moves?(kind) }
       raise Unready, "wrote no settings file: with nothing to move, there is nothing to write" if moving.empty?
 
-      Settings.new(listed: moving.to_h)
+      MoveBlock.new(kinds: moving.to_h)
     end
 
     private def kinds(root)

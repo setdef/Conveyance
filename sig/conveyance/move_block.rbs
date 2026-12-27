@@ -1,0 +1,14 @@
+module Conveyance
+  # The `move` block of a settings file, as `init` writes it.
+  class MoveBlock < Data
+    # What moves, by the kind's name, such as `rdoc`.
+    attr_reader kinds: Hash[String, KindSettings]
+
+    # Makes a block.
+    def self.new: (kinds: Hash[String, KindSettings]) -> instance
+    def initialize: (kinds: Hash[String, KindSettings]) -> void
+
+    # The block on one line for one kind, and with a line for each of several.
+    def to_s: () -> String
+  end
+end

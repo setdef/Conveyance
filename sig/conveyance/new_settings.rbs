@@ -14,12 +14,12 @@ module Conveyance
     def self.new: (session: Session, command: CommandText, prompt: _Prompt) -> instance
     def initialize: (session: Session, command: CommandText, prompt: _Prompt) -> void
 
-    # Writes the settings file in `root`, and returns the settings. Raises Unready
-    # when there is a file already, the folder isn't a project's root, Answers#settings
+    # Writes the settings file in `root`, and returns its `move` block. Raises Unready
+    # when there is a file already, the folder isn't a project's root, Answers#block
     # raises it, or the file can't be written inside
     # the project.
-    def write_in: (ProjectFolder root) -> Settings
+    def write_in: (ProjectFolder root) -> MoveBlock
 
-    private def write: (NewFile file, ProjectFolder root) -> Settings
+    private def write: (NewFile file, ProjectFolder root) -> MoveBlock
   end
 end

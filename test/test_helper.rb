@@ -20,3 +20,6 @@ end
 $LOAD_PATH.unshift File.expand_path("../lib", __dir__)
 require "conveyance"
 require "minitest/autorun"
+
+# What a plan of a project without `leave` leaves alone.
+NOTHING_LEFT = Conveyance::LeftAlone.new([], root: ".")

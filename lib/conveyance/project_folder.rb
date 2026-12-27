@@ -4,7 +4,7 @@ module Conveyance
   class ProjectFolder < Data.define(:path, :given)
     def self.at(given, from:) = new(path: GivenPath.new(given:, from:).followed, given:)
 
-    def project(leave: []) = Project.new(path, leave:)
+    def project(leave:) = Project.new(path, leave:)
 
     def exist? = File.directory?(path)
 

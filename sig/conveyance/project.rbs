@@ -7,7 +7,7 @@ module Conveyance
 
     # A project whose root is the folder `root`, which leaves alone the files and
     # folders of `leave`, paths from there.
-    def initialize: (String root, ?leave: Array[String]) -> void
+    def initialize: (String root, leave: Array[String]) -> void
 
     # What the project leaves alone. No file of it is changed.
     def left: () -> LeftAlone
@@ -18,15 +18,14 @@ module Conveyance
     # outside the project. It also names every folder below `folders`, or one of
     # them, that can't be listed or is a link to a folder outside the project.
     # A folder of `folders` that isn't a path from the root, or leads out of the
-    # project, raises before anything is read, with every such folder. A file that
-    # two patterns match is read once.
+    # project, raises before anything is read, with every such folder.
     #
     # Nothing that is left alone is a problem, and no file or folder of it is
     # read, except a file that a pattern of `declaring` matches. One of those is
     # read when it can be, and the block, when one is given, doesn't raise
     # FileError for sources with that file alone. Raises FileError also for a path of `left` that isn't
     # from the root, leads out of the project, or isn't spelled as it is on disk.
-    def read: (*String patterns, ?folders: Array[String], ?declaring: Array[String]) ?{ (Sources) -> void } -> Sources
+    def read: (*String patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> Sources
 
     # The text of every file that a tree of the class `kind` finds from the root, by
     # path. Raises FileError, naming every file and folder that can't be read or that

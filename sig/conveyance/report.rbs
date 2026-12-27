@@ -27,7 +27,7 @@ module Conveyance
     def would_move: (Array[Move] moves, Integer status) -> Integer
 
     # The settings file that `init` wrote. ExitStatus::DONE.
-    def wrote: (Settings settings) -> Integer
+    def wrote: (MoveBlock block) -> Integer
 
     # What kept a run from changing a file. ExitStatus::PROBLEM.
     def refused: (_Obstacle obstacle) -> Integer

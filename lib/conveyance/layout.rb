@@ -2,8 +2,6 @@
 
 module Conveyance
   class Layout < Data.define(:folders, :patterns, :given, :declaring)
-    def initialize(declaring: [], **) = super
-
     def root?(path) = folders.all? { |folder| File.directory?(File.join(path, folder)) }
 
     def read(project, &)

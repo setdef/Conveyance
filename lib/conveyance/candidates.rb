@@ -9,7 +9,7 @@ module Conveyance
 
     def places = declarations.map(&:place)
 
-    def several_at_home? = at_home.size > 1
+    def at_home? = at_home.any?
 
     private def at_home = by_file.values_at(*homes).compact
 

@@ -11,14 +11,14 @@ class AsMarkdownTest < Minitest::Test
   # Where readers find what `comment` hid from them.
   def revealed(comment, markup = "rdoc")
     files = { "lib/shop.rb" => "x = 1\n#{comment}LIMIT = 5\n", "sig/shop.rbs" => "LIMIT: Integer\n", ".rdoc_options" => "markup: #{markup}\n" }
-    Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files)).moves.map { |move| move.comment.revealed }
+    Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files), left: NOTHING_LEFT).moves.map { |move| move.comment.revealed }
   end
 
   # What a run puts on the declaration of a method with `comment`, without the `# `.
   def moved(comment, markup = "rdoc")
     lib = "class Till\n#{comment.gsub(/^#/, '  #')}  def pay = 1\nend\n"
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => "class Till\n  def pay: () -> Integer\nend\n", ".rdoc_options" => "markup: #{markup}\n" }
-    plan = Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files))
+    plan = Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files), left: NOTHING_LEFT)
 
     assert_empty plan.problems.map(&:to_s), comment
     new_texts(plan).fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join
@@ -163,6 +163,10 @@ class AsMarkdownTest < Minitest::Test
 
   def test_leaves_another_tools_directive
     assert_moves "Pays `it`.\n\n<!--\nAsk.\n-->\n", "# Pays +it+.\n# standard:disable A\n#--\n# Ask.\n# standard:disable B\n"
+  end
+
+  def test_directives_keep_the_order_that_the_comment_has_them_in
+    assert_moves "Pays.\n\n<!--\n:category: Money\n:yields: sum\n:category: Cash\n-->\n", "# Pays.\n# :category: Money\n# :yields: sum\n# :category: Cash\n"
   end
 
   def test_a_directive_that_is_there_twice_keeps_the_text_of_both

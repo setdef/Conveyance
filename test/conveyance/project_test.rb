@@ -8,10 +8,12 @@ class ProjectTest < Minitest::Test
   def setup
     @folder = Dir.mktmpdir
     @root = File.join(@folder, "shop")
-    @project = Conveyance::Project.new(@root)
+    @project = Conveyance::Project.new(@root, leave: [])
   end
 
   def teardown = FileUtils.remove_entry(@folder)
+
+  def read(*patterns, folders: []) = @project.read(*patterns, folders:, declaring: [])
 
   def keep(file, text)
     path = File.join(@root, file)
@@ -40,7 +42,7 @@ class ProjectTest < Minitest::Test
     keep("lib/a.txt", "other")
     FileUtils.mkdir(File.join(@root, "lib", "folder.rb"))
 
-    sources = @project.read("lib/**/*.rb", "sig/**/*.rbs")
+    sources = read("lib/**/*.rb", "sig/**/*.rbs")
 
     assert_equal %w[lib/a.rb lib/b/c.rb sig/a.rbs], sources.map { |file, _text| file }
     assert_equal "naïve\r\n", sources["lib/a.rb"]
@@ -49,7 +51,7 @@ class ProjectTest < Minitest::Test
   def test_refuses_a_file_that_is_not_utf_8
     keep("lib/a.rb", "na\xEFve")
 
-    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
 
     assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", error.message
   end
@@ -74,7 +76,7 @@ class ProjectTest < Minitest::Test
     File.write(outside, "secret")
     File.symlink(outside, File.join(@root, "lib", "b.rb"))
 
-    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
 
     assert_equal "lib/b.rb: a link to a file outside the project. Remove the link.", error.message
   end
@@ -93,7 +95,7 @@ class ProjectTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@root, "lib"))
     File.symlink("gone.rb", File.join(@root, "lib", "a.rb"))
 
-    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
 
     assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that.", error.message
   end
@@ -112,7 +114,7 @@ class ProjectTest < Minitest::Test
     keep("lib/a.rb", "na\xEFve")
     keep("lib/b.rb", "na\xEFve")
 
-    error = assert_raises(Conveyance::FileError) { @project.read("lib/*.rb") }
+    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
 
     assert_equal ["lib/a.rb", "lib/b.rb"], error.problems.map { |problem| problem.path.to_s }
     assert_equal error.problems.join("\n"), error.message
@@ -121,7 +123,7 @@ class ProjectTest < Minitest::Test
   def test_writes_no_file_when_one_changed_after_it_was_read
     keep("sig/a.rbs", "old")
     keep("lib/a.rb", "old")
-    read = @project.read("sig/*.rbs", "lib/*.rb")
+    read = read("sig/*.rbs", "lib/*.rb")
     keep("lib/a.rb", "saved by an editor")
 
     error = assert_raises(Conveyance::FileError) { @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) }
@@ -133,7 +135,7 @@ class ProjectTest < Minitest::Test
   def test_keeps_a_change_saved_while_it_wrote_the_files_before
     keep("sig/a.rbs", "old")
     keep("lib/a.rb", "old")
-    read = @project.read("sig/*.rbs", "lib/*.rb")
+    read = read("sig/*.rbs", "lib/*.rb")
 
     error = assert_raises(Conveyance::FileError) do
       @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) { keep("lib/a.rb", "saved by an editor") }
@@ -218,7 +220,7 @@ class ProjectTest < Minitest::Test
     assert_match(/\A\./, beside.found.first)
   end
 
-  def folder_error(*folders) = assert_raises(Conveyance::FileError) { @project.read("lib/**/*.rb", folders:) }.message
+  def folder_error(*folders) = assert_raises(Conveyance::FileError) { read("lib/**/*.rb", folders:) }.message
 
   def outward(link)
     FileUtils.mkdir_p([File.dirname(File.join(@root, link)), File.join(@folder, "elsewhere")])
@@ -249,7 +251,7 @@ class ProjectTest < Minitest::Test
     File.symlink("gone", File.join(@root, "lib", "dangling"))
     outward("lib/.hidden")
 
-    assert_equal(["lib/a.rb"], @project.read("lib/**/*.rb", folders: ["lib"]).map { |file, _text| file })
+    assert_equal(["lib/a.rb"], read("lib/**/*.rb", folders: ["lib"]).map { |file, _text| file })
   end
 
   def test_names_every_folder_it_cannot_list

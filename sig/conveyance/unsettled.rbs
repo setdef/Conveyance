@@ -12,7 +12,6 @@ module Conveyance
     # Why the comment that they are for can't move, and what to do about it.
     def objection: () -> parts
 
-    private def elsewhere: () -> parts
     private def homes: () -> parts
   end
 end

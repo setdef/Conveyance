@@ -18,7 +18,7 @@ module Conveyance
 
     # The project whose files are under the folder, which leaves alone what `leave`
     # lists.
-    def project: (?leave: Array[String]) -> Project
+    def project: (leave: Array[String]) -> Project
 
     # Whether there is a folder at the path.
     def exist?: () -> bool

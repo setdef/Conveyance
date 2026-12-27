@@ -17,8 +17,8 @@ module Conveyance
     attr_reader declaring: Array[String]
 
     # Makes a layout.
-    def self.new: (folders: Array[String], patterns: Array[String], given: Hash[String, String], ?declaring: Array[String]) -> instance
-    def initialize: (folders: Array[String], patterns: Array[String], given: Hash[String, String], ?declaring: Array[String]) -> void
+    def self.new: (folders: Array[String], patterns: Array[String], given: Hash[String, String], declaring: Array[String]) -> instance
+    def initialize: (folders: Array[String], patterns: Array[String], given: Hash[String, String], declaring: Array[String]) -> void
 
     # Whether the folder `path` has every folder of the layout.
     def root?: (String path) -> bool

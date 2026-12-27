@@ -9,7 +9,7 @@ module Conveyance
 
     # Takes `paths` from the project's root, `root`. Without any, nothing is left
     # alone.
-    def initialize: (?Array[String] paths, ?root: String) -> void
+    def initialize: (Array[String] paths, root: String) -> void
 
     # Each of the paths, to be checked.
     def locations: () -> Array[LeftPath]

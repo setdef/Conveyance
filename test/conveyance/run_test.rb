@@ -8,7 +8,7 @@ require "tmpdir"
 require "minitest/mock"
 
 class RunTest < Minitest::Test
-  LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt], given: {})
+  LAYOUT = Conveyance::Layout.new(folders: %w[lib sig], patterns: %w[lib/**/*.txt sig/**/*.txt], given: {}, declaring: [])
 
   SETTINGS = ".config/conveyance/config.kdl"
 
@@ -176,7 +176,7 @@ class RunTest < Minitest::Test
   # A second kind of comment, whose projects have a folder named src, and files that end
   # in .web.
   class Other < Data.define(:made)
-    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[lib/**/*.web sig/**/*.web], given: {})
+    LAYOUT = Conveyance::Layout.new(folders: %w[src], patterns: %w[lib/**/*.web sig/**/*.web], given: {}, declaring: [])
 
     def label = "jsdoc"
 
@@ -359,7 +359,7 @@ class RunTest < Minitest::Test
 
   def test_a_run_that_stops_while_writing_lists_the_moves_it_made
     two_files
-    full = DiskFull.new(@root)
+    full = DiskFull.new(@root, leave: [])
 
     Conveyance::Project.stub(:new, full) do
       assert_equal [2, "lib/a.txt:1: pay -> sig/a.txt:1\n", "lib/b.txt: No space left on device.\n#{said('stopped with 1 doc comment moved. Running the same command again finishes the move')}"], run_in
@@ -368,7 +368,7 @@ class RunTest < Minitest::Test
 
   def test_a_quiet_run_that_stops_says_only_why
     two_files
-    full = DiskFull.new(@root)
+    full = DiskFull.new(@root, leave: [])
 
     Conveyance::Project.stub(:new, full) do
       assert_equal [2, "", "lib/b.txt: No space left on device.\n"], run_in(quiet: true)
@@ -377,7 +377,7 @@ class RunTest < Minitest::Test
 
   def test_a_signal_while_writing_lists_the_moves_made_and_says_the_move_is_unfinished
     two_files
-    stopped = Stopped.new(@root)
+    stopped = Stopped.new(@root, leave: [])
     out = StringIO.new
 
     Conveyance::Project.stub(:new, stopped) do

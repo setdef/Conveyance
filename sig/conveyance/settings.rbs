@@ -16,8 +16,8 @@ module Conveyance
     attr_reader left: Array[String]
 
     # Makes settings.
-    def self.new: (listed: Hash[String, KindSettings], ?left: Array[String]) -> instance
-    def initialize: (listed: Hash[String, KindSettings], ?left: Array[String]) -> void
+    def self.new: (listed: Hash[String, KindSettings], left: Array[String]) -> instance
+    def initialize: (listed: Hash[String, KindSettings], left: Array[String]) -> void
 
     # The settings in `text`. Raises FileError, with one mistake alone, when it isn't
     # KDL version 2, or isn't what RULE allows.
@@ -25,10 +25,6 @@ module Conveyance
 
     # The names of the kinds that the file lists.
     def kinds: () -> Array[String]
-
-    # The settings as a file that `init` writes has them, without `leave`, on one line for one kind, and with a line for each of
-    # several.
-    def to_s: () -> String
 
     # What the file says about `kind`. Raises FileError when the file doesn't list
     # it.

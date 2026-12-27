@@ -9,7 +9,7 @@ module Conveyance
     # When there is a move to make and nothing
     # else stops it, renders the documentation twice. When that reads differently,
     # reads the files again as they would be.
-    def initialize: (_Language language, Sources sources, ?selection: _Selection, ?left: LeftAlone) -> void
+    def initialize: (_Language language, Sources sources, ?selection: _Selection, left: LeftAlone) -> void
 
     # Every comment of the run that has a declaration to move onto, in the order
     # they are read. Empty when each comment is already on its declaration.
@@ -25,8 +25,8 @@ module Conveyance
     # names it documents.
     attr_reader places: Set[Place]
 
-    # The files the run changes, as Rewrite#changes has them. Empty when there is
-    # a problem, so that a project moves whole or not at all.
+    # The files that the moves change, as Rewrite#changes has them, whatever the
+    # problems. WholePlan changes none of them when there is one.
     def changes: () -> Array[Revision]
   end
 end

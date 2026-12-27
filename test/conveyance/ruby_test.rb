@@ -9,7 +9,7 @@ class RubyTest < Minitest::Test
 
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
-    Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files))
+    Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files), left: NOTHING_LEFT)
   end
 
   def assert_moves(expected_lib, expected_sig, lib, sig, **others)
