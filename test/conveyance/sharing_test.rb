@@ -5,7 +5,7 @@ require_relative "../test_helper"
 class SharingTest < Minitest::Test
   def entry(line) = Conveyance::Entry.new(place: Conveyance::Place.new(file: "sig/till.rbs", line:), text: "")
 
-  def comment(name) = Conveyance::Comment.new(place: Conveyance::Place.new(file: "lib/till.rb", line: 1), name:, notice: "", text: "", lines: [], home: "", removal: nil, revealed: "")
+  def comment(name) = Conveyance::Comment.new(place: Conveyance::Place.new(file: "lib/till.rb", line: 1), name:, notice: "", text: "", lines: [], homes: [""], removal: nil, revealed: "")
 
   def problem(name, before) = Conveyance::Sharing.new({ "pay" => comment("pay"), "set total" => comment("set total") }, before).problem(name)&.to_s
 

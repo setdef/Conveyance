@@ -42,7 +42,7 @@ module Conveyance
       # goes to the signature file.
       def comment_on: (String name, RbsComment carried) -> Comment
 
-      private def home: () -> String
+      private def homes: () -> Array[String]
       private def staying: () -> Array[String]
     end
   end

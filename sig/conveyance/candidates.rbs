@@ -4,15 +4,16 @@ module Conveyance
     # Every declaration with the comment's name, in the order they are read.
     attr_reader declarations: Array[_Declaration]
 
-    # The comment's home, a signature file that the project may not have.
-    attr_reader home: String
+    # The comment's homes, signature files that the project may not have.
+    attr_reader homes: Array[String]
 
     # Makes candidates.
-    def self.new: (declarations: Array[_Declaration], home: String) -> instance
-    def initialize: (declarations: Array[_Declaration], home: String) -> void
+    def self.new: (declarations: Array[_Declaration], homes: Array[String]) -> instance
+    def initialize: (declarations: Array[_Declaration], homes: Array[String]) -> void
 
-    # The one to use: the first in the home, or else the first in the only file that
-    # has any. Nil when there is no such file.
+    # The one to use: the first in the only home that has any, or else, when no
+    # home has one, the first in the only file that does. Nil when there is no such
+    # file.
     def nearest: () -> _Declaration?
 
     # Where each is.

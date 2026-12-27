@@ -1,8 +1,13 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Candidates < Data.define(:declarations, :home)
-    def nearest = by_file.fetch(home) { by_file.one? ? declarations : [] }.first
+  class Candidates < Data.define(:declarations, :homes)
+    def nearest
+      at_home = by_file.values_at(*homes).compact
+      return at_home.dig(0, 0) if at_home.one?
+
+      declarations.first if at_home.empty? && by_file.one?
+    end
 
     def places = declarations.map(&:place)
 

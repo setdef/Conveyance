@@ -19,9 +19,9 @@ module Conveyance
     # Its lines there, without what marks each as a comment.
     attr_reader lines: Array[String]
 
-    # The signature file that matches the comment's file, where its declaration
-    # is looked for first. The project may not have it.
-    attr_reader home: String
+    # The signature files that match the comment's file, where its declaration
+    # is looked for first, at least one. The project may not have them.
+    attr_reader homes: Array[String]
 
     # The edit that takes the comment out of the implementation.
     attr_reader removal: Edit
@@ -32,8 +32,8 @@ module Conveyance
     attr_reader revealed: String
 
     # Makes a comment.
-    def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> instance
-    def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], home: String, removal: Edit, revealed: String) -> void
+    def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> instance
+    def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> void
 
     # A problem where the comment starts. Its message has the name, then `parts`,
     # which say what is wrong and what to do about it, without the last period.

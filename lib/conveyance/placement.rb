@@ -19,9 +19,11 @@ module Conveyance
     end
 
     private def homeless
-      home = Path.new(file: comment.home)
-      places = candidates.places.flat_map { |place| [" and ", place] }.drop(1)
-      places.empty? ? ["has no declaration. Declare it in ", home] : ["is declared at ", *places, ". Keep one of them, or move it to ", home]
+      homes = joined(comment.homes.map { |home| Path.new(file: home) }, " or ")
+      places = joined(candidates.places, " and ")
+      places.empty? ? ["has no declaration. Declare it in ", *homes] : ["is declared at ", *places, ". Keep one of them, or move it to ", *homes]
     end
+
+    private def joined(parts, word) = parts.flat_map { |part| [word, part] }.drop(1)
   end
 end

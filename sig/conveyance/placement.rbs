@@ -1,6 +1,6 @@
 module Conveyance
   # A comment, and where it could go: when several files declare its name, to the
-  # one that is its home.
+  # one among them that is a home of it.
   class Placement < Data
     # The comment.
     attr_reader comment: Comment
@@ -30,5 +30,6 @@ module Conveyance
     def objection: () -> parts?
 
     private def homeless: () -> parts
+    private def joined: (parts parts, String word) -> parts
   end
 end
