@@ -1,6 +1,10 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
+# A person or an editor takes each line of standard error for Conveyance's, and
+# RDoc warns there about comments that it reads.
+$VERBOSE = nil
+
 require "conveyance"
 require "conveyance/ruby"
 require "conveyance/javascript"
