@@ -35,6 +35,9 @@ module Conveyance
     def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> instance
     def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> void
 
+    # Where the comment could go: the ones of `declared` with its name.
+    def placement: (Declarations declared) -> Placement
+
     # Whether only a declaration in a file that `left` leaves alone could take the
     # comment: one of those `declared` has its name, or all its homes are such files.
     # Ask it of a comment that no other file declares.

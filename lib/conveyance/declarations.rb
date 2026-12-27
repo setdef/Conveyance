@@ -7,7 +7,7 @@ module Conveyance
       declarations.each { |declaration| add(declaration) }
     end
 
-    def placement(comment) = Placement.new(comment:, candidates: Candidates.new(declarations: @by_name.fetch(comment.name, []), homes: comment.homes))
+    def named(name) = @by_name.fetch(name, [])
 
     def has?(name) = @by_name.key?(name)
 

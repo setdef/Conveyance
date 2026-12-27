@@ -7,7 +7,7 @@ module Conveyance
     def initialize(reading, selection)
       declarations = Declarations.new(reading.declarations)
       @explained = reading.explained
-      @placements = Placements.new(reading.comments.map { |comment| declarations.placement(comment) })
+      @placements = Placements.new(reading.comments.map { |comment| comment.placement(declarations) })
       @scope = Scope.new(selection, @placements.list)
     end
 
