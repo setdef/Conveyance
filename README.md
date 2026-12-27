@@ -6,23 +6,27 @@ Put your docs where your types are, and keep them there.
 [![Platforms: macOS, Linux, Windows](https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-a2c93e)](#compatibility) [![Docs](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fconveyance.setdef.com%2Fdocs%2Fllms.txt&search=v%5Cd%2B%5C.%5Cd%2B%5C.%5Cd%2B&label=docs&color=1d4ed8&logo=readthedocs&logoColor=white)](https://conveyance.setdef.com/) [![For agents: llms.txt](https://img.shields.io/badge/for%20agents-llms.txt-6d28d9?logo=markdown&logoColor=white)](https://conveyance.setdef.com/docs/llms.txt)  
 [![Forum: Discussion](https://img.shields.io/badge/forum-discussion-5865F2.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/discussion) [![Forum: Bug Reports](https://img.shields.io/badge/forum-bug_reports-4954d5.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/bug) [![Forum: Announcements](https://img.shields.io/badge/forum-announcements-3b44ac.svg?logo=discourse)](https://forum.setdef.com/tags/c/conveyance/19/announcement) [![Certified Shovelware](https://justin.searls.co/img/shovelware.svg)](https://justin.searls.co/shovelware/)
 
-Your `.d.ts` file says that `percent` is a number. It also can't be more than 50, and you say so in a comment in your `.js` file. Nobody who uses your package sees that comment, because their editor reads the `.d.ts` file. A Ruby project with [RBS](https://github.com/ruby/rbs) signatures has the same split: types in `sig/`, docs in `lib/`.
+Your `.d.ts` file says that `percent` is a number. It also can't be more than 50, and you say so in a comment in your `.js` file. Nobody who uses your package sees that comment, because their editor reads the `.d.ts` file. People who install your C library get its headers, and the docs in your `.c` files stay home. A Ruby project with [RBS](https://github.com/ruby/rbs) signatures has the same split: types in `sig/`, docs in `lib/`.
 
-With one command, Conveyance moves every doc comment in your code onto the signature it documents. Your users then find the whole contract in one file: what to give, what comes back, and what can go wrong. Your code keeps the comments that are about the code. When a comment has nowhere to go, Conveyance says which one and what to do about it, and leaves every file as it was.
+With one command, Conveyance moves every doc comment in your code onto the signature it documents: your RBS, your `.d.ts` files, or your headers. Your users then find the whole contract in one file: what to give, what comes back, and what can go wrong. Your code keeps the comments that are about the code. When a comment has nowhere to go, Conveyance says which one and what to do about it, and leaves every file as it was.
 
-It is for Ruby developers who write RBS, in gems and in Rails applications, and for JavaScript developers who write `.d.ts` files.
+It is for Ruby developers who write RBS, in gems and in Rails applications, for JavaScript developers who write `.d.ts` files, and for C and C++ developers who write [Doxygen](https://www.doxygen.nl/) comments.
 
 ## How Conveyance compares
 
-- **Show your docs in your users' editors.** With the comments in your `.js` files, people who point at your function see its types and none of your words. With Conveyance, they see both.
+- **Show your docs in your users' editors.** With the comments in your `.js`, `.c`, or `.cpp` files, people who point at your function see its types and none of your words. With Conveyance, they see both.
+- **Ship your docs with your library.** Doxygen puts the comments of your `.c` files on your pages, and people who open the header you ship find a bare list of functions. With Conveyance, your docs are in the header, and on your pages as before.
 - **Maintain one copy.** With [`rbs annotate`](https://github.com/ruby/rbs), each comment is in your code and again in your signatures, and the second goes stale when you edit the first. With Conveyance, each comment is in one place.
 - **Keep your words, line for line.** `rbs annotate` refills your paragraphs, and runs [YARD](https://yardoc.org/)'s `@param` tags together on one line. With Conveyance, every line stays a line.
 - **Keep the types you wrote.** Run [`tsc --declaration`](https://www.typescriptlang.org/docs/handbook/declaration-files/dts-from-js.html) on a `.js` file that has no types in its comments, and it writes `percent: any` over the `percent: number` in your `.d.ts` file. Conveyance never changes a type.
+- **Keep the headers you wrote.** With [makeheaders](https://www.hwaci.com/sw/mkhdr/makeheaders.html), your headers are generated from your code, and C++ templates are more than it understands. With Conveyance, your headers stay as you wrote them, templates and all, and get your docs.
 - **Keep types out of your code.** With [rbs-inline](https://github.com/soutaro/rbs-inline) and [Sord](https://github.com/AaronC81/sord), your types are comments in your Ruby files, and a parameter without one becomes `untyped`. With Conveyance, your types stay in `sig/`, and your docs join them.
+- **Move a whole project, not one function.** [Qt Creator](https://doc.qt.io/qtcreator/creator-reference-cpp-quick-fixes.html) has a quick fix that moves the comment of a function to its declaration. With Conveyance, one command moves every comment you have.
+- **Nothing to build first.** Run Conveyance on a fresh clone of your C or C++ project. It doesn't need your compiler, your libraries, or your include paths, and it moves the comments below `#ifdef _WIN32` on a Mac, too.
 - **Know that nothing got lost.** Cut and paste a comment onto the wrong method, and nothing tells you. Conveyance compares your documentation before and after the move, and changes your files only when every entry still says the same.
-- **Move once, and stay there.** Tidy up by hand, and the next doc comment lands in the code again. With `conveyance check` in CI or a commit hook, that commit fails until the comment is on its signature. Checking Conveyance's 270 Ruby files takes less than a second on a Mac with Apple silicon.
-- **Ruby and JavaScript, in one run.** `rbs annotate`, rbs-inline, and Sord are for Ruby, and `tsc` is for JavaScript. Conveyance moves the comments of both.
-- **No Ruby in your JavaScript project? Fine.** `npm install` brings Conveyance with the Ruby that it runs on, already compiled.
+- **Move once, and stay there.** Tidy up by hand, and the next doc comment lands in the code again. With `conveyance check` in CI or a commit hook, that commit fails until the comment is on its signature. On a Mac with Apple silicon, checking the 366 Ruby files of Conveyance takes about a second, and so does checking the 28 C++ files of [muParser](https://github.com/beltoforion/muparser).
+- **Ruby, JavaScript, C, and C++, in one run.** `rbs annotate`, rbs-inline, and Sord are for Ruby, `tsc` is for JavaScript, and makeheaders is for C and C++. Conveyance moves the comments of all four.
+- **No Ruby on your computer? Fine.** `npm install` or an archive brings Conveyance with the Ruby that it runs on, already compiled.
 
 ## Example
 
@@ -121,6 +125,23 @@ export function discount(cents: number, percent: number): number
 ```
 <!-- SPDX-SnippetEnd -->
 
+In a C or C++ project, run `conveyance move doxygen`. This is `price.h` after it, which says what the `long` means:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```c
+/**
+ * Takes @p percent off @p cents, and rounds down.
+ *
+ * @return The price, or -1 when @p percent is more than 50.
+ */
+long discount(long cents, int percent);
+```
+<!-- SPDX-SnippetEnd -->
+
 To see a whole project after the move, open [Conveyance's signatures](https://github.com/setdef/Conveyance/tree/trunk/sig/conveyance).
 
 ## Compatibility
@@ -144,10 +165,12 @@ It works with:
 | RubyGems, to install the gem | 3.3.21 or later. [Some earlier ones](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/compatibility.md#installers) work too. |
 | TypeScript, to read JSDoc comments | 4.9 to 6.0, and 7.1 or a later 7 |
 | [Node.js](https://nodejs.org/), to run TypeScript | 18 or later, and 20.16 or later for TypeScript 7 |
+| [Doxygen](https://www.doxygen.nl/), to read C and C++ comments | 1.9.1 or later |
 
 - **What you document has to be declared,** and you write the declarations. Conveyance passes over a `.js` file that has no `.d.ts` file beside it.
-- **TypeScript code doesn't need it.** A `.ts` file has the types and the comments in one place already.
+- **TypeScript code and header-only C++ libraries don't need it.** They have the types and the comments in one place already.
 - **Types in JSDoc comments can stop a move.** When TypeScript checks your `.js` files, it needs the types that are in their comments, so [you choose what becomes of them](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/types-in-jsdoc-comments.md).
+- **A macro in a C or C++ declaration can stop a move.** When you declare functions as in `PRICE_API(long) discount(long cents, int percent);`, your `Doxyfile` has to [say what the macro stands for](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/move-c-and-cpp-comments.md#2-say-what-your-macros-stand-for).
 
 [Compatibility](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/compatibility.md) has the details, such as Yarn's Plug'n'Play.
 
@@ -183,7 +206,26 @@ Then type `npx conveyance` or `bundle exec conveyance` wherever this page has `c
 
 To have the command in every project, run `gem install conveyance` instead.
 
-On Linux, every computer that runs Bundler in the project needs RubyGems 3.3.21 or later. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one, so [update it first](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md#with-an-older-rubygems-on-linux). [The installation guide](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md) also covers pnpm, Yarn, mise, and an archive for a computer with neither npm nor RubyGems.
+On Linux, every computer that runs Bundler in the project needs RubyGems 3.3.21 or later. Debian 12, Ubuntu 22.04, and AlmaLinux 9 come with an older one, so [update it first](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md#with-an-older-rubygems-on-linux).
+
+In a C or C++ project, you need Doxygen beside Conveyance, and neither npm nor Ruby. On a Mac, with [Homebrew](https://brew.sh/):
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```sh
+brew install doxygen
+curl --location --remote-name https://github.com/setdef/Conveyance/releases/latest/download/Conveyance-arm64-darwin.tar.gz
+tar -xzf Conveyance-arm64-darwin.tar.gz
+export PATH="$PWD/Conveyance-arm64-darwin:$PATH"
+```
+<!-- SPDX-SnippetEnd -->
+
+The last line is for the terminal that is open. To keep the command, add that folder to your `PATH`. There are [archives for Linux and Windows](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md#from-an-archive) too.
+
+[The installation guide](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/install-conveyance.md) also covers pnpm, Yarn, and [mise](https://mise.jdx.dev/).
 
 ## Usage
 
@@ -203,7 +245,7 @@ conveyance init
 
 It asks which comments move, and writes your answer into `.config/conveyance/config.kdl`. Commit that file, so that everybody's runs do the same. It is optional: without it, say what moves on the command line, as in the [example](#example).
 
-In a Ruby project whose pages RDoc builds, it is one line:
+In most projects, it is one line. This one is for a Ruby project whose pages RDoc builds:
 
 <!--
 SPDX-SnippetBegin
@@ -214,6 +256,8 @@ SPDX-SnippetCopyrightText: 2026 setdef
 move { rdoc as=markdown }
 ```
 <!-- SPDX-SnippetEnd -->
+
+In a JavaScript package, the line is `move { jsdoc }`, and in a C or C++ project, `move { doxygen }`.
 
 A [Rails](https://rubyonrails.org/) application with a JavaScript package at its root needs [more settings](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/settings.md):
 
@@ -310,13 +354,13 @@ bundle update conveyance
 ```
 <!-- SPDX-SnippetEnd -->
 
-If your `Gemfile` has an upper limit for `conveyance`, such as `~> 0.2.8`, take it out first. After `gem install`, the command is `gem update conveyance`.
+If your `Gemfile` has an upper limit for `conveyance`, such as `~> 0.2.8`, take it out first. After `gem install`, the command is `gem update conveyance`. If you unpacked an archive, put the one of the latest release in its place.
 
 The [changelog](https://github.com/setdef/Conveyance/blob/trunk/CHANGELOG.md) lists what each version changed.
 
 ## Documentation
 
-- [Tutorials](https://github.com/setdef/Conveyance/blob/trunk/docs/tutorials/README.md): a lesson of 15 minutes for Ruby, and one for JavaScript, on a practice project.
+- [Tutorials](https://github.com/setdef/Conveyance/blob/trunk/docs/tutorials/README.md): a lesson of 15 minutes on a practice project, one each for Ruby, for JavaScript, and for C and C++.
 - [How-to guides](https://github.com/setdef/Conveyance/blob/trunk/docs/how-to/README.md): steps for one task in your project, such as moving its comments, choosing folders, or checking in CI.
 - [Reference](https://github.com/setdef/Conveyance/blob/trunk/docs/reference/README.md): every command, flag, setting, and exit status, and which comments move.
 - [Explanation](https://github.com/setdef/Conveyance/blob/trunk/docs/explanation/README.md): why comments belong on signatures, when to keep them in the code, and how Conveyance makes sure that none is lost.
