@@ -37,7 +37,7 @@ task(:crosslint) { sh "crosslint check" }
 # can install a newer pym into the same Ruby, so the task names the version.
 desc "Run mutation testing with pym; .config/pym/config.kdl holds the options"
 task :mutation do
-  files = MutationScope.new(Dir.pwd).files if ENV.fetch("CI", "").empty?
+  files = MutationScope.new(Dir.pwd, err: $stderr).files if ENV.fetch("CI", "").empty?
   next if files == []
 
   download = IO.popen(%w[mise where github:setdef/PokaYokeMutation], &:read).chomp

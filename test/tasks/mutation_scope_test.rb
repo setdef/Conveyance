@@ -2,6 +2,7 @@
 
 require_relative "../test_helper"
 require_relative "../../tasks/mutation_scope"
+require "stringio"
 require "tmpdir"
 
 class MutationScopeTest < Minitest::Test
@@ -140,11 +141,10 @@ class MutationScopeTest < Minitest::Test
 
   private def scope = scope_and_words.first
 
-  # The answer, and what is said on standard error.
+  # The answer, and what it says.
   private def scope_and_words
-    files = nil
-    _out, words = capture_subprocess_io { files = MutationScope.new(@root).files }
-    [files, words]
+    words = StringIO.new
+    [MutationScope.new(@root, err: words).files, words.string]
   end
 
   private def write(path, text) = self.class.write(@root, path, text)

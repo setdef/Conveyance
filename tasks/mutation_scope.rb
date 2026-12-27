@@ -28,21 +28,23 @@ class MutationScope
   # repository and index, whatever folder the command runs in.
   def self.environment = ENV.keys.grep(/\AGIT_/).to_h { [it, nil] }
 
-  def initialize(root)
+  def initialize(root, err:)
     @root = root
+    @err = err
   end
 
-  # The files to verify, or nil for every file. Says on standard error what it
-  # leaves to the weekly run, and why.
+  # The files to verify, or nil for every file. Says on +err+ what it leaves to
+  # the weekly run, and why.
   def files
     lost = lines_lost
     changed = lost.keys | git("ls-files", "--others", "--exclude-standard", "-z").split("\0")
     weakened = lost.filter_map { |path, count| path if TEST.match?(path) && count != "0" }
     selected = (changed.grep(LIB) | weakened.map { namesake(it) }).select { exist?(it) }.sort
-    warn(summary(selected), *changed.grep(SHARED).map { "#{it} changed, which can affect every test." }, *weakened.map { gap(it) }, EVERY_FILE)
+    @err.puts(summary(selected), *changed.grep(SHARED).map { "#{it} changed, which can affect every test." }, *weakened.map { gap(it) }, EVERY_FILE)
     selected
   rescue Unknown => e
-    warn(e.message)
+    @err.puts(e.message)
+    nil
   end
 
   private def summary(selected)
