@@ -5,7 +5,8 @@ require "zip"
 module Conveyance
   class JavaScript
     class ZippedFolder < Data.define(:archive, :name)
-      PATH = %r{(.+\.zip)/(.+)}
+      # Anchored, so that a path with a line end in it isn't taken for a part of it.
+      PATH = %r{\A(.+\.zip)/(.+)\z}
 
       private_constant :PATH
 

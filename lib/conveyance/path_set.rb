@@ -8,6 +8,11 @@ module Conveyance
 
     def cover?(path) = path.ascend.any? { |step| step.exist? && @identities.include?(FileIdentity.of(step)) }
 
-    def reach?(path) = cover?(path) || (path.exist? && cover?(path.realpath))
+    def reach?(path)
+      cover?(path) || cover?(path.realpath)
+    rescue SystemCallError
+      # The path leads nowhere, or the system can't follow it.
+      false
+    end
   end
 end

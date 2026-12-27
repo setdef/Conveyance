@@ -4,9 +4,8 @@ module Conveyance
   class Ruby
     class RdocDirective < Data.define(:name, :parameter, :number)
       def self.last_in(text, &)
-        # RDoc takes a file's name only for its warnings, which QuietComment drops,
-        # so any name does.
-        _said, found = QuietComment.parse(text, name, 0, :ruby, &)
+        # There is no file to name: the text is one comment's.
+        _said, found = QuietComment.parse(text, nil, 0, :ruby, &)
         found.map { |name, (parameter, number)| new(name:, parameter: parameter.to_s, number:) }
       end
 

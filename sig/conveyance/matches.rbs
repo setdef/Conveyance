@@ -9,7 +9,7 @@ module Conveyance
     def initialize: (root: String) -> void
 
     # Every file that a pattern matches, in the order of the patterns, and by path
-    # for each. A file that two match is there for each.
+    # for each. A file that two match is there once.
     def files: (Array[String] patterns) -> Array[ProjectFile]
   end
 end

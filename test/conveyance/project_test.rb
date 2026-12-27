@@ -56,6 +56,12 @@ class ProjectTest < Minitest::Test
     assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", error.message
   end
 
+  def test_finds_a_file_that_two_patterns_match_once
+    keep("lib/a.rb", "a")
+
+    assert_equal %w[lib/a.rb], Conveyance::Matches.new(root: @root).files(%w[lib/*.rb lib/a.rb]).map(&:file)
+  end
+
   def test_names_a_link_in_folders_that_overlap_once
     outward("lib/shop/vendor")
 

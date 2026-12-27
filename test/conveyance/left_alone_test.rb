@@ -108,6 +108,22 @@ class LeftAloneTest < Minitest::Test
     assert_empty read("sig/generated", "lib/a.rb", "lib/*.rb")
   end
 
+  def test_looks_at_nothing_on_disk_when_nothing_is_left_alone
+    looking = -> (*) { flunk "looked on disk" }
+
+    Conveyance::PathSet.stub(:new, looking) { refute left.include?("lib/a.rb") }
+  end
+
+  # As when a file goes away between two looks at it.
+  def test_a_path_that_the_system_cannot_follow_is_reached_by_none
+    path = Pathname(@root)
+    keep("lib/a.rb")
+
+    path.stub(:realpath, -> { raise Errno::ENOENT }) do
+      assert_equal false, Conveyance::PathSet.new([]).reach?(path)
+    end
+  end
+
   def test_says_what_is_wrong_with_every_path
     keep("lib/.keep", "sig/.keep")
     link(@folder, "outside")

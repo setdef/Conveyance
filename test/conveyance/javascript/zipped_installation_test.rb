@@ -44,6 +44,14 @@ class ZippedInstallationTest < Minitest::Test
     assert_equal "Yarn keeps TypeScript 7.1.2 in #{@archive}, and it can't run from a zip file. Run yarn unplug --all typescript", refusal("7.1.2")
   end
 
+  def test_a_path_with_a_line_end_leads_into_no_zip_file
+    keep("6.0.3")
+
+    ["gone\n#{@archive}/#{INSIDE}", "#{@archive}/#{INSIDE}\ngone"].each do |path|
+      assert_nil Conveyance::JavaScript::ZippedFolder.at(path), path
+    end
+  end
+
   def test_a_path_leads_into_a_zip_file_that_is_there
     path = File.join(@archive, INSIDE)
 
