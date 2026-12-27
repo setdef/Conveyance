@@ -23,9 +23,8 @@ module Conveyance
     # The moves a run made. ExitStatus::DONE.
     def moved: (Array[Move] moves) -> Integer
 
-    # The moves that `command` would make. `status`, or ExitStatus::DONE when there
-    # are none.
-    def would_move: (Array[Move] moves, CommandText command, Integer status) -> Integer
+    # The moves a run would make. `status`, or ExitStatus::DONE when there are none.
+    def would_move: (Array[Move] moves, Integer status) -> Integer
 
     # The settings file that `init` wrote. ExitStatus::DONE.
     def wrote: (Settings settings) -> Integer

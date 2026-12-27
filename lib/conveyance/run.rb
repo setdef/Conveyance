@@ -22,7 +22,7 @@ module Conveyance
 
     private def carry_out(work)
       status = LISTED[action]
-      status ? work.list(move, status) : work.move
+      status ? work.list(status) : work.move
     end
   end
 end

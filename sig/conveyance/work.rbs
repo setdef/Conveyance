@@ -10,10 +10,9 @@ module Conveyance
     # `progress` how far it has got.
     def initialize: (planning: Planning, report: Report, progress: Progress) -> void
 
-    # Reports the doc comments that would move, and that `command` moves them.
-    # Writes nothing. Returns `status`, or the exit status when nothing would move
-    # or there is a problem.
-    def list: (CommandText command, Integer status) -> Integer
+    # Reports the doc comments that would move. Writes nothing. Returns `status`, or
+    # the exit status when nothing would move or there is a problem.
+    def list: (Integer status) -> Integer
 
     # Moves the doc comments, reports the moves, and returns the exit status.
     def move: () -> Integer

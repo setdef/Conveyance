@@ -62,7 +62,7 @@ class SourceFoldersTest < Minitest::Test
     application
     settle('from "app" "lib"')
 
-    assert_equal [1, MOVES, said("3 doc comments would move. To move them, run conveyance move")], run_in("check")
+    assert_equal [1, MOVES, said("3 doc comments would move")], run_in("check")
     assert_equal [0, MOVES, said("moved 3 doc comments")], run_in
     assert_equal "class Order\n  # Pays.\n  def pay: () -> Integer\nend\n", read("sig/models/order.rbs")
     assert_equal "class Order\n  def pay = 1\nend\n", read("app/models/order.rb")

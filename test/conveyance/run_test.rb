@@ -67,9 +67,6 @@ class RunTest < Minitest::Test
   # A run whose command line leaves both out.
   def run_by_settings(current = @root, action = "move", kinds: [], form: nil, **) = run_in(current, action, kinds:, form:, **)
 
-  # The end of the summary of a run that lists what would move.
-  def remedy(place = "") = "To move them, run conveyance move rdoc --as=plain#{place}"
-
   def said(text) = "conveyance: #{text}\n"
 
   def test_moves_each_comment_and_lists_the_moves
@@ -92,20 +89,14 @@ class RunTest < Minitest::Test
     assert_equal [0, "", said("every doc comment that --only names is on its declaration")], run_in(paths: ["sig/b.txt"])
   end
 
-  def test_a_check_of_only_some_files_says_how_to_move_those
+  def test_counts_only_the_comments_that_a_check_of_some_files_names
     keep_two
 
-    assert_equal [1, "lib/b.txt:1: refund -> sig/b.txt:1\n", said("1 doc comment would move. #{remedy(' --only lib/b.txt')}")], run_in(@root, "check", paths: ["lib/b.txt"])
-  end
-
-  def test_the_command_to_copy_quotes_each_path
-    keep("lib/my c.txt", "")
-
-    assert_includes run_in(@root, "check", paths: ["lib/a.txt", "lib/my c.txt"])[2], remedy(" --only lib/a.txt lib/my\\ c.txt")
+    assert_equal [1, "lib/b.txt:1: refund -> sig/b.txt:1\n", said("1 doc comment would move")], run_in(@root, "check", paths: ["lib/b.txt"])
   end
 
   def test_takes_the_paths_of_only_from_the_current_folder
-    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. #{remedy(' -C shop --only shop/lib')}")], run_in(@folder, "check", folder: "shop", paths: ["shop/lib"])
+    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move")], run_in(@folder, "check", folder: "shop", paths: ["shop/lib"])
   end
 
   def test_a_path_that_is_not_there_stops_a_check_before_it_reads_the_project
@@ -145,14 +136,14 @@ class RunTest < Minitest::Test
   def test_a_check_lists_the_moves_and_writes_nothing
     before = texts
 
-    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. #{remedy}")], run_in(@root, "check")
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move")], run_in(@root, "check")
     assert_equal before, texts
   end
 
   def test_a_dry_run_lists_the_moves_and_succeeds
     before = texts
 
-    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. #{remedy}")], run_in(@root, "dry-run")
+    assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move")], run_in(@root, "dry-run")
     assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", ""], run_in(@root, "dry-run", quiet: true)
     assert_equal before, texts
   end
@@ -162,7 +153,7 @@ class RunTest < Minitest::Test
     keep("sig/a.txt", "pay\nrefund\nvoid\nopen\n")
     revealed = said("Readers see 2 doc comments whole")
 
-    assert_equal said("3 doc comments would move. #{remedy}").prepend(revealed), run_in(@root, "check")[2]
+    assert_equal said("3 doc comments would move").prepend(revealed), run_in(@root, "check")[2]
     assert_equal [0, "", revealed], run_in(quiet: true)
     assert_equal [0, "", ""], run_in(quiet: true)
   end
@@ -170,8 +161,8 @@ class RunTest < Minitest::Test
   def test_moves_what_the_settings_list_as_they_say
     keep(SETTINGS, "move { rdoc as=written }")
 
-    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move. To move them, run conveyance move")], run_by_settings(@root, "check")
-    assert_equal [1, said("1 doc comment would move. To move them, run conveyance move rdoc -C shop")], run_by_settings(@folder, "check", kinds: ["rdoc"], folder: "shop").values_at(0, 2)
+    assert_equal [1, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("1 doc comment would move")], run_by_settings(@root, "check")
+    assert_equal [1, said("1 doc comment would move")], run_by_settings(@folder, "check", kinds: ["rdoc"], folder: "shop").values_at(0, 2)
     assert_equal ["written"], @kind.asked
     assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("moved 1 doc comment")], run_by_settings
     assert_equal ["", "pay: Takes it.\n"], texts
@@ -203,7 +194,7 @@ class RunTest < Minitest::Test
   def test_a_run_is_about_the_kind_that_the_command_line_gives
     keep("src/a.txt", "")
 
-    assert_equal [1, said("1 doc comment would move. #{remedy}")], run_of_two
+    assert_equal [1, said("1 doc comment would move")], run_of_two
     assert_equal [0, said("every doc comment is on its declaration")], run_of_two(kinds: ["jsdoc"])
   end
 
@@ -227,7 +218,7 @@ class RunTest < Minitest::Test
   def test_the_command_line_counts_in_place_of_the_settings
     keep(SETTINGS, "move { rdoc as=written }")
 
-    assert_equal said("1 doc comment would move. To move them, run conveyance move rdoc --as=markdown"), run_by_settings(@root, "check", kinds: ["rdoc"], form: "markdown")[2]
+    assert_equal said("1 doc comment would move"), run_by_settings(@root, "check", kinds: ["rdoc"], form: "markdown")[2]
     assert_equal ["markdown"], @kind.asked
   end
 
@@ -311,8 +302,8 @@ class RunTest < Minitest::Test
     assert_equal [0, "", ""], run_in(@root, "check", quiet: true)
   end
 
-  def test_starts_each_path_and_the_command_from_the_current_folder
-    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move. #{remedy(' -C shop')}")], run_in(@folder, "check", folder: "shop")
+  def test_starts_each_path_from_the_current_folder
+    assert_equal [1, "shop/lib/a.txt:1: pay -> shop/sig/a.txt:1\n", said("1 doc comment would move")], run_in(@folder, "check", folder: "shop")
   end
 
   def test_lists_the_moves_by_the_comments_place
@@ -323,7 +314,7 @@ class RunTest < Minitest::Test
     _status, moves, summary = run_in(@root, "check")
 
     assert_equal "lib/a.txt:1: other -> sig/a.txt:3\nlib/a.txt:1: pay -> sig/a.txt:2\nlib/b.txt:1: refund -> sig/a.txt:1\n", moves
-    assert_equal said("2 doc comments would move. #{remedy}"), summary
+    assert_equal said("2 doc comments would move"), summary
   end
 
   def test_a_problem_lists_no_move_and_changes_no_file
@@ -421,12 +412,6 @@ class RunTest < Minitest::Test
 
   def test_refuses_a_folder_that_does_not_exist
     assert_equal [2, "", said("there is no folder gone")], run_in(folder: "gone")
-  end
-
-  def test_quotes_a_folder_for_a_shell
-    FileUtils.mv(@root, File.join(@folder, "my shop"))
-
-    assert_includes run_in(@folder, "check", folder: "my shop")[2], remedy(" -C my\\ shop")
   end
 
   def test_gives_the_whole_path_when_none_leads_from_the_current_folder

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The summary of `conveyance check` and `conveyance move --dry-run` says how many doc comments would move, such as `conveyance: 2 doc comments would move`, and has no command to copy.
 - A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
 
 ### Fixed

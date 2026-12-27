@@ -33,7 +33,7 @@ class AppCheckTest < Minitest::Test
 
       check = word == "check"
       write(root, check ? @check_writes : @writes)
-      check ? checked(words) : @move
+      check ? checked : @move
     end
 
     private def refused(path) = ["", "conveyance: --only can't find #{path}: No such file or directory\n", 2]
@@ -48,8 +48,8 @@ class AppCheckTest < Minitest::Test
       ["", AppCheck::WROTE, 0]
     end
 
-    private def checked(words)
-      @check || [AppCheck::MOVES, "conveyance: 2 doc comments would move. To move them, run #{['conveyance move', *words].join(' ')}\n", 1]
+    private def checked
+      @check || [AppCheck::MOVES, AppCheck::WOULD_MOVE, 1]
     end
 
     private def write(root, files) = files.each { |path, text| File.binwrite(File.join(root, path), text) }
@@ -104,7 +104,7 @@ class AppCheckTest < Minitest::Test
 
     out, *ending = printed
 
-    assert_equal ["conveyance: 1000 doc comments would move. To move them, run conveyance move rdoc --as=markdown\n", 1], ending
+    assert_equal ["conveyance: 1000 doc comments would move\n", 1], ending
     assert_operator out.bytesize, :>, 2 * 65_536
   end
 

@@ -23,7 +23,7 @@ class ExecutableTest < Minitest::Test
       out, err, status = Open3.capture3(RbConfig.ruby, "-I", File.join(ROOT, "lib"), File.join(ROOT, "exe/conveyance"), "check", "rdoc", "--as=markdown", chdir: project)
 
       assert_equal ["lib/a.rb:2: Till#pay -> sig/a.rbs:2\n", 1], [out, status.exitstatus]
-      assert_equal "conveyance: 1 doc comment would move. To move them, run conveyance move rdoc --as=markdown\n", err
+      assert_equal "conveyance: 1 doc comment would move\n", err
     end
   end
 end

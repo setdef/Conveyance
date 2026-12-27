@@ -8,7 +8,7 @@ module Conveyance
       @progress = progress
     end
 
-    def list(command, status) = planned { |plan| @report.would_move(plan.moves, command, status) }
+    def list(status) = planned { |plan| @report.would_move(plan.moves, status) }
 
     def move
       planned do |plan|

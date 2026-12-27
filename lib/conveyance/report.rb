@@ -15,13 +15,13 @@ module Conveyance
       ExitStatus::DONE
     end
 
-    def would_move(moves, command, status)
+    def would_move(moves, status)
       # The list is why a check fails, so it prints when quiet too.
       return moved(moves) if moves.empty?
 
       @listing.moves(moves)
       @listing.revealed(moves)
-      @summary.say("#{Tally.comments(moves)} would move. To move them, run #{command}")
+      @summary.say("#{Tally.comments(moves)} would move")
       status
     end
 
