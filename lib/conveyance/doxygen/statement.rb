@@ -14,8 +14,6 @@ module Conveyance
         @line = @place.line
       end
 
-      def distance(comment) = (@line - comment.last_line).abs
-
       def covers?(line) = line.between?(@line, @ending.place.line)
 
       def addition(lines) = (CommentStyle.of(lines.fetch(0)).behind? ? @ending : @site).addition(lines)

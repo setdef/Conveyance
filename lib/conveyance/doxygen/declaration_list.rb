@@ -4,10 +4,9 @@ module Conveyance
   class Doxygen
     class DeclarationList
       def initialize(aims, documentation)
-        @comments = HeaderComments.new(documentation:)
-        @statements = aims.group_by(&:name).transform_values { |alike| alike.flat_map(&:statements).uniq }
-        @names = @statements.flat_map { |name, statements| statements.product([name]) }.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
-        @found = @names.to_h { |statement, names| [statement, declaration(statement, names)] }
+        @documentation = documentation
+        names = aims.flat_map { |aim| aim.statements.product([aim.name]) }.uniq.group_by(&:first)
+        @found = names.to_h { |statement, pairs| [statement, declaration(statement, pairs.map(&:last))] }
       end
 
       def to_a = @found.values
@@ -15,7 +14,8 @@ module Conveyance
       def at(statements) = @found.fetch_values(*statements)
 
       private def declaration(statement, names)
-        Declaration.new(statement:, names:, comments: names.flat_map { |name| @comments.on(statement, name, @statements.fetch(name)) }.uniq)
+        comments = names.flat_map { |name| @documentation.comments(name) }.uniq
+        Declaration.new(statement:, names:, comments: comments.select { |comment| comment.place.file == statement.file })
       end
     end
   end

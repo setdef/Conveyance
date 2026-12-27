@@ -11,7 +11,7 @@ module Conveyance
 
       def initialize(location, catalog)
         @place, @body, declaration = PARTS.map { |file, line| catalog.place(location[file], location[line]) }
-        @declared, elsewhere = [place, body, declaration].compact.uniq.partition { |spot| spot.file.match?(SourcePath::HEADER) }
+        @declared, elsewhere = [place, body, declaration].compact.partition { |spot| spot.file.match?(SourcePath::HEADER) }
         @source = elsewhere.first&.file
       end
     end

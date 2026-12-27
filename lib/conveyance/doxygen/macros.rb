@@ -4,10 +4,10 @@ module Conveyance
   class Doxygen
     class Macros
       # A function whose name is in what should be the parameters.
-      MISREAD = /\)\s*(?!(?:const|volatile|noexcept|throw|requires|override|final)\b)[A-Za-z_][\w\s*&:<>]*\(/
+      MISREAD = /\) ?(?!(?:noexcept|throw|requires)\b)\w[^()]*\(/
 
       # What can be in front of such a macro, which stands for the type.
-      UNTYPED = /\A(?:(?:extern|static|inline|virtual|constexpr|friend)\s*)*\z/
+      UNTYPED = /\A(?:(?:extern|static|inline|virtual|constexpr|friend) ?)*\z/
 
       private_constant :MISREAD, :UNTYPED
 

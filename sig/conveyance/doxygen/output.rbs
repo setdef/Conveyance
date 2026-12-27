@@ -2,8 +2,6 @@ module Conveyance
   class Doxygen
     # The XML that Doxygen wrote.
     class Output < Data
-      LISTS: Array[String]
-
       # The path of the folder that it is in.
       attr_reader folder: String
 

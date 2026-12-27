@@ -24,7 +24,7 @@ class DoxygenSourceTreeTest < Minitest::Test
 
   def test_reads_source_files_headers_and_settings_for_doxygen_wherever_they_are
     code = %w[a.c a.h docs/Doxyfile lib/b.cc lib/b.hh lib/c.cpp lib/c.hpp lib/d.cxx lib/d.hxx lib/e.c++ lib/e.h++ lib/F.C lib/F.H]
-    keep(*code, "README.md", "a.py", "a.cs", "till.inl", ".cache/a.c")
+    keep(*code, "README.md", "a.py", "a.cs", "till.inl", "config.h.in", "a.c.txt", ".cache/a.c")
 
     assert_equal code.sort, files
   end

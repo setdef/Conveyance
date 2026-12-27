@@ -28,7 +28,9 @@ module Conveyance
         @outer
       end
 
-      def end(here) = here.last ? here : here.with(last: @outer.last)
+      def end(here)
+        here.with(last: @outer.last) unless here.last
+      end
     end
   end
 end

@@ -50,7 +50,7 @@ class DoxyfileTest < Minitest::Test
   end
 
   def test_knows_what_an_alias_stands_for
-    text = %(ALIASES = "part=@defgroup" "piece{1}=\\\\part{\\\\1}" broken in-cents==c\n)
+    text = %(ALIASES = "part=@defgroup" "piece{1,2}=\\\\part{\\\\1}" broken in-cents==c\n)
 
     assert_equal({ "part" => "@defgroup", "piece" => "\\part{\\1}", "in-cents" => "=c" }, Conveyance::Doxygen::Dialect.new(doxyfile(text)).vocabulary.aliases)
   end

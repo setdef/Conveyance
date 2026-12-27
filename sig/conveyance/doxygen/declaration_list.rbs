@@ -2,11 +2,7 @@ module Conveyance
   class Doxygen
     # The declarations that a project's comments could go onto.
     class DeclarationList
-      @comments: HeaderComments
-
-      @statements: Hash[Name, Array[Statement]]
-
-      @names: Hash[Statement, Array[Name]]
+      @documentation: Documentation
 
       @found: Hash[Statement, Declaration]
 

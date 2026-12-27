@@ -22,7 +22,7 @@ module Conveyance
         [-(theirs & other.folders).size, theirs.size]
       end
 
-      def folders = File.dirname(path).split("/") - ["."]
+      def folders = File.dirname(path).split("/")
     end
   end
 end

@@ -3,18 +3,13 @@
 module Conveyance
   class Doxygen
     class Output < Data.define(:folder)
-      # They list what the other pages have.
-      LISTS = %w[index.xml Doxyfile.xml].freeze
-
-      private_constant :LISTS
-
       def compounds
         pages = Pages.new
-        files.each { |file| pages.read(File.read(File.join(folder, file), encoding: Encoding::UTF_8)) }
+        files.each { |file| pages.read(File.binread(File.join(folder, file))) }
         pages.found
       end
 
-      private def files = Dir.glob("*.xml", base: folder).sort - LISTS
+      private def files = Dir.glob("*.xml", base: folder)
     end
   end
 end

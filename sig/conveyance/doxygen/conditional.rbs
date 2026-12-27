@@ -27,8 +27,9 @@ module Conveyance
       # piece that has to change, so that only the last branch counts for how deep the code is.
       def turn: (Condition condition, Juncture here) { (Integer piece, String text) -> void } -> Juncture
 
-      # Where the code below the last branch is, when that ends `here`.
-      def end: (Juncture here) -> Juncture
+      # Where the code below the last branch is, when that ends `here` without code, or nil
+      # when it has some.
+      def end: (Juncture here) -> Juncture?
     end
   end
 end

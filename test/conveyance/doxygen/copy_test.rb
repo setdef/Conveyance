@@ -25,6 +25,7 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_no_character_is_left_that_starts_a_command_or_a_comment
     assert_equal %(char *a = "_____file" "ab" "__" '_' '__'; int b = 1000; c), copied(%q(char *a = "/** @file" "ab" L"\"" '"' '\''; int b = 1'000; \@c))
+    assert_match(/\Aa = "_b"?\nint c;\z/, copied("a = \"@b\nint c;"))
     refute_match(/[\\@]/, copied("@x \\y \"@\" u8R\"z(\\)z\" '@'\n"))
   end
 
@@ -40,6 +41,11 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_a_directive_can_be_behind_a_comment
     assert_equal " \n  # define PAY_as_macro\n \nint a;", copied("/* a */#include </etc/passwd>\n/* b */ # define PAY 1\n/* c */ #if 1\nint a;")
+  end
+
+  def test_a_directive_can_have_any_space
+    assert_equal "#define  A_as_macro\n", copied("#define  A 1\n")
+    assert_equal "\n", copied("#error # define A\n")
   end
 
   def test_what_only_looks_like_a_directive_is_none
@@ -69,6 +75,8 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "\na;\n\n\n\nc;", copied("#if A\na;\n#elif 0 /* off */\nb; {\n#endif\nc;")
     assert_equal "\na;\n\nb;\n", copied("#if FALSE_ALARM\na;\n#elif 01\nb;\n#endif")
     assert_equal "\n\n\nb;\n", copied("#if  FALSE\na;\n#elif true\nb;\n#endif")
+    assert_equal "\na;\n\nb;\n", copied("#ifdef A // if 0\na;\n#  elif  B\nb;\n#endif")
+    assert_equal "\n\n", copied("  #  if 0\na;\n#endif")
     assert_equal "\na;\n\nb;\n\nc;\n", copied("#if A // if 0\na;\n#elif 0 || B\nb;\n#else\nc;\n#endif")
     assert_equal "\nint a() {\n\n\n\n}", copied("#if 1\nint a() {\n#else\nint b() {\n#endif\n}")
   end
@@ -85,6 +93,7 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_a_branch_without_code_leaves_the_code_in_front_as_it_is
     assert_equal "\nstatic\n\n\n\n\n\nint x();", copied("#if A\nstatic\n#if B\n#endif\n#else\nextern\n#endif\nint x();")
+    assert_equal "\nint a;\n\nstatic\n\n\n\n", copied("#if A\nint a;\n#if B\nstatic\n#endif\n#else\nx\n#endif")
   end
 
   def test_the_innermost_branch_turns_first
@@ -108,6 +117,9 @@ class DoxygenCopyTest < Minitest::Test
 
     assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
     assert_equal 1, copy("int b() {\n{\n").unclosed.place.line
+    beside = copy("int b() { /** C. */\n")
+
+    assert_raises(Conveyance::FileError) { beside.unclosed.above(beside.comments) }
     assert_nil copy("/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n").unclosed
     harmless = copy("/** B. */\nint b() { {\n}\n")
 
@@ -137,11 +149,25 @@ class DoxygenCopyTest < Minitest::Test
     apart = ["/// A  \n  \nint a;", "/// A\n  #define B", "/// A \t", "/// A\n"].map { |text| comments(text).first.circumstances.apart }
 
     assert_equal [true, true, true, true], apart
-    assert_equal false, comments("/** A */ int a;\n\n").first.circumstances.apart
+    assert_equal [false, false], ["/** A */ int a;\n\n", "/** A */a;\n\n"].map { |text| comments(text).first.circumstances.apart }
+    assert_equal 2, comments("\n/// A\n").first.place.line
   end
 
   def test_an_alias_can_stand_for_one_that_stands_for_a_command
     assert_empty comments("/** @a{x} */", aliases: { "a" => "@b", "b" => "@c \\file" })
     assert_equal 1, comments("/** @a \\\\b */", aliases: { "a" => "@a @d", "b" => "@file" }).size
+  end
+
+  def test_what_a_comment_says_is_without_its_marks
+    said = { "/**A*/" => "A", "/** A  \n *B\n */" => "A\nB", "/** A **/" => "A", "/// A \t\n///  B" => "A\n B", "/*!<A\n\t  *\tB*/" => "A\nB", "/** a*b */" => "a*b" }
+
+    assert_equal said.values, (said.keys.map { |text| Conveyance::Doxygen::Words.in(text).to_s })
+  end
+
+  def test_commands_in_an_example_or_with_two_signs_are_text
+    assert_equal 1, comments("/** A\n @code\n @file\n @endcode\n @verbatim @file @endverbatim B */").size
+    assert_equal "/** M */ \n", copied("/** A \\\\cond, @@endcond. */\n")
+    assert_empty comments("/** @overload  int a() */")
+    assert_empty comments("/* A */ /// NOLINT\n/// clang-format off\n")
   end
 end

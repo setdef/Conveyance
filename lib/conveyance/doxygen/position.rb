@@ -12,15 +12,12 @@ module Conveyance
 
       def line
         # Few parts of a text need to know, so the lines are counted when one does.
-        @line += @text.byteslice(@counted...@offset).to_s.count("\n")
+        @line += @text.byteslice(@counted, @offset - @counted).to_s.count("\n")
         @counted = @offset
         @line
       end
 
-      def before
-        start = @offset.zero? ? nil : @text.byterindex("\n", @offset - 1)
-        @text.byteslice((start ? start + 1 : 0)...@offset).to_s
-      end
+      def before = @text.byteslice(((@text.byterindex("\n", @offset) || -1) + 1)...@offset).to_s
 
       def pass(part)
         @offset += part.bytesize

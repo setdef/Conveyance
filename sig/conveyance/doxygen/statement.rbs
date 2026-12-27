@@ -20,9 +20,6 @@ module Conveyance
       # Takes where it starts, its code, and what ends it.
       def initialize: (Site site, TightCode code, Ending ending) -> void
 
-      # How many lines `comment` is away from it.
-      def distance: (DocComment comment) -> Integer
-
       # Whether it goes over `line`.
       def covers?: (Integer line) -> bool
 

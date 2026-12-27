@@ -7,7 +7,7 @@ class DoxygenReleaseTest < Minitest::Test
   def release(version) = Conveyance::Doxygen::Release.new(version:)
 
   def test_takes_the_oldest_and_what_came_later
-    assert_equal([nil, nil, nil], %w[1.9.1 1.9.8 1.18.0].map { |version| release(version).confirm("doxygen") })
+    assert_equal([nil] * 4, %w[1.9.1 1.9.8 1.18.0 10.0.0].map { |version| release(version).confirm("doxygen") })
   end
 
   def test_refuses_an_older_one
