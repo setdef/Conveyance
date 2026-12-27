@@ -1,0 +1,17 @@
+module Conveyance
+  class JavaScript
+    # What can be a Check, for all that Conveyance can read.
+    class PossibleCheck < Data
+      # The path of a settings file that can have TypeScript check the file, and that
+      # Conveyance can't read whole.
+      attr_reader settings: String
+
+      # Makes one.
+      def self.new: (settings: String) -> instance
+      def initialize: (settings: String) -> void
+
+      # What there is against moving the comment, as Comment#problem takes it.
+      def objection: () -> parts
+    end
+  end
+end

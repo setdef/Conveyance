@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In a project that doesn't have TypeScript check its `.js` files, a comment with text and types, such as `@param {number} sum The total.`, moves like any other. It used to stop the move. Where TypeScript checks the file, because of `checkJs` in a `jsconfig.json` or `tsconfig.json`, `--checkJs` in a script of `package.json`, or `// @ts-check`, such a comment still stops the move, and the message says which of them it is.
 - `@throws` with a type and `@public` no longer stop the move, since TypeScript's check doesn't use them.
 - A JSDoc comment that has only types, such as `/** @extends {Setting<number>} */`, stays in the `.js` file, where TypeScript's check of the file uses it, and `conveyance` passes over it. It used to stop the move.
+- A `jsconfig.json` or `tsconfig.json` in a folder above the project, up to the top of its Git repository, can have TypeScript check the project's `.js` files, and Conveyance reads only inside the project. So a comment with text and types stops the move there, unless the project's `jsconfig.json` or `tsconfig.json` has `"checkJs": false`. The same goes for settings that extend a file which Conveyance can't read, and the message now says so.
 
 ### Fixed
 

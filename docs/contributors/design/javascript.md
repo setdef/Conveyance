@@ -55,9 +55,16 @@ Each of these is about one comment, so Conveyance finds them while it reads, and
 - **A settings file whose `checkJs` is on and which covers the file.** Projects keep these under many names and in many folders, such as `.config/jsconfig.scripts.json`, and give them to `tsc` by path. So Conveyance reads every JSON file with `jsconfig` or `tsconfig` in its name, except in `node_modules` and in a folder that is a project by itself.
 - **A script in `package.json` with `--checkJs`.**
 
-**The project's TypeScript reads the settings,** with what they extend, and says which files they cover. It lists only the files of the run, so no pattern in the settings leads out of the project. Settings that extend a file which Conveyance can't read, such as one outside the project, count for every file unless they turn `checkJs` off themselves: to stop at a comment is safer than to lose its types.
+**The project's TypeScript reads the settings,** with what they extend, and says which files they cover. It lists only the files of the run, so no pattern in the settings leads out of the project. 
+**Settings that Conveyance can't read count for every file,** since to stop at a comment is safer than to lose its types. These are settings that extend a file outside the project, and any settings file in a folder above, as at the root of a repository with many packages. Conveyance looks only at the names there, and stops at the top of a Git repository: a worktree or a submodule inside another repository isn't one of its packages. They don't count where a settings file in the project has `"checkJs": false`, for the files in its folder and below. It needn't cover them, since a `tsconfig.json` without `allowJs` covers no `.js` file.
 
-Conveyance doesn't see a check that is set up elsewhere, such as in an editor's settings, a makefile, or a folder above the project.
+The other ways to treat settings above the project that were weighed:
+
+- **Read them.** Conveyance reads only inside the project, except for the project's TypeScript.
+- **Pass over them.** The move would take types that the check uses, and nobody would hear of it.
+- **Let any settings file in the project that covers a file decide.** An editor goes by the nearest one, but `tsc` at the root of the repository can check the file all the same.
+
+Conveyance doesn't see a check that is set up elsewhere, such as in an editor's settings, a makefile, a script in the `package.json` of a folder above, or a folder beside the project.
 
 ## What runs
 

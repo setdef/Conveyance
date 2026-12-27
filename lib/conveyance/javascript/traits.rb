@@ -4,8 +4,8 @@ module Conveyance
   class JavaScript
     class Traits < Data.define(:words, :apart, :snippet, :says, :checks, :links, :lone)
       def self.from(facts)
-        facts => { text:, apart:, snippet:, says:, checked:, links:, lone: }
-        new(words: Words.in(text), apart:, snippet:, says:, checks: [*checked].map { |cause| Check.new(cause:) }, links:, lone:)
+        facts => { text:, apart:, snippet:, says:, checked:, unsure:, links:, lone: }
+        new(words: Words.in(text), apart:, snippet:, says:, checks: [*checked].map { |cause| Check.new(cause:) } + [*unsure].map { |settings| PossibleCheck.new(settings:) }, links:, lone:)
       end
 
       def documentation? = words.documentation? && !(apart && words.notice?)

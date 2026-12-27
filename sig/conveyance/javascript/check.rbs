@@ -4,6 +4,9 @@ module Conveyance
     class Check < Data
       DIRECTIVE: String
 
+      # What a person can do about a comment with text and types.
+      REMEDY: String
+
       # What has TypeScript check the file: the path of its settings file or of
       # `package.json`, or `@ts-check`.
       attr_reader cause: String

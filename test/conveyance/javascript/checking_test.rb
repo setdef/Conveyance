@@ -14,7 +14,7 @@ class CheckingTest < Minitest::Test
 
   def setup
     @folder = File.realpath(Dir.mktmpdir)
-    @root = File.join(@folder, "shop")
+    @root = File.join(@folder, "shops/shop")
   end
 
   def teardown = FileUtils.remove_entry(@folder)
@@ -33,7 +33,7 @@ class CheckingTest < Minitest::Test
     VERSIONS.each do |typescript|
       reader = PinnedTypeScript::Reader.new(typescript, root: @root)
       plan = Conveyance::Plan.new(Conveyance::JavaScript.new(reader:), Conveyance::Sources.new(files.merge(declarations)))
-      found = plan.problems.to_h { |problem| problem.to_s.match(/\A([^:]+):.* because of (.+?)\. Move/).captures }
+      found = plan.problems.to_h { |problem| problem.to_s.match(/\A([^:]+):.* (?:because of|depend on the settings in) (.+?)(?:, and Conveyance can't read all of those, since it reads only inside the project)?\. Move/).captures }
 
       assert_equal causes, found, typescript.path
     end
@@ -61,7 +61,7 @@ class CheckingTest < Minitest::Test
 
   def test_settings_that_cannot_be_read_whole_can_have_every_file_checked
     keep "jsconfig.json" => { extends: "../settings.json", include: ["lib"] }
-    File.write(File.join(@folder, "settings.json"), JSON.generate(CHECK))
+    File.write(File.join(@folder, "shops/settings.json"), JSON.generate(CHECK))
 
     assert_checked({ "shop.js" => "jsconfig.json" }, "shop.js" => JS)
     keep "jsconfig.json" => { extends: "../settings.json", compilerOptions: { checkJs: false } }
@@ -120,10 +120,35 @@ class CheckingTest < Minitest::Test
 
   def test_a_link_to_settings_outside_the_project_is_not_followed
     keep "package.json" => {}
-    File.write(File.join(@folder, "settings.json"), "{}")
+    File.write(File.join(@folder, "shops/settings.json"), "{}")
     File.symlink("../settings.json", File.join(@root, "tsconfig.json"))
 
     assert_checked({ "shop.js" => "tsconfig.json" }, "shop.js" => JS)
+  end
+
+  # Those of a repository with many packages, whose projects are its folders.
+  def test_settings_above_can_have_every_file_checked
+    keep "../tsconfig.json" => {}, "../../jsconfig.json" => {}, "package.json" => {}
+
+    assert_checked({ "shop.js" => "../tsconfig.json" }, "shop.js" => JS)
+    keep "lib/tsconfig.json" => { compilerOptions: { checkJs: false } }
+
+    assert_checked({ "shop.js" => "../tsconfig.json" }, "shop.js" => JS, "lib/shop.js" => JS)
+    keep "jsconfig.json" => { compilerOptions: { checkJs: false } }
+
+    assert_checked({}, "shop.js" => JS)
+    keep "till/jsconfig.json" => CHECK
+
+    assert_checked({ "till/shop.js" => "till/jsconfig.json" }, "till/shop.js" => JS)
+  end
+
+  def test_what_is_above_a_repository_does_not_count
+    keep "../../tsconfig.json" => CHECK, "../jsconfig.json" => CHECK, "../.git" => "gitdir: elsewhere", "package.json" => {}
+
+    assert_checked({ "shop.js" => "../jsconfig.json" }, "shop.js" => JS)
+    keep ".git/HEAD" => ""
+
+    assert_checked({}, "shop.js" => JS)
   end
 
   def test_a_script_can_have_every_file_checked

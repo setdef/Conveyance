@@ -15,7 +15,7 @@ module Conveyance
       attr_reader says: bool
 
       # The check of the file, when TypeScript uses something in the comment for it.
-      attr_reader checks: Array[Check]
+      attr_reader checks: Array[Check | PossibleCheck]
 
       # The names that its links lead to and that its file knows.
       attr_reader links: Array[String]
@@ -28,8 +28,8 @@ module Conveyance
       def self.from: (Reader::comment facts) -> Traits
 
       # Makes traits.
-      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String], lone: Array[String]) -> instance
-      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check], links: Array[String], lone: Array[String]) -> void
+      def self.new: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check | PossibleCheck], links: Array[String], lone: Array[String]) -> instance
+      def initialize: (words: Words, apart: bool, snippet: bool, says: bool, checks: Array[Check | PossibleCheck], links: Array[String], lone: Array[String]) -> void
 
       # Whether the comment documents what is below it, which a notice with a blank line
       # below it doesn't.
