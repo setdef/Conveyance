@@ -17,10 +17,8 @@ module Conveyance
 
     private def mistakes_of(word)
       part = parts.find { |candidate| candidate.allows?(word) }
-      part ? part.mistakes(word.words) : ["#{name} can't have #{word}#{choice}"]
+      part ? part.mistakes(word.words) : [SettingsStray.new(rule: self, word:).to_s]
     end
-
-    private def choice = (", only #{Series.new(items: parts, word: 'or').to_a.join}" if parts.any?)
 
     private def missing(names) = parts.filter_map { |part| "#{name} needs #{part}" if part.required? && !names.include?(part.name) }
   end

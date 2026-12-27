@@ -33,7 +33,6 @@ module Conveyance
     include _SettingsPart
 
     private def mistakes_of: (_SettingsWord word) -> Array[String]
-    private def choice: () -> String?
     private def missing: (Array[String] names) -> Array[String]
   end
 end

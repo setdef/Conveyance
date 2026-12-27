@@ -1,0 +1,19 @@
+module Conveyance
+  # A word in a place of the settings file that can't have it.
+  class SettingsStray < Data
+    # What the place can have.
+    attr_reader rule: SettingsRule
+
+    # The word as the file has it.
+    attr_reader word: _SettingsWord
+
+    # Makes a stray word.
+    def self.new: (rule: SettingsRule, word: _SettingsWord) -> instance
+    def initialize: (rule: SettingsRule, word: _SettingsWord) -> void
+
+    # What is wrong, without a period.
+    def to_s: () -> String
+
+    private def choice: () -> String?
+  end
+end
