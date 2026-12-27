@@ -12,8 +12,11 @@ RDoc::Task.new do |rdoc|
 end
 
 # Every Ruby file under test/ runs, so no test is left out for its name.
+# A warning of Ruby's raises, so that it fails the run. Minitest loads this
+# before any test file, and so before Ruby reads one.
 Minitest::TestTask.create do |t|
   t.test_globs = ["test/**/*.rb"]
+  t.framework = %(require "minitest/autorun"; require "minitest/error_on_warning")
 end
 
 RuboCop::RakeTask.new
