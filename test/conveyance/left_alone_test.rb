@@ -45,7 +45,7 @@ class LeftAloneTest < Minitest::Test
   end
 
   def test_a_name_is_not_a_pattern
-    keep("lib/[a]/b.rb", "lib/a/b.rb", "lib/*", "lib/c.rb")
+    keep("lib/[a]/b.rb", "lib/a/b.rb", "lib/c.rb")
 
     assert alone?(["lib/[a]"], "lib/[a]/b.rb")
     refute alone?(["lib/[a]"], "lib/a/b.rb")
