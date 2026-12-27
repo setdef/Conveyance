@@ -6,3 +6,4 @@ Background on why Conveyance works as it does, to read away from the keyboard.
 - [About moves that are whole or not made](whole-moves.md): how Conveyance makes sure that no comment is lost, and why one problem stops everything.
 - [About Markdown and as written](markdown-and-as-written.md): why Ruby comments move in one of two forms, and what becomes of hidden text.
 - [About types in JSDoc comments](types-in-jsdoc-comments.md): why a type can keep a comment where it is.
+- [About the copy that Doxygen reads](the-copy-that-doxygen-reads.md): why C and C++ comments move from every branch of an `#if`, and why a macro can stop them.
