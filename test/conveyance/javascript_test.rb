@@ -613,9 +613,52 @@ class JavaScriptTest < Minitest::Test
   def test_a_function_in_an_object_that_the_file_uses_is_used
     js = "/** Pays.\n * @param amount How much. */\nexport function pay(amount) {}\n"
 
-    ["run({ pay });", "run({ on: { settle: (pay) } });", "const shop = { pay };", "function all() { return { pay }; }", "let paying;\npaying = pay;", "pay || all;"].each do |line|
+    ["run({ pay });", "run({ on: { settle: (pay) } });", "const shop = { pay };\nrun(shop);", "export const shop = { pay };\nrun(shop);", "export const shop = { on: { pay } };\nexport const other = { shop };\nrun(other);", "const shop = { pay };\nconst { pay: paying } = shop;", "export const shop = { settle: pay };\nrun(shop.settle);", "function all() { return { pay }; }", "let paying;\npaying = pay;", "pay || all;"].each do |line|
       assert_checked "pay", "#{js}#{line}\n", "export function pay(amount: number): void;\n"
     end
+  end
+
+  # Each has a method `pay` whose comment has a @param tag without a type, and TypeScript
+  # reports a call or a use of it that forgets the parameter.
+  USED_METHODS = {
+    "run(new Till());" => "export class Till { PAY }",
+    "export const tills = [new Till()];" => "export class Till { PAY }",
+    "class Drawer extends Till {}" => "export class Till { PAY }",
+    "/** @param {Till} till */\nfunction all(till) { run(till); }" => "export class Till { PAY }",
+    "Till.open();" => "export class Till { PAY all() { run(this); } }",
+    "// Extends." => "export class Till extends Drawer { PAY }",
+    "// Implements." => "/** @implements {Payer} */\nexport class Till { PAY }",
+  }.freeze
+
+  def test_a_method_of_something_that_the_file_uses_is_used
+    USED_METHODS.each do |line, code|
+      assert_checked "Till#pay", "#{code.sub('PAY', "\n/** Pays.\n * @param amount How much. */\npay(amount) {}\n")}\n#{line}\n", "export class Till {\n  pay(amount: number): void;\n}\n"
+    end
+  end
+
+  def test_a_method_of_an_object_with_a_type_is_used
+    method = "{\n/** Pays.\n * @param amount How much. */\npay(amount) {}\n}"
+    ts = "export const till: {\n  pay(amount: number): void;\n};\n"
+
+    ["/** @type {Payer} */\nexport const till = #{method};", "export const till = /** @satisfies {Payer} */ (#{method});", "export const till = #{method};\nrun(till);", "export const till = #{method};\n/** @type {typeof till} */\nlet other;"].each { |js| assert_checked "till.pay", "#{js}\n", ts }
+    assert_equal ["till.pay 3 -> 2"], moves("// @ts-check\nexport const till = #{method};\ntill.open();\n", ts)
+  end
+
+  def test_everything_is_used_in_a_module_that_uses_itself
+    js = "// @ts-check\n/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\nexports = module.exports = { pay };\nmodule.exports.open = 1;\n"
+    ts = "export function pay(amount: number): void;\n"
+
+    assert_equal ["pay 2 -> 1"], moves(js, ts, %w[cjs d.cts])
+    assert_equal ["lib/shop.cjs:2: pay #{CHECKED}"], problems("#{js}run(module.exports);\n", ts, %w[cjs d.cts])
+  end
+
+  def test_a_method_that_an_assignment_adds_is_part_of_the_function
+    js = "export function Till() {}\n/** Pays.\n * @param amount How much. */\nTill.prototype.pay = function (amount) {};\nTill.count = 1;\n"
+    ts = "export class Till {\n  pay(amount: number): void;\n}\n"
+
+    assert_equal ["Till#pay 3 -> 2"], moves("// @ts-check\n#{js}", ts)
+    assert_checked "Till#pay", "#{js}run(new Till());\n", ts
+    assert_checked "Till#pay", "#{js}Till.prototype.all = function () { run(this); };\n", ts
   end
 
   def test_a_file_whose_types_overflow_typescript_moves_all_but_parameter_tags
@@ -630,8 +673,8 @@ class JavaScriptTest < Minitest::Test
     js = "// @ts-check\n/** Pays.\n * @param amount How much. */\nfunction pay(amount) {}\n"
     ts = "export function pay(amount: number): void;\n"
 
-    ["export { pay };", "export default pay;\nexport { pay };", "export { pay };\nexport const shop = { pay, on: { settle: pay } };"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts), line }
-    ["module.exports = { pay };", "module.exports = { pay: pay, rate: 1 };", "exports.pay = pay;", "module.exports.pay = pay;"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts, %w[cjs d.cts]), line }
+    ["const shop = { pay };\nexport { pay };", "export { pay };\nexport const till = new Till({ list: 1 });", "export { pay };", "export default pay;\nexport { pay };", "export { pay };\nexport const shop = { pay, on: { settle: pay } };"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts), line }
+    ["module.exports = { pay };", "const shop = { pay };\nmodule.exports = shop;", "module.exports = { pay: pay, rate: 1 };", "exports.pay = pay;", "module.exports.pay = pay;"].each { |line| assert_equal ["pay 2 -> 1"], moves("#{js}#{line}\n", ts, %w[cjs d.cts]), line }
     assert_equal ["Till#pay 5 -> 2"], moves("// @ts-check\nfunction Till() {}\nmodule.exports = { Till };\n// Below.\n/** Pays.\n * @param amount How much. */\nTill.prototype.pay = function (amount) {};\n", "export class Till {\n  pay(amount: number): void;\n}\n", %w[cjs d.cts])
   end
 

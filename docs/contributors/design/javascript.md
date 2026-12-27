@@ -38,7 +38,7 @@ The other ways to ask TypeScript that were weighed:
 
 **Where TypeScript checks the `.js` file, Conveyance stops at every comment with text that also has something the check can need.** TypeScript never uses a declaration file to check the `.js` file beside it, so a type that leaves is lost to the check. The reader has a list of the tags that the check passes over, and any other tag counts, so that a tag of a later TypeScript stops a move until someone has looked at it. Where TypeScript doesn't check the file, such a comment moves like any other.
 
-**A `@param` tag without a type counts when the file uses the function,** by a call or as a value. With such a tag, TypeScript takes the parameters for required, and reports a call with too few arguments or a callback that needs more than it gets. Without one, every parameter is optional. Other files get the parameters from the declaration file.
+**A `@param` tag without a type counts when the file uses the function,** by a call, as a value, or as part of something else, such as an instance that it passes on or a class that implements an interface. With such a tag, TypeScript up to 6 takes the parameters for required. It then reports a call with too few arguments, and a use where a type has fewer parameters. Without one, every parameter is optional. `uses.mjs` finds the uses by name and never asks which types are compared, so it finds more than TypeScript reports. Other files get the parameters from the declaration file.
 
 **A link has to lead somewhere in the declaration file too.** An editor resolves the names in `{@link Till}` where the comment is, so a name that only the `.js` file has would become plain text.
 
