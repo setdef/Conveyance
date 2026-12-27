@@ -8,10 +8,10 @@ module Conveyance
       @selection = selection
       # A comment that documents two names moves whole.
       @places = placements.select { |placement| placement.within?(selection) }.to_set(&:place)
-      @placements = placements.select { |placement| @places.include?(placement.place) }
+      @placements = Placements.new(placements.select { |placement| @places.include?(placement.place) })
     end
 
-    def comments = placements.map(&:comment)
+    def comments = placements.comments
 
     def cover_any?(comments) = @places.intersect?(comments.map(&:place))
 

@@ -4,7 +4,7 @@ module Conveyance
     # The comments that the run is about.
     attr_reader scope: Scope
 
-    @placements: Array[Placement]
+    @placements: Placements
 
     # Pairs the comments and declarations of `reading`, for a run about the
     # comments that have a file in `selection`.
@@ -21,8 +21,6 @@ module Conveyance
     # one whose declaration takes another text, also when the other comment
     # that wants it isn't in the run.
     def problems: () -> Array[Problem]
-
-    private def movable: (Array[Placement] placements) -> Array[Move]
 
     private def contested: () -> Array[Destination]
   end

@@ -1,0 +1,20 @@
+module Conveyance
+  # Some comments, each with where it could go.
+  class Placements < Data
+    # Each comment with its candidates, in the order they are read.
+    attr_reader list: Array[Placement]
+
+    # Holds `list`.
+    def self.new: (Array[Placement] list) -> instance
+    def initialize: (list: Array[Placement]) -> void
+
+    # The comments.
+    def comments: () -> Array[Comment]
+
+    # A move for each comment that has a place to go.
+    def moves: () -> Array[Move]
+
+    # A problem for each comment that doesn't.
+    def problems: () -> Array[Problem]
+  end
+end

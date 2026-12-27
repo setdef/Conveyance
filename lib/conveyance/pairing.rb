@@ -6,21 +6,19 @@ module Conveyance
 
     def initialize(reading, selection)
       declarations = Declarations.new(reading.declarations)
-      @placements = reading.comments.map { |comment| declarations.placement(comment) }
-      @scope = Scope.new(selection, @placements)
+      @placements = Placements.new(reading.comments.map { |comment| declarations.placement(comment) })
+      @scope = Scope.new(selection, @placements.list)
     end
 
-    def moves = movable(@scope.placements)
+    def moves = @scope.placements.moves
 
     def destinations = Destination.among(moves)
 
-    def problems = @scope.placements.select(&:objection).map(&:problem) + contested.flat_map(&:problems)
-
-    private def movable(placements) = placements.reject(&:objection).filter_map(&:move)
+    def problems = @scope.placements.problems + contested.flat_map(&:problems)
 
     private def contested
       # A comment outside the run can want the declaration of one that moves.
-      Destination.among(movable(@placements)).select { |destination| @scope.cover_any?(destination.comments) }
+      Destination.among(@placements.moves).select { |destination| @scope.cover_any?(destination.comments) }
     end
   end
 end

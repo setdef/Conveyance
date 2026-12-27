@@ -2,7 +2,7 @@ module Conveyance
   # The comments that a run is about.
   class Scope
     # Each of those comments, with where it could go.
-    attr_reader placements: Array[Placement]
+    attr_reader placements: Placements
 
     # Where each of them starts.
     attr_reader places: Set[Place]
