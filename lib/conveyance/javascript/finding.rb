@@ -7,7 +7,7 @@ module Conveyance
 
       def explained = addresses.grep(Overload).map { |address| comment.on(address.name) }
 
-      def problems(scope) = (comment.objections(scope) + addresses.flat_map(&:objections)).map { |objection| comment.on(name).problem(objection) }
+      def problems(scope) = (comment.traits.objections(scope) + addresses.flat_map(&:objections)).map { |objection| comment.on(name).problem(objection) }
     end
   end
 end

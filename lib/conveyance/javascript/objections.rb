@@ -2,7 +2,7 @@
 
 module Conveyance
   class JavaScript
-    class Objections < Data.define(:comment, :scope)
+    class Objections < Data.define(:traits)
       CHECKED = "has types in its comment, or tags that TypeScript's check of the file uses, and Conveyance can't tell yet whether the check needs them. Take them out if the declaration has the types, or move the comment by hand"
 
       NOTICE = "has a license or copyright notice in its comment. Put the notice in another comment, with a blank line below it"
@@ -13,11 +13,11 @@ module Conveyance
 
       private_constant :CHECKED, :NOTICE, :DIRECTIVE, :SNIPPET
 
-      def to_a = answers.select { |_objection, applies| applies }.keys.map { |objection| [objection] } + scope.objections(comment.links)
+      def to_a = answers.select { |_objection, applies| applies }.keys.map { |objection| [objection] }
 
       private def answers
-        words = comment.words
-        { CHECKED => comment.checked, NOTICE => words.notice?, DIRECTIVE => words.directive?, SNIPPET => comment.snippet }
+        words = traits.words
+        { CHECKED => traits.checked, NOTICE => words.notice?, DIRECTIVE => words.directive?, SNIPPET => traits.snippet }
       end
     end
   end

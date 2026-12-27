@@ -8,15 +8,12 @@ module Conveyance
       DIRECTIVE: String
       SNIPPET: String
 
-      # The comment.
-      attr_reader comment: SourceComment
-
-      # The names that mean something where it goes.
-      attr_reader scope: Scope
+      # What the comment is like.
+      attr_reader traits: Traits
 
       # Makes objections.
-      def self.new: (comment: SourceComment, scope: Scope) -> instance
-      def initialize: (comment: SourceComment, scope: Scope) -> void
+      def self.new: (traits: Traits) -> instance
+      def initialize: (traits: Traits) -> void
 
       # What to say about each, as Comment#problem takes it.
       def to_a: () -> Array[parts]

@@ -1,0 +1,36 @@
+module Conveyance
+  class JavaScript
+    # What about a JSDoc comment itself bears on whether it moves, wherever it stands.
+    class Traits < Data
+      # What it says.
+      attr_reader words: Words
+
+      # Whether a blank line is right below it.
+      attr_reader apart: bool
+
+      # Whether it is in an SPDX snippet.
+      attr_reader snippet: bool
+
+      # Whether TypeScript's check of the file can need it.
+      attr_reader checked: bool
+
+      # The names that its links lead to and that its file knows.
+      attr_reader links: Array[String]
+
+      # Those of the comment that `facts` are about.
+      def self.from: (Reader::comment facts) -> Traits
+
+      # Makes traits.
+      def self.new: (words: Words, apart: bool, snippet: bool, checked: bool, links: Array[String]) -> instance
+      def initialize: (words: Words, apart: bool, snippet: bool, checked: bool, links: Array[String]) -> void
+
+      # Whether the comment documents what is below it, which a notice with a blank line
+      # below it doesn't.
+      def documentation?: () -> bool
+
+      # What there is against moving the comment to a file with `scope`, as
+      # Comment#problem takes it.
+      def objections: (Scope scope) -> Array[parts]
+    end
+  end
+end

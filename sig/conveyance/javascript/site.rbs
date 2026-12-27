@@ -13,6 +13,9 @@ module Conveyance
       # What is on its own line before it: its margin, or other code.
       attr_reader before: String
 
+      # The site in `file` of what `entry` is about.
+      def self.from: (String file, Reader::entry entry) -> Site
+
       # Makes a site.
       def self.new: (place: Place, top: Integer, before: String) -> instance
       def initialize: (place: Place, top: Integer, before: String) -> void

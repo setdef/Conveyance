@@ -14,6 +14,9 @@ module Conveyance
       # What is on its last line after it.
       attr_reader after: String
 
+      # The span of the comment in `file` that `facts` are about.
+      def self.from: (String file, Reader::comment facts) -> Span
+
       # Makes a span.
       def self.new: (place: Place, before: String, text: String, after: String) -> instance
       def initialize: (place: Place, before: String, text: String, after: String) -> void

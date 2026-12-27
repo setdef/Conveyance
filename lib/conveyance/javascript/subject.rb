@@ -4,9 +4,9 @@ module Conveyance
   class JavaScript
     class Subject < Data.define(:names, :site, :parameter, :comments)
       def self.from(file, entry, home:)
-        entry => { names:, line:, top:, before:, parameter:, comments: }
-        found = comments.map { |facts| SourceComment.from(file, facts) }.select(&:documents?)
-        new(names: names.map { |text| Name.new(file: home, text:) }, site: Site.new(place: Place.new(file:, line:), top:, before:), parameter:, comments: found)
+        entry => { names:, parameter:, comments: }
+        found = comments.map { |facts| SourceComment.from(file, facts) }.select { |comment| comment.traits.documentation? }
+        new(names: names.map { |text| Name.new(file: home, text:) }, site: Site.from(file, entry), parameter:, comments: found)
       end
 
       def declaration = Declaration.new(site:, names:, comments:)
