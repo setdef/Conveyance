@@ -107,6 +107,19 @@ The name is wrong when `Gemfile.lock` lists `conveyance (0.2.8-x86_64-linux)`, o
 
 4. [Update RubyGems](#with-an-older-rubygems-on-linux) there, get the repaired files, and run `bundle install`.
 
+## In a C or C++ project
+
+Conveyance reads C and C++ comments with [Doxygen](https://www.doxygen.nl/) 1.9.1 or later. If `doxygen --version` doesn't print one, install it with your package manager:
+
+| System | Command |
+| - | - |
+| macOS, with [Homebrew](https://brew.sh/) | `brew install doxygen` |
+| Debian or Ubuntu | `sudo apt install doxygen` |
+
+On Windows, or when your package manager has an older one, get the `.zip` or tarball from [Doxygen's download page](https://www.doxygen.nl/download.html), unpack it, and add the folder that has the `doxygen` program to your `PATH`.
+
+Conveyance itself needs nothing else, and no entry in your build files. Take whichever of these ways fits the tools that you have: [mise](#for-yourself-with-mise), [RubyGems](#for-yourself-with-rubygems), or [an archive](#from-an-archive). If you have Node.js, `npx @setdef/conveyance` runs it without an install.
+
 ## For yourself, with RubyGems
 
 <!--
@@ -214,4 +227,4 @@ pnpm 11 and mise wait until a release is a day old. pnpm stays on the version th
 
 ## What to do next
 
-Move the comments of your [Ruby](move-ruby-comments.md) or [JavaScript](move-javascript-comments.md) project.
+Move the comments of your [Ruby](move-ruby-comments.md), [JavaScript](move-javascript-comments.md), or [C or C++](move-c-and-cpp-comments.md) project.
