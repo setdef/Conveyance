@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A move that was interrupted, or that leaves out some files with `--only`, can be finished when a class has comments in several files. The next run used to stop with a message that the class would read differently.
 - Standard error has no warnings from RDoc, such as the one about a `:call-seq:` without a blank line after it. They were lines in another form than Conveyance's, which an editor or a script could take for its problems.
 - With `--as=markdown`, the last label of a labeled list stays when it has no text and something else is right below it, such as a list with bullets. RDoc leaves such a label out of its page, and it used to be in neither file after the move.
 - With `--as=markdown`, a comment that has the same directive of RDoc's twice, such as two `:call-seq:` blocks or two `:category:` lines, keeps the text of both. That of the first used to be in neither file after the move.

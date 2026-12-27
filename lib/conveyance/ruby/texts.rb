@@ -18,7 +18,11 @@ module Conveyance
         declarations
       end
 
-      def said_of(subject, manner) = subject.comments.map { |comment| all.fetch(comment.location.relative_name).words(comment, manner) }.join
+      def said_of(subject, manner)
+        # RDoc prints the comments in Ruby files first, so once a move has stopped, those
+        # on one class are in another order than before it and after it.
+        subject.comments.map { |comment| all.fetch(comment.location.relative_name).words(comment, manner) }.sort.join
+      end
 
       private def all = implementation.merge(signatures)
     end

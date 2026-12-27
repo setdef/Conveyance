@@ -174,9 +174,10 @@ class RubyTest < Minitest::Test
 
   def test_renders_files_in_the_order_rdoc_reads_them
     # Dir.glob lists a folder before the file named like it, and RDoc sorts.
-    sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Second.\nmodule Shop\nend\n", "lib/shop.rb" => "# First.\nmodule Shop\nend\n" })
+    sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Another.\nRATE = 5\n", "lib/shop.rb" => "# The first.\nRATE = 5\n" })
 
-    assert_match(/First.*Second/m, Conveyance::Ruby.language("markdown", nil).render(sources).fetch("Shop").text)
+    # RDoc prints only the first comment on a constant.
+    assert_equal "The first.", Conveyance::Ruby.language("markdown", nil).render(sources).fetch("RATE").text
   end
 
   def test_puts_the_comment_above_the_declarations_annotations
@@ -299,6 +300,16 @@ class RubyTest < Minitest::Test
 
   def test_an_interface_is_not_a_place_for_a_comment
     assert_problems ["lib/shop.rb:1: Object#pay has no declaration. Declare it in sig/shop.rbs."], "# Takes it.\ndef pay = 1\n", "interface _Till\n  def pay: () -> Integer\nend\n"
+  end
+
+  # RDoc prints the comments in Ruby files before those in signature files, so one that
+  # has moved comes after one that hasn't.
+  def test_finishes_an_interrupted_move_of_two_comments_on_one_class
+    bare = "class Till\nend\n"
+    files = { "lib/a.rb": bare, "sig/a.rbs": "# Pays.\n#{bare}", "lib/z.rb": "# Counts.\n#{bare}", "sig/z.rbs": "# Counts.\n#{bare}" }
+
+    assert_equal({ "lib/z.rb" => bare }, new_texts(plan("", "", **files)))
+    assert_equal({ "lib/z.rb" => bare, "sig/z.rbs" => "# Counts.\n#{bare}" }, new_texts(plan("", "", **files, "sig/z.rbs": bare)))
   end
 
   def test_finishes_an_interrupted_move

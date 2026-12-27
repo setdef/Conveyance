@@ -23,7 +23,7 @@ module Conveyance
       def declarations: () -> Array[Declaration]
 
       # What the comments on `subject` say once they are in signature files. `manner` is
-      # how each moves that isn't in one yet.
+      # how each moves that isn't in one yet. The order of several comments doesn't show.
       def said_of: (Namespace | Constant | Method subject, _Manner manner) -> String
 
       private def all: () -> Hash[String, RubyText | RbsText]
