@@ -8,7 +8,7 @@ require_relative "tasks/checks"
 
 RDoc::Task.new do |rdoc|
   rdoc.rdoc_dir = ENV["RDOC_OUTPUT"] || "tmp/rdoc"
-  rdoc.rdoc_files.include("lib/**/*.rb", "sig/**/*.rbs", "README.md")
+  rdoc.rdoc_files.include("lib/**/*.rb", "sig/**/*.rbs")
 end
 
 # Every Ruby file under test/ runs, so no test is left out for its name.

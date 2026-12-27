@@ -17,4 +17,4 @@ If you aren't sure that a problem is a vulnerability, report it privately anyway
 
 ## Which versions get fixes
 
-[The README's Compatibility section](README.md#compatibility) lists the systems and languages that Conveyance supports, and their versions. It makes no promise that an earlier release gets a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest).
+No earlier release is promised a fix. A fix ships in a new release, so install [the latest release](https://github.com/setdef/Conveyance/releases/latest).

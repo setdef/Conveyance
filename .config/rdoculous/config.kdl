@@ -5,13 +5,11 @@
 name "Conveyance"
 theme "folio"
 
-// A reader arrives at the README of the newest release, not at a list of
-// versions.
+// A reader arrives at the newest release, not at a list of versions.
 root "latest"
 
-// The releases up to 0.2.5 have no README. A release's site would open at no
-// page about Conveyance, and SECURITY.md links to the README, so the build
-// would stop at that link.
+// In the releases up to 0.2.5, SECURITY.md links to a page that they don't
+// have, so the build would stop at that link.
 oldest-version "0.2.6"
 
 // The site is for people who use Conveyance, who run its command and never
@@ -25,10 +23,11 @@ exclude "AGENTS.md" "CLAUDE.md" "docs/contributors" "lib" "sig"
 exclude "*.kdl" "*.toml" "Gemfile*" "Rakefile" "Steepfile"
 exclude "bin" "exe" "LICENSES" "notices" "steep" "tasks" "vendor"
 
-// The README links to it, so it has an address without a place in the sidebar.
+// Pages link to it, so it has an address without a place in the sidebar.
 hide "CONTRIBUTING.md"
 
 // The pages in the order a newcomer reads them. The changelog and the security
 // policy are last, in the section for every page that no other section has.
+// The releases from 0.2.6 to 0.2.8 open at their README.md.
 section "Where to start" path="README.md"
 section "The project"

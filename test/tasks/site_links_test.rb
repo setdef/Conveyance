@@ -3,9 +3,8 @@
 require_relative "../test_helper"
 
 # rake site follows the relative links of the documentation, and takes a full
-# address for another site's. The README has full addresses for the files of
-# this repository, since a package's page shows it without them, so this test
-# follows those.
+# address for another site's. A page has to give a full address for a file of
+# this repository that has no page on the site, so this test follows those.
 class SiteLinksTest < Minitest::Test
   ROOT = File.expand_path("../..", __dir__)
 
