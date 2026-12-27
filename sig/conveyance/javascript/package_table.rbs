@@ -1,0 +1,24 @@
+module Conveyance
+  class JavaScript
+    # The packages that Yarn's Plug'n'Play has for the projects of a repository, and where
+    # each is, as [Yarn's specification](https://yarnpkg.com/appendix/pnp-spec) has it.
+    class PackageTable < Data
+      # Each package, by its locator.
+      attr_reader packages: Hash[TablePackage::locator, TablePackage]
+
+      # The one that is `json`, in the folder at the absolute path `folder`.
+      def self.from: (String json, folder: String) -> PackageTable
+
+      # Makes one.
+      def self.new: (packages: Hash[TablePackage::locator, TablePackage]) -> instance
+      def initialize: (packages: Hash[TablePackage::locator, TablePackage]) -> void
+
+      # The TypeScript of the project in the folder `project`: the one that the project
+      # itself uses, or else the one of the nearest folder above it, up to the table's.
+      # Returns nil when none of them uses TypeScript.
+      def typescript_of: (String project) -> (Installation | ZippedInstallation)?
+
+      private def libraries: () -> Array[TabledLibrary]
+    end
+  end
+end

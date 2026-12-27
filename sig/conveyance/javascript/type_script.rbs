@@ -2,7 +2,14 @@ module Conveyance
   class JavaScript
     # The TypeScript that a project uses, where its package manager put it.
     class TypeScript < Data
+      # What `reader.mjs` starts TypeScript with: the path of its folder, the text of its
+      # library when that isn't in a file of its own, and the packages it uses, as
+      # Installation#programs has them.
+      type facts = { folder: String, library: String?, programs: Hash[String, String] }
+
       NONE: String
+      FOLDER: String
+      TABLE: String
 
       # Where to look.
       attr_reader surroundings: Surroundings
@@ -11,13 +18,15 @@ module Conveyance
       def self.new: (surroundings: Surroundings) -> instance
       def initialize: (surroundings: Surroundings) -> void
 
-      # The absolute path of its folder, in the nearest `node_modules` folder that has
-      # TypeScript: the project's, or one above it. It can be a link to any other place.
-      # Raises Unready, saying how to get TypeScript, when there is none, and when the
-      # nearest is a version that `reader.mjs` can't ask.
-      def path: () -> String
+      # What starts the nearest TypeScript: the one in the project's `node_modules` folder
+      # or the one that its `.pnp.cjs` leads to, or else that of a folder above. It can be
+      # anywhere on the disk. Raises Unready, saying what to do, when there is none, and
+      # when Conveyance can't use the nearest.
+      def facts: () -> facts
 
-      private def installations: () -> Array[Installation]
+      private def installations: () -> Enumerator::Lazy[Installation | ZippedInstallation, void]
+
+      private def installation: (String path) -> (Installation | ZippedInstallation)?
     end
   end
 end

@@ -2,16 +2,13 @@
 
 module Conveyance
   class JavaScript
-    class Installation < Data.define(:folder)
+    class Installation < Data.define(:folder, :programs)
       def exist? = File.readable?(manifest)
 
-      def path
-        raise Unready, "#{release} is in #{folder}, and Conveyance can't use that version. #{Release::ADVICE}" unless release.readable?
-
-        folder
+      def facts
+        Release.in(File.read(manifest)).confirm(folder)
+        { folder:, library: nil, programs: }
       end
-
-      private def release = Release.new(version: JSON.parse(File.read(manifest)).fetch("version"))
 
       private def manifest = File.join(folder, "package.json")
     end

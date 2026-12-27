@@ -2,14 +2,15 @@
 
 module Conveyance
   class JavaScript
-    class Surroundings < Data.define(:root, :owners, :shared_drives)
-      def self.of(root) = new(root:, owners: Owners.trusted_with(root), shared_drives: Gem.win_platform?)
+    class Surroundings < Data.define(:root, :above, :owners)
+      def self.of(root) = new(root:, above: Ancestry.of(root).folders, owners: Owners.trusted_with(root))
 
-      def all(name) = [File.join(root, name), *above(name).select { |path| File.exist?(path) && owners.own?(path) }]
+      def all(*names)
+        paths = [root, *above].product(names).map { |folder, name| File.join(folder, name) }
+        paths.select { |path| File.exist?(path) && trusted?(path) }
+      end
 
-      private def above(name) = folders.map { |folder| folder.join(name).to_s }
-
-      private def folders = Pathname(root).ascend.drop(1).reject { |folder| shared_drives && folder.root? }
+      private def trusted?(path) = path.start_with?(File.join(root, "")) || owners.own?(path)
     end
   end
 end

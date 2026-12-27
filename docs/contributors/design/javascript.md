@@ -56,7 +56,7 @@ Each of these is about one comment, so Conveyance finds them while it reads, and
 - **A script in `package.json` with `--checkJs`.**
 
 **The project's TypeScript reads the settings,** with what they extend, and says which files they cover. It lists only the files of the run, so no pattern in the settings leads out of the project. 
-**Settings that Conveyance can't read count for every file,** since to stop at a comment is safer than to lose its types. These are settings that extend a file outside the project, and any settings file in a folder above, as at the root of a repository with many packages. Conveyance looks only at the names there, and stops at the top of a Git repository: a worktree or a submodule inside another repository isn't one of its packages. They don't count where a settings file in the project has `"checkJs": false`, for the files in its folder and below. It needn't cover them, since a `tsconfig.json` without `allowJs` covers no `.js` file.
+**Settings that Conveyance can't read count for every file,** since to stop at a comment is safer than to lose its types. These are settings that extend a file outside the project, and any settings file in a folder above, as at the root of a repository with many packages. Conveyance looks only at the names there, and stops at the top of a Git repository: a worktree or a submodule inside another repository isn't one of its packages. They don't count where a settings file in the project has `"checkJs": false`, for the files in its folder and below. It needn't cover them, since a `tsconfig.json` without `allowJs` doesn't cover `.js` files.
 
 The other ways to treat settings above the project that were weighed:
 
@@ -68,9 +68,23 @@ Conveyance doesn't see a check that is set up elsewhere, such as in an editor's 
 
 ## What runs
 
-Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. Conveyance takes the nearest one, in the project's `node_modules` folder or in one above it, as Node.js would. npm and Yarn put it at the root of a repository with many packages, and pnpm puts a link there. The link can lead out of the project, and Conveyance follows it anywhere, since a project could as well bring any program in its `node_modules` folder. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above. It gets the text of each file and of the project's settings, and reads none from the disk.
+Conveyance doesn't run a project's code, and the project's TypeScript is the one exception. It gets the text of each file and of the project's settings, and reads none from the disk.
 
-- **A `node_modules` folder above the project counts only when it is the administrator's, the project owner's, or that of the person who runs Conveyance.** Anyone can make one in a folder such as `/tmp`, and what is in it would run as somebody else. On Windows, where every user can add folders to the root of a drive, Conveyance passes over a `node_modules` folder there. TypeScript 7 has [the same two rules](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/typescript/lib/getExePath.js) for its program.
+Conveyance takes the nearest TypeScript, in the project's folder or in one above it, as Node.js would, since that is the one that the project's editor and scripts use:
+
+- **In a `node_modules` folder.** npm and Yarn put it at the root of a repository with many packages, and pnpm puts a link there. The link can lead out of the project, and Conveyance follows it anywhere, since a project could as well bring any program in its `node_modules` folder. TypeScript 7 looks for its program itself: a package such as `@typescript/typescript-linux-x64`, in a `node_modules` folder beside it or above.
+- **In Yarn's Plug'n'Play.** Conveyance reads the table of packages that Yarn writes into `.pnp.cjs`, or into `.pnp.data.json` beside it, by [Yarn's specification](https://yarnpkg.com/appendix/pnp-spec), and never runs the file. The specification covers the table and not how it is written into `.pnp.cjs`. There, Conveyance looks for it as [Yarn's reader in Rust](https://github.com/yarnpkg/pnp-rs) does. TypeScript up to 6 is in a zip file, from which Conveyance hands its one large file to Node.js as text. Yarn puts TypeScript 7 in two folders on the disk that don't lead to each other, so Conveyance tells it where its program is.
+
+The other ways to use Plug'n'Play that were weighed:
+
+- **Run `.pnp.cjs`,** as Node.js does with `--require`, or have Yarn start Node.js. The first is a file of the project, and so is the Yarn that a project can bring.
+- **Ask for `yarn unplug typescript`,** which puts TypeScript in a folder. Every project with TypeScript up to 6 would have to change its `package.json` first.
+- **A reader of zip files in this repository.** rubyzip is maintained and tested, and is in Ruby alone.
+- **Write the library to a temporary folder.** Conveyance writes only inside the project.
+
+These rules keep other programs from running:
+
+- **What is above the project counts only when it is the administrator's, the project owner's, or that of the person who runs Conveyance.** Anyone can make a `node_modules` folder in a folder such as `/tmp`, and what is in it would run as somebody else. On Windows, where every user can add folders to the root of a drive, Conveyance passes over one there. TypeScript 7 has [the same two rules](https://github.com/microsoft/TypeScript/blob/v7.1.2/packages/typescript/lib/getExePath.js) for its program.
 - **Conveyance looks for Node.js itself,** in the absolute folders of `PATH`. The system would also look in the current folder for an empty entry, and on Windows always, so a project could bring a `node.exe`.
 - **Node.js starts without the variables that begin with `NODE_` or `TS_`.** `NODE_OPTIONS` can have Node.js run another file first, and TypeScript 4.9 runs the file in `TS_ETW_MODULE_PATH`.
 
@@ -89,6 +103,7 @@ Conveyance doesn't run a project's code, and the project's TypeScript is the one
 
 ## What it doesn't do
 
+- It doesn't find TypeScript in the `.pnp.cjs` that pnpm writes, which has another table than Yarn's.
 - It doesn't move a comment on a parameter, such as `pay(/** How much. */ amount)`, and stops there.
 - It doesn't look in folders whose names start with a dot.
 - It doesn't find comments in what a function returns.

@@ -1,0 +1,25 @@
+module Conveyance
+  class JavaScript
+    # TypeScript in a zip file, where Yarn's Plug'n'Play keeps a package.
+    class ZippedInstallation < Data
+      # Its folder.
+      attr_reader folder: ZippedFolder
+
+      # Holds the folder. Nothing is read yet.
+      def self.new: (folder: ZippedFolder) -> instance
+      def initialize: (folder: ZippedFolder) -> void
+
+      # Whether the zip file is there.
+      def exist?: () -> bool
+
+      # What `reader.mjs` starts TypeScript with, which has the whole library in it.
+      # Raises Unready, saying what to do, for a version that `reader.mjs` can't ask, and
+      # for TypeScript 7, whose program has to be a file on the disk.
+      def facts: () -> TypeScript::facts
+
+      private def confirm: (Release release) -> void
+
+      private def archive: () -> String
+    end
+  end
+end

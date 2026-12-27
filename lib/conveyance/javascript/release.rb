@@ -10,6 +10,14 @@ module Conveyance
 
       private_constant :READABLE
 
+      def self.in(manifest) = new(version: JSON.parse(manifest).fetch("version"))
+
+      def confirm(place)
+        raise Unready, "#{self} is in #{place}, and Conveyance can't use that version. #{ADVICE}" unless readable?
+      end
+
+      def native? = Gem::Requirement.new(">= 7.a").satisfied_by?(Gem::Version.new(version))
+
       def readable? = READABLE.any? { |versions| versions.satisfied_by?(Gem::Version.new(version)) }
 
       def to_s = "TypeScript #{version}"

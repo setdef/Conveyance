@@ -9,10 +9,15 @@ class ReaderTest < Minitest::Test
   # A program that isn't there.
   class Missing
     def path = raise(Conveyance::Unready, "missing")
+
+    alias facts path
   end
 
   # A folder to read as if it was TypeScript's.
-  Program = Data.define(:path)
+  def program(folder) = PinnedTypeScript::Installed.new(path: folder)
+
+  # TypeScript that a package manager keeps in some other way.
+  Kept = Data.define(:facts)
 
   SOURCES = Conveyance::Sources.new("a.js" => "export {};\n")
 
@@ -68,11 +73,29 @@ class ReaderTest < Minitest::Test
     [PinnedTypeScript::SIX, PinnedTypeScript::SEVEN].each { |typescript| assert_equal [true], reader(typescript).answers(Conveyance::Sources.new("a.js" => text)).map(&:module?) }
   end
 
+  def test_starts_a_library_that_is_in_no_file
+    typescript = Kept.new(facts: { folder: "/gone.zip/typescript", library: File.read(File.join(PinnedTypeScript::SIX.path, "lib/typescript.js")), programs: {} })
+
+    assert_equal ["a.js"], reader(typescript).answers(SOURCES).map(&:file)
+  end
+
+  # Yarn's Plug'n'Play puts the two in folders where neither leads to the other.
+  def test_starts_a_program_that_typescript_cannot_find
+    Dir.mktmpdir do |folder|
+      FileUtils.cp_r(PinnedTypeScript::SEVEN.path, folder)
+      facts = { folder: File.join(folder, "typescript"), library: nil, programs: {} }
+      programs = Dir[File.join(PinnedTypeScript::SEVEN.path, "../@typescript/*")].to_h { |path| ["@typescript/#{File.basename(path)}", File.realpath(path)] }
+
+      assert_includes assert_raises(Conveyance::Unready) { reader(Kept.new(facts:)).answers(SOURCES) }.message, "Unable to resolve @typescript/typescript-"
+      assert_equal ["a.js"], reader(Kept.new(facts: { **facts, programs: })).answers(SOURCES).map(&:file)
+    end
+  end
+
   def test_a_program_that_ends_early_is_a_fault
     Dir.mktmpdir do |folder|
       File.write(File.join(folder, "package.json"), '{ "version": "6.0.3" }')
-      File.write(File.join(folder, "index.js"), "process.stdin.on('data', () => process.exit(1)); module.exports = { ScriptTarget: {}, ModuleKind: {}, SyntaxKind: {} };")
-      error = assert_raises(RuntimeError) { reader(Program.new(path: folder)).answers(SOURCES) }
+      File.write(File.join(folder, "index.js"), "module.exports = { ScriptTarget: {}, ModuleKind: {}, SyntaxKind: {}, createSourceFile: () => process.exit(1) };")
+      error = assert_raises(RuntimeError) { reader(program(folder)).answers(SOURCES) }
 
       assert_equal "Node.js ended without an answer", error.message
     end
@@ -82,7 +105,7 @@ class ReaderTest < Minitest::Test
     Dir.mktmpdir do |folder|
       { "6.0.3" => "Cannot find module '#{folder}'", "7.1.2" => "Cannot find module 'typescript/ast'" }.each do |version, reason|
         File.write(File.join(folder, "package.json"), JSON.generate(name: "typescript", version:))
-        error = assert_raises(Conveyance::Unready) { reader(Program.new(path: folder)).answers(SOURCES) }
+        error = assert_raises(Conveyance::Unready) { reader(program(folder)).answers(SOURCES) }
 
         assert_operator error.message, :start_with?, "the project's TypeScript doesn't start: #{reason}"
         assert_operator error.message, :end_with?, ". Install the project's packages again on this computer. TypeScript 7 also needs Node.js 20.16 or later"

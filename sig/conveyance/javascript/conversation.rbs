@@ -1,16 +1,16 @@
 module Conveyance
   class JavaScript
-    # Questions to `reader.mjs`, and its answers. No environment variable makes Node.js
-    # or TypeScript run anything else.
+    # Questions to `reader.mjs`, and its answers.
     class Conversation
-      MEDDLING: Regexp
       REMEDY: String
 
-      @command: Array[String]
+      @launch: Launch
+      @greeting: TypeScript::facts
       @program: IO?
 
-      # Holds the program to run and its arguments. It starts at the first question.
-      def initialize: (Array[String] command) -> void
+      # Holds how to start the program, and what to say to it before the first question,
+      # which is when it starts.
+      def initialize: (Launch launch, TypeScript::facts greeting) -> void
 
       # The facts about each file, from its path and its text. Raises Unready, saying
       # why, when TypeScript doesn't start, and `RuntimeError` when the program ends

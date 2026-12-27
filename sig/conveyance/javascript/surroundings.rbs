@@ -6,28 +6,26 @@ module Conveyance
       # The project's folder.
       attr_reader root: String
 
+      # The folders above it, the nearest first.
+      attr_reader above: Array[Pathname]
+
       # Whose files count in the folders above.
       attr_reader owners: Owners
-
-      # Whether every user can add folders to the root of a drive, as on Windows.
-      attr_reader shared_drives: bool
 
       # Those of the project in the folder `root`, on this system. Raises
       # `SystemCallError` when the folder isn't there.
       def self.of: (String root) -> Surroundings
 
       # Holds them. Nothing is read yet.
-      def self.new: (root: String, owners: Owners, shared_drives: bool) -> instance
-      def initialize: (root: String, owners: Owners, shared_drives: bool) -> void
+      def self.new: (root: String, above: Array[Pathname], owners: Owners) -> instance
+      def initialize: (root: String, above: Array[Pathname], owners: Owners) -> void
 
-      # The absolute path of the file or folder `name` in the project's folder, whether it
-      # is there or not, and then in each folder above that has one of the owners', the
-      # nearest first. The root of a shared drive is passed over.
-      def all: (String name) -> Array[String]
+      # The absolute path of each file or folder with one of the `names`, which can be
+      # paths, that is in the project's folder, or that is one of the owners' in a folder
+      # above. The nearest folder is first, and in each, the order of the names counts.
+      def all: (*String names) -> Array[String]
 
-      private def above: (String name) -> Array[String]
-
-      private def folders: () -> Array[Pathname]
+      private def trusted?: (String path) -> bool
     end
   end
 end

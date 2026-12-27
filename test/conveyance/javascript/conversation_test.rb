@@ -5,10 +5,11 @@ require "conveyance/javascript"
 require "timeout"
 
 class ConversationTest < Minitest::Test
-  # What comes of asking a program that replies with `reply`, an expression of Ruby.
+  # What comes of asking a program that replies with `reply`, an expression of Ruby that
+  # can use the `greeting`.
   def ask(reply)
-    script = "while (question = $stdin.gets) do $stdout.puts(JSON.generate(#{reply})); $stdout.flush end"
-    conversation = Conveyance::JavaScript::Conversation.new([RbConfig.ruby, "-rjson", "-e", script])
+    script = "greeting = JSON.parse($stdin.gets); while (question = $stdin.gets) do $stdout.puts(JSON.generate(#{reply})); $stdout.flush end"
+    conversation = Conveyance::JavaScript::Conversation.new(Conveyance::JavaScript::Launch.new(command: [RbConfig.ruby, "-rjson", "-e", script]), { folder: "/till" })
     Timeout.timeout(30) { conversation.ask([]) }
   end
 
@@ -19,6 +20,10 @@ class ConversationTest < Minitest::Test
     assert_equal %w[MY_NODE_FOLDER PARTS_LIST], ask("{ answers: ENV.keys & #{variables} }").sort
   ensure
     variables.each { |name| ENV.delete(name) }
+  end
+
+  def test_the_program_hears_the_greeting_before_the_first_question
+    assert_equal ["/till"], ask("{ answers: greeting.values }")
   end
 
   def test_a_program_that_cannot_answer_says_why

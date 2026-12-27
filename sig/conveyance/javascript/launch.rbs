@@ -1,0 +1,21 @@
+module Conveyance
+  class JavaScript
+    # The start of a program that Conveyance talks with.
+    class Launch < Data
+      MEDDLING: Regexp
+
+      # The absolute path of the program, and its arguments.
+      attr_reader command: Array[String]
+
+      # Holds the command. It isn't started yet.
+      def self.new: (command: Array[String]) -> instance
+      def initialize: (command: Array[String]) -> void
+
+      # Starts the program, and returns its input and output. It gets no environment
+      # variable that has Node.js or TypeScript run anything else.
+      def program: () -> IO
+
+      private def without_meddling: () -> Hash[String, nil]
+    end
+  end
+end

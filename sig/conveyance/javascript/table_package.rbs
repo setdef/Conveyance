@@ -1,0 +1,33 @@
+module Conveyance
+  class JavaScript
+    # A package in a PackageTable.
+    class TablePackage < Data
+      # What tells a package apart from every other: its name in the registry, and the
+      # version, or whatever else Yarn has for it. The project at the root has neither.
+      type locator = [String?, String?]
+
+      # What the table has about it, as far as Conveyance reads it.
+      type facts = { packageLocation: String, packageDependencies: Array[[String, (String | [String, String])?]] }
+
+      # The absolute path of its folder. It can lead into a zip file.
+      attr_reader folder: String
+
+      # What it means by the name of each package that it uses.
+      attr_reader references: Hash[String, String | [String, String]]
+
+      # Makes one from what the table in the folder `folder` has. A package that it uses
+      # and that is missing isn't in it.
+      def self.from: (facts facts, folder: String) -> TablePackage
+
+      # Makes one.
+      def self.new: (folder: String, references: Hash[String, String | [String, String]]) -> instance
+      def initialize: (folder: String, references: Hash[String, String | [String, String]]) -> void
+
+      # The one of `packages` that it means by `name`, or nil when it doesn't use one.
+      def used: (String name, Hash[locator, TablePackage] packages) -> TablePackage?
+
+      # The folder of each package that it uses, by the name that it has for it.
+      def folders: (Hash[locator, TablePackage] packages) -> Hash[String, String]
+    end
+  end
+end

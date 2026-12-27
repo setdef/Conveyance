@@ -1,0 +1,29 @@
+module Conveyance
+  class JavaScript
+    # A folder in a zip file.
+    class ZippedFolder < Data
+      PATH: Regexp
+
+      # The absolute path of the zip file.
+      attr_reader archive: String
+
+      # The path of the folder in it.
+      attr_reader name: String
+
+      # The one that the absolute `path` leads to, or nil when no part of the path is a
+      # zip file.
+      def self.at: (String path) -> ZippedFolder?
+
+      # Holds the two. Nothing is read yet.
+      def self.new: (archive: String, name: String) -> instance
+      def initialize: (archive: String, name: String) -> void
+
+      # Its path, as if the zip file was a folder.
+      def path: () -> String
+
+      # The text of the file with the path `file` in the folder. Raises `Errno::ENOENT` when
+      # there is none.
+      def read: (String file) -> String
+    end
+  end
+end

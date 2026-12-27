@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `conveyance move jsdoc` and `conveyance check jsdoc` find TypeScript in a `node_modules` folder above the project too, as at the root of a repository with many packages, and where a link leads out of the project, as pnpm's do. They used to refuse both. A folder above the project that belongs to another user doesn't count.
+- `conveyance move jsdoc` and `conveyance check jsdoc` work in a project that Yarn installs with Plug'n'Play. Conveyance finds TypeScript in the table of packages that Yarn writes, without running `.pnp.cjs`. For TypeScript 7 that Yarn keeps in a zip file, the message says to run `yarn unplug --all typescript`. With the Plug'n'Play of pnpm, the message says to use a `node_modules` folder instead.
 
 ### Changed
 

@@ -1,0 +1,27 @@
+module Conveyance
+  class JavaScript
+    # The file `.pnp.cjs`, which a package manager writes in place of a `node_modules`
+    # folder. Conveyance reads it and never runs it.
+    class PlugAndPlay < Data
+      INLINE: Regexp
+
+      # Its absolute path.
+      attr_reader file: String
+
+      # Holds the path. Nothing is read yet.
+      def self.new: (file: String) -> instance
+      def initialize: (file: String) -> void
+
+      # The TypeScript of the project in the folder `project`, as
+      # PackageTable#typescript_of has it. Raises Unready, saying what to do, when the
+      # file isn't one of Yarn's.
+      def typescript_of: (String project) -> (Installation | ZippedInstallation)?
+
+      private def json: () -> String
+
+      private def apart: () -> String
+
+      private def inline: () -> String
+    end
+  end
+end

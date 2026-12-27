@@ -25,4 +25,6 @@ Gem::Specification.new do |spec|
   # 8.2 documents the methods after a bare module_function as a reader calls
   # them, as singleton methods.
   spec.add_dependency "rdoc", "~> 8.2"
+  # Yarn's Plug'n'Play keeps a project's TypeScript in a zip file.
+  spec.add_dependency "rubyzip", "~> 3.9"
 end

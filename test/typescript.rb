@@ -8,7 +8,9 @@ require_relative "../tasks/typescript_packages"
 # The versions of TypeScript that mise.toml lists, for tests that read JavaScript.
 module PinnedTypeScript
   # One of them, as a project has it installed.
-  Installed = Data.define(:path)
+  Installed = Data.define(:path) do
+    def facts = { folder: path, library: nil, programs: {} }
+  end
 
   SIX, SEVEN = TypeScriptPackages.pinned.map { |packages| Installed.new(path: packages.folder) }
 

@@ -1,0 +1,24 @@
+module Conveyance
+  class JavaScript
+    # The folders that a folder is in.
+    class Ancestry < Data
+      # The absolute path of the folder.
+      attr_reader folder: String
+
+      # Whether every user can add folders to the root of a drive, as on Windows.
+      attr_reader shared_drives: bool
+
+      # That of `folder` on this system.
+      def self.of: (String folder) -> Ancestry
+
+      # Makes one. Nothing is read.
+      def self.new: (folder: String, shared_drives: bool) -> instance
+      def initialize: (folder: String, shared_drives: bool) -> void
+
+      # Each folder above, the nearest first, without the root of a shared drive.
+      def folders: () -> Array[Pathname]
+
+      private def above: () -> Array[Pathname]
+    end
+  end
+end

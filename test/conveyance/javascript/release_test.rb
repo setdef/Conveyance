@@ -16,6 +16,14 @@ class ReleaseTest < Minitest::Test
     assert_empty readable("4.8.4", "7.0.0-dev.20260101", "7.0.2", "7.1.0-beta", "8.0.0-beta", "8.0.0")
   end
 
+  def test_reads_its_version_in_a_manifest
+    assert_equal "TypeScript 6.0.3", Conveyance::JavaScript::Release.in('{ "name": "typescript", "version": "6.0.3" }').to_s
+  end
+
+  def test_the_later_ones_are_programs
+    assert_equal([false, true, true], %w[6.0.3 7.1.2 10.0.0].map { |version| Conveyance::JavaScript::Release.new(version:).native? })
+  end
+
   def test_says_which_one_it_is
     assert_equal "TypeScript 7.1.2", Conveyance::JavaScript::Release.new(version: "7.1.2").to_s
   end

@@ -14,6 +14,16 @@ module Conveyance
       def self.new: (version: String) -> instance
       def initialize: (version: String) -> void
 
+      # The one whose `package.json` has the text `manifest`.
+      def self.in: (String manifest) -> Release
+
+      # Raises Unready, saying how to get another, when `reader.mjs` can't ask it. The
+      # message has `place`, where it is.
+      def confirm: (String place) -> void
+
+      # Whether it is a program of its own, and not a JavaScript library.
+      def native?: () -> bool
+
       # Whether `reader.mjs` can ask it.
       def readable?: () -> bool
 

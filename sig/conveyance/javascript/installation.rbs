@@ -5,18 +5,20 @@ module Conveyance
       # The absolute path of the folder.
       attr_reader folder: String
 
-      # Holds the folder. Nothing is read yet.
-      def self.new: (folder: String) -> instance
-      def initialize: (folder: String) -> void
+      # The absolute path of each package that TypeScript uses, by its name, when
+      # TypeScript can't find them by itself.
+      attr_reader programs: Hash[String, String]
+
+      # Holds them. Nothing is read yet.
+      def self.new: (folder: String, programs: Hash[String, String]) -> instance
+      def initialize: (folder: String, programs: Hash[String, String]) -> void
 
       # Whether TypeScript is there.
       def exist?: () -> bool
 
-      # The folder. Raises Unready, saying how to get another version, when `reader.mjs`
-      # can't ask the one in it.
-      def path: () -> String
-
-      private def release: () -> Release
+      # What `reader.mjs` starts it with. Raises Unready, saying how to get another
+      # version, when `reader.mjs` can't ask this one.
+      def facts: () -> TypeScript::facts
 
       private def manifest: () -> String
     end

@@ -5,8 +5,14 @@ module Conveyance
     class Reader
       # Where a program is.
       interface _Program
-        # The absolute path of the program's file or folder. Raises Unready when there is none.
+        # The absolute path of the program's file. Raises Unready when there is none.
         def path: () -> String
+      end
+
+      # Which TypeScript to ask.
+      interface _Installed
+        # What starts it. Raises Unready when there is none to ask.
+        def facts: () -> TypeScript::facts
       end
 
       # The line where TypeScript gives up on a file, and what it says.
@@ -33,7 +39,7 @@ module Conveyance
 
       PROGRAM: String
 
-      @typescript: _Program
+      @typescript: _Installed
       @root: String
       @node: _Program
       @conversation: Conversation?
@@ -41,7 +47,7 @@ module Conveyance
       # Asks the TypeScript at `typescript` with the Node.js at `node` about the project in
       # the folder `root`, whose TypeScript settings it reads too. It isn't started
       # yet.
-      def initialize: (_Program typescript, root: String, ?node: _Program) -> void
+      def initialize: (_Installed typescript, root: String, ?node: _Program) -> void
 
       # What TypeScript finds in each file of `sources`. Raises FileError, with every
       # such file in it, when it can't parse some, and Unready when a program isn't
