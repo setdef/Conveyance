@@ -16,7 +16,8 @@ module Conveyance
         # parentheses too.
         when "{" then with(outer: self, braces: [*braces, piece])
         when "}" then outer || Nesting.none
-        else with(parentheses: parentheses.behind(sign))
+        when "(", ")", ";" then with(parentheses: parentheses.behind(sign))
+        else self
         end
       end
 

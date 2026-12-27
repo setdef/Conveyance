@@ -3,21 +3,26 @@
 module Conveyance
   class Doxygen
     class Position
-      attr_reader :line
-
       def initialize(text)
         @text = text
-        @line = 1
-        @start = 0
         @offset = 0
+        @line = 1
+        @counted = 0
       end
 
-      def before = @text.byteslice(@start...@offset).to_s
+      def line
+        # Few parts of a text need to know, so the lines are counted when one does.
+        @line += @text.byteslice(@counted...@offset).to_s.count("\n")
+        @counted = @offset
+        @line
+      end
+
+      def before
+        start = @offset.zero? ? nil : @text.byterindex("\n", @offset - 1)
+        @text.byteslice((start ? start + 1 : 0)...@offset).to_s
+      end
 
       def pass(part)
-        lines = part.count("\n")
-        @line += lines
-        @start = @offset + part.byterindex("\n").to_i + 1 if lines.positive?
         @offset += part.bytesize
       end
     end

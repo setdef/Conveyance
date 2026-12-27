@@ -4,6 +4,7 @@ module Conveyance
   class Doxygen
     class Copy
       def initialize(file, text, number, vocabulary)
+        @file = file
         @vocabulary = vocabulary
         @code = Code.new
         @comments = DocComments.new(number)
@@ -14,6 +15,8 @@ module Conveyance
       def to_s = @code.pieces.with(@comments.read_as(@vocabulary))
 
       def comments = @comments.about_code(@vocabulary)
+
+      def unclosed = @code.unclosed&.then { |line| UnclosedBrace.new(place: Place.new(file: @file, line:)) }
 
       private def take(kind, text)
         case kind

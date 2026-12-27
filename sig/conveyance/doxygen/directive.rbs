@@ -11,8 +11,8 @@ module Conveyance
       # What it asks.
       def condition: () -> Condition
 
-      # The name that it defines as a macro, or nothing for another directive, on as many lines
-      # as the text.
+      # A definition of a macro with a name made from the one that it defines, or nothing for
+      # another directive, on as many lines as the text.
       def to_s: () -> String
     end
   end

@@ -13,6 +13,9 @@ module Conveyance
       # Puts `text` in the place of the piece numbered `piece`.
       def replace: (Integer piece, String text) -> void
 
+      # The line that the piece numbered `piece` starts on.
+      def line: (Integer piece) -> Integer
+
       # The whole text, with what `added` has for a piece's number in front of the piece.
       def with: (Hash[Integer, String] added) -> String
     end

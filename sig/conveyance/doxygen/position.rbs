@@ -4,15 +4,18 @@ module Conveyance
     class Position
       @text: String
 
-      @start: Integer
-
       @offset: Integer
 
-      # The number of the line.
-      attr_reader line: Integer
+      @line: Integer
+
+      # How far the lines are counted.
+      @counted: Integer
 
       # Starts at the top of `text`.
       def initialize: (String text) -> void
+
+      # The number of the line.
+      def line: () -> Integer
 
       # What is on the line in front of it.
       def before: () -> String

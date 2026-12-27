@@ -35,11 +35,11 @@ class DoxygenCopyTest < Minitest::Test
   def test_only_definitions_are_left_of_directives
     text = "#include \"/etc/passwd\"\n  #  define PAY(x) \\\n  /** @file */ x\n#pragma once /* a\n b */\n#error don't\nint a;"
 
-    assert_equal "\n  #  define PAY\n\n\n\n\nint a;", copied(text)
+    assert_equal "\n  #  define PAY_as_macro\n\n\n\n\nint a;", copied(text)
   end
 
   def test_a_directive_can_be_behind_a_comment
-    assert_equal " \n  # define PAY\n \nint a;", copied("/* a */#include </etc/passwd>\n/* b */ # define PAY 1\n/* c */ #if 1\nint a;")
+    assert_equal " \n  # define PAY_as_macro\n \nint a;", copied("/* a */#include </etc/passwd>\n/* b */ # define PAY 1\n/* c */ #if 1\nint a;")
   end
 
   def test_what_only_looks_like_a_directive_is_none
@@ -79,6 +79,17 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_keeps_what_says_where_documentation_is_hidden
     assert_equal "/** \\cond A || B */ \n/** \\endcond */ \n", copied("/** @cond A || B */\n/// \\endcond\n")
+  end
+
+  def test_a_brace_that_nothing_closes_hides_the_comments_below_it
+    lost = copy("int a() { }\n\nint b() { {\n}\n/** C. */\nint c();\n")
+    fault = assert_raises(Conveyance::FileError) { lost.unclosed.above(lost.comments) }
+
+    assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
+    assert_nil copy("/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n").unclosed
+    harmless = copy("/** B. */\nint b() { {\n}\n")
+
+    assert_nil harmless.unclosed.above(harmless.comments)
   end
 
   def comments(text, **) = copy(text, **).comments

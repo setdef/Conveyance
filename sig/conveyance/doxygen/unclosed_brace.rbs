@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # A brace that stays open to the end of its file.
+    class UnclosedBrace < Data
+      # Where it is.
+      attr_reader place: Place
+
+      # Makes a brace.
+      def self.new: (place: Place) -> instance
+      def initialize: (place: Place) -> void
+
+      # Raises FileError when one of `comments`, those of its file, is below it, since
+      # Doxygen would lose that.
+      def above: (Array[DocComment] comments) -> void
+    end
+  end
+end

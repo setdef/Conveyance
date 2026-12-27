@@ -3,6 +3,8 @@ module Conveyance
     # The copy of a file that Doxygen reads. It has as many lines as the file, and none of its
     # comments, only a mark for each that is documentation.
     class Copy
+      @file: String
+
       @vocabulary: Vocabulary
 
       @code: Code
@@ -20,6 +22,9 @@ module Conveyance
 
       # The comments that have a mark in the copy, from top to bottom.
       def comments: () -> Array[DocComment]
+
+      # The outermost brace that is still open at its end, or nil.
+      def unclosed: () -> UnclosedBrace?
 
       private def take: (String kind, String text) -> void
       private def comment: (String text) -> void

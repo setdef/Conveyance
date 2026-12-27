@@ -24,14 +24,17 @@ module Conveyance
         @vocabulary = Vocabulary.new(aliases: doxyfile["ALIASES"].filter_map { |value| value.match(ALIAS)&.captures }.to_h)
       end
 
-      def settings = switches.merge("PREDEFINED" => list(COMPILERS + macros), "ENABLED_SECTIONS" => list(@doxyfile["ENABLED_SECTIONS"]))
+      def settings = switches.merge(lists)
 
       private def switches = SWITCHES.to_h { |name| [name, @doxyfile.on?(name) ? "YES" : "NO"] }
 
+      private def lists
+        { "PREDEFINED" => COMPILERS + macros, "ENABLED_SECTIONS" => @doxyfile["ENABLED_SECTIONS"] }
+          .transform_values { |values| values.grep_v(UNSAFE).map { |value| %("#{value}") }.join(" ") }
+      end
+
       # The project's macros stand for something in its pages only with this setting.
       private def macros = @doxyfile.on?("MACRO_EXPANSION") ? @doxyfile["PREDEFINED"] : []
-
-      private def list(values) = values.grep_v(UNSAFE).map { |value| %("#{value}") }.join(" ")
     end
   end
 end

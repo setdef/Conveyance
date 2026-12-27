@@ -17,8 +17,11 @@ module Conveyance
 
       def to_s
         # A comment above a macro is about the macro. What that stands for can be another
-        # thing in each branch, so Doxygen doesn't get to know.
-        "#{text[/\A\s*#\s*define\s+\w+/]}#{lines}"
+        # thing in each branch, so Doxygen doesn't get to know. Where one branch declares a
+        # function and another has a macro in its place, Doxygen would lose the function if
+        # the two had one name.
+        definition = text[/\A\s*#\s*define\s+\w+/]
+        "#{"#{definition}_as_macro" if definition}#{lines}"
       end
     end
   end

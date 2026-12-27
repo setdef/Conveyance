@@ -14,6 +14,8 @@ module Conveyance
 
       def parameters? = @branches.parameters?
 
+      def unclosed = @branches.braces.first&.then { |piece| @pieces.line(piece) }
+
       def pass(comment) = @pieces.add(" #{Part.new(text: comment).lines}")
 
       def take(text)

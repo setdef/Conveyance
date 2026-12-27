@@ -12,6 +12,8 @@ module Conveyance
 
       def parameters? = @here.nesting.inside?
 
+      def braces = @here.nesting.braces
+
       def take(text, piece)
         @open.each { |conditional| conditional.close(@here, piece) } if text == "}"
         @here = @here.behind(text, piece)

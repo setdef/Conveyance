@@ -5,13 +5,13 @@ module Conveyance
     class Mark < Data.define(:number)
       # No word of a project's is in what Doxygen reads as a comment, so none can be taken
       # for a mark.
-      FOUND = /cvy[bd]\d+n\d+e/
+      FOUND = /cvy([bd])(\d+n\d+)e/
 
       HALVES = %w[b d].freeze
 
       private_constant :FOUND, :HALVES
 
-      def self.in(text) = text.scan(FOUND).flatten.map { |word| [new(number: word.to_s[4...-1].to_s), word.to_s[3].to_s] }
+      def self.in(text) = text.scan(FOUND).map { |half, number| [new(number: number.to_s), half.to_s] }
 
       def in_place_of(style) = "/**#{'<' if style.behind?} #{self} */"
 

@@ -17,6 +17,9 @@ module Conveyance
       # Whether the code here is in parentheses, as parameters are.
       def parameters?: () -> bool
 
+      # The line of the outermost brace that is still open, or nil.
+      def unclosed: () -> Integer?
+
       # Leaves `comment` out, and returns the number of the piece in its place.
       def pass: (String comment) -> Integer
 

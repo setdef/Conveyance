@@ -25,7 +25,7 @@ module Conveyance
 
       private def switches: () -> Hash[String, String]
       private def macros: () -> Array[String]
-      private def list: (Array[String] values) -> String
+      private def lists: () -> Hash[String, String]
     end
   end
 end

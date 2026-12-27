@@ -4,6 +4,8 @@ module Conveyance
     class Part < Data
       LITERAL: Regexp
 
+      PLAIN: Regexp
+
       # The part as the file has it.
       attr_reader text: String
 

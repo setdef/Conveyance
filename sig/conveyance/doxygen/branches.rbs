@@ -15,6 +15,9 @@ module Conveyance
       # Whether the code here is in parentheses, as parameters are.
       def parameters?: () -> bool
 
+      # The numbers of the pieces of text that the open braces are, the outermost first.
+      def braces: () -> Array[Integer]
+
       # Hears of `text`, a part of the code that is the piece of text numbered `piece`.
       def take: (String text, Integer piece) -> void
 
