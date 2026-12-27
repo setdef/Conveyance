@@ -391,6 +391,38 @@ jobs:
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
+  # Cutter pushes the release's gems to RubyGems.org, and publishes its
+  # packages to npm, with trusted publishing, so no key is stored. When it
+  # can't, it files an issue and leaves the run green. Both registries take a
+  # package only from a job in the release environment, which GitHub gives only
+  # to runs for trunk, a release branch, or a version's tag. `cutter connect`
+  # reads that name here, so another name means setting both registries up
+  # again.
+  rubygems:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@4e28f74d631b4f62a37bd2c60df0059fd254a6c4 # v2.5.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      environment: release
+
+  npm:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/npm.yml@4e28f74d631b4f62a37bd2c60df0059fd254a6c4 # v2.5.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      artifact: npm
+      environment: release
+
   # Starts the documentation site's build (docs.yml) where no push does: after
   # a release, whose tag starts no workflow, and in a run started with
   # workflow_dispatch, as Cutter and the build cop start one for a commit they
