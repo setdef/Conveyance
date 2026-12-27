@@ -2,27 +2,27 @@
 
 module Conveyance
   class Work
-    def initialize(project:, layout:, selection:, report:, progress:)
+    def initialize(language:, project:, selection:, report:, progress:)
+      @language = language
       @project = project
-      @layout = layout
       @selection = selection
       @report = report
       @progress = progress
     end
 
-    def list(language, command, status) = planned(language) { |plan| @report.would_move(plan.moves, command, status) }
+    def list(command, status) = planned { |plan| @report.would_move(plan.moves, command, status) }
 
-    def move(language)
-      planned(language) do |plan, sources|
+    def move
+      planned do |plan, sources|
         @progress.doing("writing the files")
         Transfer.new(project: @project, sources:, plan:).report_to(@report)
       end
     end
 
-    private def planned(language)
-      sources = @layout.read(@project)
+    private def planned
+      sources = @language.layout.read(@project)
       @progress.doing("working out the moves")
-      plan = Plan.new(language, sources, selection: @selection)
+      plan = Plan.new(@language, sources, selection: @selection)
       plan.problems.empty? ? yield(plan, sources) : @report.refused(plan)
     rescue FileError => error
       @report.refused(error)

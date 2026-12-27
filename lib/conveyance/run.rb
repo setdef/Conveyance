@@ -15,14 +15,14 @@ module Conveyance
       selection = session.selection(move.paths, root)
       language = choice.language
       report = session.report(root, quiet:, selection:)
-      session.progress(quiet:).watch { |progress| carry_out(Work.new(project: root.project, layout: language.layout, selection:, report:, progress:), language) }
+      session.progress(quiet:).watch { |progress| carry_out(Work.new(language:, project: root.project, selection:, report:, progress:)) }
     rescue Unready => error
       session.refuse(error.message)
     end
 
-    private def carry_out(work, language)
+    private def carry_out(work)
       status = LISTED[action]
-      status ? work.list(language, move, status) : work.move(language)
+      status ? work.list(move, status) : work.move
     end
   end
 end
