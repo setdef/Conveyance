@@ -84,7 +84,7 @@ windows-x64 = { asset_pattern = "alibi-x64-mingw-ucrt.zip" }
 # Its archive carries the Ruby it runs on, which bin_path keeps off the PATH.
 # RDoculous has no build for Intel Macs.
 [tools."github:setdef/RDoculous"]
-version = "0.9.1"
+version = "0.11.0"
 strip_components = 1
 bin_path = "."
 os = ["linux", "macos/arm64", "windows"]
