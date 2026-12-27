@@ -13,5 +13,11 @@ module Conveyance
     # Makes a revision.
     def self.new: (file: String, before: String, after: String) -> instance
     def initialize: (file: String, before: String, after: String) -> void
+
+    # Whether the file is to say something else than it did.
+    def changed?: () -> bool
+
+    # The change that puts it in the project whose root is the folder `root`.
+    def change_in: (String root) -> Change
   end
 end
