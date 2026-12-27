@@ -52,9 +52,9 @@ class NpmPackageTest < Minitest::Test
       package = here(path)
       package.install(folder)
 
-      out, = AppCheck::Run.new(package.command(folder), environment: package.environment(folder), unsetenv_others: true).call(folder)
+      answer = AppCheck::Run.new(package.command(folder), environment: package.environment(folder), unsetenv_others: true).call(folder)
 
-      assert_equal "conveyance 1.2.3\n", out
+      assert_equal ["conveyance 1.2.3\n", "", 0], answer
     end
   end
 

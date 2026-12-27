@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-require_relative "../test_helper"
+require_relative "test_helper"
+require "open3"
 
 # rake site follows the relative links of the documentation, and takes a full
 # address for another site's. A page has to give a full address for a file of
 # this repository that has no page on the site, so this test follows those.
 class SiteLinksTest < Minitest::Test
-  ROOT = File.expand_path("../..", __dir__)
+  ROOT = File.expand_path("..", __dir__)
 
   # The path of a file of this repository's, in an address of it on GitHub.
   ADDRESS = %r{https://github\.com/setdef/Conveyance/(?:(?:blob|tree|raw)/trunk/|actions/(?=workflows/))([^)\s"'<>#?]+)}
@@ -28,6 +29,8 @@ class SiteLinksTest < Minitest::Test
   end
 
   private def tracked_files
-    IO.popen(["git", "-C", ROOT, "ls-files", "-z"], &:read).split("\0").tap { assert_predicate $?, :success? }
+    out, err, status = Open3.capture3("git", "-C", ROOT, "ls-files", "-z")
+    assert_predicate status, :success?, err
+    out.split("\0")
   end
 end

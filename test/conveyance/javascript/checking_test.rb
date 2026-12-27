@@ -2,6 +2,7 @@
 
 require_relative "../../typescript"
 require_relative "../../new_texts"
+require "open3"
 require "tmpdir"
 
 class CheckingTest < Minitest::Test
@@ -73,9 +74,10 @@ class CheckingTest < Minitest::Test
   end
 
   # What TypeScript's check of the project says, without the places, which a move
-  # changes.
+  # changes, and how the check ended.
   def mistakes(typescript)
-    IO.popen([Conveyance::JavaScript::NodeProgram.installed.path, File.join(typescript.path, "bin/tsc"), "-p", @root], &:read).gsub(/\(\d+,\d+\)/, "")
+    words, status = Open3.capture2e(Conveyance::JavaScript::NodeProgram.installed.path, File.join(typescript.path, "bin/tsc"), "-p", @root)
+    "#{words.gsub(/\(\d+,\d+\)/, '')}exit status #{status.exitstatus}"
   end
 
   def test_the_check_of_a_project_finds_the_same_after_a_move

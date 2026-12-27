@@ -63,9 +63,9 @@ class MutationReportTest < Minitest::Test
       path = File.join(folder, "mutation.json")
       File.write(path, log(rabbit("Survived")))
 
-      words, status = Open3.capture2(RbConfig.ruby, "--disable-gems", File.expand_path("../../tasks/mutation_report.rb", __dir__), path)
+      words, err, status = Open3.capture3(RbConfig.ruby, "--disable-gems", File.expand_path("../../tasks/mutation_report.rb", __dir__), path)
 
-      assert status.success?
+      assert_equal ["", 0], [err, status.exitstatus]
       assert_includes words, "lib/price.rb:1:6"
     end
   end

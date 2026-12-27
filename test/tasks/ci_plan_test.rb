@@ -208,7 +208,8 @@ class CiPlanTest < Minitest::Test
 
   private def program(root, base, failed_jobs = nil)
     environment = clean.merge("VERSION" => "", "BASE" => base, "FAILED_JOBS" => failed_jobs)
-    out, err, = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../tasks/ci_plan.rb", __dir__), chdir: root)
+    out, err, status = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../tasks/ci_plan.rb", __dir__), chdir: root)
+    assert_predicate status, :success?, err
     [out, err]
   end
 
