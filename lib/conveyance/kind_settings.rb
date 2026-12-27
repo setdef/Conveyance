@@ -2,6 +2,12 @@
 
 module Conveyance
   class KindSettings < Data.define(:form, :folders)
+    def self.from(kind)
+      # Settings::RULE lets only `from` and `to` be in a kind.
+      folders = kind.nodes.to_h { |node| [node.name.to_sym, node.folders] }
+      new(form: kind.form, folders: Folders.new(**folders))
+    end
+
     def initialize(form: nil, folders: Folders.new) = super
   end
 end

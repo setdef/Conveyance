@@ -1,0 +1,9 @@
+module Conveyance
+  # What a node of the settings file can have in it when its arguments are folders, at
+  # least one. The same folder can be there twice.
+  class SettingsFoldersRule < SettingsRule
+    # That a folder is missing when there are no `words`, or else each word that can't be
+    # a folder.
+    def mistakes: (Array[_SettingsWord] words) -> Array[String]
+  end
+end

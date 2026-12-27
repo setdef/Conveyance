@@ -1,15 +1,16 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class SettingsProperty < Data.define(:name, :values)
-    def allows?(word) = texts.include?(word.to_s)
+  class SettingsProperty < SettingsEntry
+    attr_reader :name
 
-    def mistakes(_words) = []
+    def initialize(entry, name)
+      super(entry)
+      @name = name
+    end
 
-    def missing?(names) = !names.include?(name)
+    def to_s = "#{name}=#{value}"
 
-    def to_s = texts.join(" or ")
-
-    private def texts = values.map { |value| "#{name}=#{value}" }
+    def folder = nil
   end
 end

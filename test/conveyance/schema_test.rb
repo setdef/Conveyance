@@ -29,7 +29,7 @@ class SchemaTest < Minitest::Test
       inside(children, "node")
     end
     parts = inside(node, "prop").map { |property| property_rule(property) } + nodes.map { |child| rule(child) }
-    parts.empty? ? Conveyance::SettingsName.new(name: label(node)) : Conveyance::SettingsRule.new(name: label(node), parts:)
+    Conveyance::SettingsRule.new(name: label(node), parts:)
   end
 
   # A node with values takes folders, at least one.
@@ -39,7 +39,7 @@ class SchemaTest < Minitest::Test
     assert_equal %w[min type], words_in(value), label(node)
     assert_equal 1, value.children.get_arg("min").as_integer, label(node)
     assert_equal "string", value.children.get_arg("type").as_string, label(node)
-    Conveyance::SettingsFolders.new(name: label(node))
+    Conveyance::SettingsFoldersRule.new(name: label(node))
   end
 
   def property_rule(property)
@@ -47,7 +47,7 @@ class SchemaTest < Minitest::Test
     assert property.children.get_arg("required").as_bool, label(property)
     assert_equal "string", property.children.get_arg("type").as_string, label(property)
     values = property.children.get("enum").entries.map { |entry| entry.value.as_string }
-    Conveyance::SettingsProperty.new(name: label(property), values:)
+    Conveyance::SettingsPropertyRule.new(name: label(property), values:)
   end
 
   def words_in(definition) = definition.children.nodes.map { |node| node.name.value }
@@ -79,7 +79,7 @@ class SchemaTest < Minitest::Test
   end
 
   def test_each_kind_has_the_forms_that_its_settings_do
-    assert_equal kinds.map { |kind| kind.is_a?(Conveyance::SettingsRule) ? kind.parts.first.values : [] }, PROGRAM.map(&:forms)
+    assert_equal kinds.map { |kind| kind.parts.grep(Conveyance::SettingsPropertyRule).flat_map(&:values) }, PROGRAM.map(&:forms)
   end
 
   def test_comments_can_move_in_each_form

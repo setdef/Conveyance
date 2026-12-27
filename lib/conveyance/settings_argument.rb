@@ -6,6 +6,6 @@ module Conveyance
 
     def to_s = "#{value} outside braces"
 
-    def folder? = !entry.ty && entry.value.is_string
+    def folder = (entry.value.as_string unless entry.ty)
   end
 end

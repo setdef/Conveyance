@@ -15,15 +15,12 @@ module Conveyance
 
     def words = @entries + nodes
 
-    def folder? = false
-
-    def arguments = @entries.map(&:folder)
-
-    # RULE lets only `from` and `to` be in a kind.
-    private def folders = Folders.new(**nodes.to_h { |node| [node.name.to_sym, node.arguments] })
+    def folder = nil
 
     def nodes = @node.children&.then { |document| self.class.all(document) }.to_a
 
-    def setting = [name, KindSettings.new(form: @entries.first&.value, folders:)]
+    def form = @entries.first&.value
+
+    def folders = @entries.filter_map(&:folder)
   end
 end

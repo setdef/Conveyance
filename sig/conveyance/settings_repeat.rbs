@@ -11,8 +11,8 @@ module Conveyance
     def self.new: (name: String, times: Integer) -> instance
     def initialize: (name: String, times: Integer) -> void
 
-    # The repeats in `words`, which are all in one place.
-    def self.among: (Array[_SettingsWord] words) -> Array[SettingsRepeat]
+    # The repeats among `names`, those of the words that are in one place.
+    def self.among: (Array[String] names) -> Array[SettingsRepeat]
 
     # What is wrong, without a period.
     def to_s: () -> String

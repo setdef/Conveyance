@@ -1,9 +1,0 @@
-module Conveyance
-  # A property of a node: a name and a value, as in `as=markdown`.
-  class SettingsPair < SettingsEntry
-    include _SettingsWord
-
-    # Makes a word of `entry`, which has the name `name`.
-    def initialize: (Ferro::Kdl::KdlEntry entry, String name) -> void
-  end
-end

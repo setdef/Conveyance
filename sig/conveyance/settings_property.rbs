@@ -1,18 +1,9 @@
 module Conveyance
-  # What a property of the settings file can say. It has to be there.
-  class SettingsProperty < Data
-    # The property's name.
-    attr_reader name: String
+  # A property of a node: a name and a value, as in `as=markdown`.
+  class SettingsProperty < SettingsEntry
+    include _SettingsWord
 
-    # Each value that it can have, as KDL has it.
-    attr_reader values: Array[String]
-
-    # Makes a rule.
-    def self.new: (name: String, values: Array[String]) -> instance
-    def initialize: (name: String, values: Array[String]) -> void
-
-    include _SettingsPart
-
-    private def texts: () -> Array[String]
+    # Makes a word of `entry`, which has the name `name`.
+    def initialize: (Ferro::Kdl::KdlEntry entry, String name) -> void
   end
 end

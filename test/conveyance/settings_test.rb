@@ -49,11 +49,6 @@ class SettingsTest < Minitest::Test
     assert_mistake "jsdoc can't have from", 'move { jsdoc { from "src"; }; }'
   end
 
-  def test_each_example_is_one
-    assert_equal [{ "rdoc" => "markdown" }, { "jsdoc" => nil }], Conveyance::Settings::EXAMPLES.split(" or ").map { |example| forms(example) }
-    assert_equal({ "rdoc" => "markdown" }, forms(Conveyance::Settings::EXAMPLE))
-  end
-
   def test_says_what_is_wrong_with_text_that_is_not_kdl_2
     assert_mistake "No closing '}' for child block", "move { rdoc as=markdown"
     assert_mistake "Expected identifier string", "move { rdoc as=true }"
@@ -90,16 +85,14 @@ class SettingsTest < Minitest::Test
     assert_mistake "move is there 2 times", "move { rdoc as=markdown }\nmove"
   end
 
-  def test_a_property_has_nothing_in_it
-    entry = Ferro::Kdl::KdlDocument.parse("rdoc as=markdown").nodes.first.entries.first
+  def node(text) = Conveyance::SettingsNode.all(Ferro::Kdl::KdlDocument.parse(text)).first
 
-    assert_equal [], Conveyance::SettingsEntry.of(entry).words
+  def test_a_property_has_nothing_in_it
+    assert_equal [], node("rdoc as=markdown").words.first.words
   end
 
-  def test_the_setting_of_a_node_is_its_first_value
-    node = Conveyance::SettingsNode.all(Ferro::Kdl::KdlDocument.parse("rdoc as=written as=markdown")).first
-
-    assert_equal ["rdoc", Conveyance::KindSettings.new(form: "written")], node.setting
+  def test_the_form_of_a_kind_is_its_first_value
+    assert_equal Conveyance::KindSettings.new(form: "written"), Conveyance::KindSettings.from(node("rdoc as=written as=markdown"))
   end
 
   def test_a_project_without_settings_lists_nothing
@@ -107,7 +100,7 @@ class SettingsTest < Minitest::Test
   end
 
   def test_no_node_has_to_be_there
-    assert_equal [false, false], [Conveyance::Settings::RULE, Conveyance::SettingsName.new(name: "jsdoc")].map { |rule| rule.missing?([]) }
+    assert_equal [false, false], [Conveyance::Settings::RULE, Conveyance::SettingsRule.new(name: "jsdoc")].map(&:required?)
   end
 
   def test_gives_the_first_mistake_in_the_file_alone

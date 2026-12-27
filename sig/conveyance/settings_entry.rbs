@@ -3,8 +3,8 @@ module Conveyance
   class SettingsEntry
     @entry: Ferro::Kdl::KdlEntry
 
-    # A SettingsPair for a property, and a SettingsArgument for an argument.
-    def self.of: (Ferro::Kdl::KdlEntry entry) -> (SettingsArgument | SettingsPair)
+    # A SettingsProperty for a property, and a SettingsArgument for an argument.
+    def self.of: (Ferro::Kdl::KdlEntry entry) -> (SettingsArgument | SettingsProperty)
 
     # Makes a word of `entry`.
     def initialize: (Ferro::Kdl::KdlEntry entry) -> void
@@ -14,9 +14,6 @@ module Conveyance
 
     # Nothing, since an entry has no words in it.
     def words: () -> Array[_SettingsWord]
-
-    # The string of an entry that can be a folder.
-    def folder: () -> String
 
     # What KDL has of it.
     attr_reader entry: Ferro::Kdl::KdlEntry

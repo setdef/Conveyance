@@ -8,6 +8,9 @@ module Conveyance
     # The folders that they give it.
     attr_reader folders: Folders
 
+    # What the node `kind` says, which Settings::RULE allows.
+    def self.from: (SettingsNode kind) -> KindSettings
+
     # Makes what they say.
     def self.new: (?form: String?, ?folders: Folders) -> instance
     def initialize: (?form: String?, ?folders: Folders) -> void

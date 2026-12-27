@@ -4,12 +4,6 @@ module Conveyance
     # The file's path from the project's root.
     FILE: String
 
-    # What a file can say, for a message.
-    EXAMPLE: String
-
-    # What it can say for each kind, for a message.
-    EXAMPLES: String
-
     # What a file can say. A test fails when `conveyance.schema.kdl` has other words or
     # values.
     RULE: SettingsRule
