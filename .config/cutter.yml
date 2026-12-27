@@ -16,3 +16,11 @@ version-files:
 # it pushes, so that the next push has a run of its parent to compare with.
 build-cop:
   per-push-workflow: per-push.yml
+
+# Only the newest version gets fixes, as SECURITY.md says. By default, Cutter
+# cuts a release/X.Y branch for an older minor version and releases fixes
+# from it: security fixes, and from 1.0.0 on other fixes too. Empty lists
+# turn that off.
+backports:
+  fixed: []
+  security: []
