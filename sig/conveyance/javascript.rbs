@@ -9,21 +9,6 @@ module Conveyance
     def self.new: (reader: Reader) -> instance
     def initialize: (reader: Reader) -> void
 
-    # The name of JSDoc comments, `jsdoc`.
-    def self.label: () -> String
-
-    # Where a JavaScript project keeps its files.
-    def self.layout: () -> PackageLayout
-
-    # Settings that move them.
-    def self.example: () -> String
-
-    # None, since a comment always moves as it is written.
-    def self.forms: () -> Array[String]
-
-    # JavaScript as the TypeScript of the project in `root` reads it, whatever `form` is.
-    def self.language: (String? form, ProjectFolder root, ?Folders folders) -> JavaScript
-
     # Where the project's files are, as of every JavaScript project.
     def layout: () -> PackageLayout
 

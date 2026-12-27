@@ -13,7 +13,7 @@ class TextAboveTest < Minitest::Test
   # The Ruby file once the comment below `above` has moved.
   def moved(above)
     sources = Conveyance::Sources.new("lib/shop.rb" => "#{above}# Pays.\nclass Till\nend\n", "sig/shop.rbs" => SIG)
-    new_texts(Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), sources)).fetch("lib/shop.rb").delete_prefix(above)
+    new_texts(Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), sources)).fetch("lib/shop.rb").delete_prefix(above)
   end
 
   # What RDoc says the class is, when it reads the file as it is on disk.
@@ -63,7 +63,7 @@ class TextAboveTest < Minitest::Test
 
   def test_keeps_a_directive_above_from_being_about_the_code_below
     lib = "class Till\n  ##\n  # :singleton-method: open\n\n  # Takes it.\n  def pay = 1\nend\n"
-    changes = new_texts(Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => SIG)))
+    changes = new_texts(Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => SIG)))
 
     assert_equal lib.sub("# Takes it.", "#--"), changes.fetch("lib/shop.rb")
   end

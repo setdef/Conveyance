@@ -61,7 +61,7 @@ class SchemaTest < Minitest::Test
 
   def forms = kinds.first.parts.first.values
 
-  PROGRAM = [Conveyance::Ruby, Conveyance::JavaScript].freeze
+  PROGRAM = [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new].freeze
 
   def test_the_settings_have_the_names_of_the_kinds_that_the_program_moves
     assert_equal PROGRAM.map(&:label), kinds.map(&:name)
@@ -83,7 +83,7 @@ class SchemaTest < Minitest::Test
   end
 
   def test_comments_can_move_in_each_form
-    assert_equal "say how rdoc comments move: --as rdoc=markdown, for pages that RDoc builds, or --as rdoc=written, for pages that YARD builds", assert_raises(Conveyance::Unready) { Conveyance::Ruby.language(nil, nil) }.message
-    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby.language(form, nil).manner.class }
+    assert_equal "say how rdoc comments move: --as rdoc=markdown, for pages that RDoc builds, or --as rdoc=written, for pages that YARD builds", assert_raises(Conveyance::Unready) { Conveyance::Ruby::Kind.new.language(nil, nil) }.message
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.map { |form| Conveyance::Ruby::Kind.new.language(form, nil).manner.class }
   end
 end

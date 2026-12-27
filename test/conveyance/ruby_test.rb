@@ -9,7 +9,7 @@ class RubyTest < Minitest::Test
 
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
-    Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files))
+    Conveyance::Plan.new(Conveyance::Ruby::Kind.new.language("markdown", nil), Conveyance::Sources.new(files))
   end
 
   def assert_moves(expected_lib, expected_sig, lib, sig, **others)
@@ -177,7 +177,7 @@ class RubyTest < Minitest::Test
     sources = Conveyance::Sources.new({ "lib/shop/till.rb" => "# Another.\nRATE = 5\n", "lib/shop.rb" => "# The first.\nRATE = 5\n" })
 
     # RDoc prints only the first comment on a constant.
-    assert_equal "The first.", Conveyance::Ruby.language("markdown", nil).render(sources).fetch("RATE").text
+    assert_equal "The first.", Conveyance::Ruby::Kind.new.language("markdown", nil).render(sources).fetch("RATE").text
   end
 
   def test_puts_the_comment_above_the_declarations_annotations
@@ -433,7 +433,7 @@ class RubyTest < Minitest::Test
     forms = %w[move check].map { |command| spec.cmd.subcommands.fetch(command).flags.find { |flag| flag.name == "as" }.arg.choices.choices }
 
     assert_equal [%w[markdown written rdoc=markdown rdoc=written]] * 2, forms
-    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.first(2).map { |form| Conveyance::Ruby.language(form, nil).manner.class }
+    assert_equal [Conveyance::Ruby::AsMarkdown, Conveyance::Ruby::AsWritten], forms.first.first(2).map { |form| Conveyance::Ruby::Kind.new.language(form, nil).manner.class }
   end
 
   def test_a_startdoc_in_a_comment_still_counts_for_the_code_below_it
@@ -476,6 +476,6 @@ class RubyTest < Minitest::Test
   end
 
   def test_finds_its_files_in_lib_and_sig
-    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby.layout.to_s, Conveyance::Ruby.layout.patterns]
+    assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby::Kind.new.layout.to_s, Conveyance::Ruby::Kind.new.layout.patterns]
   end
 end

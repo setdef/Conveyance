@@ -40,7 +40,7 @@ class BothLanguagesTest < Minitest::Test
   def run_of(*words)
     out = StringIO.new
     err = StringIO.new
-    kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby, Conveyance::JavaScript])
+    kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new])
     session = Conveyance::Session.new(console: Conveyance::Console.new(out:, err:), kinds:, current: @root, prompt: nil)
     [Conveyance::CommandLine.new(words).request.answer(session), out.string, err.string]
   end

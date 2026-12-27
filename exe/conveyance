@@ -12,7 +12,7 @@ require "conveyance/javascript"
 console = Conveyance::Console.new(out: $stdout, err: $stderr)
 guard = Conveyance::Guard.new(console)
 status = guard.run do
-  kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby, Conveyance::JavaScript])
+  kinds = Conveyance::Kinds.new(all: [Conveyance::Ruby::Kind.new, Conveyance::JavaScript::Kind.new])
   prompt = Conveyance::Prompt.new(input: $stdin, console:)
   session = Conveyance::Session.new(console:, kinds:, current: Dir.pwd, prompt:)
   Conveyance::CommandLine.new(ARGV).request.answer(session)

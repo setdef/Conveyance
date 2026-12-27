@@ -6,7 +6,7 @@ require "tmpdir"
 require "minitest/mock"
 
 class PackageTreeTest < Minitest::Test
-  LAYOUT = Conveyance::JavaScript.layout
+  LAYOUT = Conveyance::JavaScript::Kind.new.layout
 
   def setup
     @folder = File.realpath(Dir.mktmpdir)

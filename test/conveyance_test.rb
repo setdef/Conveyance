@@ -21,7 +21,7 @@ class ConveyanceTest < Minitest::Test
 
   # So that a run can say at once that it has started.
   def test_ruby_loads_its_tools_only_when_it_reads_a_project
-    made = "require 'conveyance'; require 'conveyance/ruby'; language = Conveyance::Ruby.language('markdown', nil)"
+    made = "require 'conveyance'; require 'conveyance/ruby'; language = Conveyance::Ruby::Kind.new.language('markdown', nil)"
 
     assert_equal "[]", tools_after(made)
     assert_equal "[:RDoc, :RBS, :Prism]", tools_after("#{made}; language.render(Conveyance::Sources.new({}))")

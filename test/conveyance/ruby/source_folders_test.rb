@@ -32,7 +32,7 @@ class SourceFoldersTest < Minitest::Test
     out = StringIO.new
     err = StringIO.new
     console = Conveyance::Console.new(out:, err:)
-    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Conveyance::Ruby]), current: @root, prompt: nil)
+    session = Conveyance::Session.new(console:, kinds: Conveyance::Kinds.new(all: [Conveyance::Ruby::Kind.new]), current: @root, prompt: nil)
     move = Conveyance::CommandText.new(kinds: [], forms: {}, folder: ".", paths: [])
     status = Conveyance::Run.new(action:, move:, quiet: false).answer(session)
     [status, out.string, err.string]

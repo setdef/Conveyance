@@ -4,16 +4,6 @@ require "json"
 
 module Conveyance
   class JavaScript < Data.define(:reader)
-    def self.label = "jsdoc"
-
-    def self.layout = PackageLayout.new
-
-    def self.example = "move { jsdoc }"
-
-    def self.forms = []
-
-    def self.language(_form, root, _folders = Folders.new) = new(reader: Reader.new(TypeScript.new(surroundings: Surroundings.of(root.path)), root: root.path))
-
     def layout = PackageLayout.new
 
     def read(sources) = survey(sources).reading
@@ -68,3 +58,4 @@ require_relative "javascript/pair"
 require_relative "javascript/survey"
 require_relative "javascript/implementation_comments"
 require_relative "javascript/documentation"
+require_relative "javascript/kind"

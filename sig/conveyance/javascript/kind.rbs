@@ -1,0 +1,22 @@
+module Conveyance
+  class JavaScript
+    # JSDoc comments, as a person asks for them by name.
+    class Kind
+      # The name of JSDoc comments, `jsdoc`.
+      def label: () -> String
+
+      # Where a JavaScript project keeps its files.
+      def layout: () -> PackageLayout
+
+      # Settings that move them.
+      def example: () -> String
+
+      # None, since a comment always moves as it is written.
+      def forms: () -> Array[String]
+
+      # JavaScript as the TypeScript of the project in `root` reads it, whatever `form`
+      # is.
+      def language: (String? form, ProjectFolder root, ?Folders folders) -> JavaScript
+    end
+  end
+end

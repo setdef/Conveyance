@@ -6,20 +6,6 @@ module Conveyance
 
     private_constant :OPTIONS
 
-    def self.label = "rdoc"
-
-    def self.layout = SourceFolders.new(Folders.new).layout
-
-    def self.example = "move { rdoc as=markdown }"
-
-    def self.forms = %w[markdown written]
-
-    def self.language(form, _root, folders = Folders.new)
-      raise Unready, "say how rdoc comments move: --as rdoc=markdown, for pages that RDoc builds, or --as rdoc=written, for pages that YARD builds" unless form
-
-      new(form:, folders: SourceFolders.new(folders))
-    end
-
     def layout = folders.layout
 
     def read(sources) = loaded { Survey.new(sources, manner, folders).reading }
@@ -42,3 +28,4 @@ end
 require_relative "ruby/source_folder"
 require_relative "ruby/root_folder"
 require_relative "ruby/source_folders"
+require_relative "ruby/kind"
