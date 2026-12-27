@@ -19,9 +19,9 @@ module Conveyance
     # Everything else about them is as it was.
     def restore: (Array[Comment] comments) -> Array[Comment]
 
-    # The files that differ after the moves, each with its text then. The files
-    # that get a comment come first: written in this order, a comment is on its
-    # declaration before it leaves the implementation.
-    def changes: () -> Hash[String, String]
+    # The files that differ after the moves. Those that get a comment come first:
+    # written in this order, a comment is on its declaration before it leaves the
+    # implementation.
+    def changes: () -> Array[Revision]
   end
 end

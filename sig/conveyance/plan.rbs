@@ -27,6 +27,6 @@ module Conveyance
 
     # The files the run changes, as Rewrite#changes has them. Empty when there is
     # a problem, so that a project moves whole or not at all.
-    def changes: () -> Hash[String, String]
+    def changes: () -> Array[Revision]
   end
 end

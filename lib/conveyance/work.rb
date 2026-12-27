@@ -13,9 +13,9 @@ module Conveyance
     def list(command, status) = planned { |plan| @report.would_move(plan.moves, command, status) }
 
     def move
-      planned do |plan, sources|
+      planned do |plan|
         @progress.doing("writing the files")
-        Transfer.new(project: @project, sources:, plan:).report_to(@report)
+        Transfer.new(project: @project, plan:).report_to(@report)
       end
     end
 
@@ -23,7 +23,7 @@ module Conveyance
       sources = @language.layout.read(@project)
       @progress.doing("working out the moves")
       plan = Plan.new(@language, sources, selection: @selection)
-      plan.problems.empty? ? yield(plan, sources) : @report.refused(plan)
+      plan.problems.empty? ? yield(plan) : @report.refused(plan)
     rescue FileError => error
       @report.refused(error)
     end

@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../new_texts"
 require_relative "../typescript"
 
 class JavaScriptTest < Minitest::Test
+  include NewTexts
+
   def language = PinnedTypeScript::LANGUAGES.fetch(PinnedTypeScript::SIX)
 
   # What Conveyance finds in one module, `lib/shop.js` unless the ending says
@@ -32,7 +35,7 @@ class JavaScriptTest < Minitest::Test
     moved = plan(*before)
 
     assert_empty moved.problems.map(&:to_s)
-    assert_equal after, sources(*before).to_a.to_h { |file, text| [file, moved.changes.fetch(file, text)] }.values
+    assert_equal after, sources(*before).to_a.to_h.merge(new_texts(moved)).values
     assert_empty plan(*after).moves + plan(*after).problems
   end
 
@@ -770,7 +773,7 @@ class JavaScriptTest < Minitest::Test
   end
 
   def test_keeps_the_line_ends_and_the_byte_order_mark_of_a_file
-    assert_equal({ "lib/shop.d.ts" => "/** Pays.\r\n * Now. */\r\nexport function pay(): void;\r\n", "lib/shop.js" => "\uFEFFexport function pay() {}\r\n" }, plan("\uFEFF/** Pays.\r\n * Now. */\r\nexport function pay() {}\r\n", "export function pay(): void;\r\n").changes)
+    assert_equal({ "lib/shop.d.ts" => "/** Pays.\r\n * Now. */\r\nexport function pay(): void;\r\n", "lib/shop.js" => "\uFEFFexport function pay() {}\r\n" }, new_texts(plan("\uFEFF/** Pays.\r\n * Now. */\r\nexport function pay() {}\r\n", "export function pay(): void;\r\n")))
   end
 
   def test_the_language_has_one_form

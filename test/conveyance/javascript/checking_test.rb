@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "../../typescript"
+require_relative "../../new_texts"
 require "tmpdir"
 
 class CheckingTest < Minitest::Test
+  include NewTexts
+
   VERSIONS = [PinnedTypeScript::SIX, PinnedTypeScript::SEVEN].freeze
 
   JS = "/** Pays.\n * @param {number} amount How much. */\nexport function pay(amount) {}\n"
@@ -87,7 +90,7 @@ class CheckingTest < Minitest::Test
       keep files.merge("tsconfig.json" => settings)
       before = mistakes(typescript)
       plan = Conveyance::Plan.new(Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root)), Conveyance::Sources.new(files))
-      keep plan.changes
+      keep new_texts(plan)
 
       assert_equal [%w[Shop pay], []], [plan.moves.map { |move| move.comment.name.to_s }, plan.problems]
       assert_equal 2, before.scan("error TS").size, before

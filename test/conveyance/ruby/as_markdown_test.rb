@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require_relative "../../new_texts"
 require "conveyance/ruby"
 require "minitest/mock"
 
 class AsMarkdownTest < Minitest::Test
+  include NewTexts
+
   # Where readers find what `comment` hid from them.
   def revealed(comment, markup = "rdoc")
     files = { "lib/shop.rb" => "x = 1\n#{comment}LIMIT = 5\n", "sig/shop.rbs" => "LIMIT: Integer\n", ".rdoc_options" => "markup: #{markup}\n" }
@@ -18,7 +21,7 @@ class AsMarkdownTest < Minitest::Test
     plan = Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files))
 
     assert_empty plan.problems.map(&:to_s), comment
-    plan.changes.fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join
+    new_texts(plan).fetch("sig/shop.rbs").lines[1...-2].map { |line| line.delete_prefix("  #").delete_prefix(" ") }.join
   end
 
   def assert_moves(markdown, comment, markup = "rdoc") = assert_equal(markdown, moved(comment, markup))

@@ -12,6 +12,6 @@ class RewriteTest < Minitest::Test
     sources = Conveyance::Sources.new("shop.txt" => "declaration\ncomment\ncode\n")
     destination = Edits.new(additions: [edit("shop.txt", 1, 0, "documentation")], removals: [edit("shop.txt", 2, 1)], copies: [])
 
-    assert_equal({ "shop.txt" => "documentation\ndeclaration\ncode\n" }, Conveyance::Rewrite.new(sources, [destination]).changes)
+    assert_equal ["documentation\ndeclaration\ncode\n"], Conveyance::Rewrite.new(sources, [destination]).changes.map(&:after)
   end
 end

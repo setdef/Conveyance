@@ -2,8 +2,8 @@
 
 module Conveyance
   class Overwrite
-    def initialize(root:, texts:, read:)
-      @changes = texts.map { |file, text| Change.new(file: ProjectFile.new(root:, file:), text:, since: read[file]) }
+    def initialize(root:, revisions:)
+      @changes = revisions.map { |revision| Change.new(file: ProjectFile.new(root:, file: revision.file), text: revision.after, since: revision.before) }
     end
 
     def call

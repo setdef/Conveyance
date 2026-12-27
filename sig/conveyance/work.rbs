@@ -21,6 +21,6 @@ module Conveyance
     # Moves the doc comments, reports the moves, and returns the exit status.
     def move: () -> Integer
 
-    private def planned: () { (Plan plan, Sources sources) -> Integer } -> Integer
+    private def planned: () { (Plan plan) -> Integer } -> Integer
   end
 end

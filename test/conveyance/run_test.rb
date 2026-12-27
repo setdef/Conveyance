@@ -470,16 +470,16 @@ class RunTest < Minitest::Test
 
   # A project whose disk fills before its last file is written.
   class DiskFull < Conveyance::Project
-    def write(texts, read)
-      super(texts.except("lib/b.txt"), read) { |file| yield file }
+    def write(revisions)
+      super(revisions.reject { |revision| revision.file == "lib/b.txt" }) { |file| yield file }
       raise Conveyance::FileError.new([Conveyance::FileProblem.new(path: Conveyance::Path.new(file: "lib/b.txt"), message: "No space left on device.")])
     end
   end
 
   # A project that a Ctrl-C stops before its last file is written.
   class Stopped < Conveyance::Project
-    def write(texts, read)
-      super(texts.except("lib/b.txt"), read) { |file| yield file }
+    def write(revisions)
+      super(revisions.reject { |revision| revision.file == "lib/b.txt" }) { |file| yield file }
       raise Interrupt
     end
   end

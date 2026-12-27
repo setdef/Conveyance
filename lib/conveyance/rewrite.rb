@@ -18,9 +18,6 @@ module Conveyance
 
     def restore(comments) = comments.map { |comment| comment.with(place: @edits.place_before(comment.place)) }
 
-    def changes
-      changed = finished.changes_since(@sources)
-      changed.slice(*@signatures).merge(changed)
-    end
+    def changes = finished.changes_since(@sources).partition { |revision| @signatures.include?(revision.file) }.flatten
   end
 end

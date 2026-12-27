@@ -14,7 +14,7 @@ module Conveyance
 
     def read_tree(kind) = gather([kind.new(root: @root, file: ".")])
 
-    def write(texts, read, &) = Overwrite.new(root: @root, texts:, read:).call(&)
+    def write(revisions, &) = Overwrite.new(root: @root, revisions:).call(&)
 
     private def gather(locations)
       texts = {} #: Hash[String, String]

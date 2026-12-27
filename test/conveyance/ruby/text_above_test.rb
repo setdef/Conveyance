@@ -1,16 +1,19 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require_relative "../../new_texts"
 require "conveyance/ruby"
 
 # The notices below are examples. REUSE-IgnoreStart
 class TextAboveTest < Minitest::Test
+  include NewTexts
+
   SIG = "class Till\n  def pay: () -> Integer\nend\n"
 
   # The Ruby file once the comment below `above` has moved.
   def moved(above)
     sources = Conveyance::Sources.new("lib/shop.rb" => "#{above}# Pays.\nclass Till\nend\n", "sig/shop.rbs" => SIG)
-    Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), sources).changes.fetch("lib/shop.rb").delete_prefix(above)
+    new_texts(Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), sources)).fetch("lib/shop.rb").delete_prefix(above)
   end
 
   # What RDoc says the class is, when it reads the file as it is on disk.
@@ -60,7 +63,7 @@ class TextAboveTest < Minitest::Test
 
   def test_keeps_a_directive_above_from_being_about_the_code_below
     lib = "class Till\n  ##\n  # :singleton-method: open\n\n  # Takes it.\n  def pay = 1\nend\n"
-    changes = Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => SIG)).changes
+    changes = new_texts(Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new("lib/shop.rb" => lib, "sig/shop.rbs" => SIG)))
 
     assert_equal lib.sub("# Takes it.", "#--"), changes.fetch("lib/shop.rb")
   end

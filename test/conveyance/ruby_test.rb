@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../new_texts"
 require "conveyance/ruby"
 
 class RubyTest < Minitest::Test
+  include NewTexts
+
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
     Conveyance::Plan.new(Conveyance::Ruby.language("markdown", nil), Conveyance::Sources.new(files))
@@ -13,7 +16,7 @@ class RubyTest < Minitest::Test
     plan = plan(lib, sig, **others)
 
     assert_empty plan.problems.map(&:to_s)
-    assert_equal [expected_lib, expected_sig], plan.changes.values_at("lib/shop.rb", "sig/shop.rbs")
+    assert_equal [expected_lib, expected_sig], new_texts(plan).values_at("lib/shop.rb", "sig/shop.rbs")
     assert_empty plan(expected_lib, expected_sig, **others).moves
   end
 
@@ -302,7 +305,7 @@ class RubyTest < Minitest::Test
     lib = "# Takes +it+.\ndef pay = 1\n"
     sig = "class Object\n  # Takes `it`.\n  def pay: () -> Integer\nend\n"
 
-    assert_equal({ "lib/shop.rb" => "def pay = 1\n" }, plan(lib, sig).changes)
+    assert_equal({ "lib/shop.rb" => "def pay = 1\n" }, new_texts(plan(lib, sig)))
   end
 
   def test_looks_first_in_the_signature_file_of_the_same_name
@@ -313,7 +316,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_moves_the_comments_of_a_class_that_two_files_open_onto_the_signature_of_each
-    changes = plan("# Pays `it`.\nclass Till\nend\n", "class Till\nend\n", "lib/z.rb": "# Counts `it`.\nclass Till\nend\n", "sig/z.rbs": "class Till\nend\n").changes
+    changes = new_texts(plan("# Pays `it`.\nclass Till\nend\n", "class Till\nend\n", "lib/z.rb": "# Counts `it`.\nclass Till\nend\n", "sig/z.rbs": "class Till\nend\n"))
 
     assert_equal ["# Pays `it`.\nclass Till\nend\n", "# Counts `it`.\nclass Till\nend\n"], changes.values_at("sig/shop.rbs", "sig/z.rbs")
   end
@@ -382,7 +385,7 @@ class RubyTest < Minitest::Test
     plan = plan("# Pays.\nclass Till\nend\n", "class Till\nend\n", "sig/a.rbs": "class Till\nend\n", ".rdoc_options": "exclude: [sig/shop]")
 
     assert_equal ["lib/shop.rb:1: Till -> sig/a.rbs:1"], plan.moves.map(&:to_s)
-    assert_equal ["sig/a.rbs", "lib/shop.rb"], plan.changes.keys
+    assert_equal ["sig/a.rbs", "lib/shop.rb"], new_texts(plan).keys
   end
 
   def test_names_settings_it_cannot_read
@@ -425,7 +428,7 @@ class RubyTest < Minitest::Test
   def test_a_startdoc_in_a_comment_still_counts_for_the_code_below_it
     lib = "class Till\n  # #{format(':%s:', 'stopdoc')}\n\n  def a = 1\n\n  # Pays.\n  # :startdoc:\n  def pay = 1\n\n  def count = 1\nend\n"
     sig = "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n"
-    left = plan(lib, sig).changes.fetch("lib/shop.rb")
+    left = new_texts(plan(lib, sig)).fetch("lib/shop.rb")
 
     assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.map { |move| move.comment.name }
   end
@@ -437,7 +440,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_the_markup_that_a_files_first_comment_names_still_counts_below_it
-    left = plan("# :markup: markdown\n# Pays `it`.\nclass Till\n  def pay = 1\nend\n", "class Till\n  def pay: () -> Integer\nend\n").changes.fetch("lib/shop.rb")
+    left = new_texts(plan("# :markup: markdown\n# Pays `it`.\nclass Till\n  def pay = 1\nend\n", "class Till\n  def pay: () -> Integer\nend\n")).fetch("lib/shop.rb")
 
     assert_moves(left, "class Till\n  # Counts *it*.\n  def pay: () -> Integer\nend\n", left.sub("  def pay", "  # Counts *it*.\n  def pay"), "class Till\n  def pay: () -> Integer\nend\n")
   end

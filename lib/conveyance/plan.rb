@@ -13,7 +13,7 @@ module Conveyance
       @problems = Obstacles.new(language, sources, pairing, reading.problems).before(@rewrite).sort_by(&:place)
     end
 
-    def changes = problems.empty? ? @rewrite.changes : {}
+    def changes = problems.empty? ? @rewrite.changes : []
 
     def shortfall = Shortfall.new(places: @places, problems:)
   end

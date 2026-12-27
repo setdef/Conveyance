@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require_relative "../../new_texts"
 require "conveyance/ruby"
 
 # The notices below are examples. REUSE-IgnoreStart
 class AsWrittenTest < Minitest::Test
+  include NewTexts
+
   def plan(lib, sig, **others)
     files = { "lib/shop.rb" => lib, "sig/shop.rbs" => sig, **others.transform_keys(&:to_s) }
     Conveyance::Plan.new(Conveyance::Ruby.language("written", nil), Conveyance::Sources.new(files))
@@ -18,7 +21,7 @@ class AsWrittenTest < Minitest::Test
     plan = plan("class Till\n#{comment}#{code}", "class Till\n#{signature}", **others)
 
     assert_empty plan.problems.map(&:to_s), comment
-    assert_equal ["class Till\n#{left}#{code}", "class Till\n#{moved}#{signature}"], plan.changes.values_at("lib/shop.rb", "sig/shop.rbs")
+    assert_equal ["class Till\n#{left}#{code}", "class Till\n#{moved}#{signature}"], new_texts(plan).values_at("lib/shop.rb", "sig/shop.rbs")
     assert_empty plan("class Till\n#{left}#{code}", "class Till\n#{moved}#{signature}", **others).moves
   end
 
@@ -112,7 +115,7 @@ class AsWrittenTest < Minitest::Test
     lib = "class Till\n  ##\n  # Pays.\n  #\n  # standard:disable A\n  def pay = 1\n  # Most.\n  #\n  LIMIT = 5\nend\n"
     sig = "class Till\n  ##\n  # Pays.\n  def pay: () -> Integer\n  # Most.\n  #\n  LIMIT: Integer\nend\n"
 
-    assert_equal({ "lib/shop.rb" => "class Till\n  #--\n  # standard:disable A\n  def pay = 1\n  LIMIT = 5\nend\n" }, plan(lib, sig).changes)
+    assert_equal({ "lib/shop.rb" => "class Till\n  #--\n  # standard:disable A\n  def pay = 1\n  LIMIT = 5\nend\n" }, new_texts(plan(lib, sig)))
   end
 
   def test_moves_a_hidden_section_on_a_class_and_a_constant
@@ -120,7 +123,7 @@ class AsWrittenTest < Minitest::Test
     plan = plan(lib, "class Till\n  LIMIT: Integer\nend\n")
 
     assert_empty plan.problems
-    assert_equal "##\n# Pays.\n#--\n# Ask.\nclass Till\n  # Most.\n  # :category: Money\n  LIMIT: Integer\nend\n", plan.changes.fetch("sig/shop.rbs")
+    assert_equal "##\n# Pays.\n#--\n# Ask.\nclass Till\n  # Most.\n  # :category: Money\n  LIMIT: Integer\nend\n", new_texts(plan).fetch("sig/shop.rbs")
   end
 
   def test_stops_when_an_entry_would_have_another_comment

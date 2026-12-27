@@ -2,16 +2,15 @@
 
 module Conveyance
   class Transfer
-    def initialize(project:, sources:, plan:)
+    def initialize(project:, plan:)
       @project = project
-      @sources = sources
       @moves = plan.moves
       @changes = plan.changes
       @written = []
     end
 
     def report_to(report)
-      @project.write(@changes, @sources) { |file| @written << file }
+      @project.write(@changes) { |file| @written << file }
       report.moved(@moves)
     rescue FileError => error
       @written.empty? ? report.refused(error) : report.stopped(made, error.problems)
@@ -21,7 +20,7 @@ module Conveyance
     end
 
     private def made
-      unwritten = @changes.keys - @written
+      unwritten = @changes.map(&:file) - @written
       @moves.reject { |move| move.files.intersect?(unwritten) }
     end
   end

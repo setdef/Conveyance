@@ -4,9 +4,8 @@ module Conveyance
   class Overwrite
     @changes: Array[Change]
 
-    # Holds `texts`, the new text of each file under its path from `root`.
-    # `read` has what each file said when it was read.
-    def initialize: (root: String, texts: Hash[String, String], read: Sources) -> void
+    # Holds `revisions` of files in the project whose root is `root`.
+    def initialize: (root: String, revisions: Array[Revision]) -> void
 
     # Puts each text in its file in turn, and yields the file's path once it is
     # there. Raises FileError as Project#write does.

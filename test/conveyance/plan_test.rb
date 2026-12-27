@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 require_relative "../test_helper"
+require_relative "../new_texts"
 require_relative "../made_up_language"
 
 class PlanTest < Minitest::Test
+  include NewTexts
+
   def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files))
 
-  def changes(files) = plan(files).changes
+  def changes(files) = new_texts(plan(files))
 
   def moves(files) = plan(files).moves.map(&:to_s)
 
@@ -59,7 +62,7 @@ class PlanTest < Minitest::Test
   SPREAD = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay\n", "sig/c.txt" => "refund\n" }.freeze
 
   def test_a_comment_is_in_the_run_when_its_file_is
-    assert_equal({ "sig/a.txt" => "pay: Takes it.\n", "lib/a.txt" => "" }, only("lib/a.txt", files: SPREAD).changes)
+    assert_equal({ "sig/a.txt" => "pay: Takes it.\n", "lib/a.txt" => "" }, new_texts(only("lib/a.txt", files: SPREAD)))
   end
 
   def test_a_comment_is_in_the_run_when_its_declarations_file_is
@@ -69,7 +72,7 @@ class PlanTest < Minitest::Test
   def test_no_comment_is_in_a_run_about_files_without_one
     plan = only("README.md", files: SPREAD)
 
-    assert_equal [[], [], {}], [plan.moves, plan.problems, plan.changes]
+    assert_equal [[], [], []], [plan.moves, plan.problems, plan.changes]
   end
 
   def test_a_comment_on_two_names_moves_whole
@@ -82,7 +85,7 @@ class PlanTest < Minitest::Test
     files = SPREAD.merge("lib/d.txt" => "void: Voids it.\ncancel: Pinned. Keep.\n!unreadable\n", "sig/d.txt" => "cancel\n")
     plan = only("lib/a.txt", files:)
 
-    assert_equal [[], ["sig/a.txt", "lib/a.txt"]], [plan.problems, plan.changes.keys]
+    assert_equal [[], ["sig/a.txt", "lib/a.txt"]], [plan.problems, new_texts(plan).keys]
     assert_equal ["lib/d.txt:1: void has no declaration. Declare it in sig/d.txt.", "lib/d.txt:3: unreadable"], only("lib/d.txt", files:).problems.map(&:to_s).reject { it.include?("pinned") }
   end
 

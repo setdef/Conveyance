@@ -1,0 +1,17 @@
+module Conveyance
+  # What a run changes in one file of a project.
+  class Revision < Data
+    # The file's path from the project's root.
+    attr_reader file: String
+
+    # What the file said when it was read.
+    attr_reader before: String
+
+    # What it is to say.
+    attr_reader after: String
+
+    # Makes a revision.
+    def self.new: (file: String, before: String, after: String) -> instance
+    def initialize: (file: String, before: String, after: String) -> void
+  end
+end

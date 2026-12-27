@@ -19,6 +19,9 @@ module Conveyance
       Sources.new(@texts.merge(revised))
     end
 
-    def changes_since(other) = @texts.reject { |file, text| text == other[file] }
+    def changes_since(other)
+      revisions = @texts.map { |file, after| Revision.new(file:, before: other[file], after:) }
+      revisions.reject { |revision| revision.before == revision.after }
+    end
   end
 end

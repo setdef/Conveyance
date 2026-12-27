@@ -21,7 +21,7 @@ module Conveyance
     def revise: (Edits edits) -> Sources
 
     # The files whose text isn't the same in `other`, which must have every
-    # file these sources have, each with its text here.
-    def changes_since: (Sources other) -> Hash[String, String]
+    # file these sources have, from its text there to its text here.
+    def changes_since: (Sources other) -> Array[Revision]
   end
 end

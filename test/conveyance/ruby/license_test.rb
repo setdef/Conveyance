@@ -1,10 +1,13 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require_relative "../../new_texts"
 require "conveyance/ruby"
 
 # The notices below are examples. REUSE-IgnoreStart
 class LicenseTest < Minitest::Test
+  include NewTexts
+
   SIG = "class Till\n  def pay: () -> Integer\nend\n"
 
   # The marks of a snippet and its notice, as they stand in both files.
@@ -22,7 +25,7 @@ class LicenseTest < Minitest::Test
     plan = plan(lib)
 
     assert_empty plan.problems.map(&:to_s)
-    assert_equal [expected_lib, expected_sig], plan.changes.values_at("lib/shop.rb", "sig/shop.rbs")
+    assert_equal [expected_lib, expected_sig], new_texts(plan).values_at("lib/shop.rb", "sig/shop.rbs")
     assert_empty plan(expected_lib, expected_sig).moves
   end
 
@@ -81,7 +84,7 @@ class LicenseTest < Minitest::Test
     lib = "class Till\n  ##\n  # :method: pay\nend\n#{START}\n##\n# :method: take\n# Takes it."
     plan = plan(lib, "class Object\n  def take: () -> Integer\nend\n")
 
-    assert_equal [[], "\n#--\n"], [plan.problems, plan.changes.fetch("lib/shop.rb").lines.last(2).join]
+    assert_equal [[], "\n#--\n"], [plan.problems, new_texts(plan).fetch("lib/shop.rb").lines.last(2).join]
   end
 
   def test_names_a_comment_that_a_snippet_ends_or_starts_in

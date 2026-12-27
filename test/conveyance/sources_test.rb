@@ -50,7 +50,7 @@ class SourcesTest < Minitest::Test
     sources = Conveyance::Sources.new("lib/shop.rb" => "a\n", "lib/till.rb" => "b\n")
     revised = sources.revise(Conveyance::Edits.new([edit(line: 1, count: 1, lines: %w[c])]))
 
-    assert_equal({ "lib/shop.rb" => "c\n" }, revised.changes_since(sources))
+    assert_equal [Conveyance::Revision.new(file: "lib/shop.rb", before: "a\n", after: "c\n")], revised.changes_since(sources)
   end
 
   def test_each_file_is_read_with_newlines_alone

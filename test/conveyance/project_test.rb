@@ -22,10 +22,13 @@ class ProjectTest < Minitest::Test
 
   def text_of(file) = File.binread(File.join(@root, file))
 
+  # A revision to each of `texts` from what `read` has for its file.
+  def revisions(texts, read) = texts.map { |file, after| Conveyance::Revision.new(file:, before: read[file], after:) }
+
   # Writes `texts` over the files as they are now.
   def write(texts)
     read = Conveyance::Sources.new(texts.to_h { |file, _text| [file, (File.file?(File.join(@root, file)) ? text_of(file) : +"").force_encoding(Encoding::UTF_8)] })
-    @project.write(texts, read) { |file| (@written ||= []) << file }
+    @project.write(revisions(texts, read)) { |file| (@written ||= []) << file }
   end
 
   def files = Dir.glob("**/*", File::FNM_DOTMATCH, base: @root).reject { |file| File.directory?(File.join(@root, file)) }.sort
@@ -121,7 +124,7 @@ class ProjectTest < Minitest::Test
     read = @project.read("sig/*.rbs", "lib/*.rb")
     keep("lib/a.rb", "saved by an editor")
 
-    error = assert_raises(Conveyance::FileError) { @project.write({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read) }
+    error = assert_raises(Conveyance::FileError) { @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) }
 
     assert_equal ["old", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
     assert_equal "lib/a.rb: changed after Conveyance read it. Check the change.", error.message
@@ -133,7 +136,7 @@ class ProjectTest < Minitest::Test
     read = @project.read("sig/*.rbs", "lib/*.rb")
 
     error = assert_raises(Conveyance::FileError) do
-      @project.write({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read) { keep("lib/a.rb", "saved by an editor") }
+      @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) { keep("lib/a.rb", "saved by an editor") }
     end
 
     assert_equal ["new", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
