@@ -1,11 +1,7 @@
 module Conveyance
   # What a node of the settings file can have in it when its arguments are files and
-  # folders, at least one.
-  class SettingsPathsRule < SettingsRule
+  # folders, at least one. Each mistake says how to write it.
+  class SettingsPathsRule < SettingsFoldersRule
     EXAMPLE: String
-
-    # That there is no file or folder when there are no `words`, or else each word that
-    # can't be one, with how to write it.
-    def mistakes: (Array[_SettingsWord] words) -> Array[String]
   end
 end

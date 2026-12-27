@@ -5,5 +5,8 @@ module Conveyance
     # That a folder is missing when there are no `words`, or else each word that can't be
     # a folder.
     def mistakes: (Array[_SettingsWord] words) -> Array[String]
+
+    private def needed: () -> String
+    private def advice: () -> String
   end
 end
