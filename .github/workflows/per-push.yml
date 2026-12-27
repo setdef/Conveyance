@@ -1,8 +1,11 @@
-# Judges each push to trunk or a release branch by itself. A run of CI can test
-# several commits, so the build cop has to bisect it, with a CI run for each
-# half. A red run here shows the one commit, and the build cop reverts it at
-# once, without waiting for a Mac. So this workflow runs what CI runs on Linux,
-# and releases nothing.
+# Judges each push to trunk or a release branch by itself, by the project's
+# gate. A run of CI can test several commits, so the build cop has to bisect it,
+# with a CI run for each half. A red run here shows the one commit, and the
+# build cop reverts it at once, without waiting for a Mac. Only the gate runs
+# here: each push takes computers that setdef's repositories share, and that CI
+# needs for a release. CI alone builds and checks the apps, so for a commit that
+# breaks only those, the build cop goes by CI's runs. This workflow releases
+# nothing.
 name: Per-push
 
 on:
@@ -26,20 +29,8 @@ env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
 # The build cop reverts a commit for a run here that fails on it and passed on
-# its parent. So the jobs here are CI's own (ci.yml): where they differed, a
+# its parent. So the job here is CI's own (ci.yml): where they differed, a
 # commit that CI passes could be reverted.
 jobs:
   gate:
     uses: ./.github/workflows/gate.yml
-
-  linux:
-    uses: ./.github/workflows/linux.yml
-    with:
-      # For the checks alone.
-      retention-days: 1
-
-  windows-app:
-    uses: ./.github/workflows/windows-app.yml
-    with:
-      # Nothing here takes it.
-      retention-days: 1
