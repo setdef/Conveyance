@@ -13,18 +13,19 @@ module Conveyance
         @statements = {}
       end
 
-      def site(place, before)
+      def site(span)
+        place = span.place
         top = place.line
         top -= 1 while @lines.fetch(top - 1).match?(NEXT_LINE)
-        Site.new(place:, top:, before:)
+        Site.new(place:, top:, before: span.before)
       end
 
       def statement(place) = @statements[place] ||= whole(place, @lines.fetch(place.line))
 
       private def whole(place, code)
         text = code.lstrip
-        before = code.delete_suffix(text)
-        Statement.new(site(place, before), TightCode.of(code), Ending.new(place:, before:, text:, after: ""))
+        ending = Ending.new(place:, before: code.delete_suffix(text), text:, after: "")
+        Statement.new(site(ending), TightCode.of(code), ending)
       end
     end
   end

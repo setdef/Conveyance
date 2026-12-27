@@ -6,31 +6,30 @@ module Conveyance
       attr_reader :found
 
       def initialize(lines, lexer)
-        @lines = lines
+        @drafts = Drafts.new(lines, lexer)
+        @lexer = lexer
         @nesting = Nesting.none
+        @enclosing = Enclosing.new
         @found = []
-        lexer.each { |kind, part| take(kind, part, lexer) unless kind == "comment" }
+        lexer.each { |kind, part| take(kind, part) unless kind == "comment" }
       end
 
-      private def take(kind, text, lexer)
-        if kind == "directive"
-          @draft = nil unless @nesting.inside?
-        elsif text.match?(/\S/)
-          code(text, lexer)
-        elsif @draft&.apart?
-          # Whatever is behind a label of a class or such a macro, there is a space in between.
-          @draft = nil
-        end
+      private def take(kind, text)
+        return code(text) if kind.nil? && text.match?(/\S/)
+        return if @nesting.inside?
+
+        kind ? @drafts.forget : @drafts.space(text)
       end
 
-      private def code(text, lexer)
-        draft = @draft ||= lexer.span(text).then { |start| StatementDraft.new(@lines.site(start.place, start.before)) }
-        draft.add(text)
+      private def code(text)
+        draft = @drafts.add(text)
         @nesting = @nesting.take(text, 0)
         return unless @nesting.whole?(text)
 
-        @found << draft.ended_by(lexer.span(text))
-        @draft = nil
+        statement = draft.ended_by(@lexer.span(text), @enclosing.type)
+        @found << statement
+        @enclosing.pass(text, statement.code)
+        @drafts.forget
       end
     end
   end

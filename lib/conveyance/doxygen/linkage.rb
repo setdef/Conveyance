@@ -3,10 +3,11 @@
 module Conveyance
   class Doxygen
     class Linkage
-      # What a file can define that another one declares.
-      SHARED = %w[function variable friend].freeze
+      # What a file that needs it has to have for itself. Anything else can be declared, also
+      # what Doxygen has another word for, such as a slot.
+      REPEATED = %w[define typedef enum].freeze
 
-      private_constant :SHARED
+      private_constant :REPEATED
 
       def initialize(definition, scope, source)
         @traits = definition.traits
@@ -15,7 +16,7 @@ module Conveyance
         @word = definition["name"]
       end
 
-      def local? = @scope.local? || !SHARED.include?(@traits.kind) || (free? && alone?)
+      def local? = @scope.local? || REPEATED.include?(@traits.kind) || (free? && alone?)
 
       def unshared? = free? && (@traits.on?("inline") || @kept.kept?)
 

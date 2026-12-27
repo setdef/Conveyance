@@ -2,11 +2,13 @@ module Conveyance
   class Doxygen
     # Finds the statements in a file.
     class StatementReader
-      @lines: Lines
+      @drafts: Drafts
+
+      @lexer: Lexer
 
       @nesting: Nesting
 
-      @draft: StatementDraft?
+      @enclosing: Enclosing
 
       # The statements, in their order.
       attr_reader found: Array[Statement]
@@ -14,8 +16,8 @@ module Conveyance
       # Goes through what `lexer` has, whose lines are `lines`.
       def initialize: (Lines lines, Lexer lexer) -> void
 
-      private def take: (String? kind, String text, Lexer lexer) -> void
-      private def code: (String text, Lexer lexer) -> void
+      private def take: (String? kind, String text) -> void
+      private def code: (String text) -> void
     end
   end
 end

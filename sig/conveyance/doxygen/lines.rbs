@@ -11,8 +11,8 @@ module Conveyance
       # Takes the file's text.
       def initialize: (String text) -> void
 
-      # The site of something at `place` that is behind `before`.
-      def site: (Place place, String before) -> Site
+      # The site of what starts at `span`.
+      def site: (Span span) -> Site
 
       # The line at `place` as if it had one statement and nothing else, the same each time.
       def statement: (Place place) -> Statement

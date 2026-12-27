@@ -3,8 +3,9 @@
 module Conveyance
   class Doxygen
     class StatementDraft
-      def initialize(site)
+      def initialize(site, above: nil)
         @site = site
+        @above = above
         @parts = []
         @word = false
       end
@@ -18,12 +19,24 @@ module Conveyance
       def apart?
         # A label ends with a colon, and a macro is one word. A table can have a hundred
         # thousand parts, too many to put together after each.
-        (@parts.one? || @parts.last == ":") && tight_code.apart?
+        (@parts.one? || @parts.last == ":") && code.apart?
       end
 
-      def ended_by(span) = Statement.new(@site, tight_code, Ending.new(place: span.place, before: span.before, text: span.text, after: span.after))
+      def macro? = (@parts.one? || @parts.last == ")") && code.macro?
 
-      private def tight_code = TightCode.new(text: @parts.join)
+      def ended_by(span, type)
+        start, whole = top(code, type)
+        Statement.new(start, whole, Ending.new(place: span.place, before: span.before, text: span.text, after: span.after))
+      end
+
+      def top(whole, type)
+        above = @above
+        return [@site, whole] if above.nil? || whole.apart_from?(above.code, type)
+
+        above.top(above.code.in_front_of(whole), type)
+      end
+
+      def code = TightCode.new(text: @parts.join)
     end
   end
 end

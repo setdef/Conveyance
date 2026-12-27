@@ -2,16 +2,19 @@ module Conveyance
   class Doxygen
     # A statement, while it is read.
     class StatementDraft
-      @site: Site
-
       # Its code, tight.
       @parts: Array[String]
 
       # Whether the last part ends with a word.
       @word: bool
 
-      # Takes where it starts.
-      def initialize: (Site site) -> void
+      @site: Site
+
+      # The macro on the line above it, or nil.
+      @above: StatementDraft?
+
+      # Takes where it starts, and the macro above it.
+      def initialize: (Site site, ?above: StatementDraft?) -> void
 
       # Adds the next part of its code.
       def add: (String text) -> void
@@ -19,10 +22,19 @@ module Conveyance
       # Whether what is there so far is no part of the statement below it.
       def apart?: () -> bool
 
-      # The statement, which the part at `span` ends.
-      def ended_by: (Span span) -> Statement
+      # Whether it is one macro so far.
+      def macro?: () -> bool
 
-      private def tight_code: () -> TightCode
+      # The statement, which the part at `span` ends, with the macros above it that are part of
+      # it. The code is in the class `type`, or in none.
+      def ended_by: (Span span, String? type) -> Statement
+
+      # Where `whole`, the code from here on, starts with the macros above that are part of it,
+      # and that code.
+      def top: (TightCode whole, String? type) -> [ Site, TightCode ]
+
+      # Its code so far.
+      def code: () -> TightCode
     end
   end
 end

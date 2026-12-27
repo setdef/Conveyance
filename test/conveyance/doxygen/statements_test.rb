@@ -20,13 +20,20 @@ class DoxygenStatementsTest < Minitest::Test
   def test_leaves_out_directives_labels_and_macros_that_start_a_part
     text = "#include <a.h>\nBEGIN_DECLS\nint a;\nclass Till {\npublic:\n  Till();\npublic slots:\n  void pay();\nprivate: int b;\n#define X int c;\nint d;\nLIB_API\nint e;\n"
 
-    assert_equal ["int a;", "class Till{", "Till();", "void pay();", "int b;", "int d;", "LIB_API int e;"], codes(text)
-    assert_equal [3, 4, 6, 8, 9, 11, 12], all(text).map { |statement| statement.place.line }
+    assert_equal ["int a;", "class Till{", "Till();", "void pay();", "int b;", "int d;", "int e;"], codes(text)
+    assert_equal [3, 4, 6, 8, 9, 11, 13], all(text).map { |statement| statement.place.line }
   end
 
   def test_a_type_on_a_line_of_its_own_is_no_such_macro
     assert_equal ["APPEND_T append(int a);", "SEND int b;", "int c;", "extern\"C\"int d();"], codes("APPEND_T\nappend(int a);\nSEND\nint b;\nEXTERN_C_START\nint c;\nEND\nextern \"C\" int d();\n")
     assert_equal ["int a;"], codes("SHOP_API\n#include <a.h>\nint a;\n")
+  end
+
+  def test_a_macro_on_a_line_of_its_own_belongs_only_to_what_needs_it
+    above = ["LIB_API\nint a;", "LIB_A\nLIB_B\nint a;", "BOOL\npay(int a);", "LIB(int)\npay(int a);", "class Till {\nBOOL\npay(int a);", "class Till {\n};\nLIB_API\nint a;", "namespace shop {\nLIB_API\nint a;", "TEST(a)\n{"]
+    apart = ["LIB_API\n\nint a;", "DECLARE_IT(a)\nint b;", "class Till final : public Bank {\nQ_OBJECT\nint a;", "struct Till {\nQ_OBJECT\nQ_ENUM(A)\n~Till();", "class LIB_API shop::Till {\nQ_OBJECT\nTill(int a);"]
+
+    assert_equal [above.map { |text| text.lines.grep(/\A[A-Z]/).first.strip }, apart.map { |text| text.lines.last.strip[/\A~?\w+/] }], [above, apart].map { |texts| texts.map { |text| codes(text).last[/\A~?\w+(?:\(int\)|\(a\))?/] } }
   end
 
   def test_a_directive_inside_a_declaration_is_no_end

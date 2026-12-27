@@ -245,6 +245,16 @@ class DoxygenTest < Minitest::Test
       moves({ "order.c" => code, "order.h" => "int open_till(int port);\nint close_till(int port);\nint pay(void);\n" })
   end
 
+  def test_the_macros_and_labels_of_qt_are_no_part_of_a_declaration
+    code = "/** Opens. */\nTill::Till(int cash) {}\n/** Pays. */\nvoid Till::pay(int amount) {}\n"
+    ["Q_OBJECT", "Q_PROPERTY(int a READ a)", "SHOP_NONCOPYABLE(Till)"].product(["public slots:", "signals:", "public Q_SLOTS:"]).each do |macro, label|
+      header = "class Till : public QObject {\n  #{macro}\n\npublic:\n  explicit Till(int cash);\n\n#{label}\n  void pay(int amount);\n};\n"
+      moved = header.sub("  explicit", "  /** Opens. */\n  explicit").sub("  void", "  /** Pays. */\n  void")
+
+      assert_moved({ "till.cpp" => code, "till.h" => header }, { "till.cpp" => code.lines.grep_v(/\*/).join, "till.h" => moved })
+    end
+  end
+
   def test_a_function_that_two_files_define_goes_onto_its_declaration
     files = { "order.h" => "int pay(int amount);\n", "unix.c" => PAY, "windows.c" => "int pay(int a) { return a; }\n" }
 

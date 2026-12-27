@@ -2,7 +2,7 @@ module Conveyance
   class Doxygen
     # Which files can use something.
     class Linkage
-      SHARED: Array[String]
+      REPEATED: Array[String]
 
       @traits: Traits
 

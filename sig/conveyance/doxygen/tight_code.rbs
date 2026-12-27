@@ -4,6 +4,12 @@ module Conveyance
     class TightCode < Data
       APART: Regexp
 
+      MACRO: Regexp
+
+      COMPLETE: Regexp
+
+      TYPE: Regexp
+
       SPACE: Regexp
 
       # The code.
@@ -18,6 +24,22 @@ module Conveyance
 
       # Whether it is no part of the statement below it.
       def apart?: () -> bool
+
+      # Whether it is one macro.
+      def macro?: () -> bool
+
+      # The name of the class that it opens, or nil.
+      def type: () -> String?
+
+      # A copy with another text.
+      def with: (text: String) -> TightCode
+
+      # The code with `other` on the lines below it.
+      def in_front_of: (TightCode other) -> TightCode
+
+      # Whether `macro`, on the line above it, is no part of it. The code is in the class
+      # `type`, or in none.
+      def apart_from?: (TightCode macro, String? type) -> bool
 
       # Whether it matches `pattern`.
       def match?: (Regexp pattern) -> bool
