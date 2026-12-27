@@ -1,8 +1,8 @@
-# Mutation testing with pym over every file of lib/, once a week. The gate
-# leaves it out, because its time grows with the project. What it finds goes
-# into an issue. The build cop follows ci.yml and per-push.yml alone, so a run
+# Error-proofing verification with pym over every file of lib/, once a week.
+# The gate leaves it out, because its time grows with the project. What it
+# finds goes into an issue, in the words of Poka-Yoke Mutation's glossary. The build cop follows ci.yml and per-push.yml alone, so a run
 # here reverts nothing and holds back no release.
-name: Mutation testing
+name: Error-proofing verification
 
 on:
   schedule:
@@ -22,7 +22,7 @@ env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
 
 jobs:
-  # reports/pym-incremental.json isn't kept, so the mutants all run: a stored
+  # reports/pym-incremental.json isn't kept, so every red rabbit runs: a stored
   # result could come from a run nobody trusts.
   verify:
     runs-on: ubuntu-24.04
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # pym, and what the tests that it runs need.
+      # pym, and what the poka-yokes that it runs need.
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
@@ -85,14 +85,14 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           OUTCOME: ${{ needs.verify.outputs.outcome }}
-          TITLE: "Internal (${{ github.repository }}): Answer what the weekly mutation testing found"
+          TITLE: "Internal (${{ github.repository }}): Answer what the weekly error-proofing verification found"
         run: |
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           number=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --author "app/github-actions" --limit 500 \
             --json number,title --jq 'map(select(.title == env.TITLE)) | .[0].number // empty')
           if [ -s report/findings.md ]; then
             {
-              echo "The weekly mutation testing of $GITHUB_SHA found what follows, in [this run]($run). \`bundle exec rake mutation CI=true\` runs it again. This issue closes once a weekly run finds nothing."
+              echo "The weekly error-proofing verification of $GITHUB_SHA found what follows, in [this run]($run). \`bundle exec rake mutation CI=true\` verifies again. This issue closes once a weekly verification finds no miss, and has an answer for every red rabbit."
               echo
               cat report/findings.md
             } > body.md
@@ -103,10 +103,10 @@ jobs:
             fi
           elif [ "$OUTCOME" = success ]; then
             if [ -n "$number" ]; then
-              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "[This run]($run) found nothing."
+              gh issue close "$number" --repo "$GITHUB_REPOSITORY" --comment "[This run]($run) found no miss, and had an answer for every red rabbit."
             fi
           else
-            words="[This run]($run) of the weekly mutation testing didn't finish, so nothing says whether the tests miss any defect."
+            words="[This run]($run) of the weekly error-proofing verification didn't finish, so nothing says whether the poka-yokes detect every red rabbit."
             if [ -n "$number" ]; then
               gh issue comment "$number" --repo "$GITHUB_REPOSITORY" --body "$words"
             else

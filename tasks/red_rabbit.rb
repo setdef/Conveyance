@@ -25,15 +25,22 @@ class RedRabbit
   # detected nor missed. Only one that stops the project from loading is sure to
   # be detected.
   def answer?
-    case @entry.fetch("status")
+    case status
     when "Timeout" then false
     when "RuntimeError" then stops_loading?
     else true
     end
   end
 
-  # Whether the tests passed with it, or none of them ran it.
-  def missed? = %w[Survived NoCoverage].include?(@entry.fetch("status"))
+  # Whether every poka-yoke that ran it accepted it. The log has this status,
+  # and NoCoverage, in the words of the schema that Stryker's tools share.
+  def falsely_accepted? = status == "Survived"
+
+  # Whether no poka-yoke ran the code that it changes.
+  def no_controls? = status == "NoCoverage"
+
+  # pym's name for why it has no answer.
+  def status = @entry.fetch("status")
 
   # Where it is, and what it changes.
   def change

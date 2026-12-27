@@ -2,9 +2,10 @@
 
 require_relative "red_rabbit"
 
-# The part of a GitHub issue that lists what a run of pym found: each red rabbit
-# that the tests falsely accept, and each one without an answer. CI's weekly run
-# prints it as:
+# The part of a GitHub issue that lists what a verification found, in the words
+# of Poka-Yoke Mutation's glossary: each red rabbit that the poka-yokes falsely
+# accept, each one with no controls, and each one without an answer. CI's weekly
+# run prints it as:
 #
 #   ruby tasks/mutation_report.rb reports/mutation/mutation.json
 class MutationReport
@@ -29,8 +30,9 @@ class MutationReport
 
   private def sections
     {
-      "Falsely accepted" => @red_rabbits.select(&:missed?).map(&:change),
-      "Without an answer" => @red_rabbits.reject(&:answer?).map(&:to_s),
+      "Falsely accepted" => @red_rabbits.select(&:falsely_accepted?).map(&:change),
+      "No controls" => @red_rabbits.select(&:no_controls?).map(&:change),
+      "Without an answer" => @red_rabbits.reject(&:answer?).map { "[#{it.status}] #{it}" },
     }
   end
 

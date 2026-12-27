@@ -11,12 +11,17 @@ class MutationReportTest < Minitest::Test
     assert_empty report(rabbit("Killed"), rabbit("Ignored"), rabbit("RuntimeError", "NameError: uninitialized constant Price::Tax", done: 0))
   end
 
-  def test_lists_each_red_rabbit_that_the_tests_falsely_accept
+  def test_lists_the_red_rabbits_that_are_falsely_accepted_apart_from_those_with_no_controls
     assert_equal <<~TEXT, report(rabbit("Survived"), rabbit("Killed", line: 2), rabbit("NoCoverage", line: 3))
       ## Falsely accepted
 
       ```
       lib/price.rb:1:6 EqualityOperator: a > b
+      ```
+
+      ## No controls
+
+      ```
       lib/price.rb:3:6 EqualityOperator: a > b
       ```
     TEXT
@@ -33,7 +38,7 @@ class MutationReportTest < Minitest::Test
       ## Without an answer
 
       ```
-      lib/price.rb:2:6 EqualityOperator: a > b
+      [Timeout] lib/price.rb:2:6 EqualityOperator: a > b
         Ran past its time limit.
       ```
     TEXT
