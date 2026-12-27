@@ -454,7 +454,7 @@ Ask questions and report problems on [the Conveyance forum](https://forum.setdef
 
 ## License
 
-Conveyance's code is under the [MIT License](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/MIT.txt), and its documentation under [CC BY 4.0](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/CC-BY-4.0.txt), copyright setdef. The examples in this README are under [MIT-0](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/MIT-0.txt), so you can copy them without a notice. The app also contains Ruby and other projects' libraries, each with its license beside it.
+Conveyance's code is under the [MIT License](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/MIT.txt), and its documentation under [CC BY 4.0](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/CC-BY-4.0.txt), copyright setdef. The examples in this README are under [MIT-0](https://github.com/setdef/Conveyance/blob/trunk/LICENSES/MIT-0.txt), so you can copy them without a notice. The app also contains Ruby, and gems and Rust libraries by other people. To read their licenses and copyright notices, start at [`notices/LICENSE-DEPENDENCIES.txt`](https://github.com/setdef/Conveyance/blob/trunk/notices/LICENSE-DEPENDENCIES.txt), which your copy has in the app's `app` folder. It lists each gem and library, and says where the notices of Ruby and of Rust's standard library are.
 
 ## How this was made
 
