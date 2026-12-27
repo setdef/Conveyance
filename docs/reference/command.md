@@ -23,7 +23,7 @@ conveyance [FLAGS] <SUBCOMMAND>
 
 Without a command, `conveyance` prints a short introduction on standard error, and exits with 2.
 
-More about [Ruby comments](ruby.md), [JSDoc comments](javascript.md), [the settings file](settings.md), and [what a run prints](output.md) is on pages of their own.
+More about [Ruby comments](ruby.md), [JSDoc comments](javascript.md), [Doxygen comments](c-and-cpp.md), [the settings file](settings.md), and [what a run prints](output.md) is on pages of their own.
 
 <!--
 SPDX-SnippetBegin
@@ -84,7 +84,7 @@ conveyance move rdoc --as=written
 conveyance move jsdoc
 # Move a C or C++ project's comments onto its headers
 conveyance move doxygen
-# Without settings, in a project with both
+# Without settings, in a project with Ruby and JavaScript
 conveyance move rdoc jsdoc --as rdoc=markdown
 # Move the comments of one gem of a monorepo
 conveyance move -C gems/shop
@@ -121,7 +121,7 @@ SPDX-SnippetCopyrightText: 2026 setdef
 ```sh
 # In CI
 conveyance check
-# In a CI job without Node.js, in a project with both
+# In a CI job for one kind, such as a job without Node.js
 conveyance check rdoc
 # In a hook, to print nothing when no comment would move
 conveyance check --quiet
@@ -164,7 +164,7 @@ conveyance init rdoc --as=written
 conveyance init jsdoc
 # Ask nothing, for a C or C++ project
 conveyance init doxygen
-# Ask nothing, for a project with both
+# Ask nothing, for a project with Ruby and JavaScript
 conveyance init rdoc jsdoc --as rdoc=markdown
 ```
 <!-- SPDX-SnippetEnd -->

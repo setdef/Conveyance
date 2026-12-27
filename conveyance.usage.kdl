@@ -88,7 +88,7 @@ cmd "move" effect="write" help="Move doc comments onto their declarations" {
   example "conveyance move rdoc --as=written" header="Without settings, for pages that YARD builds"
   example "conveyance move jsdoc" header="Move a JavaScript project's comments onto its .d.ts files"
   example "conveyance move doxygen" header="Move a C or C++ project's comments onto its headers"
-  example "conveyance move rdoc jsdoc --as rdoc=markdown" header="Without settings, in a project with both"
+  example "conveyance move rdoc jsdoc --as rdoc=markdown" header="Without settings, in a project with Ruby and JavaScript"
   example "conveyance move -C gems/shop" header="Move the comments of one gem of a monorepo"
   example "conveyance move --only lib/shop" header="Move one folder's comments"
   example "conveyance move rdoc --as=markdown --only lib/shop/invoice.rb" header="Try a form on one file, without settings"
@@ -100,7 +100,7 @@ cmd "check" effect="read" help="Exit with 1 if a doc comment would move" {
   }
   use "run"
   example "conveyance check" header="In CI"
-  example "conveyance check rdoc" header="In a CI job without Node.js, in a project with both"
+  example "conveyance check rdoc" header="In a CI job for one kind, such as a job without Node.js"
   example "conveyance check --quiet" header="In a hook, to print nothing when no comment would move"
   example "conveyance check --quiet --only lib/shop/invoice.rb" header="In a hook, for the files of a commit"
 }
@@ -115,7 +115,7 @@ cmd "init" effect="write" help="Write the project's settings file" {
   example "conveyance init rdoc --as=written" header="Ask nothing, for pages that YARD builds"
   example "conveyance init jsdoc" header="Ask nothing, for a JavaScript project"
   example "conveyance init doxygen" header="Ask nothing, for a C or C++ project"
-  example "conveyance init rdoc jsdoc --as rdoc=markdown" header="Ask nothing, for a project with both"
+  example "conveyance init rdoc jsdoc --as rdoc=markdown" header="Ask nothing, for a project with Ruby and JavaScript"
 }
 cmd "help" effect="read" help="Print the help, or a command's" {
   arg "[command]" help="The command that the help is about" {
