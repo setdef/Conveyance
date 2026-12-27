@@ -3,10 +3,13 @@
 # ruby tasks/gem_platform.rb GEM
 #
 # Fledge 0.35.0 writes the platform of every gem with -gnu after it, such as
-# x86_64-linux-musl-gnu. RubyGems reads x86_64-linux-musl from that, but looks
-# for the gem under the name as written, so `gem install` of the file fails
-# with "Unable to find spec" (RubyGems 3.5.22 and 4.0.20). This writes the gem
-# again with the platform as RubyGems reads it.
+# x86_64-linux-musl-gnu or arm64-darwin-gnu. RubyGems reads the platform
+# without it, but `gem install` in the folder of such a file fails with "Unable
+# to find spec" (RubyGems 3.5.22, 4.0.20, and 4.1.1), and RubyGems.org would
+# take the platform as written. This writes the gem again with the platform as
+# RubyGems reads it, and leaves a gem for Linux with glibc as it is. It needs a
+# newer RubyGems than 3.4, which reads arm64-darwin-gnu without its -gnu and so
+# finds nothing to write.
 
 require "rubygems/package"
 require "tmpdir"

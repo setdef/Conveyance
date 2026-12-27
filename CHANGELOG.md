@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `gem install` of the gem for macOS or Windows works in the folder that has the file. It stopped there with `Unable to find spec`.
 - The notices of an app, in its `notices` folder, list copyright lines that releases up to 0.2.5 lack, for Ruby and the libraries in it, such as OpenSSL, libffi, and Rust's standard library.
 - A move that was interrupted, or that leaves out some files with `--only`, can be finished when a class has comments in several files. The next run used to stop with a message that the class would read differently.
 - Standard error has no warnings from RDoc, such as the one about a `:call-seq:` without a blank line after it. They were lines in another form than Conveyance's, which an editor or a script could take for its problems.

@@ -152,11 +152,17 @@ jobs:
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
           version: 2026.12.14
-          install_args: github:setdef/Fledge http:libclang http:clang-headers
+          install_args: github:outfit-rb/builds github:setdef/Fledge http:libclang http:clang-headers
           add_shims_to_path: false
       - if: steps.gems.outputs.cache-hit == 'true'
         run: fledge build --target arm64-darwin --out tmp/dist
         timeout-minutes: 10
+      # Fledge writes a platform that RubyGems doesn't have for a Mac. The
+      # runner's own RubyGems, 3.4, reads it as the right one and would leave
+      # the gem as it is, so the script runs on the Ruby that mise installed.
+      - if: steps.gems.outputs.cache-hit == 'true'
+        run: ruby tasks/gem_platform.rb tmp/dist/conveyance-*-arm64-darwin.gem
+        timeout-minutes: 5
       - if: steps.gems.outputs.cache-hit == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

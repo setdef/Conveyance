@@ -34,10 +34,45 @@ class GemFileTest < Minitest::Test
     assert_equal File.expand_path("../../tasks/press_ctrl_c.rb", __dir__), gem.ctrl_c("out").command[1]
   end
 
+  # RubyGems looks for a gem in the folder that has its file, so a person who
+  # runs `gem install` there gets what only that folder shows.
+  def test_installs_a_gem_from_the_folder_that_has_its_file
+    Dir.mktmpdir do |folder|
+      path = build(folder, platform: "x86_64-linux-gnu")
+      shell = Shell.new
+      GemFile.new(path, gem: "/opt/ruby/bin/gem", inherited: { "PATH" => "" }, shell:).install(folder)
+
+      assert_equal [[["/opt/ruby/bin/gem", "install", "--document", "--no-user-install", File.basename(path)], File.dirname(path)]], shell.calls
+    end
+  end
+
+  # Fledge's gems for macOS, Windows, and musl have -gnu after their platform,
+  # which RubyGems.org would keep.
+  def test_refuses_a_gem_whose_platform_is_not_one_of_a_releases
+    Dir.mktmpdir do |folder|
+      path = build(folder, platform: "arm64-darwin-gnu", file: "conveyance-1.2.3-arm64-darwin.gem")
+      shell = Shell.new
+      failure = assert_raises(AppCheck::Failure) { GemFile.new(path, shell:).install(folder) }
+
+      assert_match(/"arm64-darwin-gnu"/, failure.message)
+      assert_empty shell.calls
+    end
+  end
+
+  def test_refuses_a_gem_whose_file_is_not_named_for_its_platform
+    Dir.mktmpdir do |folder|
+      path = build(folder, platform: "x86_64-linux-musl", file: "conveyance-1.2.3-x86_64-linux.gem")
+
+      assert_raises(AppCheck::Failure) { GemFile.new(path, shell: Shell.new).install(folder) }
+    end
+  end
+
   # `gem install` of this computer's Ruby, with a gem that is built here.
   def test_installs_a_gem_from_its_file_into_a_folder_of_its_own
     Dir.mktmpdir do |folder|
-      gem = AppFile.at(build(folder))
+      path = build(folder, platform: Gem::Platform.local.to_s)
+      gem = path.include?("-mingw-") ? GemFile::Windows : GemFile
+      gem = gem.new(path, platforms: [Gem::Platform.local.to_s])
       gem.install(folder)
 
       assert_path_exists gem.command(folder).first.tr("\\", "/")
@@ -45,11 +80,25 @@ class GemFileTest < Minitest::Test
     end
   end
 
-  private def build(folder)
+  # What GemFile runs `gem install` with, which keeps the words and the folder.
+  class Shell
+    attr_reader :calls
+
+    def initialize
+      @calls = []
+    end
+
+    def system(_environment, *command, chdir:, **)
+      @calls << [command, chdir]
+    end
+  end
+
+  # The path of a gem of +platform+, built in +folder+, and named +file+.
+  private def build(folder, platform:, file: nil)
     specification = Gem::Specification.new do |spec|
       spec.name = "conveyance"
       spec.version = "1.2.3"
-      spec.platform = Gem::Platform.local
+      spec.platform = platform
       spec.summary = "A gem for a test"
       spec.authors = ["setdef"]
       spec.bindir = "exe"
@@ -60,7 +109,9 @@ class GemFileTest < Minitest::Test
       %w[exe libexec].each { |name| Dir.mkdir(name) }
       File.write("exe/conveyance", "#!/usr/bin/env ruby\n")
       File.write("libexec/conveyance", "")
-      Gem::DefaultUserInteraction.use_ui(Gem::SilentUI.new) { File.expand_path(Gem::Package.build(specification, true)) }
+      built = Gem::DefaultUserInteraction.use_ui(Gem::SilentUI.new) { Gem::Package.build(specification, true) }
+      File.rename(built, file) if file
+      File.expand_path(file || built)
     end
   end
 end

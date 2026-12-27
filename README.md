@@ -179,7 +179,7 @@ Then add `%USERPROFILE%\.local\opt\Conveyance-x64-mingw-ucrt` to your `Path`: op
 
 ### With RubyGems
 
-Each release also has the app as a gem for each system. Your Ruby installs it and starts it, and nothing is compiled. Download the `.gem` file for your system from [the newest release](https://github.com/setdef/Conveyance/releases/latest), and install it from any folder but the one it is in:
+Each release also has the app as a gem for each system. Your Ruby installs it and starts it, and nothing is compiled. Download the `.gem` file for your system from [the newest release](https://github.com/setdef/Conveyance/releases/latest), and install it:
 
 <!-- SPDX-SnippetBegin -->
 <!--
@@ -192,9 +192,6 @@ gem install ~/Downloads/conveyance-*.gem
 <!-- SPDX-SnippetEnd -->
 
 In PowerShell, write `"$HOME\Downloads\conveyance-*.gem"`.
-
-> [!WARNING]
-> In the folder that has the file, `gem install` can stop with `Unable to find spec`.
 
 On Windows, RubyGems starts the app through a batch file, and some characters in an argument change on the way: `&`, `|`, `<`, `>`, `^`, `%`, and quotes. This matters for a path that has one of them. From Git Bash, or with the app from the `.zip` file, Conveyance gets the path as you typed it.
 

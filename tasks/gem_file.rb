@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "rubygems/package"
 require_relative "ctrl_c"
 require_relative "environment"
 require_relative "windows_app"
@@ -9,23 +10,34 @@ require_relative "windows_app"
 class GemFile
   def self.at(path) = (path.include?("-mingw-") ? Windows : self).new(path)
 
+  # Each platform that the gems of a release have, as RubyGems has it for that
+  # computer.
+  PLATFORMS = %w[arm64-darwin x64-mingw-ucrt x86_64-linux-gnu x86_64-linux-musl].freeze
+
   attr_reader :path
 
-  # +gem+ is the `gem` command of the person who installs the app.
-  def initialize(path, gem: nil, inherited: ENV)
+  # +gem+ is the `gem` command of the person who installs the app, +platforms+
+  # those that the gem may have, and +shell+ runs the command.
+  def initialize(path, gem: nil, inherited: ENV, platforms: PLATFORMS, shell: Kernel)
     @path = path
     @gem = gem
     @inherited = inherited
+    @platforms = platforms
+    @shell = shell
   end
 
   # The name is conveyance-VERSION-PLATFORM, and RubyGems writes -gnu after a
   # platform with glibc.
   def platform = File.basename(path, ".gem").split("-", 3).last.delete_suffix("-gnu")
 
-  # RubyGems gets no folder with a compiler on PATH, only that of its own Ruby.
+  # Raises AppCheck::Failure for a gem that a release can't have. It installs
+  # from the folder that has the file, where RubyGems also looks for the gem
+  # by its platform. RubyGems gets no folder with a compiler on PATH, only that
+  # of its own Ruby.
   def install(folder)
-    command = [gem_command, "install", "--document", "--no-user-install", path]
-    system(environment(folder), *command, unsetenv_others: true, exception: true)
+    publishable
+    command = [gem_command, "install", "--document", "--no-user-install", File.basename(path)]
+    @shell.system(environment(folder), *command, chdir: File.dirname(path), unsetenv_others: true, exception: true)
   end
 
   def ruby(folder) = File.join(app(folder), "bin", "ruby")
@@ -43,6 +55,15 @@ class GemFile
   def interrupted = "SIGINT"
 
   def words = AppCheck::WORDS
+
+  # RubyGems.org takes a gem's platform, and the name of its file there, from
+  # the platform as the gem has it written.
+  private def publishable
+    written = Gem::Package.new(path).spec.original_platform.to_s
+    return if @platforms.include?(written) && path.end_with?("-#{written}.gem")
+
+    raise AppCheck::Failure, "its platform is #{written.inspect}, and a release's gems have one of #{@platforms.join(', ')}, in the file's name too"
+  end
 
   private def gem_command = @gem ||= Environment.program("gem", path: @inherited.fetch("PATH"), extensions:)
 
