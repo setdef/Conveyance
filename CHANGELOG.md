@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- With `--as=markdown`, the last label of a labeled list stays when it has no text and a list with bullets or numbers is right below it. RDoc leaves such a label out of its page, and it used to be in neither file after the move.
+- With `--as=markdown`, the last label of a labeled list stays when it has no text and something else is right below it, such as a list with bullets. RDoc leaves such a label out of its page, and it used to be in neither file after the move.
 - With `--as=markdown`, a comment that has the same directive of RDoc's twice, such as two `:call-seq:` blocks or two `:category:` lines, keeps the text of both. That of the first used to be in neither file after the move.
 - The move stops when two files define a constant and both have the same comment on it, or when an attribute and a method of one name do, and the message says where both comments are. One of the two used to move, and a second run moved the other.
 - With `--as=markdown`, a line of seven or more equals signs, such as `# ==========`, no longer ends the run in a report of a fault. A line of only equals signs becomes a rule, and a heading below the sixth level becomes one of the sixth.

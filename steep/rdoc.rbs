@@ -42,7 +42,6 @@ module RDoc
     class List < Element
       attr_reader type: Symbol
       attr_reader items: Array[ListItem]
-      def push: (*ListItem items) -> void
       def initialize: (Symbol type, *ListItem items) -> void
     end
 
@@ -61,7 +60,7 @@ module RDoc
 
       def self.parse: (String str) -> Document
       def parse: [T < Document | ListItem] (T parent, ?Integer indent) -> T
-      def build_list: (Integer margin) -> List
+      def tokenize: (String input) -> self
     end
 
     class Formatter

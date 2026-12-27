@@ -1,0 +1,22 @@
+module Conveyance
+  class Ruby
+    # The labels in a comment that have no text, as when a list with bullets starts on the
+    # next line. RDoc's parser leaves such a label out of the document when it ends its
+    # list, unless an empty text is beside it.
+    class BareLabels < Data
+      LABELS: Array[Symbol]
+
+      # What RDoc's parser divided the comment into.
+      attr_reader tokens: Array[RDoc::Markup::Parser::token]
+
+      # Makes labels.
+      def self.new: (tokens: Array[RDoc::Markup::Parser::token]) -> instance
+      def initialize: (tokens: Array[RDoc::Markup::Parser::token]) -> void
+
+      # The tokens, with an empty text beside each such label.
+      def with_texts: () -> Array[RDoc::Markup::Parser::token]
+
+      private def text_beside: (RDoc::Markup::Parser::token token, Integer index) -> Array[RDoc::Markup::Parser::token]
+    end
+  end
+end

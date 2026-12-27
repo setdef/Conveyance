@@ -194,7 +194,7 @@ class MarkdownTest < Minitest::Test
   def test_the_last_labels_of_a_list_stay_when_no_text_is_beside_them
     assert_equal "cash\n:   Coins.\n\ncard\n:   \n\n* debit", convert("cash:: Coins.\ncard::\n* debit")
     assert_equal "cash\n:   * coins\n\ncard\ncheck\n:   \n\n* debit", convert("[cash]\n  * coins\n[card]\n[check]\n\n* debit")
-    ["cash::\n* debit", "cash::", "cash:: Coins.\ncard::", "cash:: Coins.\n* debit"].each { |text| assert_equal text.scan(/\w+/), convert(text).scan(/\w+/) }
+    ["cash::\n* debit", "cash::", "cash:: Coins.\ncard::", "cash:: Coins.\n* debit", "[cash] - Coins.\n    [card]\n1. debit", "* [cash]\ndebit", "* cash\n\n      [card]\n* debit"].each { |text| assert_equal text.scan(/\w+/), convert(text).scan(/\w+/) }
   end
 
   def test_a_labeled_list_keeps_its_lines

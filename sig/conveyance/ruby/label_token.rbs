@@ -1,0 +1,31 @@
+module Conveyance
+  class Ruby
+    # A label in a labeled list, as RDoc's parser finds it.
+    class LabelToken < Data
+      # How it is marked, by RDoc's name for that.
+      attr_reader type: Symbol
+
+      # What it says.
+      attr_reader text: String
+
+      # How many characters are in front of it on its line.
+      attr_reader column: Integer
+
+      # The number of its line.
+      attr_reader line: Integer
+
+      # The label that RDoc has as `token`.
+      def self.from: (RDoc::Markup::Parser::token token) -> LabelToken
+
+      # Makes a label.
+      def self.new: (type: Symbol, text: String, column: Integer, line: Integer) -> instance
+      def initialize: (type: Symbol, text: String, column: Integer, line: Integer) -> void
+
+      # Whether it has no text beside it or below, when `rest` comes after it.
+      def bare?: (Array[RDoc::Markup::Parser::token] rest) -> bool
+
+      # The token of an empty text right beside it.
+      def empty_text: () -> RDoc::Markup::Parser::token
+    end
+  end
+end
