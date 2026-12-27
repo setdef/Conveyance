@@ -1,0 +1,26 @@
+module Conveyance
+  class Ruby
+    # Writes the lists of a comment as Markdown, each item with the mark that it was written
+    # with. RDoc's converter marks every item of a list the same way.
+    class ListMarkdown < InlineMarkdown
+      LABELED: Array[Symbol]
+
+      @res: SpacedText
+
+      # Makes the formatter ready for a document.
+      def start_accepting: () -> void
+
+      # Starts a list, with a blank line above it unless it is in an item.
+      def accept_list_start: (RDoc::Markup::List list) -> void
+
+      # Ends a list.
+      def accept_list_end: (RDoc::Markup::List list) -> void
+
+      # Starts an item, with the mark that MarkupParser kept, if it did.
+      def accept_list_item_start: (RDoc::Markup::ListItem list_item) -> void
+
+      private def labeled?: () -> bool
+      private def margin: () -> String
+    end
+  end
+end

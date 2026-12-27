@@ -1,9 +1,9 @@
 module Conveyance
   class Ruby
     # Writes a comment as the Markdown that RDoc prints the same way, in the lines it
-    # was written in. RDoc's converter joins the lines of a paragraph, marks every item
-    # of a list the same way, and leaves out blank lines that Markdown needs.
-    class Markdown < InlineMarkdown
+    # was written in. RDoc's converter joins the lines of a paragraph, and leaves out blank
+    # lines that Markdown needs.
+    class Markdown < ListMarkdown
       # A part of a paragraph's text.
       interface _Piece
         # What RDoc has it as.
@@ -14,17 +14,10 @@ module Conveyance
         def to_markdown: (mark: String, margin: String) -> String
       end
 
-      LABELED: Array[Symbol]
-
-      @res: SpacedText
-
       # The Markdown for `document`, with a line for each line the comment has. Some
       # documents have none that prints the same way, such as a labeled list whose
       # items have several paragraphs, so compare the two readings.
       def self.from: (RDoc::Markup::Document document) -> String
-
-      # Makes the formatter ready for a document.
-      def start_accepting: () -> void
 
       # Adds a block of code.
       def accept_verbatim: (RDoc::Markup::Verbatim verbatim) -> void
@@ -34,15 +27,6 @@ module Conveyance
 
       # Adds a quotation.
       def accept_block_quote: (RDoc::Markup::Element block_quote) -> void
-
-      # Starts a list, with a blank line above it unless it is in an item.
-      def accept_list_start: (RDoc::Markup::List list) -> void
-
-      # Ends a list.
-      def accept_list_end: (RDoc::Markup::List list) -> void
-
-      # Starts an item, with the mark that MarkupParser kept, if it did.
-      def accept_list_item_start: (RDoc::Markup::ListItem list_item) -> void
 
       # Adds a paragraph.
       def accept_paragraph: (RDoc::Markup::Paragraph paragraph) -> void
@@ -55,8 +39,6 @@ module Conveyance
       def wrap: (String text) -> void
 
       private def add: (_Piece piece) -> void
-      private def labeled?: () -> bool
-      private def margin: () -> String
     end
   end
 end
