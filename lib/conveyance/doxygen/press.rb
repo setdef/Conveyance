@@ -9,8 +9,6 @@ module Conveyance
       end
 
       def compounds(texts, settings)
-        return {} if texts.empty?
-
         @scratch.open do |workplace|
           workplace.write(texts, settings)
           @installation.work_in(workplace)

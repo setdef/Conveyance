@@ -4,13 +4,10 @@ module Conveyance
     class Documentation
       @things: Hash[Name, Array[Member | Compound]]
 
-      @names: NameIndex
-
       @known: Hash[Mark, DocComment]
 
-      # Takes what has each name, the names of what headers declare, and the comments whose marks
-      # Doxygen read.
-      def initialize: (Hash[Name, Array[Member | Compound]] things, NameIndex names, Array[DocComment] comments) -> void
+      # Takes what has each name, and the comments whose marks Doxygen read.
+      def initialize: (Hash[Name, Array[Member | Compound]] things, Array[DocComment] comments) -> void
 
       # An entry for each name, documented or not.
       def entries: () -> Hash[_Name, Entry]
@@ -19,7 +16,6 @@ module Conveyance
       def comments: (Name name) -> Array[DocComment]
 
       private def about: (Name name) -> Documented
-      private def place: (Name name, Array[Member | Compound] things) -> Place
     end
   end
 end

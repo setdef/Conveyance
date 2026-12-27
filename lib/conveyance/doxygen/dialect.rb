@@ -13,7 +13,7 @@ module Conveyance
       # variable or of a word that a build fills in.
       UNSAFE = %r{[\\@"\n]|/[/*]|\$\(}
 
-      ALIAS = /\A([\w-]+)(?:\{\d+\})?=(.*)\z/m
+      ALIAS = /([\w-]+)(?:\{.*?\})?=(.*)/m
 
       private_constant :SWITCHES, :COMPILERS, :UNSAFE, :ALIAS
 

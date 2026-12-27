@@ -65,6 +65,8 @@ class DoxygenStatementsTest < Minitest::Test
     text = "// NOLINTNEXTLINE\n/* cppcheck-suppress x */\n// coverity[y]\nint a;\n"
 
     assert_equal "/// A.\n#{text}", with_comment(text, 4, "a", "/// A.")
+    assert_equal "int b; // NOLINTNEXTLINE\n/// A.\nint a;\n", with_comment("int b; // NOLINTNEXTLINE\nint a;\n", 2, "a", "/// A.")
+    assert_equal "  /// A.\n  // See NOLINTNEXTLINE\n  int a;\n", with_comment("  // See NOLINTNEXTLINE\n  int a;\n", 2, "a", "/// A.")
     assert_equal "// NOLINT\n/// A.\nint a;\n", with_comment("// NOLINT\nint a;\n", 2, "a", "/// A.")
   end
 end

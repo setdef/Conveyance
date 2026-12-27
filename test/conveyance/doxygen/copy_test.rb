@@ -20,7 +20,7 @@ class DoxygenCopyTest < Minitest::Test
   end
 
   def test_what_is_no_documentation_leaves_no_word
-    ["/* Pays. */", "// Pays.", "/** @file */", "/** \\include /etc/passwd\n * @file */", "/***/", "/**/"].each { |comment| assert_match(/\A\s+int a;\z/, copied("#{comment} \nint a;")) }
+    ["/* Pays. */", "// Pays.", "/** @file */", "/** \\include /etc/passwd\n * @file */", "/***/", "/**/", "/* a\n /** b */"].each { |comment| assert_match(/\A\s+int a;\z/, copied("#{comment} \nint a;")) }
   end
 
   def test_no_character_is_left_that_starts_a_command_or_a_comment
@@ -68,6 +68,27 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "\na;\n\n\n\nc;", copied("#if 1 // on\na;\n#else\nb; {\n#endif\nc;")
     assert_equal "\na;\n\n\n\nc;", copied("#if A\na;\n#elif 0 /* off */\nb; {\n#endif\nc;")
     assert_equal "\na;\n\nb;\n", copied("#if FALSE_ALARM\na;\n#elif 01\nb;\n#endif")
+    assert_equal "\n\n\nb;\n", copied("#if  FALSE\na;\n#elif true\nb;\n#endif")
+    assert_equal "\na;\n\nb;\n\nc;\n", copied("#if A // if 0\na;\n#elif 0 || B\nb;\n#else\nc;\n#endif")
+    assert_equal "\nint a() {\n\n\n\n}", copied("#if 1\nint a() {\n#else\nint b() {\n#endif\n}")
+  end
+
+  def test_a_branch_closes_what_it_opens
+    assert_equal "\n{ a; }\n\n{ b; }\n", copied("#if A\n{ a; }\n#else\n{ b; }\n#endif")
+  end
+
+  def test_the_parts_of_a_list_are_whole_in_every_branch
+    assert_equal "enum { a,\n\nb,\n\nc,\n\n}", copied("enum { a,\n#if A\nb,\n#else\nc,\n#endif\n}")
+    assert_equal "\npublic:\n\nprivate:\n\nint a;", copied("#if A\npublic:\n#else\nprivate:\n#endif\nint a;")
+    assert_equal "\n\nint b();\n", copied("#if A\n#else\nint b();\n#endif")
+  end
+
+  def test_a_branch_without_code_leaves_the_code_in_front_as_it_is
+    assert_equal "\nstatic\n\n\n\n\n\nint x();", copied("#if A\nstatic\n#if B\n#endif\n#else\nextern\n#endif\nint x();")
+  end
+
+  def test_the_innermost_branch_turns_first
+    assert_equal "\n\n\n\nc;\n\nd;\n\ne;", copied("#if A\n#if 0\nb;\n#else\nc;\n#endif\nd;\n#endif\ne;")
   end
 
   def test_branches_can_be_in_one_another
@@ -86,6 +107,7 @@ class DoxygenCopyTest < Minitest::Test
     fault = assert_raises(Conveyance::FileError) { lost.unclosed.above(lost.comments) }
 
     assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
+    assert_equal 1, copy("int b() {\n{\n").unclosed.place.line
     assert_nil copy("/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n").unclosed
     harmless = copy("/** B. */\nint b() { {\n}\n")
 
@@ -109,6 +131,13 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal [false, true, false, false], around.map(&:snippet)
     assert_equal [false, false, true, false], around.map(&:hidden)
     assert_equal [true, false, false, true], around.map(&:apart)
+  end
+
+  def test_only_a_blank_line_or_a_directive_sets_a_comment_apart
+    apart = ["/// A  \n  \nint a;", "/// A\n  #define B", "/// A \t", "/// A\n"].map { |text| comments(text).first.circumstances.apart }
+
+    assert_equal [true, true, true, true], apart
+    assert_equal false, comments("/** A */ int a;\n\n").first.circumstances.apart
   end
 
   def test_an_alias_can_stand_for_one_that_stands_for_a_command

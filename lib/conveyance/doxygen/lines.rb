@@ -4,12 +4,12 @@ module Conveyance
   class Doxygen
     class Lines
       # A comment that a tool takes for being about the next line.
-      NEXT_LINE = %r{^[ \t]*(?://|/\*).*(?:NOLINTNEXTLINE|cppcheck-suppress|coverity\[)}
+      NEXT_LINE = %r{\A\s*/[/*].*(?:NOLINTNEXTLINE|cppcheck-suppress|coverity\[)}
 
       private_constant :NEXT_LINE
 
       def initialize(text)
-        @lines = ["", *text.lines(chomp: true)]
+        @lines = ["", *text.lines]
         @statements = {}
       end
 

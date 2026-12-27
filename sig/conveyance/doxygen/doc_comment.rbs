@@ -38,7 +38,7 @@ module Conveyance
 
       # What Doxygen reads in its place, on one line: its mark, or the empty string for a comment
       # that stays where it is.
-      def read_as: (Vocabulary vocabulary) -> String
+      def read_as: (Vocabulary vocabulary) -> String?
     end
   end
 end

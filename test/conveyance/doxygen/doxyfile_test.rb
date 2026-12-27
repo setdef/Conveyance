@@ -14,6 +14,8 @@ class DoxyfileTest < Minitest::Test
     assert_equal %w[B C], values("PREDEFINED = A\nPREDEFINED = B\nPREDEFINED += C\n")
     assert_empty values("XPREDEFINED_ = A\n")
     assert_empty values("PREDEFINED =\n")
+    assert_equal %w[A B], values("\t PREDEFINED \t= A\\\nB")
+    assert_equal %w[A], values("PREDEFINED = A\n# x PREDEFINED = B\n")
   end
 
   def test_a_switch_counts_in_any_case
@@ -23,7 +25,7 @@ class DoxyfileTest < Minitest::Test
   end
 
   def test_the_one_nearest_to_the_root_counts
-    sources = { "docs/api/Doxyfile" => "PREDEFINED = C", "docs/lib.Doxyfile" => "PREDEFINED = B", "docs/Doxyfile.in" => "PREDEFINED = A\r\nALIASES = B\r\n", "doxyfile.c" => "" }
+    sources = { "a/b/Doxyfile" => "PREDEFINED = C", "docs/lib.Doxyfile" => "PREDEFINED = B", "docs/Doxyfile.in" => "PREDEFINED = \\\r\n  \\\r\n  A\r\nALIASES = B\r\n", "doxyfile.c" => "" }
 
     assert_equal %w[A], Conveyance::Doxygen::Doxyfile.in(Conveyance::Sources.new(sources.except("doxyfile.c")))["PREDEFINED"]
     assert_empty Conveyance::Doxygen::Doxyfile.in(Conveyance::Sources.new("order.c" => "PREDEFINED = A"))["PREDEFINED"]

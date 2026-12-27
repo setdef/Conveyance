@@ -31,8 +31,7 @@ module Conveyance
         in ["innernamespace"] then @namespaces << text
         in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
         # What is inside a function's braces is about how it works.
-        in ["inbodydescription", *] then nil
-        else @marks.concat(Mark.in(text))
+        else @marks.concat(Mark.in(text)) unless @path.first == "inbodydescription"
         end
       end
 

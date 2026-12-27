@@ -26,7 +26,7 @@ module Conveyance
       # The outermost brace that is still open at its end, or nil.
       def unclosed: () -> UnclosedBrace?
 
-      private def take: (String kind, String text) -> void
+      private def take: (String? kind, String text) -> void
       private def comment: (String text) -> void
     end
   end

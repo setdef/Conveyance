@@ -4,7 +4,7 @@ module Conveyance
   class Doxygen
     class Condition
       # A directive and what it asks, up to a comment.
-      ASKED = %r{\A\s*\#\s*(?:el)?if\s+(\w+)\s*(?:\z|//|/\*)}
+      ASKED = %r{\A\W*(?:el)?if\s+(\w+)\s*(?:\z|//|/\*)}
 
       private_constant :ASKED
 

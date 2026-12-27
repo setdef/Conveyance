@@ -14,7 +14,7 @@ module Conveyance
       # Goes through what `lexer` has, whose lines are `lines`.
       def initialize: (Lines lines, Lexer lexer) -> void
 
-      private def take: (String kind, String text, Lexer lexer) -> void
+      private def take: (String? kind, String text, Lexer lexer) -> void
       private def code: (String text, Lexer lexer) -> void
     end
   end

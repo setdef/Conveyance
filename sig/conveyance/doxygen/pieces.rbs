@@ -17,7 +17,7 @@ module Conveyance
       def line: (Integer piece) -> Integer
 
       # The whole text, with what `added` has for a piece's number in front of the piece.
-      def with: (Hash[Integer, String] added) -> String
+      def with: (Hash[Integer, String?] added) -> String
     end
   end
 end

@@ -7,7 +7,7 @@ module Conveyance
         names = NameIndex.new(census.members)
         @inquiry = Inquiry.new(census, names, Files.new(texts))
         @comments = comments
-        @documentation = Documentation.new(census.things(names), names, comments)
+        @documentation = Documentation.new(census.things(names), comments)
       end
 
       def entries = @documentation.entries

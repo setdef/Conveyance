@@ -27,7 +27,7 @@ module Conveyance
 
       def apart? = !@scanner.match?(APART).nil?
 
-      private def kind = %w[directive comment].find { |name| @scanner[name] } || "code"
+      private def kind = %w[directive comment].find { |name| @scanner[name] }
     end
   end
 end

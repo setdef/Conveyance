@@ -25,7 +25,6 @@ module Conveyance
 
         # Each branch can have the head of a function whose body is below them all.
         { ");" => here.heads, ";" => here.opened_since(@outer), " " => @closing }.each { |text, pieces| pieces.each { |piece| yield piece, text } }
-        @closing = []
         @outer
       end
 

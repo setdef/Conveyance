@@ -35,9 +35,6 @@ module Conveyance
       # Whether it is where the thing is defined, and not where a header declares it.
       def definition?: () -> bool
 
-      # How little it is what a comment in `file` is about. The lowest is.
-      def strangeness: (String file) -> Integer
-
       # Where its definition is, and its name without what is around it, or nil when it isn't
       # defined. Two members with the same are one thing.
       def body: () -> [ Place, String ]?

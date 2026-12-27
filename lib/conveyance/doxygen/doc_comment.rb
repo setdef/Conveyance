@@ -25,7 +25,7 @@ module Conveyance
         section = words.section
         return "/** \\#{section} */" if section
 
-        documents?(vocabulary) ? @mark.in_place_of(@style) : ""
+        @mark.in_place_of(@style) if documents?(vocabulary)
       end
     end
   end

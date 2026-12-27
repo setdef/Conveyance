@@ -157,6 +157,7 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems(declared.merge("order.c" => "/** Pays. */\nint pay(void) { return 1; }\n"))
     assert_equal ["order.c:1: most has no declaration. Declare it in order.h."], problems(declared.merge("order.c" => "/** Most. */\nconst int most = 1;\n"))
     assert_equal ["order.cpp:1: names has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Names. */\nconst char *names = 0;\n"))
+    assert_equal ["order.cpp:1: most has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Most. */\nconst int most() { return 1; }\n"))
     assert_equal ["order.cpp:1: Till::pay has no declaration. Declare it in order.h."], problems(declared.merge("order.cpp" => "/** Pays. */\nint Till::pay() { return 1; }\n"))
   end
 
@@ -172,6 +173,33 @@ class DoxygenTest < Minitest::Test
     assert_equal ["src/order.c:1: pay -> include/shop/order.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => header })
     assert_equal ["src/order.c:1: pay -> include/all.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => "" })
     assert_equal ["src/order.c:1: pay is declared at include/a.h:1 and include/b.h:1. Keep one of them, or move it to src/order.h."], problems({ "src/order.c" => PAY, "include/a.h" => header, "include/b.h" => header })
+  end
+
+  def test_only_the_header_that_belongs_to_the_source_file_needs_a_place
+    assert_equal ["order.c:1: pay -> order.h:1"], moves({ "order.c" => PAY, "all.h" => "int refund(void); int pay(int amount);\n", "order.h" => "int pay(int amount);\n" })
+  end
+
+  def test_a_header_can_declare_a_name_twice
+    twice = -> (one, other) { "#if A\n#{one}int pay(int amount);\n#else\n#{other}int pay(int amount);\n#endif\n" }
+
+    assert_equal ["order.c:1: pay -> order.h:2"], moves({ "order.c" => PAY, "order.h" => twice["", "/** Pays. */\n"] })
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:3. Keep one of the two."], problems({ "order.c" => PAY, "order.h" => twice["/** Other. */\n", ""] })
+  end
+
+  def test_what_no_file_defines_has_an_entry_for_each_name
+    sources = Conveyance::Sources.new("a.h" => "/** A. */\nint a(void);\n/** B. */\nint b(void);\n", "a.c" => "/** C. */\nstatic int c(void) { return 1; }\n", "b.c" => "/** D. */\nstatic int c(void) { return 1; }\n")
+
+    assert_equal [["a", "A."], ["b", "B."], ["c", "C."], ["c", "D."]], (LANGUAGE.render(sources).map { |name, entry| [name.to_s, entry.text] }.reject { |_name, text| text.empty? }.sort)
+  end
+
+  def test_a_project_can_have_many_files
+    files = (1..12).to_h { |number| ["a#{number}.h", "int a#{number}(void);\n"] }
+
+    assert_equal ["z.c:1: a12 -> a12.h:1"], moves(files.merge("z.c" => "/** A. */\nint a12(void) { return 1; }\n"))
+  end
+
+  def test_the_ending_of_a_file_can_be_in_capitals
+    assert_equal ["TILL.CPP:1: Till::pay -> TILL.H:2"], moves({ "TILL.CPP" => "/** Pays. */\nint Till::pay() { return 1; }\n", "TILL.H" => "struct Till {\nint pay();\n};\n" })
   end
 
   def test_a_function_in_a_namespace_goes_into_the_header_that_belongs_to_its_file
@@ -214,6 +242,7 @@ class DoxygenTest < Minitest::Test
     assert_equal ["unix.c:1: pay -> order.h:1"], moves(files)
     assert_equal ["unix.c:1: pay -> order.h:1"], moves(files.merge("another.c" => files["windows.c"]))
     assert_equal ["windows.c:1: pay has another comment at unix.c:1. Keep one of the two."], problems(files.merge("windows.c" => PAY))
+    assert_equal ["windows.c:1: pay has another comment at unix.c:1. Keep one of the two."], problems({ "windows.c" => PAY, **files.slice("order.h", "unix.c") })
   end
 
   def test_a_declaration_can_say_the_types_in_another_way
@@ -351,7 +380,7 @@ class DoxygenTest < Minitest::Test
   EXPORT = "SHOP_API(int) pay(int amount)"
 
   def test_what_the_doxyfile_says_a_macro_stands_for_counts
-    files = { "order.c" => "/** Pays. */\n#{EXPORT} { return amount; }\n", "order.h" => "#{EXPORT};\n" }
+    files = { "order.c" => "/** Pays. */\n#{EXPORT} { return amount; }\n", "order.h" => "extern #{EXPORT};\n" }
 
     assert_equal ["order.c:1: pay -> order.h:1"], moves(files.merge("docs/Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = SHOP_API(x)=x\n"))
     assert_equal ["order.c:1: SHOP_API is a macro, and Doxygen takes it for the name of a function. Say in the project's Doxyfile what it stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"SHOP_API(x)=x\"."], problems(files)
@@ -391,6 +420,9 @@ class DoxygenTest < Minitest::Test
     assert_equal ["till.cpp:1: shop -> order.h:1"], moves({ "till.cpp" => code, "order.h" => header })
     assert_equal ["till.cpp:1: shop is a namespace that several headers open. Move its comment by hand to the one that it belongs in, or start it with /* to keep it here."], problems({ "till.cpp" => code, "a.h" => header, "b.h" => header })
     assert_stays({ "till.cpp" => code, "a.h" => "" })
+    both = { "till.cpp" => "#{code}/** A bank. */\nnamespace bank {\n}\n", "shop.h" => "namespace shop {\n}\n", "bank.h" => "namespace bank {\n}\n" }
+
+    assert_equal ["till.cpp:1: shop -> shop.h:1", "till.cpp:4: bank -> bank.h:1"], moves(both)
   end
 
   def test_a_declaration_behind_other_code_stops

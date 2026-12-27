@@ -23,6 +23,6 @@ class DoxygenHomesTest < Minitest::Test
 
   def test_without_one_it_would_be_beside_the_file
     assert_equal %w[src/till.h], homes("src/till.c")
-    assert_equal %w[src/till.hpp], homes("src/till.cpp", "include/order.hpp")
+    assert_equal %w[src/till.hpp], homes("src/till.cpp", "include/order.hpp", "include/order.h")
   end
 end

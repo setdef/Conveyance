@@ -22,7 +22,7 @@ module Conveyance
       def about_code: (Vocabulary vocabulary) -> Array[DocComment]
 
       # What Doxygen reads in the place of each, under the number of its piece.
-      def read_as: (Vocabulary vocabulary) -> Hash[Integer, String]
+      def read_as: (Vocabulary vocabulary) -> Hash[Integer, String?]
     end
   end
 end

@@ -20,8 +20,6 @@ module Conveyance
 
       def friend? = @traits.kind == "friend"
 
-      def strangeness(file) = (friend? ? 2 : 0) + ((@source == file) ? 0 : 1)
-
       def shared? = !friend? && !linkage.local?
 
       def definition? = place.eql?(@whereabouts.body)

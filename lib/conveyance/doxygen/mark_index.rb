@@ -4,14 +4,10 @@ module Conveyance
   class Doxygen
     class MarkIndex
       def initialize(members)
-        pairs = members.flat_map { |member| member.marks.product([member]) }
-        @members = pairs.group_by { |(mark, _half), _member| mark }
+        @members = members.flat_map { |member| member.marks.map { |mark, _half| [mark, member] } }.to_h
       end
 
-      def member(comment)
-        file = comment.place.file
-        @members.fetch(comment.mark, []).map(&:last).min_by { |member| member.strangeness(file) }
-      end
+      def member(comment) = @members[comment.mark]
     end
   end
 end
