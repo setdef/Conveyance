@@ -407,9 +407,12 @@ To compare the two on one file, run `conveyance move rdoc --as=written --only li
 
 Conveyance pairs each `.js` file with the declaration file beside it: `invoice.js` with `invoice.d.ts`, `invoice.mjs` with `invoice.d.mts`, and `invoice.cjs` with `invoice.d.cts`. It moves the comments on what the file exports, as you wrote them. Editors then show them to people who import the module, and [TypeDoc](https://typedoc.org/) prints them from the declaration files.
 
+An exported value's comments move too when a function in the same file returns the value, as in `export const till = makeTill()`, when a later line assigns it, and when it is one of two, as in `open ? new Till() : null`.
+
 These stay in the `.js` file:
 
 - comments on what the file doesn't export;
+- comments on what an exported value has, when the file takes the value out of an array, or gets it from a function that it imports;
 - comments with only types, such as `/** @extends {Setting<number>} */`;
 - comments that declare a type, with `@typedef`, `@callback`, or `@import`;
 - comments about the whole file, and directives such as `// @ts-ignore`.
