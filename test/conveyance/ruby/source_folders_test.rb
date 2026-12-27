@@ -2,6 +2,7 @@
 
 require_relative "../../test_helper"
 require "conveyance/ruby/tools"
+require "minitest/mock"
 require "stringio"
 require "tmpdir"
 
@@ -161,6 +162,38 @@ class SourceFoldersTest < Minitest::Test
     assert_equal "# Pays.\nclass Till\nend\n", read("app/a.rb")
   end
 
+  # Stands in for a system where capitals don't count, on which `app` also finds
+  # the folder `App`.
+  def test_a_folder_that_the_system_finds_under_other_capitals_is_a_problem
+    keep("app/a.rb" => "# Pays.\nclass Till\nend\n", "sig/a.rbs" => "class Till\nend\n")
+    settle('from "app"')
+    glob = Dir.method(:glob)
+    other = -> (pattern, **options) { (pattern == "app") ? ["App"] : glob.call(pattern, **options) }
+
+    Dir.stub(:glob, other) do
+      assert_match(/\A#{Regexp.escape(Conveyance::Settings::FILE)}: from has app: not spelled as the folder is\. /, run_in.last)
+    end
+  end
+
+  # Windows can't have a folder whose name ends in two dots, so no disk here.
+  def test_a_name_with_two_dots_at_an_end_is_in_the_project
+    %w[..cache v1.. v1../a].each { |path| assert_nil Conveyance::FolderFault.new(path:, noun: "folder").message, path }
+  end
+
+  def test_the_root_can_be_the_folder_of_the_signatures
+    keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "a.rbs" => "class Till\nend\n")
+    settle('to "."')
+
+    assert_equal [0, "lib/a.rb:1: Till -> a.rbs:1\n", said("moved 1 doc comment")], run_in
+  end
+
+  def test_a_comment_needs_a_declaration_while_one_of_its_homes_is_not_left_alone
+    keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "sig/.keep" => "", "other/.keep" => "")
+    keep(".config/conveyance/config.kdl" => %(move { rdoc as=written { to "sig" "other"; }; }\nleave "other"\n))
+
+    assert_equal "lib/a.rb:1: Till has no declaration. Declare it in sig/a.rbs.\n#{said('changed no file: 1 of 1 doc comment can\'t be placed')}", run_in.last
+  end
+
   def test_the_root_and_folders_with_marks_are_spelled_as_they_are
     keep("app/{a}/b.rb" => "# Pays.\nclass Till\nend\n", "sig/a.rbs" => "class Till\nend\n")
     settle('from "app/{a}" "."')
@@ -179,10 +212,10 @@ class SourceFoldersTest < Minitest::Test
   end
 
   def test_a_folder_name_is_not_a_pattern
-    keep("app[1]/a.rb" => "# Pays.\nclass Till\nend\n", "app1/b.rb" => "# Lends.\nclass Bank\nend\n", "sig/a.rbs" => "class Till\nend\n", "sig/b.rbs" => "class Bank\nend\n")
-    settle('from "app[1]"')
+    keep("app[1][2]/a.rb" => "# Pays.\nclass Till\nend\n", "app12/b.rb" => "# Lends.\nclass Bank\nend\n", "sig/a.rbs" => "class Till\nend\n", "sig/b.rbs" => "class Bank\nend\n")
+    settle('from "app[1][2]"')
 
-    assert_equal [0, "app[1]/a.rb:1: Till -> sig/a.rbs:1\n", said("moved 1 doc comment")], run_in
+    assert_equal [0, "app[1][2]/a.rb:1: Till -> sig/a.rbs:1\n", said("moved 1 doc comment")], run_in
   end
 
   def test_reads_the_lists_of_the_folders_above

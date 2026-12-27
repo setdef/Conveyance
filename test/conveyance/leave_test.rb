@@ -107,6 +107,17 @@ class LeaveTest < Minitest::Test
     assert_equal PROJECT.fetch("lib/shop.rb"), read("lib/shop.rb")
   end
 
+  # No folder of JavaScript's has to be there, so these are read another way.
+  def test_says_what_is_wrong_with_a_path_in_a_project_of_javascript_alone
+    keep("package.json" => "{}\n")
+    settle(%(move { jsdoc }\nleave "../elsewhere"\n))
+
+    assert_equal [2, "", <<~LINES], run_of("move")
+      #{Conveyance::Settings::FILE}: ../elsewhere leads out of the project. Name a file or folder in it.
+      conveyance: changed no file: 1 problem
+    LINES
+  end
+
   WEB = {
     "package.json" => "{}\n",
     "lib/till.js" => "/** Pays. */\nexport class Till {}\n",

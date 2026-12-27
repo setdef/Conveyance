@@ -79,6 +79,15 @@ class ReaderTest < Minitest::Test
     assert_equal ["a.js"], reader(typescript).answers(SOURCES).map(&:file)
   end
 
+  def test_no_warning_of_nodes_gets_to_the_person
+    library = "process.emitWarning('noise');\n#{File.read(File.join(PinnedTypeScript::SIX.path, 'lib/typescript.js'))}"
+    typescript = Kept.new(facts: { folder: "/gone.zip/typescript", library:, programs: {} })
+
+    _out, err = capture_subprocess_io { reader(typescript).answers(SOURCES) }
+
+    assert_empty err
+  end
+
   # Yarn's Plug'n'Play puts the two in folders where neither leads to the other.
   def test_starts_a_program_that_typescript_cannot_find
     Dir.mktmpdir do |folder|

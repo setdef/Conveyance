@@ -14,14 +14,21 @@ module PinnedTypeScript
 
   SIX, SEVEN = TypeScriptPackages.pinned.map { |packages| Installed.new(path: packages.folder) }
 
-  # A reader that a Node.js without an answer can't keep waiting.
+  # Fails a test that a Node.js without an answer would keep waiting, whichever
+  # reader asks. Verification can't tell whether a test that never ends detects a
+  # defect.
+  module Deadline
+    def ask(question) = Timeout.timeout(30) { super }
+  end
+
+  Conveyance::JavaScript::Conversation.prepend(Deadline)
+
+  # A reader of a project without settings for TypeScript.
   class Reader < Conveyance::JavaScript::Reader
-    # A project without settings for TypeScript.
+    # The project's root.
     ROOT = File.dirname(SIX.path)
 
     def initialize(typescript, root: ROOT, **) = super
-
-    def answers(sources) = Timeout.timeout(30) { super }
   end
 
   # One Node.js for each version answers every test, since starting it takes longer

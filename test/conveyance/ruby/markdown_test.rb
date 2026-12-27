@@ -197,6 +197,11 @@ class MarkdownTest < Minitest::Test
     ["cash::\n* debit", "cash::", "cash:: Coins.\ncard::", "cash:: Coins.\n* debit", "[cash] - Coins.\n    [card]\n1. debit", "* [cash]\ndebit", "* cash\n\n      [card]\n* debit"].each { |text| assert_equal text.scan(/\w+/), convert(text).scan(/\w+/) }
   end
 
+  def test_a_text_right_below_a_label_is_that_labels
+    assert_converts "a\n:   text", "[a]\ntext"
+    assert_converts "cat\n:   text", "cat::\ntext"
+  end
+
   def test_a_labeled_list_keeps_its_lines
     assert_converts "rate\n:   The tax\n    on it.\n\nround\n:   Whether to.\n\nThen.", "rate:: The tax\n       on it.\n\nround:: Whether to.\nThen."
   end

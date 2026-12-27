@@ -38,6 +38,7 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of(kinds: ["jsdoc"], form: nil), request("move", "jsdoc")
     assert_equal run_of("check", kinds: %w[rdoc jsdoc]), request("check", "rdoc", "jsdoc", "--as", "rdoc=markdown")
     assert_equal run_of("check", kinds: %w[jsdoc rdoc], form: nil), request("check", "jsdoc", "rdoc")
+    assert_equal run_of("check", kinds: %w[jsdoc rdoc]), request("check", "jsdoc", "rdoc", "--as", "rdoc=markdown")
     assert_equal run_of, request("move", "rdoc", "--as=rdoc=markdown")
   end
 
@@ -230,6 +231,8 @@ class CommandLineTest < Minitest::Test
     message = "with more than one kind, --as takes the kind too: --as rdoc="
 
     assert_mistake "#{message}markdown", "help move", "move", "rdoc", "jsdoc", "--as=markdown"
+    assert_mistake "#{message}written", "help move", "move", "rdoc", "jsdoc", "--as=markdown", "--as=written"
+    assert_mistake "--as needs a kind of comment: conveyance move rdoc --as=written", "help move", "move", "--as=markdown", "--as=written"
     assert_mistake "#{message}written", "help init", "init", "jsdoc", "rdoc", "--as", "rdoc=markdown", "--as", "written"
     assert_mistake "--as needs a kind of comment: conveyance move rdoc --as=markdown", "help move", "move", "--as=rdoc=markdown"
   end
