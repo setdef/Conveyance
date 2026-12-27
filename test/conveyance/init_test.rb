@@ -188,7 +188,7 @@ class InitTest < Minitest::Test
   def test_asks_what_the_command_line_leaves_open
     assert_equal 0, ask("y", "written").first
     assert_equal "move { rdoc as=written }\n", settings
-    assert_equal ["Move the comments that RDoc documents, from lib/ to sig/? [y/n]", <<~QUESTION.chomp], @person.asked
+    assert_equal ["Move the comments in .txt files? [y/n]", <<~QUESTION.chomp], @person.asked
       RDoc hides what is between #-- and #++ in lib/, and not in sig/. Moved as written, that text is on RDoc's pages. Moved as markdown, it is in a page's source, and ri prints it.
       As markdown, for pages that RDoc builds, or as written, for pages that YARD builds?
     QUESTION
@@ -209,7 +209,7 @@ class InitTest < Minitest::Test
 
     assert_equal 0, ask("n", "y").first
     assert_equal "move { jsdoc }\n", settings
-    assert_equal ["Move the comments that RDoc documents, from lib/ to sig/? [y/n]", "Move the JSDoc comments in .js files onto the .d.ts files beside them? [y/n]"], @person.asked
+    assert_equal ["Move the comments in .txt files? [y/n]", "Move the comments in .web files? [y/n]"], @person.asked
   end
 
   def test_asks_how_a_kind_moves_before_it_asks_about_the_next
@@ -217,7 +217,7 @@ class InitTest < Minitest::Test
 
     assert_equal 0, ask("y", "markdown", "y").first
     assert_equal BOTH, settings
-    assert_equal ["Move the comments", "RDoc hides what is", "Move the JSDoc"], @person.asked.map { |text| text.split.first(text.start_with?("RDoc") ? 4 : 3).join(" ") }
+    assert_equal ["Move the comments in .txt", "RDoc hides what is between", "Move the comments in .web"], @person.asked.map { |text| text.split.first(5).join(" ") }
   end
 
   def test_writes_nothing_when_one_of_several_questions_gets_no_answer

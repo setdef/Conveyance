@@ -9,6 +9,8 @@ module Conveyance
 
       def example = "move { jsdoc }"
 
+      def question = "Move the JSDoc comments in .js files onto the .d.ts files beside them?"
+
       def forms = []
 
       def language(_form, root, _folders = Folders.new) = JavaScript.new(reader: Reader.new(TypeScript.new(surroundings: Surroundings.of(root.path)), root: root.path))

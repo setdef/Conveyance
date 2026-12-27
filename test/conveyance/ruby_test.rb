@@ -476,6 +476,7 @@ class RubyTest < Minitest::Test
   end
 
   def test_finds_its_files_in_lib_and_sig
+    assert_equal "Move the comments that RDoc documents, from lib/ to sig/?", Conveyance::Ruby::Kind.new.question
     assert_equal ["lib/ and sig/", ["lib/**/*.rb", "sig/**/*.rbs", ".rdoc_options", ".document", "lib/**/.document", "sig/**/.document"]], [Conveyance::Ruby::Kind.new.layout.to_s, Conveyance::Ruby::Kind.new.layout.patterns]
   end
 end

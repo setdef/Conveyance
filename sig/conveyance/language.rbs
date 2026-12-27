@@ -49,6 +49,10 @@ module Conveyance
     # A settings file that moves it, for a message.
     def example: () -> String
 
+    # What `init` asks to find out whether a project moves it, for an answer of yes or
+    # no.
+    def question: () -> String
+
     # The forms that its comments can move in, or none when they have only one way.
     def forms: () -> Array[String]
 

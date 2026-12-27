@@ -9,6 +9,8 @@ module Conveyance
 
       def example = "move { rdoc as=markdown }"
 
+      def question = "Move the comments that RDoc documents, from lib/ to sig/?"
+
       def forms = %w[markdown written]
 
       def language(form, _root, folders = Folders.new)

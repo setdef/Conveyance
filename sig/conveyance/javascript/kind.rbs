@@ -11,6 +11,9 @@ module Conveyance
       # Settings that move them.
       def example: () -> String
 
+      # What `init` asks about them.
+      def question: () -> String
+
       # None, since a comment always moves as it is written.
       def forms: () -> Array[String]
 

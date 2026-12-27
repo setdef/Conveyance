@@ -25,6 +25,8 @@ class RunTest < Minitest::Test
 
     def example = "move { rdoc as=markdown }"
 
+    def question = "Move the comments in .txt files?"
+
     def forms = %w[markdown written]
 
     def language(form, _root, _folders = nil)
@@ -183,6 +185,8 @@ class RunTest < Minitest::Test
     def layout = LAYOUT
 
     def example = "move { jsdoc }"
+
+    def question = "Move the comments in .web files?"
 
     def forms = []
 

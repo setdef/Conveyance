@@ -1140,6 +1140,7 @@ class JavaScriptTest < Minitest::Test
 
     assert_equal ["jsdoc", "package.json"], [Conveyance::JavaScript::Kind.new.label, Conveyance::JavaScript::Kind.new.layout.to_s]
     assert_instance_of Conveyance::JavaScript, Conveyance::JavaScript::Kind.new.language(nil, root)
+    assert_equal "Move the JSDoc comments in .js files onto the .d.ts files beside them?", Conveyance::JavaScript::Kind.new.question
   end
 end
 

@@ -2,7 +2,7 @@ module Conveyance
   # The questions that `init` asks. Each raises Unready, with the command to
   # type, when it isn't answered.
   class Interview < Data
-    MOVES: Hash[String, Question]
+    CONSENT: Hash[String, String]
 
     FORM: String
 

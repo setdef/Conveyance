@@ -12,6 +12,9 @@ module Conveyance
       # Settings that move them.
       def example: () -> String
 
+      # What `init` asks about them.
+      def question: () -> String
+
       # `markdown` and `written`.
       def forms: () -> Array[String]
 
