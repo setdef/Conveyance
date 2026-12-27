@@ -1,7 +1,8 @@
 // Options for pym, Poka-Yoke Mutation (rake mutation):
 // https://github.com/setdef/PokaYokeMutation
-// pym fails the run when the tests miss any defect. Accept a true equivalent
-// defect with a "# pym permit next-line <construct>: <reason>" comment.
+// pym fails the run when the tests miss any defect. Each miss gets a
+// countermeasure: remove the code when nothing needs it, and test it otherwise.
+// https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/how-to/answer-a-miss.md
 andon 0
 // rake mutation reads the json log, to fail when a red rabbit has no answer.
 // The others are pym's default.
