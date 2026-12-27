@@ -5,3 +5,17 @@ publisher "setdef"
 description "Moves each doc comment onto the signature it documents, and keeps it there"
 homepage "https://github.com/setdef/Conveyance"
 program "exe/conveyance" name="conveyance" kind=console
+// The page of each package on a registry links to these. npm trusts a workflow
+// to publish a package only when the package says it is from this repository.
+links {
+    source "https://github.com/setdef/Conveyance"
+}
+// The packages that hold the app, beside its archive. platforms lists every
+// platform that a release has, since the main package of npm installs the one
+// of them that fits.
+packages {
+    rubygems "conveyance"
+    npm "@setdef/conveyance" {
+        platforms arm64-darwin x86_64-linux x86_64-linux-musl x64-mingw-ucrt
+    }
+}

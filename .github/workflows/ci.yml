@@ -134,7 +134,16 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-arm64-darwin
-          path: tmp/dist/Conveyance-arm64-darwin.tar.gz
+          path: |
+            tmp/dist/Conveyance-arm64-darwin.tar.gz
+            tmp/dist/conveyance-*-arm64-darwin.gem
+          if-no-files-found: error
+          retention-days: 7
+      - if: steps.gems.outputs.cache-hit == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-arm64-darwin
+          path: tmp/dist/setdef-conveyance-*.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -213,23 +222,45 @@ jobs:
       - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
         run: bundle exec rake build
         timeout-minutes: 10
-      # The archive that Linux built, to check below.
+      # The archive, the gem, and the packages for npm that Linux built, to
+      # check below.
       - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: archive-arm64-darwin
           path: tmp/dist
+      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-arm64-darwin
+          path: tmp/dist
       # Only a Mac runs the app: that it starts, moves comments, and stops at
-      # Ctrl-C there. A release waits for this.
+      # Ctrl-C there, from its archive, its gem, and its package for npm. A
+      # release waits for this. The check of the package runs on the Ruby that
+      # the archive carries, since a person who has it from npm needs none.
       - if: needs.plan.outputs.mac == 'true'
-        run: ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
-        timeout-minutes: 5
-      # The archive that this job built and checked, which the release takes.
+        run: |
+          ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
+          ruby tasks/check_app.rb tmp/dist/conveyance-*-arm64-darwin.gem
+          tar -xzf tmp/dist/Conveyance-arm64-darwin.tar.gz -C tmp/dist
+          tmp/dist/Conveyance-arm64-darwin/bin/ruby tasks/check_app.rb tmp/dist/setdef-conveyance-darwin-arm64-*.tgz
+        timeout-minutes: 10
+      # What this job built and checked, which the release takes, and the
+      # packages for npm.
       - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-arm64-darwin
-          path: tmp/dist/Conveyance-arm64-darwin.tar.gz
+          path: |
+            tmp/dist/Conveyance-arm64-darwin.tar.gz
+            tmp/dist/conveyance-*-arm64-darwin.gem
+          if-no-files-found: error
+          retention-days: 7
+      - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-arm64-darwin
+          path: tmp/dist/setdef-conveyance-*.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -284,32 +315,59 @@ jobs:
       - if: needs.plan.outputs.windows == 'true'
         run: bundle exec rake test
         timeout-minutes: 5
-      # The archive that Linux built, to check below.
+      # The archive, the gem, and the packages for npm that Linux built, to
+      # check below.
       - if: needs.plan.outputs.windows == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: archive-x64-mingw-ucrt
           path: tmp/dist
+      - if: needs.plan.outputs.windows == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-x64-mingw-ucrt
+          path: tmp/dist
       # Only Windows runs the app: that it starts, moves comments, and stops at
-      # Ctrl-C there. A release waits for this. The check runs on the Ruby that
-      # the archive carries, which Windows' own tar unpacks.
+      # Ctrl-C there, from its archive, its gem, and its package for npm. A
+      # release waits for this. The checks run on the Ruby that the archive
+      # carries, which Windows' own tar unpacks. The gem is installed with the
+      # `gem` on PATH, and the package needs no Ruby.
       - if: needs.plan.outputs.windows == 'true'
         run: |
           "$SYSTEMROOT/System32/tar.exe" -xf tmp/dist/Conveyance-x64-mingw-ucrt.zip -C tmp/dist
-          tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip
-        timeout-minutes: 5
+          ruby=tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe
+          "$ruby" tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip
+          "$ruby" tasks/check_app.rb tmp/dist/conveyance-*-x64-mingw-ucrt.gem
+          "$ruby" tasks/check_app.rb tmp/dist/setdef-conveyance-win32-x64-*.tgz
+        timeout-minutes: 10
 
-  # Cutter publishes one artifact, so the archives of every system go into
-  # one. Each archive's name holds its platform, so no two files share a name.
+  # Cutter publishes one artifact, so the archives and gems of every system go
+  # into one. Each file's name holds its platform, so no two files share a name.
+  # The packages for npm go into another, for the job that publishes them. Each
+  # build writes the main package, and they are the same.
   archives:
     needs: [linux, app-macos-on-linux, macos, windows-app, windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # The merge below keeps one main package of those that the builds wrote,
+      # and Cutter publishes to npm only when they are the same.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: npm-*
+          path: npm
+      - run: |
+          find npm -name 'setdef-conveyance-[0-9]*.tgz' -exec sha256sum {} +
+          test "$(find npm -name 'setdef-conveyance-[0-9]*.tgz' -exec sha256sum {} + | cut -d ' ' -f 1 | sort -u | wc -l)" -eq 1
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release
           pattern: archive-*
+          retention-days: 7
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm
+          pattern: npm-*
           retention-days: 7
 
   # Cutter's release workflow runs after every other job, and releases only

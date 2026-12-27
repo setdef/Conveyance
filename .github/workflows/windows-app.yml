@@ -1,13 +1,14 @@
 # The app for x86-64 Windows, built on Linux, for the workflows that call it.
 # CI and Per-push share this one, so that the build cop judges a commit by the
-# same steps in both. CI checks the archive on Windows, in its windows job.
+# same steps in both. CI checks the archive, the gem, and the package for npm on
+# Windows, in its windows job.
 name: Windows app
 
 on:
   workflow_call:
     inputs:
       retention-days:
-        description: How many days the run keeps the archive.
+        description: How many days the run keeps each file.
         type: number
         default: 7
 
@@ -46,6 +47,14 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-x64-mingw-ucrt
-          path: tmp/dist/Conveyance-x64-mingw-ucrt.zip
+          path: |
+            tmp/dist/Conveyance-x64-mingw-ucrt.zip
+            tmp/dist/conveyance-*-x64-mingw-ucrt.gem
+          if-no-files-found: error
+          retention-days: ${{ inputs.retention-days }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-x64-mingw-ucrt
+          path: tmp/dist/setdef-conveyance-*.tgz
           if-no-files-found: error
           retention-days: ${{ inputs.retention-days }}
