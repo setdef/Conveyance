@@ -410,6 +410,7 @@ Conveyance pairs each `.js` file with the declaration file beside it: `invoice.j
 These stay in the `.js` file:
 
 - comments on what the file doesn't export;
+- comments on what an exported value has, when the value is made elsewhere in the file, as in `export const till = makeTill()`, `export const till = spare`, `open ? new Till() : null`, or `till = new Till()` on a line after `export let till`. A comment on a method of `Till` then stays, and `conveyance check` doesn't report it. In `export const till = new Till()`, it moves;
 - comments with only types, such as `/** @extends {Setting<number>} */`;
 - comments that declare a type, with `@typedef`, `@callback`, or `@import`;
 - comments about the whole file, and directives such as `// @ts-ignore`.

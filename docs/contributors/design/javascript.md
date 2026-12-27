@@ -107,4 +107,5 @@ These rules keep other programs from running:
 - It doesn't move a comment on a parameter, such as `pay(/** How much. */ amount)`, and stops there.
 - It doesn't look in folders whose names start with a dot.
 - It doesn't find comments in what a function returns.
+- It doesn't find the comments on what an exported value has when the value is made elsewhere in the file, as in `export const till = makeTill()`, `export const till = spare`, `open ? new Till() : null`, or an assignment on a later line. They stay, without a message.
 - It doesn't make up for every difference between versions. In a comment whose lines have no `*`, TypeScript 7 finds only the first of two `@typedef` tags, so a link to the second is text there.
