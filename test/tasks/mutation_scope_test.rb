@@ -36,7 +36,7 @@ class MutationScopeTest < Minitest::Test
   end
 
   def self.git(root, *arguments)
-    system(MutationScope.environment, "git", *arguments, chdir: root) || raise("git #{arguments.first} failed")
+    system(Change.environment, "git", *arguments, chdir: root) || raise("git #{arguments.first} failed")
   end
 
   def setup
