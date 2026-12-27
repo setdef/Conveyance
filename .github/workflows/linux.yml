@@ -82,7 +82,7 @@ jobs:
         with:
           name: archive-x86_64-linux
       - run: tar -xzf Conveyance-x86_64-linux.tar.gz
-      - run: Conveyance-x86_64-linux/bin/ruby tasks/check_archive.rb Conveyance-x86_64-linux.tar.gz
+      - run: Conveyance-x86_64-linux/bin/ruby tasks/check_app.rb Conveyance-x86_64-linux.tar.gz
         timeout-minutes: 5
 
   # Builds the app for musl on this computer, which has glibc: Fledge compiles
@@ -135,5 +135,5 @@ jobs:
         with:
           name: archive-x86_64-linux-musl
       - run: tar -xzf Conveyance-x86_64-linux-musl.tar.gz
-      - run: Conveyance-x86_64-linux-musl/bin/ruby tasks/check_archive.rb Conveyance-x86_64-linux-musl.tar.gz
+      - run: Conveyance-x86_64-linux-musl/bin/ruby tasks/check_app.rb Conveyance-x86_64-linux-musl.tar.gz
         timeout-minutes: 5

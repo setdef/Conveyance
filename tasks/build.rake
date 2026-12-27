@@ -28,7 +28,7 @@ task "build:check:help" do
   Dir.mktmpdir do |empty|
     # An empty PATH hides Ruby from a lookup through PATH only, and the
     # computer that built the app has more that the app could lean on.
-    # tasks/check_archive.rb checks an archive on one that didn't.
+    # tasks/check_app.rb checks an archive on one that didn't.
     Bundler.with_unbundled_env do
       actual = IO.popen({ "PATH" => empty }, [app, "--help"], err: %i[child out], &:read)
       abort "rake build:check: #{app} exited with #{$?.exitstatus}, not #{expected_status}:\n#{actual}" unless $?.exitstatus == expected_status

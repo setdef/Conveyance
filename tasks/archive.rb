@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
-require "rbconfig"
 require_relative "app_check"
 require_relative "ctrl_c"
+require_relative "environment"
+require_relative "windows_app"
 
 # An app's archive, as `fledge build` writes it: one folder named like the
 # archive, with the app for one platform. This is one for macOS or Linux.
@@ -17,6 +18,8 @@ class Archive
 
   def platform = name.delete_prefix("Conveyance-")
 
+  def install(folder) = system(*unpack(folder), exception: true)
+
   # The command that unpacks the archive into +folder+.
   def unpack(folder) = [tar, "-xf", path, "-C", folder]
 
@@ -25,14 +28,18 @@ class Archive
 
   def program(folder) = File.join(folder, name, "conveyance")
 
+  def command(folder) = [program(folder)]
+
+  # Nothing on PATH, since the archive has all that the app needs.
+  def environment(folder) = { "PATH" => File.join(folder, "empty") }
+
   # What presses Ctrl-C while the app unpacked into +folder+ prints. +options+
   # are Process.spawn's.
-  def ctrl_c(folder, **) = CtrlC.new([program(folder)], **)
+  def ctrl_c(folder, **) = CtrlC.new(command(folder), **)
 
   # How Ctrl-C ends the app: on macOS and Linux, the signal itself does.
   def interrupted = "SIGINT"
 
-  # The words of AppCheck::WORDS that reach the app as they are.
   def words = AppCheck::WORDS
 
   private def name = File.basename(path, ".tar.gz")
@@ -41,6 +48,8 @@ class Archive
 
   # One for Windows.
   class Windows < self
+    include WindowsApp
+
     def initialize(path, system_root: ENV.fetch("SystemRoot", nil))
       super(path)
       @system_root = system_root
@@ -49,13 +58,6 @@ class Archive
     def ruby(folder) = File.join(folder, name, "ruby", "bin", "ruby.exe")
 
     def program(folder) = "#{super}.exe"
-
-    def ctrl_c(folder, **)
-      AppCheck::Run.new([RbConfig.ruby, File.join(__dir__, "press_ctrl_c.rb"), program(folder)], **)
-    end
-
-    # Windows has no ending by a signal, so the app exits with 128 and SIGINT's number.
-    def interrupted = 130
 
     # The program is no batch file, so it gets every word that a file's name on
     # Windows can have, and the rest of these too.

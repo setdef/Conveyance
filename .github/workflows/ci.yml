@@ -222,7 +222,7 @@ jobs:
       # Only a Mac runs the app: that it starts, moves comments, and stops at
       # Ctrl-C there. A release waits for this.
       - if: needs.plan.outputs.mac == 'true'
-        run: ruby tasks/check_archive.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
+        run: ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz
         timeout-minutes: 5
       # The archive that this job built and checked, which the release takes.
       - if: needs.plan.outputs.mac == 'true' && needs.app-macos-on-linux.outputs.built != 'true'
@@ -296,7 +296,7 @@ jobs:
       - if: needs.plan.outputs.windows == 'true'
         run: |
           "$SYSTEMROOT/System32/tar.exe" -xf tmp/dist/Conveyance-x64-mingw-ucrt.zip -C tmp/dist
-          tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe tasks/check_archive.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip
+          tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip
         timeout-minutes: 5
 
   # Cutter publishes one artifact, so the archives of every system go into

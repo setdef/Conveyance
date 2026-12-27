@@ -6,7 +6,7 @@ require "tmpdir"
 # Uses an app the way a person would, on projects of its own, and raises
 # Failure at the first thing that issues #2 and #5 don't ask for.
 #
-# tasks/check_archive.rb runs this file on whichever Ruby a computer has, such
+# tasks/check_app.rb runs this file on whichever Ruby a computer has, such
 # as a CI runner's, so it keeps to Ruby 3.2 and the standard library.
 class AppCheck
   class Failure < StandardError; end
