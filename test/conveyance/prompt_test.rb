@@ -17,7 +17,7 @@ class PromptTest < Minitest::Test
 
   # The time is long enough for a line that is there, and short enough that a
   # prompt that never gets one fails its test soon.
-  def prompt(input: @input, seconds: 5) = Conveyance::Prompt.new(input:, console: Conveyance::Console.new(out: StringIO.new, err: @err), seconds:)
+  def prompt(input: @input, err: @err, seconds: 5) = Conveyance::Prompt.new(input:, console: Conveyance::Console.new(out: StringIO.new, err:), seconds:)
 
   def ask(**) = prompt(**).ask(question("Move? [y/n]"))
 
@@ -83,11 +83,12 @@ class PromptTest < Minitest::Test
   def test_asks_only_when_the_input_and_standard_error_are_terminals
     type("y\n")
     plain = StringIO.new("y\n")
+    redirected = StringIO.new
 
     assert_nil ask(input: plain)
-    @err.define_singleton_method(:tty?) { false }
-    assert_nil ask
+    assert_nil ask(err: redirected)
     assert_empty @err.string
+    assert_empty redirected.string
   end
 
   def test_nothing_is_asked_by_what_does_not_ask
