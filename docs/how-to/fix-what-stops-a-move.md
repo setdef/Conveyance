@@ -11,8 +11,8 @@ Find your message by a few words of it. Fix the messages at the top of the list 
 The comment is about something that no signature file declares under that name.
 
 - If callers may use it, add its declaration to the file in the message.
-- If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it, or start the comment with `/*`, so that it isn't a doc comment.
-- If you think that it is declared, compare the names. The message has the full name, such as `Shop::Till#pay`, and a declaration in another class or module is another name.
+- If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it. In C and C++, make the function `static`, or put it in an unnamed namespace. In JavaScript, C, and C++, you can also start the comment with `/*`, so that it isn't a doc comment.
+- If you think that it is declared, compare the names. The message has the full name, such as `Shop::Till#pay` or `shop::Till::pay`, and a declaration in another class, module, or namespace is another name.
 
 If you see this for many comments at once, the project may lack signatures altogether. In Ruby, `rbs prototype rb` writes a first version from the code.
 
@@ -20,19 +20,21 @@ If you see this for many comments at once, the project may lack signatures altog
 
 Both files have a comment, and they say different things. Decide what is true, write that in one of the two, and delete the other. If you make both the same, Conveyance takes the one in the code out.
 
+In C and C++, the header often has one sentence and the source file has the details. Doxygen prints the two as one, so nobody notices that they are apart. Put both in the header, the sentence first, and delete the comment in the source file.
+
 ### `has another comment at …. Keep one of the two`
 
-Two comments are about one name, and a declaration has room for one. This happens when two files open a class and both describe it, or when two methods of one name are in the branches of an `if`. Put what matters from both into one comment, and delete the other.
+Two comments are about one name, and a declaration has room for one. This happens when two files open a class and both describe it, or when two methods of one name are in the branches of an `if`. In C and C++, it happens when a function is written once for each system, in the branches of an `#if` or in files such as `unix.c` and `windows.c`. Put what matters from both into one comment, and delete the other. What is true on one system alone is worth a sentence there.
 
 In JavaScript, two doc comments one above the other count as two for the code below them. Join them.
 
 ### `gets a different comment at … for the same declaration`
 
-One declaration stands for two things in the code, such as an `attr_accessor` in RBS for a reader and a writer. Make the two comments the same, or declare the two apart.
+One declaration stands for two things in the code, such as an `attr_accessor` in RBS for a reader and a writer, or `extern int paid, owed;` in a header. Make the two comments the same, or declare the two apart.
 
 ### `is declared at … and …. Keep one of them`
 
-Several signature files declare the name, and none of them is at the same path as the code. Delete the declarations that are too many, or move one to the file in the message. If one of them is in a file that a tool writes, [list that file with `leave`](leave-files-alone.md) in the settings.
+Several signature files declare the name, and none of them is where Conveyance looks first: in Ruby, at the same path as the code, and in C and C++, in the header with the same name. Delete the declarations that are too many, or move one to the file in the message. If one of them is in a file that a tool writes, [list that file with `leave`](leave-files-alone.md) in the settings.
 
 ### `which declares … too, so … would get its comment`
 
@@ -43,11 +45,12 @@ One declaration stands for two things, and only one of them has a comment. After
 Conveyance compared the documentation before and after the move, and one entry wasn't the same.
 
 - If the message is about a writer without a comment, such as `Till#total=`, the signature file has one `attr_accessor` for two methods, and the comment on the reader would end up on both. Declare them apart, with `attr_reader` and `attr_writer`, or give both methods the same comment.
+- If the message is about a C or C++ variable, look for a declaration of several, such as `extern int paid, owed;`. Doxygen gives a comment there to the first alone. Declare each on a line of its own.
 - Otherwise, move the comment by hand, and look at the page.
 
 ### `not valid UTF-8`, `No such file or directory`, or `Permission denied`
 
-These are about a whole file or folder. Do what the message says. If the folder is one that the settings list, look at [how it is spelled there](../reference/settings.md#how-conveyance-reads-the-file).
+These are about a whole file or folder. Do what the message says. If a file in another encoding isn't yours to change, as in code that you copied from elsewhere, [leave it alone](leave-files-alone.md) in the settings. If the folder is one that the settings list, look at [how it is spelled there](../reference/settings.md#how-conveyance-reads-the-file).
 
 ### `a link to a file outside the project`
 
@@ -127,6 +130,24 @@ The comment would go into a signature file that `exclude` in `.rdoc_options` mat
 
 The message has the line. Correct the file. If it isn't meant to be Ruby, such as a template with the ending `.rb`, [leave the file alone](leave-files-alone.md) in the settings.
 
+## JavaScript, C, and C++ projects
+
+### `is declared behind other code`
+
+Something else starts the line of the declaration, as in `export const till: { open(): void }` or `int open(void); int close(void);`. Start a new line with it, so that a comment can go above.
+
+### `has a directive for a tool in its comment`
+
+A line such as `eslint-disable no-console` or `NOLINT` is in the doc comment. Put it in a comment that starts with `//` or `/*`.
+
+### `has a license or copyright notice in its comment`
+
+Put the notice in a comment of its own above the documentation, with a blank line below it.
+
+### `is in an SPDX snippet`
+
+The code has a license of its own, and the comment falls under it. Move the comment by hand, and copy the snippet's notice around it.
+
 ## JavaScript projects
 
 ### `has text in its comment, and also types or tags that TypeScript uses to check this file`
@@ -163,25 +184,9 @@ The function has overloads, and Conveyance can't tell which of them the comment 
 
 The comment is on a parameter, as in `pay(/** How much. */ amount)`. Write it in the comment of the function, as `@param amount - How much.`
 
-### `is declared behind other code`
-
-Something else starts the line of the declaration, as in `export const till: { open(): void }`. Start a new line with it, so that a comment can go above.
-
 ### `since the type at … is from another file`
 
 The value has a type that another file declares, and Conveyance writes only into the declaration file beside the code. Move the comment to the other file by hand. If it is about this value alone, start it with `/*`, and it stays.
-
-### `has a directive for a tool in its comment`
-
-A line such as `eslint-disable no-console` is in the doc comment. Put it in a comment that starts with `//` or `/*`.
-
-### `has a license or copyright notice in its comment`
-
-Put the notice in a comment of its own above the documentation, with a blank line below it.
-
-### `is in an SPDX snippet`
-
-The code has a license of its own, and the comment falls under it. Move the comment by hand, and copy the snippet's notice around it.
 
 ### `TypeScript can't read this`
 
@@ -195,12 +200,68 @@ Conveyance needs [both](../reference/javascript.md#typescript-and-nodejs) for JS
 
 The packages may be those of another system, or Node.js may be too old: TypeScript 7 needs 20.16 or later. Delete `node_modules`, and install the packages on this computer.
 
+## C and C++ projects
+
+### `is a macro, and Doxygen takes it for the name of a function`
+
+The function is declared through a macro with parentheses, as in `TILL_API(int) till_pay(long amount);`. Say what the macro stands for in the project's `Doxyfile`:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+MACRO_EXPANSION = YES
+PREDEFINED      = "TILL_API(x)=x"
+```
+<!-- SPDX-SnippetEnd -->
+
+If the project has no `Doxyfile`, make one in its root with these two lines. Your pages need the same settings to show the function under its name.
+
+### `and Doxygen doesn't take that for the same thing`
+
+The header in the message has the name, and Doxygen takes that declaration for another one than the function in the source file. Look at both, and find what is different:
+
+- **The types of the parameters.** Doxygen compares the words, so `unsigned` isn't `unsigned int`, and `string` isn't `std::string`. Write the same in both.
+- **A macro with parentheses in front of the declaration.** [Say what it stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function). `PREDEFINED` counts only when `MACRO_EXPANSION` is `YES`.
+- **A `\cond` above the declaration.** It hides the declaration from your pages, so a comment there would be hidden too. Take the declaration out of it. If the function isn't for callers, start the comment in the source file with `/*`, and it stays.
+- **Parameters in the old style,** as in `int pay(amount) int amount; { … }`. Write the types in the parentheses, in both files.
+
+### `has a comment on one of its parameters`
+
+The comment is in the parentheses, as in `int pay(int amount /**< How much. */)`. Write it in the comment of the function, as `\param amount How much.`
+
+### `has a comment behind it, and its declaration`
+
+The comment is behind a variable, as in `int paid = 0; ///< In cents.`, so it goes behind the declaration, where other code is in the way. Give the declaration a line that ends with it.
+
+### `is a namespace that several headers open`
+
+None of those headers has the same name as the source file, so Conveyance can't tell which one is for the comment. Move it by hand to the header that people read first. If it is about this source file alone, start it with `/*`, and it stays.
+
+### `a { has no }`
+
+Conveyance reads the code of every branch of an `#if`, and in this file, a brace stays open in what it read. Usually, a function starts in one `#if` and ends in another. Write the function so that each branch closes what it opens. If you can't change the file, [leave it alone](leave-files-alone.md) in the settings.
+
+### `there is no doxygen on your PATH` or `is Doxygen 1.9.0, and Conveyance reads …`
+
+Conveyance needs [Doxygen 1.9.1 or later](../reference/compatibility.md#c-and-c-projects) for the comments in C and C++. Install it with your package manager, where it is called `doxygen`, or from [its download page](https://www.doxygen.nl/download.html). If you installed it a moment ago, open a new terminal. If only the comments in another language matter in this job, name their kind, as in `conveyance check jsdoc`.
+
+### `ended before it had read the project's files, three times`
+
+Doxygen stopped with an error, and Conveyance had tried it three times. Install another version of Doxygen, such as the newest.
+
+### `Conveyance makes a folder in the project while it runs, and that failed`
+
+Doxygen reads a copy of your files, which Conveyance makes in the project's root for as long as the run takes. The end of the message has the reason. Make sure that you may write there, and that the disk has space.
+
 ## The command line and the settings file
 
 These messages start with `conveyance:`, and say how to write what is wrong. Two of them need more than that:
 
 - **`this project hasn't said what to move`:** run [`conveyance init`](../reference/command.md#conveyance-init), and commit the file that it writes.
-- **`isn't a project's root`:** go to the folder that has the settings file, `lib` and `sig`, or `package.json`, or name it with `-C`.
+- **`isn't a project's root`:** go to the folder that has the settings file, `lib` and `sig`, `package.json`, or a file such as `CMakeLists.txt`, or name it with `-C`.
 
 ## When nothing here helps
 
