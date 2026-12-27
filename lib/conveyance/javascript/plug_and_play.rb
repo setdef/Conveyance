@@ -7,9 +7,10 @@ module Conveyance
       # SPDX-License-Identifier: BSD-2-Clause
       # SPDX-SnippetCopyrightText: 2016-present Yarn Contributors
       # SPDX-SnippetComment: What comes before the string is from src/lib.rs of pnp-rs,
-      #   https://github.com/yarnpkg/pnp-rs. The port writes it in Ruby and also takes the
-      #   string. Yarn 4 writes the first, and the versions before it the second.
-      INLINE = /(?:const\s+RAW_RUNTIME_STATE\s*=\s*|hydrateRuntimeState\(JSON\.parse\()'(?<json>[^'\\]*+(?:\\.[^'\\]*+)*+)'/m
+      #   https://github.com/yarnpkg/pnp-rs. The port writes it in Ruby, takes only the
+      #   spacing that Yarn writes, with the line ends of any system, and also takes
+      #   the string. Yarn 4 writes the first, and the versions before it the second.
+      INLINE = /(?:const RAW_RUNTIME_STATE =\s+|hydrateRuntimeState\(JSON\.parse\()'(?<json>[^'\\]*+(?:\\.[^'\\]*+)*+)'/m
       # SPDX-SnippetEnd
 
       private_constant :INLINE

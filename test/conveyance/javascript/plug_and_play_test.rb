@@ -38,6 +38,20 @@ class PlugAndPlayTest < Minitest::Test
     end
   end
 
+  # As Git can have a committed file on Windows.
+  def test_reads_a_file_whose_lines_end_as_windows_ends_them
+    code = "const RAW_RUNTIME_STATE =\n#{INLINE};\n".gsub("\n", "\r\n")
+
+    assert_equal File.join(@folder, "é/typescript"), found(code)
+  end
+
+  # A string in JavaScript needn't continue on further lines.
+  def test_reads_a_table_that_is_on_one_line
+    table = JSON.generate(JSON.parse(TABLE)).gsub(/[\\']/) { |character| "\\#{character}" }
+
+    assert_equal File.join(@folder, "é/typescript"), found("const RAW_RUNTIME_STATE =\n'#{table}';\n")
+  end
+
   def test_reads_a_table_that_is_in_a_file_beside_it
     File.write(File.join(@folder, ".pnp.data.json"), TABLE)
 
