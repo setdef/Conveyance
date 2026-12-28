@@ -10,7 +10,7 @@ module Conveyance
 
       def to_s = traits.words.to_s
 
-      def on(name) = Comment.new(place: span.place, name:, notice: "", text: to_s, lines: span.lines, homes: [name.file], removal: span.removal, revealed: "")
+      def on(name) = span.comment(name:, text: to_s, homes: [name.file])
     end
   end
 end

@@ -17,7 +17,7 @@ module Conveyance
 
       def in_copy = mark.in_place_of(style)
 
-      def named(name, homes) = Comment.new(place:, name:, notice: "", text: words.to_s, lines: span.lines, homes:, removal: span.removal, revealed: "")
+      def named(name, homes) = span.comment(name:, text: words.to_s, homes:)
 
       private def style = CommentStyle.of(span.text)
     end
