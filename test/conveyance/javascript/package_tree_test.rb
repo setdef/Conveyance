@@ -44,6 +44,12 @@ class PackageTreeTest < Minitest::Test
     assert_empty texts
   end
 
+  def test_leaves_out_what_other_package_managers_installed
+    keep("vendor/bundle/gems/till/a.js", "vendor/bundle/gems/till/a.d.ts", "vcpkg_installed/a.js", "vcpkg_installed/a.d.ts")
+
+    assert_empty texts
+  end
+
   def test_does_not_look_where_a_link_named_node_modules_leads
     link(@folder, "node_modules")
 

@@ -35,6 +35,33 @@ class DoxygenSourceTreeTest < Minitest::Test
     assert_equal %w[a.c], files
   end
 
+  def test_passes_over_what_a_package_manager_installed
+    keep("a.c", "node_modules/till/a.c", "node_modules/till/a.h", "vcpkg_installed/x64-linux/include/a.h", "vcpkg_installed/x64-linux/src/a.c", "vendor/bundle/ruby/4.1.0/gems/till-1.0.0/ext/a.c", "vendor/bundle/ruby/4.1.0/gems/till-1.0.0/ext/a.h")
+
+    assert_equal %w[a.c], files
+  end
+
+  # vcpkg looks for .vcpkg-root to find its own folder, which has installed/ in it.
+  def test_passes_over_a_folder_of_vcpkg_under_any_name
+    keep("a.c", "tools/vcpkg/.vcpkg-root", "tools/vcpkg/installed/x64-linux/include/a.h", "tools/vcpkg/buildtrees/till/src/a.c")
+
+    assert_equal %w[a.c], files
+  end
+
+  # Each of Conveyance's archives has a fledge.cfg at the top of the app.
+  def test_passes_over_an_unpacked_app_of_conveyance_under_any_name
+    keep("a.c", "Conveyance-x86_64-linux/fledge.cfg", "Conveyance-x86_64-linux/include/ruby-4.1.0/ruby.h", "tools/cv/fledge.cfg", "tools/cv/ruby/include/a.c")
+
+    assert_equal %w[a.c], files
+  end
+
+  def test_still_reads_folders_that_only_look_like_those
+    read = %w[bundle/a.c lib/vendor/bundled/a.c node_module/a.c vcpkg/a.c vendor/a.c]
+    keep(*read, "deep/er/vendor/bundle/a.c")
+
+    assert_equal read, files
+  end
+
   def test_still_reads_the_headers_that_are_left_alone
     keep("a.c", "vendor/a.c", "vendor/a.h", "vendor/deep/b.hpp", "one.h", "one.c")
     keep("vendor/odd.h", text: "\xFF")

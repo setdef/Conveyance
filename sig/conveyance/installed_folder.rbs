@@ -1,0 +1,26 @@
+module Conveyance
+  # A folder of a project that can be one a tool installed in, such as
+  # `node_modules`. No run reads what is in such a folder.
+  class InstalledFolder < Data
+    NAMES: Array[String]
+
+    BUNDLE: Regexp
+
+    SIGNS: Array[String]
+
+    # The project's root.
+    attr_reader root: String
+
+    # The folder, from the root.
+    attr_reader path: String
+
+    # Names a folder. Nothing is looked at yet.
+    def self.new: (root: String, path: String) -> instance
+
+    def initialize: (root: String, path: String) -> void
+
+    # Whether a tool installed what is in the folder, going by its name or by a
+    # file at its top.
+    def installed?: () -> bool
+  end
+end

@@ -1,6 +1,7 @@
 module Conveyance
   # A folder of a project, and everything below it that a pattern such as
-  # `lib/**/*.rb` looks through. Names that start with a dot are left out.
+  # `lib/**/*.rb` looks through. Names that start with a dot are left out,
+  # and so are the folders that a tool installed in.
   class Tree < Folder
     # Goes through the tree. Raises FileError, naming every folder below that can't be
     # listed and every link below it to a folder outside the project. The caller
@@ -16,5 +17,6 @@ module Conveyance
 
     private def read_file_into: (Gathering texts) -> void
     private def names: () -> Array[String]
+    private def path_of: (String name) -> String
   end
 end

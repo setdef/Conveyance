@@ -5,10 +5,6 @@ module Conveyance
     class PackageTree < Tree
       MANIFEST = "package.json"
 
-      INSTALLED = "node_modules"
-
-      private_constant :INSTALLED
-
       private def read_file_into(texts)
         home = PairName.new(file:).home
         return if home == file || !File.exist?(File.join(root, home)) || texts.leaves?(home)
@@ -19,7 +15,7 @@ module Conveyance
       end
 
       # A folder with a manifest is a project by itself.
-      private def names = super.reject { |name| name == INSTALLED || File.exist?(File.join(full, name, MANIFEST)) }
+      private def names = super.reject { |name| File.exist?(File.join(full, name, MANIFEST)) }
     end
   end
 end

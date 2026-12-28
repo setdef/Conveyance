@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In C, C++, and JavaScript projects, Conveyance passes over `node_modules`, `vcpkg_installed`, `vendor/bundle`, a folder of vcpkg's, which has `.vcpkg-root` in it, and an unpacked app of Conveyance's. `conveyance move doxygen` used to move the comments of installed packages, and to report problems about them.
 - When a declaration has one doc comment in front and another behind it, the message about a third in the source file says that it is different. With the same words in the two, it used to say that the documentation would read differently.
 - `conveyance move doxygen` leaves a doc comment on a unit test where it is, without a message, for GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, and Unity. One such comment used to keep every other comment in the project from moving.
 - For a comment on a macro with a body behind it, the message suggests a `PREDEFINED` that works: `SHOP_HANDLER(x)=void x(void)`. With the `int x` that it had, the next run said something else about the same code.

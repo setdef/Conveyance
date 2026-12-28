@@ -5,7 +5,7 @@ module Conveyance
     def read_into(texts)
       # Dir.glob passes over a folder it can't list, and a link to a folder,
       # without a word.
-      FileError.gather(names) { |name| with(file: Pathname(file).join(name).to_s).read_entry_into(texts) }
+      FileError.gather(names) { |name| with(file: path_of(name)).read_entry_into(texts) }
     end
 
     protected def read_entry_into(texts)
@@ -20,6 +20,8 @@ module Conveyance
       # The patterns of a Layout find the files.
     end
 
-    private def names = explaining { Dir.children(full) }.reject { |name| name.start_with?(".") }
+    private def names = explaining { Dir.children(full) }.reject { |name| name.start_with?(".") || InstalledFolder.new(root:, path: path_of(name)).installed? }
+
+    private def path_of(name) = Pathname(file).join(name).to_s
   end
 end

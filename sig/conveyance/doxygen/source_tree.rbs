@@ -1,7 +1,7 @@
 module Conveyance
   class Doxygen
     # The files of a C or C++ project: source files, headers, and settings for Doxygen. It passes
-    # over what a build wrote, and over a repository in the project.
+    # over what every Tree does, what a build wrote, and a repository in the project.
     class SourceTree < Tree
       APART: Array[String]
 
