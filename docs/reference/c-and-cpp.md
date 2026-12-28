@@ -44,6 +44,9 @@ These comments stay in the source file, and Conveyance doesn't mention them:
 - a comment on a function that several branches of an `#if` start in different ways, when the first makes it `static`, or when the comment is in a later one and each ends inside the parentheses of the parameters
 - a comment inside a function, or on a value of an array
 - a comment that says itself what it is about, with `\file`, `\fn`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
+- a comment above an `#include`, since it is about the file
+- a row of slashes with a title, such as `//////////// Payments ////////////`
+- a comment on a unit test: on a macro of GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, or Unity, or on one that has `TEST` or `SCENARIO` as a word of its name, such as `SHOP_TEST(pays)`. In a file that includes `unity.h`, that is also a `void` function whose name starts with `test`, `spec`, or `should`, unless a header declares it. Other functions in a test file are like those in any file.
 - a comment between `\cond` and `\endcond`, unless `ENABLED_SECTIONS` in the `Doxyfile` has the section
 - a license or copyright notice with a blank line or a directive below it
 - a comment that has only a directive for a tool, such as `/// NOLINTNEXTLINE`
@@ -69,7 +72,7 @@ When the declaration has the same comment already, the comment only leaves the s
 - a header has the name, and Doxygen doesn't take it for the same thing, as when the types of the parameters differ
 - other code starts the line of the declaration
 - the comment is on a parameter
-- the comment is on the call of a macro, or on code that Doxygen documents nothing with, such as a `static_assert`
+- the comment is on the call of a macro that isn't a unit test, or on code that Doxygen documents nothing with, such as a `static_assert`
 - a macro with parentheses is in front of the function, and `PREDEFINED` doesn't have it
 - the comment is in a branch of an `#if` that writes part of a declaration in another way than the first
 - the comment is on a namespace that several headers open, and none of them has the name of the source file
