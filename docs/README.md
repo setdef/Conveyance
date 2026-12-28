@@ -6,7 +6,7 @@ A doc comment says what callers may rely on. So does a signature, in types. Conv
 - In a JavaScript project, from the `.js` files onto the `.d.ts` files beside them, where editors and TypeScript read them.
 - In a C or C++ project, from the source files into the headers, which everybody who uses the code includes.
 
-When a comment can't move, Conveyance says why, and what to do about it. No comment gets lost, and no code changes.
+When a comment can't move, Conveyance says why, and what to do about it. No comment gets lost, and the code stays the same.
 
 ## Where to start
 

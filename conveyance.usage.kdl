@@ -14,7 +14,7 @@ repository "https://github.com/setdef/Conveyance"
 
 about "Move each doc comment onto the signature it documents, and keep it there"
 long_about #"""
-Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and no code changes. Running it again is always safe.
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and the code stays the same. Running it again is always safe.
 """#
 
 // Usage's built-in -h, -?, and help are off, so -h, --help, and help print the

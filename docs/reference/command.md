@@ -2,7 +2,7 @@
 
 # The `conveyance` command
 
-Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and no code changes. Running it again is always safe.
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and the code stays the same. Running it again is always safe.
 
 <!--
 SPDX-SnippetBegin
@@ -269,7 +269,7 @@ In every 1.x release:
 
 - **`move` and `check` exit with 2,** and say which comments can't move, or which file or program is in the way, why, and what to do. With `--quiet`, `move` says at least that some can't.
 - **No comment is lost,** and none goes onto something that it isn't about.
-- **No code changes.** `check` and `move --dry-run` don't change any file.
+- **The code stays the same.** `check` and `move --dry-run` don't change any file.
 
 A minor release can change these:
 

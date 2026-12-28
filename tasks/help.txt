@@ -1,7 +1,7 @@
 Moves each doc comment in a project's implementation onto the matching
 declaration in its signature files, and removes it from the implementation. When
 a comment can't move, Conveyance says which one, why, and what to do. No comment
-gets lost, and no code changes. Running it again is always safe.
+gets lost, and the code stays the same. Running it again is always safe.
 
 Usage: conveyance [FLAGS] <SUBCOMMAND>
 
