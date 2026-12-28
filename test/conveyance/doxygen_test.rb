@@ -623,4 +623,10 @@ class DoxygenTest < Minitest::Test
   def test_a_project_without_code_has_nothing_to_move
     assert_stays({ "Doxyfile" => "" })
   end
+
+  def test_a_row_of_slashes_with_a_title_is_no_doc_comment
+    ["//////////// Payments ////////////", "//////////// Payments", "////////////////////\n//////// Payments\n////////////////////"].each do |banner|
+      assert_stays(in_order(banner))
+    end
+  end
 end

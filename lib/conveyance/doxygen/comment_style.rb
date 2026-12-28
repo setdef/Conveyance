@@ -3,7 +3,9 @@
 module Conveyance
   class Doxygen
     class CommentStyle < Data.define(:start)
-      DOXYGEN = %r{\A(?:/\*{3,}/|/{4,}\s*)?\K(?:/\*\*(?![*/])|/\*!|///(?!/)|//!)<?}
+      # A row of slashes is a part of what starts below it. With a title behind it on its
+      # line, Doxygen doesn't read it.
+      DOXYGEN = %r{\A(?:/\*{3,}/|/{4,}[^\S\n]*\n\s*)?\K(?:/\*\*(?![*/])|/\*!|///(?!/)|//!)<?}
 
       private_constant :DOXYGEN
 

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
+- `conveyance move doxygen` leaves a row of slashes with a title, such as `//////////// Payments ////////////`, where it is. With five or more slashes at its start, such a row used to move onto the declaration below it, or stop the move.
 
 ## [0.2.11] - 2026-12-28
 
