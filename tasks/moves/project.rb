@@ -17,6 +17,7 @@ module Moves
     # Puts the files in +folder+, in place of what is there.
     def write(folder)
       FileUtils.rm_rf(folder)
+      FileUtils.mkdir_p(folder)
       files.each do |path, text|
         file = File.join(folder, path)
         FileUtils.mkdir_p(File.dirname(file))

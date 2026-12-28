@@ -30,6 +30,14 @@ class MovesTrialTest < Minitest::Test
     assert_equal ["the comment is on another declaration"], kinds(out: LISTED.sub("#pay", "#refund"))
   end
 
+  def test_a_project_without_a_file_has_a_folder
+    Dir.mktmpdir do |folder|
+      project({}).write(File.join(folder, "project"))
+
+      assert_path_exists File.join(folder, "project")
+    end
+  end
+
   def test_finds_a_run_that_ends_wrongly
     assert_equal ["a run didn't end by itself"], kinds(status: nil)
     assert_equal ["a run ended in the report of a fault"], kinds(status: 2, err: "conveyance: a fault in Conveyance: NoMethodError\n")
