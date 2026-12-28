@@ -7,7 +7,7 @@ module Conveyance
 
       private_constant :OLDEST
 
-      def self.of(program) = new(version: IO.popen([program, "--version"], &:read)[/\A[\d.]+/] || "0")
+      def self.of(program) = new(version: VersionAnswer.of(program).version)
 
       def confirm(program)
         raise Unready, "#{program} is Doxygen #{version}, and Conveyance reads doxygen comments with Doxygen #{OLDEST} or later. Install a newer one" if Gem::Version.new(version) < Gem::Version.new(OLDEST)

@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `conveyance move doxygen` leaves the comments on the values of an array where they are. With Doxygen 1.18.0, each used to stop the move with a message to keep one of two comments on the array. A comment in the body of a type that a source file defines stays too when another source file has a type with the same name.
+- When the `doxygen` on your `PATH` fails for `--version` or doesn't print one, the message says so and has what the program prints, such as the reason of a shim of mise's or asdf's. It used to call the program Doxygen 0, and to say to install a newer one.
 
 ## [0.2.10] - 2026-12-27
 

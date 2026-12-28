@@ -18,7 +18,31 @@ class DoxygenReleaseTest < Minitest::Test
 
   def test_asks_the_program
     assert_match(/\A1\.\d+\.\d+\z/, Conveyance::Doxygen::Release.of(Conveyance::Doxygen::Installation.on_path.path).version)
-    # A program that says something else is no Doxygen.
-    assert_equal "0", Conveyance::Doxygen::Release.of(RbConfig.ruby).version
+  end
+
+  HELP = "Make it print one here, or put the folder of another Doxygen in front of its folder on your PATH"
+
+  def refusal(program = "/shims/doxygen") = assert_raises(Conveyance::Unready) { yield program }.message
+
+  def test_a_program_that_prints_something_else_is_no_doxygen
+    message = refusal(RbConfig.ruby) { |program| Conveyance::Doxygen::Release.of(program) }
+
+    assert_match(/\A#{Regexp.escape(RbConfig.ruby)} doesn't say its version of Doxygen\. With --version, it prints "ruby \d.*"\. #{HELP}\z/, message)
+  end
+
+  def test_has_the_reason_of_a_program_that_fails
+    said = "\n mise ERROR No version is set for shim: doxygen \nSet one with: mise use doxygen@1.18.0\n"
+
+    assert_equal "/shims/doxygen doesn't say its version of Doxygen. With --version, it prints \"mise ERROR No version is set for shim: doxygen\". #{HELP}", refusal { |program| Conveyance::Doxygen::VersionAnswer.new(program:, text: said, works: false).version }
+    assert_equal "/shims/doxygen doesn't say its version of Doxygen. With --version, it prints \"1.9.8\". #{HELP}", refusal { |program| Conveyance::Doxygen::VersionAnswer.new(program:, text: "1.9.8\n", works: false).version }
+    assert_equal "/shims/doxygen doesn't say its version of Doxygen. With --version, it prints \"\". #{HELP}", refusal { |program| Conveyance::Doxygen::VersionAnswer.new(program:, text: "", works: true).version }
+  end
+
+  def test_finds_the_version_below_a_warning
+    assert_equal "1.9.8", Conveyance::Doxygen::VersionAnswer.new(program: "doxygen", text: "a warning\n1.9.8 (c2fe5c3e)\n", works: true).version
+  end
+
+  def test_a_program_that_does_not_start
+    assert_match(/\A#{Regexp.escape(__FILE__)} doesn't start: \S.+\. Install Doxygen again, or put the folder of another one in front of its folder on your PATH\z/, refusal(__FILE__) { |program| Conveyance::Doxygen::Release.of(program) })
   end
 end

@@ -1,0 +1,26 @@
+module Conveyance
+  class Doxygen
+    # What a program answers to `--version`.
+    class VersionAnswer < Data
+      # The path of the program.
+      attr_reader program: String
+
+      # All that it prints.
+      attr_reader text: String
+
+      # Whether it ends without a fault.
+      attr_reader works: bool
+
+      # Asks `program`. Raises Unready when it doesn't start.
+      def self.of: (String program) -> VersionAnswer
+
+      # Makes one.
+      def self.new: (program: String, text: String, works: bool) -> instance
+      def initialize: (program: String, text: String, works: bool) -> void
+
+      # The version of Doxygen that it is, such as `1.9.8`. Raises Unready, with what the
+      # program prints, when it doesn't say one.
+      def version: () -> String
+    end
+  end
+end
