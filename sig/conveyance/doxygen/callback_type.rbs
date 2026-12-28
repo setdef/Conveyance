@@ -2,11 +2,13 @@ module Conveyance
   class Doxygen
     # Finds each `typedef` that names a type of function, while the code is read.
     class CallbackType
+      ATTRIBUTE: Regexp
+
       @copy: Copy
 
-      @start: [ Integer, String ]?
+      @names: Array[Integer]
 
-      @word: String
+      @attribute: bool?
 
       # Takes the copy, in which it makes each such name one of a variable.
       def initialize: (Copy copy) -> void

@@ -17,9 +17,9 @@ module Conveyance
                    |(?:u8|[uUL])?(?:"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)
                    |\d[\w.]*(?:'\w[\w.]*)+
                    |[\\@\#])
-        # As much as there is without a sign that code is taken apart at. A table can have a
-        # hundred thousand numbers.
-        | (?:[A-Za-z_]\w*+(?!["'])|\d[\w.]*+(?!')|[^\w\s"'\\@\#(){};/]|/(?![*/])|[^\S\n]++(?!\#)|\n(?![ \t]*\#))+
+        # As much as there is without a sign or a word that code is taken apart at. A table can
+        # have a hundred thousand numbers.
+        | (?:(?!typedef\b)[A-Za-z_]\w*+(?!["'])|\d[\w.]*+(?!')|[^\w\s"'\\@\#(){};/]|/(?![*/])|[^\S\n]++(?!\#)|\n(?![ \t]*\#))+
         | \w+
         | .
       }mx

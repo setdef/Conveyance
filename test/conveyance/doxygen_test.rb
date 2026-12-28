@@ -371,6 +371,15 @@ class DoxygenTest < Minitest::Test
     end
   end
 
+  def test_a_type_with_another_name_is_the_same_type
+    ["typedef unsigned cents;\nint pay(cents a);", "typedef __attribute__ ((may_alias)) unsigned cents;\nint pay(cents a);"].each do |header|
+      assert_equal ["order.cpp:1: pay -> order.h:2"], moves({ "order.cpp" => "/** Pays. */\nint pay(unsigned a) { return 1; }\n", "order.h" => "#{header}\n" })
+    end
+    header = "typedef struct till { void (*pays)(int); } till_t;\nint pay(till_t *a);\n"
+
+    assert_equal ["order.cpp:1: pay -> order.h:2"], moves({ "order.cpp" => "/** Pays. */\nint pay(struct till *a) { return 1; }\n", "order.h" => header })
+  end
+
   def test_a_callback_type_of_a_source_file_keeps_its_comment
     assert_stays({ "order.c" => "/** Called. */\ntypedef void (*one)(int);\n", "order.h" => "" })
   end
