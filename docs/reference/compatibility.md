@@ -72,4 +72,4 @@ A project that doesn't move `doxygen` comments doesn't need Doxygen.
 
 ## Versions of Conveyance
 
-Versions follow [Semantic Versioning](https://semver.org/). What happens to the other comments when one can't move is [open to change in a minor release](command.md#when-a-comment-cant-move). A fix ships in a new release, and no earlier release is promised one. The [changelog](../../CHANGELOG.md) lists what each release changed.
+Versions follow [Semantic Versioning](https://semver.org/). Which comments move, and what happens to the others when one can't, is [open to change in a minor release](command.md#when-a-comment-cant-move). A fix ships in a new release, and no earlier release is promised one. The [changelog](../../CHANGELOG.md) lists what each release changed.

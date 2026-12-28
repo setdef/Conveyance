@@ -278,5 +278,8 @@ A minor release can change these:
 | The other comments of the run, after `move` | They stay too, whatever their kind. |
 | The moves that could be made, in the output of `check` and `move --dry-run` | They aren't in it. |
 | The output of `move --quiet` | It has a line for each problem. |
+| Which comments move, as when Conveyance learns to read more of what people write | Those that the pages about [Ruby](ruby.md), [JSDoc](javascript.md), and [Doxygen](c-and-cpp.md) comments describe. |
+
+So after an update, `check` can fail in a project where it passed before.
 
 To move all of the comments or none in every 1.x release, run `check` first, and don't run `move` when it exits with 2. ([How to do that in a script](../how-to/move-all-or-none.md))

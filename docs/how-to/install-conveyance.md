@@ -194,7 +194,7 @@ To check a download, compare its SHA-256 with the one in `SHA256SUMS`, which eac
 
 ## Get a newer version
 
-The [changelog](../../CHANGELOG.md) says what changed. `conveyance --version` prints the version that you have.
+The [changelog](../../CHANGELOG.md) says what changed. `conveyance --version` prints the version that you have. After an update, run `conveyance check`, since a minor release [can move comments that the one before it left alone](../reference/command.md#when-a-comment-cant-move).
 
 | Installed with | Get the newest version with |
 | - | - |

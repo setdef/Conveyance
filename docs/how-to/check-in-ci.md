@@ -108,6 +108,12 @@ In a repository with several projects, [run the check for each](work-with-severa
 
 `conveyance check` checks every kind of comment in the settings, so the job needs what each of them needs: Node.js and TypeScript for `jsdoc`, and Doxygen for `doxygen`. To have a job for each language, name the kind: `conveyance check rdoc` in one job, and `conveyance check doxygen` in another.
 
+## After an update of Conveyance
+
+A minor release [can move comments that the one before it left alone](../reference/command.md#when-a-comment-cant-move), so the job can fail on code that it passed before. Run `conveyance move` with the newer version, and commit what it changes.
+
+To choose when that happens, keep the job on one version. When Conveyance is in the project's `Gemfile.lock` or `package-lock.json`, the job installs the version there until somebody updates it. `gem install conveyance` and `npx @setdef/conveyance` get the newest one, unless you give a version.
+
 ## A `Rakefile`
 
 To run the check with your other tasks, add one that fails when the command does:
