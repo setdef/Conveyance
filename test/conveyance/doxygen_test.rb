@@ -1012,7 +1012,7 @@ class DoxygenTest < Minitest::Test
   end
 
   def test_a_macro_can_make_what_only_its_file_uses
-    { "SHOP_HANDLER(erase)\n{\n}\n" => ["SHOP_HANDLER(x)", "void x(void)", "void erase(void);"], "SHOP_HANDLER(erase, 2)\n{\n}\n" => ["SHOP_HANDLER(x, y)", "void x(void)", "void erase(void);"], "SHOP_VALUE(erase, max(1, most(2, 3)), \"a, b\");\n" => ["SHOP_VALUE(x, y, z)", "int x", "extern int erase;"], "SHOP_VALUE(erase);\n" => ["SHOP_VALUE(x)", "int x", "extern int erase;"] }.each do |code, (macro, made, declaration)|
+    { "SHOP_HANDLER(erase)\n{\n}\n" => ["SHOP_HANDLER(x)", "void x(void)", "void erase(void);"], "SHOP_HANDLER(erase, 2)\n{\n}\n" => ["SHOP_HANDLER(x, y)", "void x(void)", "void erase(void);"], "SHOP_VALUE(erase, max(1, most(2, 3)), \"a, b\");\n" => ["SHOP_VALUE(x, y, z)", "int x", "extern int erase;"], "SHOP_VALUE(erase, most(1, 2), most(3, 4), 5, 6);\n" => ["SHOP_VALUE(x, y, z, aa, ab)", "int x", "extern int erase;"], "SHOP_VALUE(erase);\n" => ["SHOP_VALUE(x)", "int x", "extern int erase;"] }.each do |code, (macro, made, declaration)|
       files = { "a.c" => "/** Erases. */\n#{code}", "a.h" => "#{declaration}\n" }
 
       assert_equal(["#{macro}=#{made}", "#{macro}=static #{made}"], problems(files).first.scan(/"([^"]+)"/).flatten)

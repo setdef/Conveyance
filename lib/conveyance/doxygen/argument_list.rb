@@ -5,16 +5,18 @@ module Conveyance
     class ArgumentList < Data.define(:text)
       INSIDE = /\((?<inside>(?:[^()]|\(\g<inside>\))*)\)/
 
-      # Doxygen 1.9.1 doesn't expand a macro that has a name and `...` for its parameters, so each
-      # has a name.
-      NAMES = [*"x".."z", *"a".."w"].freeze
-
-      private_constant :INSIDE, :NAMES
-
-      def parameters = NAMES.first(separators + 1)
-
       # A comma in the parentheses of an argument doesn't start another one.
-      private def separators = text[INSIDE, "inside"].to_s.gsub(INSIDE, "").count(",")
+      NO_SEPARATOR = /#{INSIDE}|[^,]/
+
+      private_constant :INSIDE, :NO_SEPARATOR
+
+      def parameters
+        # Doxygen 1.9.1 doesn't expand a macro that has a name and `...` for its parameters, so
+        # each has a name.
+        "x".upto("zz").first(separators + 1)
+      end
+
+      private def separators = text[INSIDE, "inside"].to_s.gsub(NO_SEPARATOR, "").size
     end
   end
 end
