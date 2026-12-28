@@ -23,7 +23,7 @@ module Conveyance
 
       private def comment(remark)
         piece = @code.add(remark)
-        @comments.take(remark, @code.draft.last, piece, @branches.here) unless @branches.blank?
+        @comments.take(remark, @code.draft.last, piece, @branches) unless @branches.off?
       end
 
       private def directive(directive)

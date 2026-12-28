@@ -6,6 +6,9 @@ module Conveyance
       # Itself, since nothing is around a file.
       def around: () -> WholeFile
 
+      # Always false.
+      def off?: () -> bool
+
       # Always false, since what is in no branch is read.
       def blank?: () -> bool
 

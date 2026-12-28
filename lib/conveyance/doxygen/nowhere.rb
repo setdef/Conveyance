@@ -15,6 +15,8 @@ module Conveyance
 
       def self.shared(name) = new(name:, counted: true, reason: ["is a namespace that several headers open. Move its comment by hand to the one that it belongs in, or start it with /* to keep it here"])
 
+      def self.unread = new(name: Name.new(word: "This comment"), counted: false, reason: ["is in a branch of an #if that is another way to write part of a declaration, and Conveyance reads the first of them alone. Write the whole declaration in each branch, or start the comment with /* to keep it here"])
+
       def statements = []
 
       def lost? = true

@@ -277,6 +277,19 @@ class DoxygenTest < Minitest::Test
       moves({ "order.c" => code, "order.h" => "int open_till(int port);\nint close_till(int port);\nint pay(void);\n" })
   end
 
+  def test_a_comment_in_another_way_to_write_part_of_a_declaration_stops
+    message = "This comment is in a branch of an #if that is another way to write part of a declaration, and Conveyance reads the first of them alone. Write the whole declaration in each branch, or start the comment with /* to keep it here."
+    code = -> (condition, before = "") { "#{before}#if #{condition}\nstatic\n#else\n/** Pays. */\nextern\n#endif\nint pay(void) { return 1; }\n" }
+    header = { "order.h" => "int pay(void);\n" }
+
+    assert_equal ["order.c:4: #{message}"], problems(header.merge("order.c" => code["A"]))
+    assert_equal ["order.c:5: #{message}"], problems(header.merge("order.c" => "#if B\n#{code['A']}#endif\n"))
+    ["1", "0\n#if A"].each { |condition| assert_stays(header.merge("order.c" => "#{code[condition]}#{"#endif\n" if condition.start_with?('0')}")) }
+    assert_stays(header.merge("order.c" => "int a(int b) {\n#{code['A']}}\n"))
+    assert_stays(header.merge("order.c" => "static int a(\n#if A\nint b\n#else\nint c /**< C. */\n#endif\n) { return 1; }\n"))
+    assert_equal ["order.c:8: pay -> order.h:1"], moves(header.merge("order.c" => "#if A\nstatic\n#else\n/** @cond A */\nextern\n#endif\nint a;\n/** Pays. */\nint pay(void) { return 1; }\n"))
+  end
+
   def test_the_macros_and_labels_of_qt_are_no_part_of_a_declaration
     code = "/** Opens. */\nTill::Till(int cash) {}\n/** Pays. */\nvoid Till::pay(int amount) {}\n"
     ["Q_OBJECT", "Q_PROPERTY(int a READ a)", "SHOP_NONCOPYABLE(Till)"].product(["public slots:", "signals:", "public Q_SLOTS:"]).each do |macro, label|

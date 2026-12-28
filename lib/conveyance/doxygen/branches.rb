@@ -11,6 +11,8 @@ module Conveyance
         @here = Nesting.top
       end
 
+      def off? = @innermost.off?
+
       def blank? = @innermost.blank?
 
       def read(part) = blank? ? Gap.new(text: part.text) : part

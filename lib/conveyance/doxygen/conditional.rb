@@ -8,12 +8,13 @@ module Conveyance
       def initialize(condition, outer, around)
         @outer = outer
         @around = around
-        @blank = condition.never?
-        @alone = condition.always? || outer.inside?
+        @choice = Choice.new(condition, inside: outer.inside?)
         @balance = Balance.new(outer.blocks)
       end
 
-      def blank? = @blank || @around.blank?
+      def off? = @choice.off? || @around.off?
+
+      def blank? = @choice.left_out? || @around.blank?
 
       def close(blocks, piece)
         @balance.close(blocks, piece)
@@ -21,9 +22,8 @@ module Conveyance
       end
 
       def turn(condition, here, copy)
-        @alone ||= !@blank && here.partial?
-        @blank = @alone || condition.never?
-        return here if @alone
+        @choice.turn(condition, partial: here.partial?)
+        return here if @choice.one?
 
         # The code goes on at the depth that the last branch leaves it at, so the braces of
         # those before it can't count.

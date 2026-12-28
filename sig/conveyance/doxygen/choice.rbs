@@ -1,0 +1,33 @@
+module Conveyance
+  class Doxygen
+    # Which branches of one `#if` are read. Those that no computer has are off. When the
+    # first one that is on writes part of a declaration alone, each later one is another way
+    # to write that.
+    class Choice
+      @off: bool
+
+      @settled: bool
+
+      @first: bool
+
+      @other: bool
+
+      # Starts the first branch, below a directive that asks `condition`. `inside` says
+      # whether that is in parentheses, where all code is part of a declaration.
+      def initialize: (Condition condition, inside: bool) -> void
+
+      # Whether no computer has the branch.
+      def off?: () -> bool
+
+      # Whether the branch isn't read.
+      def left_out?: () -> bool
+
+      # Whether only one branch is read, so that the code goes on where that ends.
+      def one?: () -> bool
+
+      # Goes on to the next branch, below a directive that asks `condition`. `partial` says
+      # whether the one above it ends in the middle of a declaration.
+      def turn: (Condition condition, partial: bool) -> void
+    end
+  end
+end

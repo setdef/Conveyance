@@ -18,9 +18,13 @@ module Conveyance
       # The sections that it is in.
       attr_reader sections: Sections
 
+      # Whether it is in a branch that is another way to write part of a declaration, which is
+      # left out.
+      attr_reader unread: bool
+
       # Makes one.
-      def self.new: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections) -> instance
-      def initialize: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections) -> void
+      def self.new: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections, unread: bool) -> instance
+      def initialize: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections, unread: bool) -> void
 
       # Where it starts.
       def place: () -> Place

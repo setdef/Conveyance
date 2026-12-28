@@ -31,6 +31,10 @@ module Conveyance
       # For one on the namespace `name`, which several headers open.
       def self.shared: (Name name) -> Nowhere
 
+      # For one in a branch that is another way to write part of a declaration, where nothing says
+      # what it is on.
+      def self.unread: () -> Nowhere
+
       # Makes one.
       def self.new: (name: Name, reason: parts, counted: bool) -> instance
       def initialize: (name: Name, reason: parts, counted: bool) -> void

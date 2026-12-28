@@ -2,7 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class DocComment < Data.define(:span, :words, :mark, :nesting, :sections)
+    class DocComment < Data.define(:span, :words, :mark, :nesting, :sections, :unread)
       def place = span.place
 
       def file = place.file

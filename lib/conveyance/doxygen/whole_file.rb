@@ -5,6 +5,8 @@ module Conveyance
     class WholeFile
       def around = self
 
+      def off? = false
+
       def blank? = false
 
       def close(_blocks, _piece) = nil

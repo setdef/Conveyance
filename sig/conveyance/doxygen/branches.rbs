@@ -12,6 +12,9 @@ module Conveyance
       # Starts at the top of a file, whose copy is `copy`.
       def initialize: (Copy copy) -> void
 
+      # Whether the code here is on no computer.
+      def off?: () -> bool
+
       # Whether the code here is in a branch that is left out.
       def blank?: () -> bool
 

@@ -9,6 +9,8 @@ module Conveyance
       end
 
       def of(comment, home)
+        return Nowhere.unread if comment.unread
+
         thing = @things.documented_by(comment)
         return on_nothing(comment) unless thing
 

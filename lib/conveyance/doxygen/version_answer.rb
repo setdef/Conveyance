@@ -11,7 +11,7 @@ module Conveyance
         raise Unready, "#{program} doesn't start: #{SystemCallError.new(nil, error.errno).message}. Install Doxygen again, or put the folder of another one in front of its folder on your PATH"
       end
 
-      def version = (text[/^\d[\d.]*/] if works) || raise(Unready, "#{program} doesn't say its version of Doxygen. With --version, it prints \"#{text.lstrip.lines.first.to_s.strip}\". Make it print one here, or put the folder of another Doxygen in front of its folder on your PATH")
+      def version = (text[/^\d[\d.]*/] if works) || raise(Unready, "#{program} doesn't say its version of Doxygen. With --version, it prints \"#{text[/\S.*/].to_s.rstrip}\". Make it print one here, or put the folder of another Doxygen in front of its folder on your PATH")
     end
   end
 end

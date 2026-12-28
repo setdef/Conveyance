@@ -23,7 +23,7 @@ module Conveyance
 
       # Hears of a comment in any style, which is `stretch` of the file, and the piece
       # numbered `piece` in the copy.
-      def take: (Remark remark, Stretch stretch, Integer piece, Nesting nesting) -> void
+      def take: (Remark remark, Stretch stretch, Integer piece, Branches branches) -> void
 
       private def hide: (String section, Integer piece) -> void
 

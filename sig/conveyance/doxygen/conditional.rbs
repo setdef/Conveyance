@@ -7,9 +7,7 @@ module Conveyance
     class Conditional
       @outer: Nesting
 
-      @blank: bool
-
-      @alone: bool
+      @choice: Choice
 
       @balance: Balance
 
@@ -19,6 +17,9 @@ module Conveyance
       # Starts the first branch, below a directive that asks `condition`, at `outer`, which
       # is in `around`.
       def initialize: (Condition condition, Nesting outer, Conditional | WholeFile around) -> void
+
+      # Whether the branch is on no computer, or one around it.
+      def off?: () -> bool
 
       # Whether the branch is left out, or one around it.
       def blank?: () -> bool
