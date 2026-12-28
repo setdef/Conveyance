@@ -20,7 +20,7 @@ Five objects each have the answer to one question. The rest of the code asks the
 | - | - | - |
 | What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
 | What does a comment say? | `DocComment` | `Comments` finds them, `Waiting` has those that code follows, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
-| What does Doxygen document? | `Things` | Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. |
+| What does Doxygen document? | `Records` | `Things` has the documentation under each name. Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. |
 | Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
 | Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
 

@@ -1,45 +1,19 @@
 module Conveyance
   class Doxygen
-    # Something with marks in its documentation.
-    interface _Marked
-      # The halves of the marks.
-      def marks: () -> Array[[ Mark, String ]]
-    end
-
-    # Everything in a project that Doxygen documents.
+    # The documentation that Doxygen makes, under the name of each thing in it.
     class Things
-      @records: Records
+      @things: Hash[_Name, Thing]
 
       @comments: Hash[Mark, DocComment]
 
-      @named: Hash[_Name, Thing]
-
-      @members: Hash[Mark, JoinedMembers]
-
-      @compounds: Hash[Mark, Compound]
-
-      # Takes what Doxygen says, and the comments that it placed.
-      def initialize: (Records records, Array[DocComment] comments) -> void
+      # Takes everything that Doxygen documents, and the comments that it placed.
+      def initialize: (Array[Thing] things, Array[DocComment] comments) -> void
 
       # What the documentation says, under each name.
       def entries: () -> Hash[_Name, Entry]
 
       # The comments on what has the name `name`.
       def comments: (_Name name) -> Array[DocComment]
-
-      # The names that are macros.
-      def macros: () -> Macros
-
-      # The paths of the headers that open the namespace `namespace`.
-      def headers: (String namespace) -> Array[String]
-
-      # The member that `comment` is on, or nil.
-      def member: (DocComment comment) -> JoinedMembers?
-
-      # The class, namespace, or file that `comment` is on, or nil.
-      def compound: (DocComment comment) -> Compound?
-
-      private def by_mark: [Found < _Marked] (Array[Found] found) -> Hash[Mark, Found]
 
       private def documented: (Thing thing) -> Documented
     end

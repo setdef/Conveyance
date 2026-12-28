@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # Something with marks in its documentation.
+    interface _Marked
+      # The halves of the marks.
+      def marks: () -> Array[[ Mark, String ]]
+    end
+
+    # Finds what a comment is on by its mark.
+    class Marks[Found < _Marked]
+      @found: Hash[Mark, Found]
+
+      # Takes what has marks.
+      def initialize: (Array[Found] found) -> void
+
+      # What `comment` is on, or nil.
+      def of: (DocComment comment) -> Found?
+    end
+  end
+end

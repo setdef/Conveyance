@@ -2,17 +2,27 @@ module Conveyance
   class Doxygen
     # What Doxygen says about a project, page by page.
     class Records
-      # The classes, namespaces, and files.
-      attr_reader compounds: Array[Compound]
+      @compounds: Array[Compound]
 
-      # What they have, each once.
-      attr_reader members: Array[JoinedMembers]
+      @members: Array[JoinedMembers]
 
       # The names that are macros.
       attr_reader macros: Macros
 
       # Takes the members of each compound under it, and the names of the files.
       def initialize: (Hash[Definition, Array[Definition]] found, Catalog catalog) -> void
+
+      # Which member a comment is on.
+      def members: () -> Marks[JoinedMembers]
+
+      # Which class, namespace, or file a comment is on.
+      def compounds: () -> Marks[Compound]
+
+      # The paths of the headers that open the namespace `namespace`.
+      def headers: (String namespace) -> Array[String]
+
+      # Everything that it documents.
+      def things: () -> Array[Thing]
     end
   end
 end
