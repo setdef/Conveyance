@@ -8,6 +8,8 @@ module Conveyance
 
       @code: Code
 
+      @branches: Branches
+
       @waiting: Waiting
 
       @sections: Sections

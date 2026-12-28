@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class Code
-      attr_reader :copy, :branches, :draft, :statements, :header
+      attr_reader :copy, :branches, :statements, :header
 
       def initialize(lines, header:)
         @header = header
@@ -18,6 +18,12 @@ module Conveyance
         @draft.add(part)
         @copy.add(part.to_s)
       end
+
+      def span(text) = @draft.last.span(text)
+
+      def split = @draft.split
+
+      def open_line = @branches.blocks.outermost&.then { |brace| @copy.line(brace.piece) }
 
       def block(piece) = Block.new(piece:, heading: @draft.heading, header:)
 

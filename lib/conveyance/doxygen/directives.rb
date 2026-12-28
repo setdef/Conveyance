@@ -13,7 +13,7 @@ module Conveyance
         @waiting.include_follows if directive.include_line?
         @branches.take(directive)
         @code.add(@branches.read(directive))
-        @code.draft.split unless @branches.inside?
+        @code.split unless @branches.inside?
       end
     end
   end

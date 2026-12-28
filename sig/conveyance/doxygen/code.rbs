@@ -5,14 +5,13 @@ module Conveyance
     class Code
       @in_call: bool
 
+      @draft: Draft
+
       # What Doxygen reads.
       attr_reader copy: Copy
 
       # The branches and braces that the code is in.
       attr_reader branches: Branches
-
-      # The code since the last statement.
-      attr_reader draft: Draft
 
       # The statements that another file could use something of, in their order.
       attr_reader statements: Array[Statement]
@@ -25,6 +24,15 @@ module Conveyance
 
       # Adds a part, and returns the number of the piece that the copy has for it.
       def add: (Part | Remark part) -> Integer
+
+      # Where the last part is, a comment whose text is `text`.
+      def span: (String text) -> Span
+
+      # Hears of a directive. What is in front of one is no part of a statement below it.
+      def split: () -> void
+
+      # The line of the first brace that is open, or nil.
+      def open_line: () -> Integer?
 
       # What the last brace opens, which is the piece numbered `piece`.
       def block: (Integer piece) -> Block

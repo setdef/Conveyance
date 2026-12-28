@@ -7,6 +7,7 @@ module Conveyance
         @number = number
         @vocabulary = vocabulary
         @code = code
+        @branches = code.branches
         @waiting = waiting
         @sections = Sections.new(snippet: false, hidden: false)
       end
@@ -14,7 +15,7 @@ module Conveyance
       def take(remark)
         piece = @code.add(remark)
         text = remark.text
-        return if @code.branches.off?
+        return if @branches.off?
 
         @sections = @sections.behind(text)
         return unless @vocabulary.documentation?(text)
@@ -27,12 +28,11 @@ module Conveyance
       end
 
       private def comment(text, words, piece)
-        branches = @code.branches
-        DocComment.new(span: @code.draft.last.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), nesting: branches.here, sections: @sections, unread: branches.blank?)
+        DocComment.new(span: @code.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), nesting: @branches.here, sections: @sections, unread: @branches.blank?)
       end
 
       private def hide(section, piece)
-        return if @code.branches.blank?
+        return if @branches.blank?
 
         @sections = @sections.into(section)
         @code.copy.mark(piece, "/** \\#{section} */")

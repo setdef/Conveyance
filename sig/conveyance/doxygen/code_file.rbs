@@ -7,9 +7,7 @@ module Conveyance
 
       @unity: bool
 
-      @copy: Copy
-
-      @end: Nesting
+      @code: Code
 
       @waiting: Waiting
 
