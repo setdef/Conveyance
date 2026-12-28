@@ -10,7 +10,7 @@ module Conveyance
       def self.new: (written: WrittenCode) -> instance
       def initialize: (written: WrittenCode) -> void
 
-      # Those of `members` that aren't there.
+      # Those of `members` that aren't there, and those that have no comment.
       def without: (Array[Member] members) -> Array[Member]
 
       private def over?: (Member member) -> bool

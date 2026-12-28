@@ -38,7 +38,7 @@ module Conveyance
 
       def types = Template.new(parameters: @texts["templateparamlist"]).numbered(@texts["param"])
 
-      def [](part) = @texts[part].join
+      def [](part) = @texts[part].first.to_s
 
       def kind = @attributes["kind"]
 

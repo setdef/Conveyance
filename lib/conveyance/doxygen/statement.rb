@@ -18,7 +18,7 @@ module Conveyance
 
       def callee = code.text[/\w+(?=\()/]
 
-      def lines = place.line.upto(last_line)
+      def covers?(line) = line.between?(place.line, last_line)
 
       def last_line = ending.place.line
 

@@ -10,10 +10,7 @@ module Conveyance
       # The code below `comment`.
       def below: (DocComment comment) -> CommentedCode
 
-      # The statement that has `word` at `place`, as Statements#of finds it.
-      def statement: (Place place, String word) -> Statement
-
-      # That of each of `places`.
+      # The statement that has `word` at each of `places`, as Statements#of finds it.
       def at: (Array[Place] places, String word) -> Array[Statement]
 
       # The statements of the files `paths` whose code matches `pattern`.
