@@ -56,7 +56,7 @@ class DoxygenSourceTreeTest < Minitest::Test
   end
 
   def test_still_reads_folders_that_only_look_like_those
-    read = %w[bundle/a.c lib/vendor/bundled/a.c node_module/a.c vcpkg/a.c vendor/a.c]
+    read = %w[bundle/a.c lib/vendor/bundled/a.c node_module/a.c old_vendor/bundle/a.c vcpkg/a.c vendor/a.c]
     keep(*read, "deep/er/vendor/bundle/a.c")
 
     assert_equal read, files

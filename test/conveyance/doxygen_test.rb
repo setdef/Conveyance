@@ -223,6 +223,7 @@ class DoxygenTest < Minitest::Test
 
     assert_equal ["src/order.c:1: pay -> include/shop/order.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => header })
     assert_equal ["src/order.c:1: pay -> include/all.h:1"], moves({ "src/order.c" => PAY, "include/all.h" => header, "include/shop/order.h" => "" })
+    assert_equal ["order.c:1: pay has no declaration. Declare it in a/order.h or b/order.h."], problems({ "order.c" => PAY, "a/order.h" => "", "b/order.h" => "" })
     assert_equal ["src/order.c:1: pay is declared at include/a.h:1 and include/b.h:1. Keep one of them, or move it to src/order.h."], problems({ "src/order.c" => PAY, "include/a.h" => header, "include/b.h" => header })
   end
 
@@ -652,6 +653,14 @@ class DoxygenTest < Minitest::Test
     assert_stays({ "order.cpp" => "/** @cond PRIVATE */\n/** Pays. */\nint Till::pay() { return 1; }\n/** @endcond */\n", "order.h" => "" })
   end
 
+  def test_the_comment_on_a_namespace_moves_when_one_header_opens_it
+    code = "/** A shop. */\nnamespace shop {\n}\n"
+    header = "namespace shop {\nint pay();\n}\n"
+
+    assert_equal ["till.cpp:1: shop -> till.h:1"], moves({ "till.cpp" => code, "till.h" => header * 2 })
+    assert_equal ["till.cpp:1: shop -> order.h:1"], moves({ "till.cpp" => code, "till.h" => "int a;\n", "order.h" => header })
+  end
+
   def test_the_comment_on_a_namespace_moves_when_one_header_is_for_it
     code = "/** A shop. */\nnamespace shop {\n}\n"
     header = "namespace shop {\nint pay();\n}\n"
@@ -1000,6 +1009,7 @@ class DoxygenTest < Minitest::Test
     files = { "one/a.c" => LOG, "one/a.h" => "", "two/b.h" => "void log(char *text);\n" }
 
     assert_equal ["one/a.c:1: log is declared at two/b.h:1, #{unlike('one/a.h')}"], problems(files)
+    assert_equal ["a.c:1: log is declared at two/b.h:1, #{unlike('one/a.h or three/a.h')}"], problems({ "a.c" => LOG, **files.slice("one/a.h", "two/b.h"), "three/a.h" => "" })
     assert_equal ["one/a.c:1: log -> one/a.h:1"], moves(files.merge("one/a.h" => "void log(int level);\n"))
   end
 
