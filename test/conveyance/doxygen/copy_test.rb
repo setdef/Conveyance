@@ -95,6 +95,14 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "\n\nint b();\n", copied("#if A\n#else\nint b();\n#endif")
   end
 
+  def test_a_brace_can_be_closed_in_a_branch_inside_another
+    assert_equal "a {\n\n\n \n\n\n}\n", copied("a {\n#if A\n#if B\n}\n#endif\n#else\n}\n#endif")
+  end
+
+  def test_a_comment_in_another_way_to_write_part_of_a_statement_has_no_mark
+    assert_equal "\nstatic\n\n \n\n\nint a();", copied("#if A\nstatic\n#else\n/** A. */\nextern\n#endif\nint a();")
+  end
+
   def test_a_branch_without_code_leaves_the_code_in_front_as_it_is
     assert_equal "\nstatic\n\n\n\n\n\nint x();", copied("#if A\nstatic\n#if B\n#endif\n#else\nextern\n#endif\nint x();")
     assert_equal "\nint a;\n\nstatic\n\n\n\n", copied("#if A\nint a;\n#if B\nstatic\n#endif\n#else\nx\n#endif")

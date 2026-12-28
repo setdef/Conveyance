@@ -65,6 +65,18 @@ class DoxygenStatementsTest < Minitest::Test
     assert_equal text.sub("int c);\n", "int c); /**< Pays. */\n"), with_comment(text, 4, "pay", "/**< Pays. */")
   end
 
+  def test_a_comment_goes_below_the_directives_in_front_of_a_declaration
+    text = "#ifdef _WIN32\nextern\n#endif\nint pay(int a);\n"
+
+    assert_equal text.sub("int pay", "/// Pays.\nint pay"), with_comment(text, 4, "pay", "/// Pays.")
+  end
+
+  def test_the_signs_in_a_string_move_nothing
+    text = "const char *a = \"((;;é\";\n  int pay(int b);\n"
+
+    assert_equal text.sub("  int", "  /// Pays.\n  int"), with_comment(text, 2, "pay", "/// Pays.")
+  end
+
   def test_a_word_that_a_macro_makes_has_its_line
     text = "  DECLARE(pay)\n\tDECLARE(refund)\n  int a;\n"
 

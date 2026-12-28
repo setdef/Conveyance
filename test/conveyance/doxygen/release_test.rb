@@ -38,6 +38,15 @@ class DoxygenReleaseTest < Minitest::Test
     assert_equal "/shims/doxygen doesn't say its version of Doxygen. With --version, it prints \"\". #{HELP}", refusal { |program| Conveyance::Doxygen::VersionAnswer.new(program:, text: "", works: true).version }
   end
 
+  def test_a_program_can_say_why_on_standard_error
+    before = ENV.fetch("RUBYOPT", nil)
+    ENV["RUBYOPT"] = "--nonsense"
+
+    assert_match(/ it prints "\S.*nonsense.*"\. /, refusal(RbConfig.ruby) { |program| Conveyance::Doxygen::VersionAnswer.of(program).version })
+  ensure
+    ENV["RUBYOPT"] = before
+  end
+
   def test_finds_the_version_below_a_warning
     assert_equal "1.9.8", Conveyance::Doxygen::VersionAnswer.new(program: "doxygen", text: "a warning\n1.9.8 (c2fe5c3e)\n", works: true).version
   end

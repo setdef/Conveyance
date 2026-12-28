@@ -309,6 +309,14 @@ class DoxygenTest < Minitest::Test
     assert_equal ["windows.c:1: pay has another comment at unix.c:1. Keep one of the two."], problems({ "windows.c" => PAY, **files.slice("order.h", "unix.c") })
   end
 
+  def test_an_inline_function_elsewhere_is_not_the_one_with_the_comment
+    # Doxygen gives the comment to both.
+    inline = "static inline int pay(int amount) { return 1; }\n"
+
+    assert_equal ["order.c:1: pay is declared at a.h:1, #{UNLIKE}"], problems({ "a.h" => inline, "order.c" => PAY })
+    assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems({ "a.c" => inline.delete_prefix("static "), "order.c" => PAY })
+  end
+
   def test_a_declaration_can_say_the_types_in_another_way
     assert_equal ["order.cpp:1: pay -> order.h:1"], moves({ "order.cpp" => "/** Pays. */\nint pay() { return 1; }\n", "order.h" => "int pay(void);\n" })
   end
