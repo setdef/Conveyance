@@ -1222,6 +1222,12 @@ class DoxygenTest < Minitest::Test
     assert_equal ["till.cpp:2: bank::pay -> till.h:2"], moves({ "till.cpp" => "using bank::pay;\n#{code}", "till.h" => header })
   end
 
+  def test_an_attribute_that_says_using_leaves_the_comment_to_move
+    files = { "till.cpp" => "/** Pays. */\nvoid pay(int amount) {}\n", "till.h" => "[[using gnu: hot]] void pay(int amount);\n" }
+
+    assert_equal ["till.cpp:1: pay -> till.h:1"], moves(files)
+  end
+
   def test_a_comment_on_a_using_in_a_source_file_stays
     assert_stays({ "till.cpp" => "/** Theirs. */\nusing bank::pay;\n", "till.h" => "namespace bank {\nint pay(int amount);\n}\n" })
     assert_stays({ "till.cpp" => "class Shop : public Till {\n  /** Theirs. */\n  using Till::pay;\n};\n", "till.h" => LENT })
