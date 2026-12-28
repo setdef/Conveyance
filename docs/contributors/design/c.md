@@ -63,12 +63,14 @@ A copy does three jobs at once:
 
 **Doxygen says when a comment is on a parameter.** The mark is then in the `<param>` of the function, also for the types that C had behind the parentheses before 1989, as in `int pay(amount) int amount; { … }`. So the reader doesn't have to know such a function when it meets a comment in it.
 
-**A method that overrides another has only the comment that is on itself,** though Doxygen shows that of the base class on its page when it has none. Conveyance turns that off with `INHERIT_DOCS`, so nothing has to tell the two apart. Two other ways were weighed:
+**Doxygen can show one comment on several things, and it is on one of them.** `Destinations` asks each where the comment goes. What only its file can use has no answer, so the first answer counts, and the comment stays when there is none. Where the others would have a wrong answer, they are left out before:
 
-- **Take the one that is defined in the comment's file.** One file often defines both.
-- **Pass over a method that has `<reimplements>` in the XML.** An override with a comment has that too.
+- **A method that overrides another** and has no comment gets that of the base class from Doxygen, unless `INHERIT_DOCS` is off, as Conveyance has it. To pass over each method with `<reimplements>` in the XML would be wrong, since an override with a comment has that too.
+- **What a `using` takes over,** as in `using Till::pay;`, is on the page of the class or namespace with the `using` too. `Usings` leaves it out, by the code. In the XML, `<definition>` has `Till::pay` in both places, but it also has that for a method of `shop::Till` that is defined below `using namespace shop;`.
+- **A special version of a template,** such as `Drawer<int>`, has on its page the methods that only the template defines. Doxygen 1.13.2 and later do this, and 1.12.0 doesn't. A special version in a header has the same answer as the template, and one in a source file has none.
+- **A function** has the comments on its parameters too, so `Parameters` answers first.
 
-A move changes neither the classes nor their bases, so what the project's pages show on an override follows from the comment on the base, before the move and after it.
+The other way that was weighed is to take what is defined in the comment's file. One file often defines both. No move changes a base, a `using`, or a template, so what the pages show in the other places follows from the comment itself, before the move and after it.
 
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 

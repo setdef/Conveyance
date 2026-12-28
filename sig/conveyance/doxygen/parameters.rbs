@@ -12,8 +12,9 @@ module Conveyance
       # The halves of marks in their documentation, which the function has too.
       def marks: () -> Array[[ Mark, String ]]
 
-      # Why `comment` has no declaration to go to, or nil when only its file can use the function.
-      def destination: (DocComment comment, CommentedCode _code, HeaderView _headers) -> Nowhere?
+      # Why a comment on them has no declaration to go to, or nil when only its file can use the
+      # function.
+      def destination: (DocComment _comment, CommentedCode _code, HeaderView _headers) -> Nowhere?
     end
   end
 end

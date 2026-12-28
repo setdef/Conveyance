@@ -1,24 +1,30 @@
 module Conveyance
   class Doxygen
-    # Something that Doxygen documents, with marks in its documentation.
-    interface _Documented
-      # The halves of the marks.
-      def marks: () -> Array[[ Mark, String ]]
-
+    # What a comment can be on.
+    interface _Commented
       # Where `comment`, which is on it and has `code` below, goes among `headers`, or nil when it
       # stays.
       def destination: (DocComment comment, CommentedCode code, HeaderView headers) -> (Destination | Nowhere)?
     end
 
-    # Finds what a comment is on by its mark.
-    class Marks
-      @found: Hash[Mark, _Documented]
+    # Something that Doxygen documents, with marks in its documentation.
+    interface _Documented
+      include _Commented
 
-      # Takes what has marks. When two have one, the last counts.
+      # The halves of the marks.
+      def marks: () -> Array[[ Mark, String ]]
+    end
+
+    # Finds what has a comment by its mark.
+    class Marks
+      @found: Hash[Mark, Array[_Commented]]
+
+      # Takes what has marks.
       def initialize: (Array[_Documented] found) -> void
 
-      # What `comment` is on, or nil.
-      def of: (DocComment comment) -> _Documented?
+      # What Doxygen shows `comment` on, in the order in which it was taken. When that is nothing, a
+      # StrayComment stands for it.
+      def of: (DocComment comment) -> Array[_Commented]
     end
   end
 end

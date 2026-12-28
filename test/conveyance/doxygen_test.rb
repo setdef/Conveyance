@@ -1196,4 +1196,55 @@ class DoxygenTest < Minitest::Test
       assert_equal ["tool.cpp:1: Tool::pressed -> tool.h:3"], moves(base.merge("tool.cpp" => base["tool.cpp"] + override.values.join)), name
     end
   end
+
+  # A class whose names others take over with `using`, and what defines each.
+  LENT = "class Till {\npublic:\n  void pay(int amount);\n  static int most;\n  Till &operator=(int amount);\n};\n"
+  LENT_CODE = { "void Till::pay(int amount) {}" => 3, "int Till::most = 1;" => 4, "Till &Till::operator=(int amount) { return *this; }" => 5 }.freeze
+
+  def test_what_a_using_takes_over_keeps_its_comment
+    LENT_CODE.to_a.product(%w[Ann Zed]).each do |(code, line), name|
+      name_there = code[/Till::([^ (]+)/, 1]
+      taken = "class #{name} : public Till {\npublic:\n  using Till::#{name_there};\n};\n"
+      moved = ["Till::#{name_there} -> till.h:#{line}"]
+      commented = "/** Theirs. */\n#{code}\n"
+
+      [{ "till.cpp" => commented, "till.h" => LENT + taken }, { "till.cpp" => commented, "till.h" => LENT, "a.h" => taken }, { "till.cpp" => taken + commented, "till.h" => LENT }].each do |files|
+        assert_equal(moved, moves(files).map { |move| move.split(": ").last }, files.to_s)
+      end
+    end
+  end
+
+  def test_what_a_using_takes_over_from_a_namespace_keeps_its_comment
+    header = "namespace bank {\nint pay(int amount);\n}\n"
+    code = "/** Pays. */\nint bank::pay(int amount) { return amount; }\n"
+
+    assert_equal ["till.cpp:1: bank::pay -> till.h:2"], moves({ "till.cpp" => code, "till.h" => "#{header}namespace shop {\nusing bank::pay;\n}\nusing bank::pay;\n" })
+    assert_equal ["till.cpp:2: bank::pay -> till.h:2"], moves({ "till.cpp" => "using bank::pay;\n#{code}", "till.h" => header })
+  end
+
+  def test_a_comment_on_a_using_in_a_source_file_stays
+    assert_stays({ "till.cpp" => "/** Theirs. */\nusing bank::pay;\n", "till.h" => "namespace bank {\nint pay(int amount);\n}\n" })
+    assert_stays({ "till.cpp" => "class Shop : public Till {\n  /** Theirs. */\n  using Till::pay;\n};\n", "till.h" => LENT })
+  end
+
+  def test_a_comment_on_a_type_that_a_using_defines_counts_as_one
+    assert_equal ["Cents."], LANGUAGE.render(Conveyance::Sources.new("a.h" => "/** Cents. */\nusing cents = int;\n")).values.map(&:text).reject(&:empty?)
+  end
+
+  def test_the_message_about_a_parameter_has_the_class_of_the_function
+    files = { "till.cpp" => "void Till::pay(int amount /**< How much. */) {}\n", "till.h" => "#{LENT}class Zed : public Till {\npublic:\n  using Till::pay;\n};\n" }
+
+    assert_equal ["till.cpp:1: Till::pay has a comment on one of its parameters. Write it in the comment of the function, with \\param."], problems(files)
+  end
+
+  def test_a_special_version_of_a_template_leaves_the_comments_of_the_template_alone
+    # Doxygen has the other methods of the template on the page of the special version too.
+    header = "template <class T> class Drawer {\npublic:\n  void open(T a);\n  void close(T a);\n};\n"
+    code = "/** Closes. */\ntemplate <class T> void Drawer<T>::close(T a) {}\n"
+
+    ["template <> class Drawer<int> {\n  void open(int a);\n};\n", "template <class T> class Drawer<T *> {\n  void open(T *a);\n};\n"].each do |special|
+      assert_equal ["drawer.cpp:1: Drawer::close -> drawer.h:4"], moves({ "drawer.cpp" => code, "drawer.h" => header + special })
+      assert_equal ["drawer.cpp:4: Drawer::close -> drawer.h:4"], moves({ "drawer.cpp" => special + code, "drawer.h" => header })
+    end
+  end
 end

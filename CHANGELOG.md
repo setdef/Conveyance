@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `conveyance move doxygen` moves the doc comment on a C++ method onto the declaration of that method when a class overrides it. The comment used to go for the declaration of the override, and the move then stopped with the message that the method would read differently in the documentation.
+- `conveyance move doxygen` moves the doc comment on a C++ function or constant onto its declaration when a `using`, such as `using Till::pay;`, takes it over elsewhere. The comment used to go onto the `using`, to stop the move, or to stay in the source file without a message. A comment on a `using` in a source file stays there, and no longer stops the move.
+- A comment on a method of a class template moves when the source file has a special version of the template, such as `template <> class Drawer<int>`. With Doxygen 1.13.2 and later, it used to stay without a message.
 
 ## [0.2.16] - 2026-12-28
 

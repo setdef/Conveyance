@@ -16,10 +16,8 @@ module Conveyance
         return if code.unit_test.macro? && !comment.elsewhere?
 
         headers = HeaderView.new(records: @records, written: @written, home:)
-        thing = @marks.of(comment)
-        return thing.destination(comment, code, headers) if thing
-
-        StrayComment.new(code:).destination(home) unless comment.sections.hidden
+        # Doxygen can show it on what only this file can use too, which has no place for it.
+        @marks.of(comment).filter_map { |thing| thing.destination(comment, code, headers) }.first
       end
     end
   end

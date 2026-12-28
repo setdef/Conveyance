@@ -4,11 +4,12 @@ module Conveyance
   class Doxygen
     class Survey
       def initialize(files, pages)
-        records = Records.new(pages, files.catalog)
+        written = WrittenCode.new(files)
+        records = Records.new(pages, files.catalog, Usings.new(written:))
         @comments = files.comments
         @things = Things.new(records.things, @comments)
         @homes = Homes.new(files.headers)
-        @destinations = Destinations.new(records, WrittenCode.new(files))
+        @destinations = Destinations.new(records, written)
       end
 
       def entries = @things.entries

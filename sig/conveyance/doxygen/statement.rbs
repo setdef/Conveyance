@@ -2,6 +2,8 @@ module Conveyance
   class Doxygen
     # A declaration, or another piece of code up to a `;` or a brace, in a file.
     class Statement < Data
+      USING: Regexp
+
       # Its code.
       attr_reader code: TightCode
 
@@ -17,6 +19,9 @@ module Conveyance
 
       # Whether its code matches `pattern`.
       def match?: (Regexp pattern) -> bool
+
+      # Whether it takes over names of another class or namespace.
+      def using?: () -> bool
 
       # Where it starts.
       def place: () -> Place

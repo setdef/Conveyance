@@ -9,6 +9,8 @@ module Conveyance
 
       def marks = members.flat_map(&:marks)
 
+      def local? = members.all?(&:local?)
+
       def declared = members.flat_map(&:declared).uniq
 
       def member(file) = members.find { |member| member.from?(file) } || members.fetch(0)

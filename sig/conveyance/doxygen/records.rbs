@@ -11,11 +11,12 @@ module Conveyance
       # What the pages are about.
       attr_reader compounds: Compounds
 
-      # Takes the members of each compound under it, and the names of the files.
-      def initialize: (Hash[Definition, Array[Definition]] found, Catalog catalog) -> void
+      # Takes the members of each compound under it, the names of the files, and the places where
+      # a `using` takes over a member.
+      def initialize: (Hash[Definition, Array[Definition]] found, Catalog catalog, Usings usings) -> void
 
-      # Who has which mark. One that several have counts for the smallest: a compound, a member of
-      # it, or that one's parameters.
+      # Who has which mark. When several have one, the smallest comes first: the parameters of a
+      # member, the member, and a compound.
       def marks: () -> Marks
 
       # Everything that it documents.

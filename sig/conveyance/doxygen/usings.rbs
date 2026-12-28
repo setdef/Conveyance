@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # The places where a `using` takes over something of another class or namespace. Doxygen lists
+    # it there too, with the comment that is on the thing itself.
+    class Usings < Data
+      # The project's code. The XML doesn't have what such a place is.
+      attr_reader written: WrittenCode
+
+      # Makes them.
+      def self.new: (written: WrittenCode) -> instance
+      def initialize: (written: WrittenCode) -> void
+
+      # Those of `members` that aren't there, and those that have no comment.
+      def without: (Array[Member] members) -> Array[Member]
+
+      private def over?: (Member member) -> bool
+    end
+  end
+end

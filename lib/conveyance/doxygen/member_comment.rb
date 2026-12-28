@@ -13,7 +13,7 @@ module Conveyance
         name = @joined.name
         call = @code.call
         return Nowhere.below_call(call) if call && call.callee == name.word
-        return if @member.local?
+        return if @joined.local?
         return Nowhere.macro(name) if headers.macro?(name)
 
         @joined.declared.any? ? headers.declaring(@joined) : undeclared(name, headers)

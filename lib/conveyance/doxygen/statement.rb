@@ -3,7 +3,14 @@
 module Conveyance
   class Doxygen
     class Statement < Data.define(:code, :site, :ending)
+      # What takes over names, and doesn't define another name for a type.
+      USING = /\Ausing (?!\w+=)/
+
+      private_constant :USING
+
       def match?(pattern) = code.match?(pattern)
+
+      def using? = match?(USING)
 
       def place = site.place
 

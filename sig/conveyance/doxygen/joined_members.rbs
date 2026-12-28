@@ -23,6 +23,9 @@ module Conveyance
       # The halves of marks in its documentation.
       def marks: () -> Array[[ Mark, String ]]
 
+      # Whether its file alone can use it, whatever a header says.
+      def local?: () -> bool
+
       # Where headers declare it for other files.
       def declared: () -> Array[Place]
 

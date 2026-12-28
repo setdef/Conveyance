@@ -2,15 +2,16 @@ module Conveyance
   class Doxygen
     # A comment that Doxygen documents nothing with.
     class StrayComment < Data
-      # The code below it.
-      attr_reader code: CommentedCode
+      # The comment.
+      attr_reader comment: DocComment
 
       # Makes one.
-      def self.new: (code: CommentedCode) -> instance
-      def initialize: (code: CommentedCode) -> void
+      def self.new: (comment: DocComment) -> instance
+      def initialize: (comment: DocComment) -> void
 
-      # Where it goes, whose header is `home`, or nil when it stays, since nothing is declared there.
-      def destination: (_Home home) -> (Destination | Nowhere)?
+      # Where it goes among `headers`, with `code` below it, or nil when it stays, since nothing is
+      # declared there.
+      def destination: (DocComment _comment, CommentedCode code, HeaderView headers) -> (Destination | Nowhere)?
     end
   end
 end
