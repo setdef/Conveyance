@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-28
+
 ### Fixed
 
 - `conveyance move doxygen` moves the doc comment on a C++ function or constant onto its declaration when a `using`, such as `using Till::pay;`, takes it over elsewhere. The comment used to go onto the `using`, to stop the move, or to stay in the source file without a message. A comment on a `using` in a source file stays there, and no longer stops the move.
@@ -234,7 +236,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.17...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.18...HEAD
+[0.2.18]: https://github.com/setdef/Conveyance/releases/tag/v0.2.18
 [0.2.17]: https://github.com/setdef/Conveyance/releases/tag/v0.2.17
 [0.2.16]: https://github.com/setdef/Conveyance/releases/tag/v0.2.16
 [0.2.15]: https://github.com/setdef/Conveyance/releases/tag/v0.2.15
