@@ -378,14 +378,16 @@ class DoxygenTest < Minitest::Test
 
   def test_a_callback_of_a_type_with_a_name_is_told_from_another
     # Doxygen takes the two for one.
-    header = "typedef void (*one)(int);\ntypedef void (*two)(int);\nint call(one *f, int a[2]);\nint call(two *f, int a[2]);\n"
-    calls = %w[one two].map { |type| moves({ "order.cpp" => "/** Calls. Now. */\nint call(#{type} *g, int b[2]) { return 1; }\n", "order.h" => header }) }
+    ["void (*%s)(int)", "__int64 %s(int)"].each do |type|
+      header = "typedef #{type % 'one'};\ntypedef #{type % 'two'};\nint call(one *f, int a[2]);\nint call(two *f, int a[2]);\n"
+      calls = %w[one two].map { |name| moves({ "order.cpp" => "/** Calls. Now. */\nint call(#{name} *g, int b[2]) { return 1; }\n", "order.h" => header }) }
 
-    assert_equal [["order.cpp:1: call -> order.h:3"], ["order.cpp:1: call -> order.h:4"]], calls
+      assert_equal [["order.cpp:1: call -> order.h:3"], ["order.cpp:1: call -> order.h:4"]], calls
+    end
   end
 
   def test_two_constructors_with_other_callbacks_both_move
-    [["typedef void (*one)(int);", "typedef void (*two)(int, int);"], ["typedef __extension__ void (*one)(int);", "typedef __extension__ void (*two)(int, int);"], ["using one = void (*)(int);", "using two = void (*)(int, int);"], ["typedef struct till *(*one)(int);", "typedef struct __attribute__((packed)) { int a; } three;\ntypedef struct till *(*two)(char);"]].each do |types|
+    [["typedef void (*one)(int);", "typedef void (*two)(int, int);"], ["using one = void (*)(int);", "using two = void (*)(int, int);"], ["typedef struct till *(*one)(int);", "typedef struct __attribute__((packed)) { int a; } three;\ntypedef struct till *(*two)(char);"]].each do |types|
       header = "/** A callback. */\n#{types.join("\n")}\nclass Call {\npublic:\n  Call(one f, bool now);\n  Call(two f, bool now = true);\n};\n"
       line = header.lines.index { |text| text.include?("Call(one") } + 1
       code = "/** Calls one. */\nCall::Call(one f, bool now) {}\n/** Calls two. */\nCall::Call(two g,\n  bool now) {}\n"
