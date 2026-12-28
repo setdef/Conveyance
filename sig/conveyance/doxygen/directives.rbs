@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # What the directives in the code do: they start and end branches, and an `#include` takes the
+    # comments above it.
+    class Directives
+      @code: Code
+
+      @branches: Branches
+
+      @waiting: Waiting
+
+      # Takes the code, whose branches it moves on, and the comments since the last code.
+      def initialize: (Code code, Waiting waiting) -> void
+
+      # Takes a directive, which comes next.
+      def take: (Directive directive) -> void
+    end
+  end
+end

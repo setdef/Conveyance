@@ -13,6 +13,8 @@ module Conveyance
         with(outer: self, blocks: blocks.into(block), last: sign)
       end
 
+      def own? = blocks.own?
+
       def inside? = parentheses.any?
 
       def partial? = inside? || !(last.nil? || last.whole?)

@@ -11,7 +11,7 @@ module Conveyance
 
       @text: String
 
-      @part: Integer
+      @below: String
 
       # Starts with `start` bytes of the file in front.
       def initialize: (Lines lines, Integer start) -> void

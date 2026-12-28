@@ -2,27 +2,17 @@ module Conveyance
   class Doxygen
     # Goes through a file once, and says who gets which part of it.
     class CodeReader
-      @code: Code
-
       @comments: Comments
 
-      @branches: Branches
+      @directives: Directives
 
       @punctuation: Punctuation
 
-      # Takes what gets the code, and what gets the comments and hears what comes after them.
-      def initialize: (Code code, Comments comments) -> void
+      # Takes what gets the code, what gets the comments, and what holds those about code.
+      def initialize: (Code code, Comments comments, Waiting waiting) -> void
 
-      # Reads `text`, and returns how deep the code is at its end.
-      def read: (String text) -> Nesting
-
-      private def comment: (Remark remark) -> void
-
-      private def directive: (Directive directive) -> void
-
-      private def code: (Part part) -> void
-
-      private def below_call: (String text) -> void
+      # Reads `text`.
+      def read: (String text) -> void
     end
   end
 end

@@ -15,6 +15,9 @@ module Conveyance
       def self.new: (code: TightCode, above: Above, behind: Behind) -> instance
       def initialize: (code: TightCode, above: Above, behind: Behind) -> void
 
+      # Whether its code matches `pattern`.
+      def match?: (Regexp pattern) -> bool
+
       # Where it starts.
       def place: () -> Place
 

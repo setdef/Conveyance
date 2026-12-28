@@ -3,11 +3,12 @@
 module Conveyance
   class Doxygen
     class Code
-      attr_reader :copy, :draft, :statements, :header
+      attr_reader :copy, :branches, :draft, :statements, :header
 
       def initialize(lines, header:)
         @header = header
         @copy = Copy.new
+        @branches = Branches.new(@copy)
         @draft = Draft.new(lines, 0)
         @statements = {}
         @in_call = false
@@ -20,15 +21,15 @@ module Conveyance
 
       def block(piece) = Block.new(piece:, heading: @draft.heading, header:)
 
-      def end_call(blocks, code)
+      def end_call(code)
         alone = @draft.open_call.ends_above?(code)
         @copy.end_call if alone || @in_call
         @in_call = false
-        finish(blocks) if alone
+        finish(@branches.blocks) if alone
       end
 
-      def call_above(blocks, code)
-        record(blocks).tap { @draft.split } if @draft.open_call.takes?(code)
+      def call_above(code)
+        record(@branches.blocks).tap { @draft.split } if @draft.open_call.takes?(code)
       end
 
       def finish(blocks)

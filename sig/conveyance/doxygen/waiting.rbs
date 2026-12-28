@@ -3,29 +3,37 @@ module Conveyance
     # The doc comments of a file that could be about code, each until what comes after it
     # shows whether it is.
     class Waiting
-      @copy: Copy
+      @code: Code
 
-      @waiting: Array[[DocComment, Integer]]
+      @waiting: Hash[DocComment, Integer]
 
       # Those that are about code, from the top of the file, each with the call that it is below, or
       # nil. It is complete after a last `code_follows`.
       attr_reader found: Hash[DocComment, Statement?]
 
-      # `copy` gets a mark for each comment that is found.
-      def initialize: (Copy copy) -> void
+      # The last line of the last one that was added, needed elsewhere or not, or 0.
+      attr_reader last_line: Integer
 
-      # Takes a comment, which is the piece numbered `piece` in the copy. One behind code is
-      # found at once.
+      # `code` says what a comment stands between, and its copy gets a mark for each that is found.
+      def initialize: (Code code) -> void
+
+      # Takes a comment, which is the piece numbered `piece` in the copy. It waits when another file
+      # could need it. One behind code is found at
+      # once.
       def add: (DocComment comment, Integer piece) -> void
 
-      # Code, or the end of the file, comes next. The comments since the last of either are
-      # found, and get their marks. The block returns the call that they are below, or nil, and
-      # runs only when there is a comment.
-      def code_follows: () { () -> Statement? } -> void
+      # `text` comes next, or the empty string at the end of the file. The comments since
+      # the last code are found, and get their marks, unless it can't declare a name. Doxygen would
+      # put a mark there on the next function, also when that has another.
+      # `text` comes next, or the empty string at the end of the file. The comments since the last
+      # code are found, and get their marks.
+      def code_follows: (String text) -> void
 
       # An `#include` comes next, so the comments since the last code are about the file, and
       # aren't found. Doxygen would put one on the first function or namespace below.
       def include_follows: () -> void
+
+      private def settle: (String text) -> void
     end
   end
 end

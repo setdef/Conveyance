@@ -7,18 +7,19 @@ module Conveyance
         @lines = lines
         @last = @end = start
         @text = +""
-        @part = 0
+        @below = +""
       end
 
       def add(part)
         text = part.code
         @text << text
+        @below << text
         @last = @end
         @end += text.bytesize
       end
 
       def split
-        @part = @text.bytesize
+        @below = +""
       end
 
       def heading = TightCode.of(@text).text
@@ -32,10 +33,7 @@ module Conveyance
       def next = Draft.new(@lines, @end)
 
       # A call above a directive is a statement when no other code follows.
-      private def part
-        below = @text.byteslice(@part..).to_s
-        below.match?(/\S/) ? below : @text
-      end
+      private def part = @below.match?(/\S/) ? @below : @text
     end
   end
 end

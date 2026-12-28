@@ -31,6 +31,9 @@ module Conveyance
       # The one in `block`, which `sign` opens.
       def into: (Block block, Sign sign) -> Nesting
 
+      # Whether nothing outside of the file can use what is there, as in the body of a function.
+      def own?: () -> bool
+
       # Whether a parenthesis is open, as around parameters.
       def inside?: () -> bool
 

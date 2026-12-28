@@ -8,6 +8,9 @@ module Conveyance
       # What Doxygen reads.
       attr_reader copy: Copy
 
+      # The branches and braces that the code is in.
+      attr_reader branches: Branches
+
       # The code since the last statement.
       attr_reader draft: Draft
 
@@ -27,13 +30,13 @@ module Conveyance
       # What the last brace opens, which is the piece numbered `piece`.
       def block: (Integer piece) -> Block
 
-      # Hears that `code` comes next in `blocks`. When it is a declaration, the call of a macro
+      # Hears that `code` comes next. When it is a declaration, the call of a macro
       # above it ends, also without a semicolon.
-      def end_call: (Blocks blocks, String code) -> void
+      def end_call: (String code) -> void
 
-      # Hears that `code` comes next in `blocks`, below a comment. Returns the call above that
-      # Doxygen takes both for a part of, or nil.
-      def call_above: (Blocks blocks, String code) -> Statement?
+      # Hears that `code` comes next, below a comment. Returns the call above that Doxygen takes
+      # both for a part of, or nil.
+      def call_above: (String code) -> Statement?
 
       # Ends a statement in `blocks`.
       def finish: (Blocks blocks) -> void

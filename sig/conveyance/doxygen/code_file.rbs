@@ -11,7 +11,7 @@ module Conveyance
 
       @end: Nesting
 
-      @comments: Comments
+      @waiting: Waiting
 
       # The doc comments that another file could need, with those that are about something
       # else left out.

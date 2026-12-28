@@ -35,6 +35,9 @@ module Conveyance
       # The last line that it is on.
       def last_line: () -> Integer
 
+      # Whether another file could need it.
+      def needed?: () -> bool
+
       # Whether it is on what is in front of it, as `///<` is.
       def behind?: () -> bool
 

@@ -6,37 +6,22 @@ module Conveyance
 
       @vocabulary: Vocabulary
 
-      @copy: Copy
-
-      @sections: Sections
+      @code: Code
 
       @waiting: Waiting
 
-      # The last line of the last one, needed elsewhere or not, or 0.
-      attr_reader last_line: Integer
+      @sections: Sections
 
-      # Starts at the top of a file. `number` is another one for each file of a project. `copy`
-      # gets a mark for each comment that another file could need, and what starts or ends a
-      # section.
-      def initialize: (Integer number, Vocabulary vocabulary, Copy copy) -> void
+      # Starts at the top of a file. `number` is another one for each file of a project. The copy in
+      # `code` gets what starts or ends a section, and `waiting` each comment that is about code.
+      def initialize: (Integer number, Vocabulary vocabulary, Code code, Waiting waiting) -> void
 
-      # Those that another file could need, as Waiting#found has them.
-      def found: () -> Hash[DocComment, Statement?]
+      # Takes a comment in any style, which comes next.
+      def take: (Remark remark) -> void
 
-      # Hears that code, or the end of the file, comes next. The block is as in
-      # Waiting#code_follows.
-      def code_follows: () { () -> Statement? } -> void
-
-      # Hears that an `#include` comes next.
-      def include_follows: () -> void
-
-      # Hears of a comment in any style, which is `stretch` of the file, and the piece
-      # numbered `piece` in the copy.
-      def take: (Remark remark, Stretch stretch, Integer piece, Branches branches) -> void
+      private def comment: (String text, Words words, Integer piece) -> DocComment
 
       private def hide: (String section, Integer piece) -> void
-
-      private def document: (DocComment comment, Integer piece) -> void
     end
   end
 end

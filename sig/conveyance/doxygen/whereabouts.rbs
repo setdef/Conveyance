@@ -4,6 +4,8 @@ module Conveyance
     class Whereabouts
       PARTS: Hash[String, String]
 
+      @declaration: Place?
+
       # Where its page says that it is.
       attr_reader place: Place?
 
@@ -11,10 +13,10 @@ module Conveyance
       attr_reader body: Place?
 
       # Where headers have it.
-      attr_reader declared: Array[Place]
+      def declared: () -> Array[Place]
 
       # The source file that has it, or nil.
-      attr_reader source: String?
+      def source: () -> String?
 
       # Takes the attributes of its location, and the names of the files.
       def initialize: (Hash[String, String] location, Catalog catalog) -> void

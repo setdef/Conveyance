@@ -3,6 +3,8 @@
 module Conveyance
   class Doxygen
     class Statement < Data.define(:code, :above, :behind)
+      def match?(pattern) = code.match?(pattern)
+
       def place = above.site.place
 
       def file = place.file

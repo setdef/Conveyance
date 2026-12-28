@@ -12,9 +12,10 @@ module Conveyance
         # Only a macro that stands for a type has a name alone below it, unless that is a
         # constructor's. Attributes and exports are macros too, but a comment below one is on
         # the same declaration, and one above Q_OBJECT looks like it is about that.
-        return !below.match?(COMPLETE) && !below.match?(/\A~?#{type}\(/) if type
+        complete = below.match?(COMPLETE)
+        return !complete && !below.match?(/\A~?#{type}\(/) if type
 
-        !below.match?(COMPLETE) || !text.rstrip.end_with?(")")
+        !complete || !text.rstrip.end_with?(")")
       end
     end
   end

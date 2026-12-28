@@ -9,6 +9,8 @@ module Conveyance
 
       def last_line = place.line + span.text.count("\n")
 
+      def needed? = !nesting.own? && !(unread && nesting.inside?)
+
       def behind? = style.behind?
 
       def elsewhere? = nesting.inside? || behind?

@@ -6,13 +6,17 @@ module Conveyance
 
       @branches: Branches
 
+      @waiting: Waiting
+
       @callback: CallbackType?
 
-      # Takes the code and the branches, which it moves on.
-      def initialize: (Code code, Branches branches) -> void
+      # Takes the code, whose branches it moves on, and the comments since the last code.
+      def initialize: (Code code, Waiting waiting) -> void
 
-      # Hears of `text`, a part that `code` has, and of its last sign.
-      def take: (String text, Sign sign) -> void
+      # Takes a part with code, which comes next.
+      def take: (Part code) -> void
+
+      private def pass: (Sign sign) -> void
     end
   end
 end

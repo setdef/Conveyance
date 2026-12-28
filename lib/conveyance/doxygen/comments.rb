@@ -3,47 +3,39 @@
 module Conveyance
   class Doxygen
     class Comments
-      attr_reader :last_line
-
-      def initialize(number, vocabulary, copy)
+      def initialize(number, vocabulary, code, waiting)
         @number = number
         @vocabulary = vocabulary
-        @copy = copy
-        @waiting = Waiting.new(copy)
+        @code = code
+        @waiting = waiting
         @sections = Sections.new(snippet: false, hidden: false)
-        @last_line = 0
       end
 
-      def found = @waiting.found
-
-      def code_follows(&) = @waiting.code_follows(&)
-
-      def include_follows = @waiting.include_follows
-
-      def take(remark, stretch, piece, branches)
+      def take(remark)
+        piece = @code.add(remark)
         text = remark.text
+        return if @code.branches.off?
+
         @sections = @sections.behind(text)
         return unless @vocabulary.documentation?(text)
 
         words = Words.in(text)
         section = words.section
-        blank = branches.blank?
-        return (hide(section, piece) unless blank) if section
+        return hide(section, piece) if section
 
-        document(DocComment.new(span: stretch.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), nesting: branches.here, sections: @sections, unread: blank), piece) if words.about_code?(@vocabulary, alone: remark.apart)
+        @waiting.add(comment(text, words, piece), piece) if words.about_code?(@vocabulary, alone: remark.apart)
+      end
+
+      private def comment(text, words, piece)
+        branches = @code.branches
+        DocComment.new(span: @code.draft.last.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), nesting: branches.here, sections: @sections, unread: branches.blank?)
       end
 
       private def hide(section, piece)
+        return if @code.branches.blank?
+
         @sections = @sections.into(section)
-        @copy.mark(piece, "/** \\#{section} */")
-      end
-
-      private def document(comment, piece)
-        @last_line = comment.last_line
-        nesting = comment.nesting
-        return if nesting.blocks.own? || (comment.unread && nesting.inside?)
-
-        @waiting.add(comment, piece)
+        @code.copy.mark(piece, "/** \\#{section} */")
       end
     end
   end

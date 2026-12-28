@@ -11,23 +11,25 @@ module Conveyance
         @file = file
         @unity = UnitTest.unity?(text)
         @copy = code.copy
-        @comments = Comments.new(number, vocabulary, @copy)
-        @end = CodeReader.new(code, @comments).read(text)
+        @waiting = Waiting.new(code)
+        CodeReader.new(code, Comments.new(number, vocabulary, code, @waiting), @waiting).read(text)
+        @waiting.code_follows("")
+        @end = code.branches.here
         @statements = Statements.new(code.statements, lines)
       end
 
-      def comments = @comments.found.keys
+      def comments = @waiting.found.keys
 
       def copy = @copy.to_s
 
       def below(comment)
         code = @statements.below(comment.last_line)&.code || TightCode.new(text: "")
-        CommentedCode.new(code:, unit_test: UnitTest.new(code:, unity: @unity), call: @comments.found[comment])
+        CommentedCode.new(code:, unit_test: UnitTest.new(code:, unity: @unity), call: @waiting.found[comment])
       end
 
       def confirm
         brace = @end.blocks.outermost or return
-        UnclosedBrace.new(place: Place.new(file: @file, line: @copy.line(brace.piece))).above(@comments.last_line)
+        UnclosedBrace.new(place: Place.new(file: @file, line: @copy.line(brace.piece))).above(@waiting.last_line)
       end
     end
   end
