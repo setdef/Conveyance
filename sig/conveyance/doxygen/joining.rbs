@@ -9,10 +9,12 @@ module Conveyance
       # Takes every member of a project.
       def initialize: (Array[Member] members) -> void
 
-      # The things that they are.
-      def things: () -> Array[Thing]
+      # What they are.
+      def found: () -> Array[JoinedMembers]
 
-      private def joined: () -> Array[[ Signature, Array[Member] ]]
+      private def joined: () -> Hash[Signature, Array[Member]]
+
+      private def numbered: (Array[[ Signature, Array[Member] ]] alike) -> Array[JoinedMembers]
     end
   end
 end

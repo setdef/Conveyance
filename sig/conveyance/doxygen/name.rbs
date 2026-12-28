@@ -1,6 +1,6 @@
 module Conveyance
   class Doxygen
-    # The name of something in C or C++.
+    # The name of a function, a variable, or something else in C or C++ that a compound has.
     class Name < Data
       # The namespaces and classes around it, such as `shop::Till::`, or the empty string.
       attr_reader scope: String
@@ -16,11 +16,8 @@ module Conveyance
       attr_reader rank: Integer
 
       # Makes a name.
-      def self.new: (word: String, ?scope: String, ?file: String?, ?rank: Integer) -> instance
-      def initialize: (word: String, ?scope: String, ?file: String?, ?rank: Integer) -> void
-
-      # A copy with another rank.
-      def with: (rank: Integer) -> Name
+      def self.new: (scope: String, word: String, file: String?, rank: Integer) -> instance
+      def initialize: (scope: String, word: String, file: String?, rank: Integer) -> void
 
       # The name as people read it, such as `shop::Till::pay`.
       def to_s: () -> String

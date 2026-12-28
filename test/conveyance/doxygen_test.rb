@@ -233,6 +233,19 @@ class DoxygenTest < Minitest::Test
     assert_equal [["a", "A."], ["b", "B."], ["c", "C."], ["c", "D."]], (LANGUAGE.render(sources).map { |name, entry| [name.to_s, entry.text] }.reject { |_name, text| text.empty? }.sort)
   end
 
+  def test_each_overload_that_only_a_header_has_keeps_an_entry
+    header = "/** A. */\nint pay(int a);\n/** B. */\nint pay(double b);\n"
+
+    assert_equal %w[A. B.], (LANGUAGE.render(Conveyance::Sources.new("a.h" => header)).values.map(&:text).reject(&:empty?).sort)
+  end
+
+  def test_a_type_and_a_function_can_have_one_name
+    files = { "till.c" => "/** Opens. */\nint till(void) { return 1; }\n", "till.h" => "/** A till. */\nstruct till { int a; };\nint till(void);\n" }
+
+    assert_equal ["till.c:1: till -> till.h:3"], moves(files)
+    assert_equal ["A till.", "Opens."], (LANGUAGE.render(Conveyance::Sources.new(files)).values.map(&:text).reject(&:empty?).sort)
+  end
+
   def test_a_project_can_have_many_files
     files = (1..12).to_h { |number| ["a#{number}.h", "int a#{number}(void);\n"] }
 

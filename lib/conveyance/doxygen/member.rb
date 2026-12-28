@@ -14,8 +14,6 @@ module Conveyance
 
       def place = @whereabouts.place
 
-      def namespace? = false
-
       def local? = @linkage.local?
 
       def kept? = @linkage.kept?
@@ -31,8 +29,7 @@ module Conveyance
       def body = [@whereabouts.body, word]
 
       def signature
-        name = Name.new(scope: @scope.to_s, word:, file: (@whereabouts.source if local?))
-        Signature.new(name:, types: @definition.types, qualifiers: @definition.qualifiers)
+        Signature.new(scope: @scope.to_s, word:, file: (@whereabouts.source if local?), types: @definition.types, qualifiers: @definition.qualifiers)
       end
     end
   end

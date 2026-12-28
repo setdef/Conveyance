@@ -4,14 +4,14 @@ module Conveyance
     # declaration.
     class Destination < Data
       # The name of what the comment is on.
-      attr_reader name: Name
+      attr_reader name: _Name
 
       # The declarations.
       attr_reader statements: Array[Statement]
 
       # Makes one.
-      def self.new: (name: Name, statements: Array[Statement]) -> instance
-      def initialize: (name: Name, statements: Array[Statement]) -> void
+      def self.new: (name: _Name, statements: Array[Statement]) -> instance
+      def initialize: (name: _Name, statements: Array[Statement]) -> void
 
       # Always false.
       def lost?: () -> bool

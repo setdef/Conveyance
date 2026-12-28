@@ -16,23 +16,10 @@ module Conveyance
       def initialize: (Definition definition, Catalog catalog) -> void
 
       # Its name.
-      def name: () -> Name
+      def name: () -> String
 
       # The halves of marks in its documentation.
       def marks: () -> Array[[ Mark, String ]]
-
-      # Always false, since a member comes first where one comment is on both.
-      def from?: (String _file) -> bool
-
-      # None, since only a member has a declaration.
-      def declared: () -> Array[Place]
-
-      # Whether its comment is of no use elsewhere. That of a type in a header is there
-      # already.
-      def local?: () -> bool
-
-      # Always true.
-      def kept?: () -> bool
 
       # Whether it is a namespace.
       def namespace?: () -> bool

@@ -4,14 +4,16 @@ module Conveyance
     class MemberComment
       @comment: DocComment
 
-      @thing: Thing
+      @joined: JoinedMembers
+
+      @member: Member
 
       @name: Name
 
       @written: WrittenCode
 
       # Takes the comment, and what it is on.
-      def initialize: (DocComment comment, Thing thing, WrittenCode written) -> void
+      def initialize: (DocComment comment, JoinedMembers joined, WrittenCode written) -> void
 
       # Where it goes, or nil when it stays. `macros` has the names that are none of a
       # function.

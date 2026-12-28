@@ -6,9 +6,9 @@ module Conveyance
       def destination
         # Doxygen documents nothing with a comment on a member of a class that it hasn't seen.
         member = code.member
-        return Destination.new(name: Name.new(word: member), statements: []) if member
+        return Destination.new(name: member, statements: []) if member
 
-        Nowhere.unknown(Name.new(word: code.start)) if code.declares?
+        Nowhere.unknown(code.start) if code.declares?
       end
     end
   end

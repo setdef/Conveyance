@@ -11,20 +11,23 @@ module Conveyance
       def of(comment, home)
         return Nowhere.unread if comment.unread
 
-        thing = @things.documented_by(comment)
-        return on_nothing(comment) unless thing
+        member = @things.member(comment)
+        return MemberComment.new(comment, member, @written).destination(@things.macros) if member
 
-        record = thing.record(comment.file)
-        return if record.local?
-
-        record.namespace? ? on_namespace(thing.name, home) : MemberComment.new(comment, thing, @written).destination(@things.macros)
+        compound = @things.compound(comment)
+        compound ? on_compound(compound, home) : on_nothing(comment)
       end
 
       private def on_nothing(comment)
         StrayComment.new(code: @written.below(comment)).destination unless comment.sections.hidden
       end
 
-      private def on_namespace(name, home) = NamespaceComment.new(name, home.nearest(@things.headers(name.word), &:itself), @written).destination
+      private def on_compound(compound, home)
+        # The comment of a type in a header is there already, and that of one in a source file
+        # is of no use elsewhere.
+        name = compound.name
+        NamespaceComment.new(name, home.nearest(@things.headers(name), &:itself), @written).destination if compound.namespace?
+      end
     end
   end
 end

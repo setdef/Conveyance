@@ -6,14 +6,14 @@ module Conveyance
       attr_reader statement: Statement
 
       # What it declares that comments are about, at least one.
-      attr_reader names: Array[Name]
+      attr_reader names: Array[_Name]
 
       # The header's comments on it.
       attr_reader comments: Array[DocComment]
 
       # Makes a declaration.
-      def self.new: (statement: Statement, names: Array[Name], comments: Array[DocComment]) -> instance
-      def initialize: (statement: Statement, names: Array[Name], comments: Array[DocComment]) -> void
+      def self.new: (statement: Statement, names: Array[_Name], comments: Array[DocComment]) -> instance
+      def initialize: (statement: Statement, names: Array[_Name], comments: Array[DocComment]) -> void
 
       # Where it starts, without its comment.
       def place: () -> Place

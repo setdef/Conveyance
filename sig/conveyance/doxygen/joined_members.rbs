@@ -1,0 +1,30 @@
+module Conveyance
+  class Doxygen
+    # The members that are one function, one variable, or one of something else, since Doxygen
+    # has it in several places.
+    class JoinedMembers < Data
+      # Its name.
+      attr_reader name: Name
+
+      # What Doxygen says in each place.
+      attr_reader members: Array[Member]
+
+      # Makes one.
+      def self.new: (name: Name, members: Array[Member]) -> instance
+      def initialize: (name: Name, members: Array[Member]) -> void
+
+      # It as something that Doxygen documents.
+      def to_thing: () -> Thing
+
+      # The halves of marks in its documentation.
+      def marks: () -> Array[[ Mark, String ]]
+
+      # Where headers declare it for other files.
+      def declared: () -> Array[Place]
+
+      # What Doxygen says about it in the source file `file`, or in the first place when it
+      # isn't there.
+      def member: (String file) -> Member
+    end
+  end
+end

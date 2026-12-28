@@ -15,7 +15,7 @@ module Conveyance
 
       private def on_nothing: (DocComment comment) -> (Destination | Nowhere)?
 
-      private def on_namespace: (Name name, Home home) -> (Destination | Nowhere)?
+      private def on_compound: (Compound compound, Home home) -> (Destination | Nowhere)?
     end
   end
 end

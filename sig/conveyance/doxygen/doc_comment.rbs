@@ -40,7 +40,7 @@ module Conveyance
 
       # The comment as one on what has the name `name`, for the core. `homes` are the
       # headers that belong to its file.
-      def named: (Name name, Array[String] homes) -> Comment
+      def named: (_Name name, Array[String] homes) -> Comment
     end
   end
 end

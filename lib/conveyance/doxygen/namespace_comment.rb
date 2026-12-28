@@ -12,7 +12,7 @@ module Conveyance
       def destination
         return Nowhere.shared(@name) if @headers.size > 1
 
-        opening = @written.like(Pattern.new(@name.word).namespace, @headers)
+        opening = @written.like(Pattern.new(@name).namespace, @headers)
         Destination.new(name: @name, statements: opening.take(1)) if opening.any?
       end
     end

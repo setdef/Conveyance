@@ -20,7 +20,7 @@ Five objects each have the answer to one question. The rest of the code asks the
 | - | - | - |
 | What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
 | What does a comment say? | `DocComment` | `Comments` finds them, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
-| What does Doxygen document? | `Things` | Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `Thing`. |
+| What does Doxygen document? | `Things` | Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. |
 | Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
 | Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
 
@@ -86,7 +86,7 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 ## Traps
 
-- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Overloads` numbers those with one name by their order in the code, which no move changes.
+- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Joining` numbers those with one name by their order in the code, which no move changes.
 - **Doxygen has a member once for each file or class that it lists it in,** and its marks can be at any of them. `Joining` puts together those with one body.
 - **`friend` declares nothing that a comment can go onto,** though Doxygen lists it like a declaration.
 - **The first word of a statement can be a macro on a line of its own,** such as `SHOP_BEGIN_DECLS`. `Opening` takes it for a part of the file by its name, and `MacroLine` otherwise decides whether it is a part of the declaration below it.

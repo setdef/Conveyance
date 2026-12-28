@@ -15,7 +15,7 @@ module Conveyance
       # What keeps `comment` from going onto `statements`, which are some of them.
       def objections: (DocComment comment, Array[Statement] statements) -> Array[parts]
 
-      private def declaration: (Statement statement, Array[Name] names) -> Declaration
+      private def declaration: (Statement statement, Array[_Name] names) -> Declaration
     end
   end
 end

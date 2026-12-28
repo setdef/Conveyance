@@ -3,7 +3,7 @@ module Conveyance
     # In place of a destination, why a comment has none.
     class Nowhere < Data
       # The name of what the comment is on.
-      attr_reader name: Name
+      attr_reader name: _Name
 
       # The reason, as a message has it behind the name.
       attr_reader reason: parts
@@ -13,31 +13,31 @@ module Conveyance
       attr_reader counted: bool
 
       # For a comment on a parameter of the function `name`.
-      def self.parameter: (Name name) -> Nowhere
+      def self.parameter: (_Name name) -> Nowhere
 
       # For one on a function that Doxygen takes to be called `name`, which is a macro.
       def self.macro: (Name name) -> Nowhere
 
       # For one on something that is declared at `place` in a way that Doxygen doesn't take
       # for the same.
-      def self.unlike: (Name name, Place place) -> Nowhere
+      def self.unlike: (_Name name, Place place) -> Nowhere
 
       # For one on code that Doxygen documents nothing with, and which starts with `name`.
-      def self.unknown: (Name name) -> Nowhere
+      def self.unknown: (_Name name) -> Nowhere
 
       # For one on the call of the macro `name`.
       def self.call: (Name name) -> Nowhere
 
       # For one on the namespace `name`, which several headers open.
-      def self.shared: (Name name) -> Nowhere
+      def self.shared: (_Name name) -> Nowhere
 
       # For one in a branch that is another way to write part of a declaration, where nothing says
       # what it is on.
       def self.unread: () -> Nowhere
 
       # Makes one.
-      def self.new: (name: Name, reason: parts, counted: bool) -> instance
-      def initialize: (name: Name, reason: parts, counted: bool) -> void
+      def self.new: (name: _Name, reason: parts, counted: bool) -> instance
+      def initialize: (name: _Name, reason: parts, counted: bool) -> void
 
       # None.
       def statements: () -> Array[Statement]

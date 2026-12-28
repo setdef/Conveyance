@@ -14,17 +14,9 @@ module Conveyance
         @file = catalog.path(name)
       end
 
-      def name = Name.new(word: @scope.name)
+      def name = @scope.name
 
       def marks = @definition.marks
-
-      def from?(_file) = false
-
-      def declared = []
-
-      def local? = !namespace?
-
-      def kept? = true
 
       def namespace? = @scope.namespace?
 

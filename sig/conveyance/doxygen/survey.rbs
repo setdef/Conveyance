@@ -14,7 +14,7 @@ module Conveyance
       def initialize: (Files files, Hash[Definition, Array[Definition]] pages) -> void
 
       # What the documentation says, under each name.
-      def entries: () -> Hash[Name, Entry]
+      def entries: () -> Hash[_Name, Entry]
 
       # The comments that can't stay, and the declarations that they could go onto.
       def reading: () -> Reading

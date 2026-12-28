@@ -14,7 +14,7 @@ class DoxygenThingTest < Minitest::Test
   def documented(*texts)
     known = [comment("/** Pays.\n * Now. */", "0n1"), comment("/// Adds.", "0n2"), comment("/** Adds. */", "1n1")].to_h { |one| [one.mark, one] }
     records = texts.map { |text| Record.new(Conveyance::Doxygen::Mark.in(text), Conveyance::Place.new(file: "till.c", line: 1)) }
-    documented = Conveyance::Doxygen::Documented.new(Conveyance::Doxygen::Thing.new(name: Conveyance::Doxygen::Name.new(word: "pay"), records:).marks, known)
+    documented = Conveyance::Doxygen::Documented.new(Conveyance::Doxygen::Thing.new(name: "pay", records:).marks, known)
     [documented.text, documented.comments.map { |one| one.mark.number }]
   end
 
