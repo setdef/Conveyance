@@ -21,6 +21,8 @@ module Conveyance
       private def directive: (Directive directive) -> void
 
       private def code: (Part part) -> void
+
+      private def below_call: (String text) -> void
     end
   end
 end

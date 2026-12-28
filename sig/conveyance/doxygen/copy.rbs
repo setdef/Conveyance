@@ -4,7 +4,13 @@ module Conveyance
     # pieces. It has every branch of an `#if`, no directive but definitions, and a mark in
     # the place of each comment that Doxygen has to place.
     class Copy
+      END_OF_CALL: String
+
+      CODE: Regexp
+
       @pieces: Array[String]
+
+      @code: Integer
 
       # Starts without a piece.
       def initialize: () -> void
@@ -17,6 +23,9 @@ module Conveyance
 
       # Puts `words` in front of the piece numbered `piece`.
       def mark: (Integer piece, String words) -> void
+
+      # Ends the last code in it, which has the call of a macro without a semicolon.
+      def end_call: () -> void
 
       # The line that the piece numbered `piece` starts on.
       def line: (Integer piece) -> Integer

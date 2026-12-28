@@ -16,13 +16,13 @@ module Conveyance
         @statements = Statements.new(code.statements, lines)
       end
 
-      def comments = @comments.found
+      def comments = @comments.found.keys
 
       def copy = @copy.to_s
 
       def below(comment)
         code = @statements.below(comment.last_line)&.code || TightCode.new(text: "")
-        CommentedCode.new(code:, unit_test: UnitTest.new(code:, unity: @unity))
+        CommentedCode.new(code:, unit_test: UnitTest.new(code:, unity: @unity), call: @comments.found[comment])
       end
 
       def confirm

@@ -13,8 +13,8 @@ class DoxygenTightCodeTest < Minitest::Test
   def test_knows_a_member_that_is_defined_outside_of_its_class
     members = { "int Till::pay(int a) {" => "Till::pay", "shop::Till<int>::~Till() {" => "shop::Till<int>::~Till", "Till &Till::operator +=(int a) {" => "Till::operator+=" }
 
-    assert_equal members.values, members.keys.map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text), unit_test: nil).member }
-    assert_equal [nil, nil, nil], ["int pay(int a) {", "int a = Till::pay(1);", "int Till::paid;"].map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text), unit_test: nil).member }
+    assert_equal members.values, members.keys.map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text), unit_test: nil, call: nil).member }
+    assert_equal [nil, nil, nil], ["int pay(int a) {", "int a = Till::pay(1);", "int Till::paid;"].map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text), unit_test: nil, call: nil).member }
   end
 
   # The code of `texts` that the pattern `role` of `word` matches.

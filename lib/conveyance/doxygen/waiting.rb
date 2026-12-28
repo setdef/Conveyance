@@ -9,18 +9,20 @@ module Conveyance
         @copy = copy
         # Each with its piece in the copy.
         @waiting = []
-        @found = []
+        @found = {} #: Hash[DocComment, Statement?]
+        @found.compare_by_identity
       end
 
       def add(comment, piece)
         @waiting << [comment, piece]
         # One behind code is on what is in front of it.
-        code_follows if comment.behind?
+        code_follows { nil } if comment.behind?
       end
 
       def code_follows
+        call = yield if @waiting.any?
         @waiting.each do |comment, piece|
-          @found << comment
+          @found[comment] = call
           @copy.mark(piece, comment.in_copy) unless comment.unread
         end
         @waiting.clear

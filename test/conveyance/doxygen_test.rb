@@ -754,4 +754,94 @@ class DoxygenTest < Minitest::Test
     end
     assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => "int paid = 0; /**< How much was paid. */\n#include \"order.h\"\n", "order.h" => "extern int paid;\n" })
   end
+
+  def test_a_call_of_a_macro_without_a_semicolon_says_nothing_about_the_comment_below
+    assert_equal ["a.c:3: pay -> a.h:1"], moves({ "a.c" => "module_init(till_start)\n\n/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "int pay(int a);\n" })
+  end
+
+  def test_a_comment_on_what_only_its_file_uses_stays_below_a_call_of_a_macro
+    assert_stays({ "u.c" => "ALIGNED(4) static struct s x;\n/** Signals success. */\nstatic void sense_pass(void);\n", "u.h" => "int other(void);\n" })
+  end
+
+  # What can be above a comment, with the name of a macro whose call has no semicolon.
+  CALLS = [
+    "X(q)",
+    'DEFINE_int32(port, 1, "x")',
+    "MODULE_LICENSE(1)",
+    "G_DEFINE_TYPE_WITH_CODE(Till, till,\n  G_IMPLEMENT(a, b))",
+    "DECLARE(a(b), c(d))",
+    "module_init(a)\nmodule_exit(b)",
+    "module_init(a) // Now.",
+    "module_init(a)\n#ifdef A\n#endif",
+    "module_init(a)\nint b;\nint c;",
+    "ALIGNED(4) int b[] = { 1, 2 };",
+    "static ALIGNED(4) int b;",
+    "FAST ALIGNED(4) int b;",
+    "module_init(a)\ntypedef int b;",
+    "module_init(a)\nTILL b;",
+  ].freeze
+
+  # What is below the comment, with the declaration of each.
+  BELOW = { "int pay(int a) { return a; }" => "int pay(int a);", "int pay = 1;" => "extern int pay;", "char *pay(void) { return 0; }" => "char *pay(void);" }.freeze
+
+  def test_a_comment_goes_onto_what_is_below_it_whatever_call_is_above
+    comment = "/** Pays. */\n"
+    before = CALLS.product(BELOW.to_a, %w[c cpp]).each_with_index.flat_map do |(call, (code, declaration), ending), number|
+      name = "pay#{number}"
+      [["#{name}.#{ending}", "#{call}\n#{comment}#{code.sub('pay', name)}\nint z;\n"], ["#{name}.h", "int y;\n#{declaration.sub('pay', name)}\nint x;\n"]]
+    end.to_h
+    after = before.to_h { |file, text| [file, file.end_with?(".h") ? text.sub("y;\n", "y;\n#{comment}") : text.sub(comment, "")] }
+
+    assert_moved(before, after)
+  end
+
+  def test_a_constructor_and_a_unit_test_below_a_call_of_a_macro_are_no_part_of_it
+    header = { "a.h" => "struct Till {\n  Till();\n  ~Till();\n};\n" }
+
+    ["Till::Till() {}", "Till::~Till() {}"].each.with_index(2) { |code, line| assert_equal ["a.cpp:2: #{code[/[^(]+/]} -> a.h:#{line}"], moves(header.merge("a.cpp" => "log_as(till)\n/** Now. */\n#{code}\n")) }
+    assert_stays(header.merge("a.cpp" => "log_as(till)\n/** Pays. */\nTEST(Till, Pays)\n{\n}\n"))
+  end
+
+  def test_a_comment_in_a_header_below_a_call_of_a_macro_is_on_the_declaration
+    assert_equal ["a.c:1: pay has a different comment on its declaration, a.h:3. Keep one of the two."], problems({ "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "declare(q)\n/** Other. */\nint pay(int a);\n" })
+  end
+
+  def test_what_a_compiler_knows_above_a_declaration_is_a_part_of_it
+    ["static __attribute__((noinline))\nint pay(void) { return 1; }", "static section(\"x\")\nint pay(void) { return 1; }"].each do |code|
+      %w[c cpp].each { |ending| assert_stays({ "a.#{ending}" => "/** Theirs alone. */\n#{code}\n", "a.h" => "int refund(void);\n" }) }
+    end
+    header = "__attribute__((cold))\nint pay(int amount);\n"
+
+    assert_moved(in_order("/** Pays. */", header), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "/** Pays. */\n#{header}" })
+  end
+
+  def test_the_call_of_a_macro_above_a_directive_keeps_its_name
+    code = "/** Starts. */\nmodule_init(till_start)\n#ifdef MODULE\n#endif\n/** Pays. */\nint pay(int a) { return a; }\n"
+
+    assert_equal(["a.c:1: module_init is used here as macros are"], problems({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |text| text[/\A[^,]+/] })
+  end
+
+  def test_the_types_of_old_parameters_are_no_code_below_a_call
+    ["/** Pays. */\npay(a)\nint a;\n{ return a; }\n", "add(b, c)\nint b;\nchar c[2];\n{ return 1; }\n/** Pays. */\nint pay(int a) { return a; }\n"].each do |code|
+      assert_equal ["pay -> a.h:1"], moves({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |move| move.split(": ").last }
+    end
+  end
+
+  def test_the_message_has_the_call_that_may_go_on_below_the_comment
+    message = -> (macro, ending) { "a.#{ending}:2: This comment is below a.#{ending}:1, where the call of #{macro} has no semicolon, so Doxygen takes what follows for a part of it. Put a semicolon behind the call, or write MACRO_EXPANSION = YES and PREDEFINED = \"#{macro}(...)=;\" in the project's Doxyfile." }
+    { "module_init(q)" => "module_init", "FAST DEFINE_LOCK(q)" => "DEFINE_LOCK", "static DEFINE_LOCK(q)" => "DEFINE_LOCK" }.to_a.product(%w[c cpp]).each do |(call, macro), ending|
+      files = { "a.#{ending}" => "#{call}\n/** Pays. */\nBOOL pay(int a) { return a; }\n/** Owes. */\nint owe(int a) { return a; }\n", "a.h" => "BOOL pay(int a);\nint owe(int a);\n" }
+      moved = ["a.#{ending}:2: pay -> a.h:1", "a.#{ending}:4: owe -> a.h:2"]
+
+      assert_equal [message[macro, ending]], problems(files)
+      assert_equal moved, moves(files.merge("a.#{ending}" => files["a.#{ending}"].sub(call, "#{call};")))
+      assert_equal moved, moves(files.merge("Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = \"#{macro}(...)=;\"\n"))
+    end
+  end
+
+  def test_a_comment_below_a_call_on_what_doxygen_never_documents_has_the_call_in_its_message
+    files = { "a.c" => "module_init(q)\n/** Four. */\nstatic_assert(1, \"x\");\n/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "int pay(int a);\n" }
+
+    assert_equal(["This comment"], problems(files).map { |text| text[/(?<=: )This comment/] })
+  end
 end

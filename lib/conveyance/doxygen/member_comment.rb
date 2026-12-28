@@ -11,9 +11,10 @@ module Conveyance
       end
 
       def destination(macros, written)
-        return if @member.local?
-
         name = @joined.name
+        call = @code.call
+        return Nowhere.below_call(call) if call && call.callee == name.word
+        return if @member.local?
         return Nowhere.parameter(name) if @comment.nesting.inside?
         return Nowhere.macro(name) if macros.include?(name)
 

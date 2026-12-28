@@ -21,6 +21,9 @@ module Conveyance
       # The path of its file.
       def file: () -> String
 
+      # The name of the first thing that it calls, or nil.
+      def callee: () -> String?
+
       # The line that it ends on.
       def last_line: () -> Integer
 

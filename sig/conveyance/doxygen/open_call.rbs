@@ -1,0 +1,41 @@
+module Conveyance
+  class Doxygen
+    # A statement that may have the call of a macro without a semicolon. To Doxygen, that is the
+    # head of a function, which goes on up to a brace.
+    class OpenCall < Data
+      CALL: Regexp
+
+      LAST: Regexp
+
+      ALONE: Regexp
+
+      LEFT_OUT: Regexp
+
+      DECLARATION: Regexp
+
+      GOES_ON: Regexp
+
+      OLD_PARAMETER: Regexp
+
+      # The text of the statement, as far as it is read.
+      attr_reader text: String
+
+      # Makes one.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # Whether it is nothing but such calls, and `code` starts another declaration on a
+      # later line.
+      def ends_above?: (String code) -> bool
+
+      # Whether it has ended with something else behind the call, which isn't the type of a
+      # parameter.
+      def goes_on?: () -> bool
+
+      # Whether it ends with a call that Doxygen takes `code` for a part of.
+      def takes?: (String code) -> bool
+
+      private def head?: (Regexp pattern, String code) -> bool
+    end
+  end
+end

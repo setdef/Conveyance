@@ -19,7 +19,8 @@ module Conveyance
       # Adds a part.
       def add: (Part | Remark part) -> void
 
-      # Hears of a directive. What is in front of one is no part of a statement below it.
+      # Hears of a directive, or of a comment below a call. What is in front of one is no part of
+      # a statement below it.
       def split: () -> void
 
       # All of it, as TightCode has it, which is what a brace at its end opens.
@@ -31,8 +32,13 @@ module Conveyance
       # The statement that ends here, in the class `type` or in none.
       def statement: (String? type) -> Statement
 
+      # It as a call that may lack its semicolon.
+      def open_call: () -> OpenCall
+
       # The one behind it.
       def next: () -> Draft
+
+      private def part: () -> String
     end
   end
 end

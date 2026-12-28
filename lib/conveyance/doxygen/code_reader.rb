@@ -18,7 +18,7 @@ module Conveyance
           else code(@branches.read(part))
           end
         end
-        @comments.code_follows
+        @comments.code_follows { nil }
         @branches.here
       end
 
@@ -35,11 +35,18 @@ module Conveyance
       end
 
       private def code(part)
-        piece = @code.add(part)
-        sign = part.sign or return
+        sign = part.sign
+        return @code.add(part) unless sign
 
-        @comments.code_follows
-        @punctuation.take(part.text, Sign.new(text: sign, piece:))
+        text = part.text
+        below_call(text)
+        @punctuation.take(text, Sign.new(text: sign, piece: @code.add(part)))
+      end
+
+      private def below_call(text)
+        blocks = @branches.blocks
+        @code.end_call(blocks, text)
+        @comments.code_follows { @code.call_above(blocks, text) }
       end
     end
   end

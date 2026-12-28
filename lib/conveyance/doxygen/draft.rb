@@ -25,9 +25,17 @@ module Conveyance
 
       def last = Stretch.new(lines: @lines, from: @last, to: @end)
 
-      def statement(type) = @lines.statement(Opening.new(@text.byteslice(@part..).to_s).code(type), @end)
+      def statement(type) = @lines.statement(Opening.new(part).code(type), @end)
+
+      def open_call = OpenCall.new(text: @text)
 
       def next = Draft.new(@lines, @end)
+
+      # A call above a directive is a statement when no other code follows.
+      private def part
+        below = @text.byteslice(@part..).to_s
+        below.match?(/\S/) ? below : @text
+      end
     end
   end
 end

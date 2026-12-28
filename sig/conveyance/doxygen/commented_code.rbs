@@ -12,9 +12,13 @@ module Conveyance
       # It as a unit test, which it may not be.
       attr_reader unit_test: UnitTest
 
+      # The call without a semicolon above the comment that Doxygen may take the code for a part
+      # of, or nil.
+      attr_reader call: Statement?
+
       # Makes one.
-      def self.new: (code: TightCode, unit_test: UnitTest) -> instance
-      def initialize: (code: TightCode, unit_test: UnitTest) -> void
+      def self.new: (code: TightCode, unit_test: UnitTest, call: Statement?) -> instance
+      def initialize: (code: TightCode, unit_test: UnitTest, call: Statement?) -> void
 
       # Whether it declares something, and doesn't end a block or only name a type.
       def declares?: () -> bool

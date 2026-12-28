@@ -29,6 +29,9 @@ module Conveyance
       # For one on the namespace `name`, which several headers open.
       def self.shared: (_Name name) -> Nowhere
 
+      # For one below `call`, where nothing says that the call ends above the comment.
+      def self.below_call: (Statement call) -> Nowhere
+
       # For one in a branch that is another way to write part of a declaration, where nothing says
       # what it is on.
       def self.unread: () -> Nowhere

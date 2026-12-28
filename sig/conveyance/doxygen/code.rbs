@@ -25,8 +25,18 @@ module Conveyance
       # What the last brace opens, which is the piece numbered `piece`.
       def block: (Integer piece) -> Block
 
+      # Hears that `code` comes next in `blocks`. When it is a declaration, the call of a macro
+      # above it ends, also without a semicolon.
+      def end_call: (Blocks blocks, String code) -> void
+
+      # Hears that `code` comes next in `blocks`, below a comment. Returns the call above that
+      # Doxygen takes both for a part of, or nil.
+      def call_above: (Blocks blocks, String code) -> Statement?
+
       # Ends a statement in `blocks`.
       def finish: (Blocks blocks) -> void
+
+      private def record: (Blocks blocks) -> Statement
     end
   end
 end

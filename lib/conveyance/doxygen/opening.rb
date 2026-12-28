@@ -10,8 +10,8 @@ module Conveyance
       # A macro that is all that a line has, with the space in front of what is below it.
       MACRO = /\w*[A-Z]{2}\w*[ \t]*(?<list>\((?:[^()]|\g<list>)*\))?[ \t]*\n[^\S\n]*/
 
-      # Each begins where the one before it ends.
-      LINE = /\G[^\S\n]*(?:#{APART}|(?<macro>#{MACRO}))/
+      # Each begins where the one before it ends. The last one is code when nothing is below it.
+      LINE = /\G[^\S\n]*(?:#{APART}|(?<macro>#{MACRO}))(?=\s*\S)/
 
       private_constant :APART, :MACRO, :LINE
 

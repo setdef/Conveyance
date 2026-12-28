@@ -21,10 +21,11 @@ module Conveyance
       def initialize: (Integer number, Vocabulary vocabulary, Copy copy) -> void
 
       # Those that another file could need, as Waiting#found has them.
-      def found: () -> Array[DocComment]
+      def found: () -> Hash[DocComment, Statement?]
 
-      # Hears that code, or the end of the file, comes next.
-      def code_follows: () -> void
+      # Hears that code, or the end of the file, comes next. The block is as in
+      # Waiting#code_follows.
+      def code_follows: () { () -> Statement? } -> void
 
       # Hears that an `#include` comes next.
       def include_follows: () -> void

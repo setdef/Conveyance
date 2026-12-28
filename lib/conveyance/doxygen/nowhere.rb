@@ -15,6 +15,8 @@ module Conveyance
 
       def self.shared(name) = new(name:, reason: ["is a namespace that several headers open. Move its comment by hand to the one that it belongs in, or start it with /* to keep it here"])
 
+      def self.below_call(call) = new(name: "This comment", reason: ["is below ", call.place, ", where the call of #{call.callee} has no semicolon, so Doxygen takes what follows for a part of it. Put a semicolon behind the call, or write MACRO_EXPANSION = YES and PREDEFINED = \"#{call.callee}(...)=;\" in the project's Doxyfile"])
+
       def self.unread = new(name: "This comment", reason: ["is in a branch of an #if that is another way to write part of a declaration, and Conveyance reads the first of them alone. Write the whole declaration in each branch, or start the comment with /* to keep it here"])
 
       def statements = []

@@ -16,7 +16,7 @@ module Conveyance
 
       def found = @waiting.found
 
-      def code_follows = @waiting.code_follows
+      def code_follows(&) = @waiting.code_follows(&)
 
       def include_follows = @waiting.include_follows
 

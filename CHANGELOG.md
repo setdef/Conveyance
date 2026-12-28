@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - In C, C++, and JavaScript projects, Conveyance passes over `node_modules`, `vcpkg_installed`, `vendor/bundle`, a folder of vcpkg's, which has `.vcpkg-root` in it, and an unpacked app of Conveyance's. `conveyance move doxygen` used to move the comments of installed packages, and to report problems about them.
+- `conveyance move doxygen` moves a doc comment that stands below the call of a macro without a semicolon, such as `module_init(till_start)`, or below `ALIGNED(4) static int till;` in a `.c` file. Such a comment used to stop the move with a message about the macro, also when it was on a `static` function. Where Conveyance can't tell whether the call goes on below the comment, the message has the line of the call, and what to write.
 
 ## [0.2.13] - 2026-12-28
 

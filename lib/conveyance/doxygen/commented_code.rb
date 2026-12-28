@@ -2,7 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class CommentedCode < Data.define(:code, :unit_test)
+    class CommentedCode < Data.define(:code, :unit_test, :call)
       # The end of a block, or a type that the file only names.
       NOTHING = /\A(?:\}|;|\z|(?:class|struct|union|enum|using)\b[^{(]*;)/
 
