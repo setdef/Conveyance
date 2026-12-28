@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- For a macro with several arguments, such as `SHOP_HANDLER(erase, 2)`, the message of `conveyance move doxygen` suggests a `PREDEFINED` that works with Doxygen 1.9.1 too, which Ubuntu 22.04 and RHEL 9 have: `SHOP_HANDLER(x, y)=void x(void)`. That version doesn't expand a macro with `...` behind a name.
+
 ## [0.2.15] - 2026-12-28
 
 ### Fixed
