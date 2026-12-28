@@ -22,7 +22,7 @@ module Conveyance
       # since a macro stands for it.
       def of: (Integer line, String word) -> Statement
 
-      # The first that starts on `line` or below it, or nil.
+      # The first that ends on `line` or below it, or nil.
       def below: (Integer line) -> Statement?
     end
   end

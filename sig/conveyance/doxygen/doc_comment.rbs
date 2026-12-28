@@ -38,6 +38,9 @@ module Conveyance
       # Whether it is on what is in front of it, as `///<` is.
       def behind?: () -> bool
 
+      # Whether what is below it isn't what it is on: it is behind that, or on a parameter.
+      def elsewhere?: () -> bool
+
       # What Doxygen reads in its place.
       def in_copy: () -> String
 

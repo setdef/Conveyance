@@ -5,6 +5,8 @@ module Conveyance
     class CodeFile
       @file: String
 
+      @unity: bool
+
       @copy: Copy
 
       @end: Nesting
@@ -24,6 +26,9 @@ module Conveyance
 
       # What Doxygen reads.
       def copy: () -> String
+
+      # The code below `comment`, which is in the file.
+      def below: (DocComment comment) -> CommentedCode
 
       # Raises FileError when a brace that nothing closes has a doc comment below it.
       def confirm: () -> void

@@ -11,6 +11,8 @@ module Conveyance
 
       def behind? = style.behind?
 
+      def elsewhere? = nesting.inside? || behind?
+
       def in_copy = mark.in_place_of(style)
 
       def named(name, homes) = Comment.new(place:, name:, notice: "", text: words.to_s, lines: span.lines, homes:, removal: span.removal, revealed: "")

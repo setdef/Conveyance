@@ -7,7 +7,9 @@ module Conveyance
 
       def file = place.file
 
-      def covers?(line) = line.between?(place.line, behind.ending.place.line)
+      def covers?(line) = line.between?(place.line, last_line)
+
+      def last_line = behind.ending.place.line
 
       def room(lines) = CommentStyle.of(lines.fetch(0)).behind? ? behind : above
     end

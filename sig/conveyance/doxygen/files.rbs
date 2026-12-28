@@ -22,6 +22,9 @@ module Conveyance
 
       # Those of the file `path`.
       def statements: (String path) -> Statements
+
+      # The code below `comment`.
+      def below: (DocComment comment) -> CommentedCode
     end
   end
 end

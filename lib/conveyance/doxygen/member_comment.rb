@@ -24,7 +24,7 @@ module Conveyance
       private def declared = Destination.new(name: @name, statements: @joined.declared.map { |place| @written.at(place, @name.word) })
 
       private def undeclared
-        Undeclared.new(name: @name, code:).destination(@written) unless @member.kept?
+        Undeclared.new(name: @name, code:).destination(@written) unless @member.kept? || code.unit_test.function?
       end
     end
   end

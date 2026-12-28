@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - When a declaration has one doc comment in front and another behind it, the message about a third in the source file says that it is different. With the same words in the two, it used to say that the documentation would read differently.
+- `conveyance move doxygen` leaves a doc comment on a unit test where it is, without a message, for GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, and Unity. One such comment used to keep every other comment in the project from moving.
+- For a comment on a macro with a body behind it, the message suggests a `PREDEFINED` that works: `SHOP_HANDLER(x)=void x(void)`. With the `int x` that it had, the next run said something else about the same code.
+- The last line of `conveyance check doxygen` counts every comment that can't be placed. It used to leave out those on a macro, on a parameter, on code that Doxygen documents nothing with, and in a branch of an `#if` that is another way to write part of a declaration.
 - When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
 - `conveyance move doxygen` leaves a row of slashes with a title, such as `//////////// Payments ////////////`, where it is. With five or more slashes at its start, such a row used to move onto the declaration below it, or stop the move.
 - `conveyance move doxygen` leaves a doc comment that stands above an `#include` where it is, in a source file or a header, since it is about the file. Such a comment at the top of a file used to move onto the first function or namespace below, or to stop the move with a message to keep one of two comments there.

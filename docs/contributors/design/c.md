@@ -67,6 +67,8 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 **A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" would ask for a second declaration. `Nowhere` has the reasons that people meet: other types, an unknown macro, or a `\cond` around it.
 
+**A unit test has no declaration either,** so a comment on one stays. For the macros of the test frameworks, Doxygen has many answers: a function called `TEST`, nothing at all, or the macro on the line above. So `UnitTest` goes by the code below the comment. It takes the words in a macro's name, and not a list, because a framework has dozens of such macros, and projects make some for themselves. The tests of Unity are functions, and only a file that includes `unity.h` can have one. One that a header declares moves all the same, as a runner that people write by hand needs that.
+
 **A namespace has no one declaration.** Its comment moves when the header that belongs to the file opens the namespace, or when one header alone does.
 
 ## What runs

@@ -494,19 +494,82 @@ class DoxygenTest < Minitest::Test
     reading = LANGUAGE.read(Conveyance::Sources.new("order.c" => code, "order.h" => "static inline LIB(int) pay(int a);\nLIB(int) refund(int a);\n"))
 
     assert_equal [1, 3], reading.problems.map { |problem| problem.place.line }
-    assert_empty reading.comments
+    assert_equal reading.explained, reading.comments
     unlike = LANGUAGE.read(Conveyance::Sources.new(in_order("/** Pays. */", "int pay(unsigned amount);\n")))
 
     assert_equal [1, 1], [unlike.comments.size, unlike.explained.size]
     assert_equal [""], unlike.comments.map(&:notice)
   end
 
-  def test_the_call_of_a_macro_says_what_helps
-    code = "/** One. */\nSTART_TEST(one)\n{\n}\nEND_TEST\n\n/** Two. */\nSTART_TEST(two)\n{\n}\n"
-    message = "START_TEST is used here as macros are, without a type in front. If it declares something, say what it stands for in PREDEFINED in the project's Doxyfile, as in PREDEFINED = \"START_TEST(x)=int x\", with MACRO_EXPANSION = YES. If not, start its comment with /* to keep it here."
+  # The first unit test of each framework is as its documentation has it.
+  UNIT_TESTS = {
+    "GoogleTest" => ["TEST(Till, PaysInFull)", "TEST_F(TillTest, PaysInFull)", "TEST_P(TillTest, PaysInFull)", "TYPED_TEST(TillTest, PaysInFull)", "GTEST_TEST(Till, PaysInFull)"],
+    "Catch2" => ['TEST_CASE("a till pays in full", "[till]")', 'SCENARIO("a till (pays, once")', 'TEMPLATE_TEST_CASE("a till pays", "[till]", int, (std::pair<int, int>))', 'CATCH_TEST_CASE("a till pays")'],
+    "doctest" => ['TEST_CASE("a till pays in full" * doctest::skip())', 'TEST_CASE_FIXTURE(Till, "pays in full")', 'DOCTEST_TEST_CASE("a till pays")'],
+    "Boost.Test" => ["BOOST_AUTO_TEST_CASE(pays_in_full)", "BOOST_FIXTURE_TEST_CASE(pays, Till)", 'BOOST_AUTO_TEST_CASE(pays, * utf::label("till"))', "BOOST_DATA_TEST_CASE(pays, data::xrange(2))"],
+    "Check" => ["START_TEST(pays_in_full)"],
+    "CppUTest" => ["TEST(Till, PaysInFull)", "IGNORE_TEST(Till, PaysInFull)", "TEST_GROUP(Till)"],
+    "Unity" => ["TEST(Till, PaysInFull)", "TEST_GROUP_RUNNER(Till)"],
+  }.freeze
 
-    assert_equal ["order.c:1: #{message}", "order.c:7: #{message}"], problems({ "order.c" => code, "order.h" => "" })
-    assert_stays({ "order.c" => code.gsub("/**", "/*"), "order.h" => "" })
+  def test_a_comment_on_a_unit_test_stays
+    UNIT_TESTS.each do |framework, heads|
+      heads.each { |head| assert_stays({ "till_test.cpp" => "/// Pays in full.\n#{head}\n{\n}\n", "till.h" => "int pay(int amount);\n" }) }
+    rescue Minitest::Assertion => error
+      flunk "#{framework}: #{error.message}"
+    end
+    assert_stays({ "till_test.cpp" => "/// All.\nINSTANTIATE_TEST_SUITE_P(All, TillTest, testing::Values(1, 2));\n", "till.h" => "" })
+  end
+
+  def test_a_comment_on_a_unit_test_right_below_the_start_of_its_suite_stays
+    assert_stays({ "till_test.cpp" => "/// A till.\nBOOST_AUTO_TEST_SUITE(till)\n/// Pays.\nBOOST_AUTO_TEST_CASE(pays)\n{\n}\nBOOST_AUTO_TEST_SUITE_END()\n", "till.h" => "" })
+  end
+
+  def test_a_comment_on_a_unit_test_can_start_behind_other_code
+    assert_stays({ "till_test.cpp" => "static int a; /** Pays\n * in full. */\nTEST(Till, Pays)\n{\n}\n", "till.h" => "" })
+  end
+
+  def test_a_function_that_unity_runs_is_a_unit_test_where_no_header_declares_it
+    test = "/** Pays. */\nvoid test_pays(void)\n{\n}\n"
+    ["#include \"unity.h\"", "  # include <unity/unity.h>"].each { |line| assert_stays({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" }) }
+    assert_stays({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nTEST_CASE(1, 2)\nvoid should_pay(int a, int b)\n{\n}\n", "till.h" => "" })
+
+    assert_equal ["till_test.c:2: test_pays -> till_test.h:1"], moves({ "till_test.c" => "#include \"unity.h\"\n#{test}", "till_test.h" => "void test_pays(void);\n" })
+    assert_equal ["till_test.c:2: test_pays has no declaration. Declare it in till.h."], problems({ "till_test.c" => "#include \"community.h\"\n#{test}", "till.h" => "" }).map { |text| text.sub("till_test.h", "till.h") }
+    assert_equal ["till_test.c:2: pay has no declaration. Declare it in till_test.h."], problems({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nvoid pay(void)\n{\n}\n", "till.h" => "" })
+  end
+
+  def test_a_comment_on_something_else_in_front_of_a_unit_test_is_not_on_the_test
+    test = "TEST(Till, Pays)\n{\n}\n"
+
+    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in till_test.h."], problems({ "till_test.cpp" => "int paid = 0; ///< Paid,\n              ///< in cents.\n#{test}", "till.h" => "" })
+    assert_equal ["till_test.cpp:1: TEST_API is a macro, and Doxygen takes it for the name of a function. Say in the project's Doxyfile what it stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"TEST_API(x)=x\"."], problems({ "till_test.cpp" => "/// Pays.\nTEST_API(int) pay(int amount)\n{\n}\n", "till.h" => "TEST_API(int) pay(int amount);\n" })
+  end
+
+  def test_the_call_of_a_macro_says_what_helps
+    message = -> (macro, example) { "#{macro} is used here as macros are, without a type in front. If it declares something, say what it stands for in PREDEFINED in the project's Doxyfile, as in PREDEFINED = \"#{macro}(x)=#{example}\", with MACRO_EXPANSION = YES. If not, start its comment with /* to keep it here." }
+    code = "/** One. */\nSHOP_HANDLER(one)\n{\n}\n\n/** Two. */\nSHOP_VALUE(two);\n"
+    files = { "order.c" => code, "order.h" => "void one(void);\nextern int two;\n" }
+
+    assert_equal ["order.c:1: #{message['SHOP_HANDLER', 'void x(void)']}", "order.c:6: #{message['SHOP_VALUE', 'int x']}"], problems(files)
+    assert_equal ["order.c:1: one -> order.h:1", "order.c:6: two -> order.h:2"], moves(files.merge("Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = \"SHOP_HANDLER(x)=void x(void)\" \"SHOP_VALUE(x)=int x\"\n"))
+    assert_stays({ **files, "order.c" => code.gsub("/**", "/*") })
+  end
+
+  def test_the_last_line_of_a_run_counts_each_comment_that_has_no_place
+    lost = {
+      "/** One. */\nFOO_CALL(a);\n" => "",
+      "/** Four. */\nstatic_assert(sizeof(int) == 4, \"four\");\n" => "",
+      "/** Two. */\nLIB(int) two(int a) { return a; }\n" => "LIB(int) two(int a);\n",
+      "/** Five. */\nint five(long a) { return 1; }\n" => "int five(int a);\n",
+      "int six(int a /**< Six. */) { return a; }\n" => "int six(int a);\n",
+      "#if A\nstatic\n#else\n/** Three. */\nextern\n#endif\nint three(void) { return 1; }\n" => "",
+    }
+    lost.each do |code, header|
+      files = { "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n#{code}", "a.h" => "int pay(int a);\n#{header}" }
+
+      assert_equal "1 of 2 doc comments can't be placed", Conveyance::WholePlan.new(plans: [plan(files)], unread: []).shortfall.to_s, code
+    end
   end
 
   def test_a_comment_that_doxygen_has_nowhere_stops

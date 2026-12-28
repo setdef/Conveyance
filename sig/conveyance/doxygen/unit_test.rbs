@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # Code that could be a test of one of the frameworks that C and C++ projects use. No header
+    # can declare such a test.
+    class UnitTest < Data
+      MACRO: Regexp
+
+      FUNCTION: Regexp
+
+      UNITY: Regexp
+
+      # The code.
+      attr_reader code: TightCode
+
+      # Whether its file includes the header of Unity.
+      attr_reader unity: bool
+
+      # Makes one.
+      def self.new: (code: TightCode, unity: bool) -> instance
+      def initialize: (code: TightCode, unity: bool) -> void
+
+      # Whether a file with `text` includes the header of Unity.
+      def self.unity?: (String text) -> bool
+
+      # Whether a macro starts it.
+      def macro?: () -> bool
+
+      # Whether it is a function that Unity would run as a test.
+      def function?: () -> bool
+    end
+  end
+end

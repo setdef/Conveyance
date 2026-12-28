@@ -22,7 +22,7 @@ module Conveyance
         @found.find { |statement| statement.covers?(line) && statement.code.match?(name) } || @whole.statement(line)
       end
 
-      def below(line) = @found.find { |statement| statement.place.line >= line }
+      def below(line) = @found.find { |statement| statement.last_line >= line }
     end
   end
 end

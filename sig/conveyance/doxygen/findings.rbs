@@ -11,8 +11,6 @@ module Conveyance
 
       # What the core gets to know.
       def reading: () -> Reading
-
-      private def comments: (Array[Finding] findings) -> Array[Comment]
     end
   end
 end

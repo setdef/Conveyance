@@ -17,6 +17,8 @@ module Conveyance
       def copies = @catalog.names(@files.transform_values(&:copy))
 
       def statements(path) = @files.fetch(path).statements
+
+      def below(comment) = @files.fetch(comment.file).below(comment)
     end
   end
 end

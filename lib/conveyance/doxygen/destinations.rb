@@ -12,6 +12,7 @@ module Conveyance
 
       def of(comment, home)
         return Nowhere.unread if comment.unread
+        return if @written.below(comment).unit_test.macro? && !comment.elsewhere?
 
         member = @members.of(comment)
         return MemberComment.new(comment, member, @written).destination(@records.macros) if member

@@ -21,6 +21,9 @@ module Conveyance
       # The path of its file.
       def file: () -> String
 
+      # The line that it ends on.
+      def last_line: () -> Integer
+
       # Whether it goes over `line`.
       def covers?: (Integer line) -> bool
 

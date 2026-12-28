@@ -13,11 +13,8 @@ module Conveyance
       def self.new: (name: _Name, statements: Array[Statement]) -> instance
       def initialize: (name: _Name, statements: Array[Statement]) -> void
 
-      # Always false.
-      def lost?: () -> bool
-
-      # Always true, since the comment counts as one on what has the name.
-      def counted: () -> bool
+      # None, since the core says what is wrong with the declarations.
+      def explained: (Comment _comment) -> Array[Comment]
 
       # What keeps `comment`, whose headers are `home`, from going onto the nearest of the
       # declarations, which are among `declarations`.

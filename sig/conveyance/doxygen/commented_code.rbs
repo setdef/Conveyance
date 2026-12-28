@@ -9,9 +9,12 @@ module Conveyance
       # The code.
       attr_reader code: TightCode
 
+      # It as a unit test, which it may not be.
+      attr_reader unit_test: UnitTest
+
       # Makes one.
-      def self.new: (code: TightCode) -> instance
-      def initialize: (code: TightCode) -> void
+      def self.new: (code: TightCode, unit_test: UnitTest) -> instance
+      def initialize: (code: TightCode, unit_test: UnitTest) -> void
 
       # Whether it declares something, and doesn't end a block or only name a type.
       def declares?: () -> bool
@@ -21,6 +24,9 @@ module Conveyance
 
       # Whether it starts with `name` as the call of a macro does, without a type in front.
       def call?: (Name name) -> bool
+
+      # Whether a body is behind it.
+      def body?: () -> bool
 
       # The full name of the function that it defines outside of its class, or nil.
       def member: () -> String?

@@ -8,11 +8,8 @@ module Conveyance
       # The reason, as a message has it behind the name.
       attr_reader reason: parts
 
-      # Whether the comment counts as one on what has the name. One on a parameter has the
-      # name of the function, and is no rival of the comment on that.
-      attr_reader counted: bool
-
-      # For a comment on a parameter of the function `name`.
+      # For a comment on a parameter of the function `name`. It gets the name as text, so it is
+      # no rival of the comment on the function.
       def self.parameter: (_Name name) -> Nowhere
 
       # For one on a function that Doxygen takes to be called `name`, which is a macro.
@@ -25,8 +22,9 @@ module Conveyance
       # For one on code that Doxygen documents nothing with, and which starts with `name`.
       def self.unknown: (_Name name) -> Nowhere
 
-      # For one on the call of the macro `name`.
-      def self.call: (Name name) -> Nowhere
+      # For one on the call of the macro `name`, which can stand for something like `example`,
+      # where `x` is what is in the parentheses.
+      def self.call: (Name name, String example) -> Nowhere
 
       # For one on the namespace `name`, which several headers open.
       def self.shared: (_Name name) -> Nowhere
@@ -36,14 +34,14 @@ module Conveyance
       def self.unread: () -> Nowhere
 
       # Makes one.
-      def self.new: (name: _Name, reason: parts, counted: bool) -> instance
-      def initialize: (name: _Name, reason: parts, counted: bool) -> void
+      def self.new: (name: _Name, reason: parts) -> instance
+      def initialize: (name: _Name, reason: parts) -> void
 
       # None.
       def statements: () -> Array[Statement]
 
-      # Always true.
-      def lost?: () -> bool
+      # `comment`, since the reason says why it has no one declaration.
+      def explained: (Comment comment) -> Array[Comment]
 
       # The reason.
       def objections: (DocComment _comment, Home _home, Declarations _declarations) -> Array[parts]

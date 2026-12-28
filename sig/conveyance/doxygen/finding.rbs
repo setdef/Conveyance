@@ -15,14 +15,11 @@ module Conveyance
       def self.new: (comment: DocComment, home: Home, destination: Destination | Nowhere) -> instance
       def initialize: (comment: DocComment, home: Home, destination: Destination | Nowhere) -> void
 
-      # Whether it goes nowhere.
-      def lost?: () -> bool
-
-      # Whether it counts as a comment on what has its name.
-      def counted?: () -> bool
-
       # The comment for the core.
       def to_comment: () -> Comment
+
+      # The comment, when it has no one place to go and `problems` says why, or none.
+      def explained: () -> Array[Comment]
 
       # What keeps it from moving onto one of `declarations`.
       def problems: (Declarations declarations) -> Array[Problem]

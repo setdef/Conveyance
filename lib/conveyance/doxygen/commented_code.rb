@@ -2,7 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class CommentedCode < Data.define(:code)
+    class CommentedCode < Data.define(:code, :unit_test)
       # The end of a block, or a type that the file only names.
       NOTHING = /\A(?:\}|;|\z|(?:class|struct|union|enum|using)\b[^{(]*;)/
 
@@ -16,6 +16,8 @@ module Conveyance
       def start = code.text[/[\w:~ ]*/].to_s
 
       def call?(name) = start == name.to_s
+
+      def body? = code.text.end_with?("{")
 
       def member = code.text[MEMBER, 1]
     end

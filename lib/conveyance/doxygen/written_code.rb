@@ -7,7 +7,7 @@ module Conveyance
         @files = files
       end
 
-      def below(comment) = CommentedCode.new(code: @files.statements(comment.file).below(comment.last_line)&.code || TightCode.new(text: ""))
+      def below(comment) = @files.below(comment)
 
       def at(place, word) = @files.statements(place.file).of(place.line, word)
 
