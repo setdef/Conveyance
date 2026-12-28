@@ -8,15 +8,13 @@ module Conveyance
 
       @attributes: Hash[String, String]
 
-      @types: Array[String]
-
-      @template: Array[String]
+      @lists: Hash[String?, Array[String]]
 
       # The attributes of its location.
       attr_reader location: Hash[String, String]
 
       # The names of the namespaces in it.
-      attr_reader namespaces: Array[String]
+      def namespaces: () -> Array[String]
 
       # The halves of marks in its documentation.
       attr_reader marks: Array[[ Mark, String ]]

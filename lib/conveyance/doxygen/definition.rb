@@ -3,15 +3,14 @@
 module Conveyance
   class Doxygen
     class Definition
-      attr_reader :location, :namespaces, :marks
+      attr_reader :location, :marks
 
       def initialize(attributes)
         @attributes = attributes
         @path = []
         @texts = {}
-        @types = []
-        @template = []
-        @namespaces = []
+        # The texts of each element that can be there more than once, under its name.
+        @lists = Hash.new { |lists, tag| lists[tag] = [] }
         @marks = []
         @location = {}
       end
@@ -20,8 +19,7 @@ module Conveyance
         @path << tag
         case @path
         when ["location"] then @location = attributes
-        when ["param"] then @types << +""
-        when ["templateparamlist", "param"] then @template << +""
+        when ["param"], ["templateparamlist", "param"] then @lists[@path.first] << +""
         end
       end
 
@@ -29,15 +27,17 @@ module Conveyance
 
       def say(text)
         case @path
-        in ["param", "type", *] then @types.last << text
-        in ["templateparamlist", "param", *] then @template.last << " #{text}"
-        in ["innernamespace"] then @namespaces << text
+        in ["param", "type", *] then @lists["param"].last << text
+        in ["templateparamlist", "param", *] then @lists["templateparamlist"].last << " #{text}"
+        in ["innernamespace"] then @lists["innernamespace"] << text
         in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
         else @marks.concat(Mark.in(text))
         end
       end
 
-      def types = Template.new(parameters: @template).numbered(@types)
+      def namespaces = @lists["innernamespace"]
+
+      def types = Template.new(parameters: @lists["templateparamlist"]).numbered(@lists["param"])
 
       def [](part) = @texts.fetch(part, "")
 
