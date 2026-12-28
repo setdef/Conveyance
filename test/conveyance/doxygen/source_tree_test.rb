@@ -71,6 +71,12 @@ class DoxygenSourceTreeTest < Minitest::Test
     assert_equal %w[a.c vendor/a.c vendor/a.h vendor/deep/b.hpp vendor/odd.h], [*files("one.c", "vendor/odd.h", "one.h"), "vendor/odd.h"].sort - %w[one.h]
   end
 
+  def test_reads_nothing_from_a_left_header_with_an_open_brace
+    keep("vendor/open.h", text: "BLOCK {\n/** Logs. */\nvoid log(void);\n")
+
+    assert_equal "", LAYOUT.read(Conveyance::Project.new(@root, leave: ["vendor"]))["vendor/open.h"]
+  end
+
   def test_a_project_is_known_by_what_is_at_its_root
     %w[Doxyfile CMakeLists.txt meson.build configure.ac Makefile].each do |name|
       Dir.mktmpdir do |folder|

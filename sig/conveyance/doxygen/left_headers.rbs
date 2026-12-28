@@ -12,9 +12,11 @@ module Conveyance
       def self.new: (root: String, file: String) -> instance
       def initialize: (root: String, file: String) -> void
 
-      # Adds those that can be read to `texts`.
+      # Adds those that are in UTF-8 to `texts`, with an empty text for one that can't be
+      # taken apart.
       def offer_to: (Gathering texts) -> void
 
+      private def offer: (String path, Gathering texts) -> void
       private def headers: () -> Array[String]
       private def paths: () -> Array[String]
     end

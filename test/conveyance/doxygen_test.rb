@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "open3"
 require_relative "../doxygen"
 
 class DoxygenTest < Minitest::Test
@@ -1052,6 +1053,31 @@ class DoxygenTest < Minitest::Test
       name = code[/till\d?(?=;\n\z)/]
 
       assert_equal(["#{name} -> a.h:1"], moves({ "a.c" => code, "a.h" => "extern int #{name};\n" }).map { |move| move.split(": ").last })
+    end
+  end
+
+  def test_a_header_under_leave_with_an_open_brace_stops_nothing
+    Dir.mktmpdir(nil, DoxygenProject::FOLDER) do |root|
+      { ".config/conveyance/config.kdl" => "leave \"log.h\"\nmove { doxygen }\n", "log.h" => "BLOCK {\n/** Logs. */\nvoid log(void);\n", "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "/** Pays. */\nint pay(int a);\n" }.each do |path, text|
+        FileUtils.mkdir_p(File.dirname(File.join(root, path)))
+        File.write(File.join(root, path), text)
+      end
+      output, = Open3.capture2e(RbConfig.ruby, "-Ilib", "exe/conveyance", "-C", root, "check", "doxygen")
+
+      refute_match(/log\.h/, output)
+      # The line above also holds for a run that crashes.
+      assert_match(/a\.c:1: pay -> /, output)
+    end
+  end
+
+  def test_a_comment_whose_header_under_leave_has_an_open_brace_stays
+    Dir.mktmpdir(nil, DoxygenProject::FOLDER) do |root|
+      FileUtils.mkdir_p(%w[include src].map { |folder| File.join(root, folder) })
+      File.write(File.join(root, "include/log.h"), "BLOCK {\n/** Logs. */\nvoid log(void);\n")
+      File.write(File.join(root, "src/log.c"), "/** Logs. */\nvoid log(void) {}\n")
+      found = Conveyance::LanguageFiles.in(Conveyance::Project.new(root, leave: ["include"]), LANGUAGE).plan(Conveyance::WholeProject.new)
+
+      assert_empty found.moves.map(&:to_s) + found.problems.map(&:to_s)
     end
   end
 end
