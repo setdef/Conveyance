@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class OpenCall < Data.define(:text)
-      CALL = /\w+\s*(?<list>\((?:[^()]++|\g<list>)*+\))\s*/
+      CALL = /\w+\s*(?<list>\((?:[^()]|\g<list>)*+\))\s*/
 
       LAST = /#{CALL}\z/
 
@@ -14,25 +14,27 @@ module Conveyance
       GOES_ON = /\A\s*(?:\w+[\s*]+)*?#{CALL}\w[^{}]*;\z/
 
       # Doxygen's preprocessor leaves such calls out by itself.
-      LEFT_OUT = /\A(?:\s*^[^\S\n]*[A-Z_][A-Z\d_]+[^\S\n]*\([^()\n]*(?:\([^()\n]*\)[^()\n]*)?\)[^\S\n]*$)*\s*\z/
+      LEFT_OUT = /\A(?:\s*[A-Z_][A-Z\d_]+[^\S\n]*\([^()\n]*(?:\([^()\n]*\)[^()\n]*)?\)[^\S\n]*$)+\s*\z/
 
       # What starts on a later line with a type, defines a constructor there, or is a unit test. A
       # macro in front of it isn't its type. A word in capitals isn't one for sure, since a macro
       # can also be behind the type.
-      DECLARATION = /\A[^\S\n]*\n\s*(?:\[\[|typedef\b|(\w+)::~?\1\b|(?![A-Z\d_]+\s+\w+\s*\z)[\w:]+(?:<[^;]*>)?[\s*&]+\w|(?:[A-Z\d]+_)*(?:TEST|SCENARIO)(?:_[A-Z\d]+)*\s*\z)/
+      DECLARATION = /\A\s*\n\s*(?:\[\[|typedef\b|(\w+)::~?\1\b|(?![A-Z\d_]+\s+\w+\s*\z)[\w:]+(?:<[^;]*>)?[\s*&]+\w|(?:\w+_)?(?:TEST|SCENARIO)(?:_\w+)?\s*\z)/
 
       # Before 1989, a function had the types of its parameters there.
-      OLD_PARAMETER = /\([^()]*\b([A-Za-z_]\w*)\b[^()]*\)[^()=]*\b\1\s*(?:\[[^()=]*)?;+\z/
+      OLD_PARAMETER = /\([^()]*\b([A-Za-z_]\w*)\b[^()]*\)[^()=]*\b\1\s*(?:\[[^()=]*)?;/
 
       private_constant :CALL, :LAST, :ALONE, :GOES_ON, :LEFT_OUT, :DECLARATION, :OLD_PARAMETER
 
-      def ends_above?(code) = code.match?(DECLARATION) && head?(ALONE, code)
+      def ends_above?(code) = code.match?(DECLARATION) && head?(ALONE, with(code))
 
-      def takes?(code) = code.match?(/\A\s*[\w~\[]/) && head?(LAST, code)
+      def takes?(code) = code.match?(/\A\s*[\w~\[]/) && head?(LAST, with(code))
 
-      def goes_on? = head?(GOES_ON, "")
+      def goes_on? = head?(GOES_ON, text)
 
-      private def head?(pattern, code) = text.match?(pattern) && !text.match?(LEFT_OUT) && !"#{text}#{code};".match?(OLD_PARAMETER)
+      private def with(code) = "#{text}#{code};"
+
+      private def head?(pattern, statement) = text.match?(pattern) && !text.match?(LEFT_OUT) && !statement.match?(OLD_PARAMETER)
     end
   end
 end

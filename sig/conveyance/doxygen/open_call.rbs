@@ -35,7 +35,9 @@ module Conveyance
       # Whether it ends with a call that Doxygen takes `code` for a part of.
       def takes?: (String code) -> bool
 
-      private def head?: (Regexp pattern, String code) -> bool
+      private def with: (String code) -> String
+
+      private def head?: (Regexp pattern, String statement) -> bool
     end
   end
 end

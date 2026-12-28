@@ -773,6 +773,8 @@ class DoxygenTest < Minitest::Test
     "X(q)",
     'DEFINE_int32(port, 1, "x")',
     "MODULE_LICENSE(1)",
+    "module_init(a)\n#define A 1",
+    "SHOP_LOG((a, b), c)",
     "G_DEFINE_TYPE_WITH_CODE(Till, till,\n  G_IMPLEMENT(a, b))",
     "DECLARE(a(b), c(d))",
     "module_init(a)\nmodule_exit(b)",
@@ -811,6 +813,34 @@ class DoxygenTest < Minitest::Test
     assert_equal ["a.c:1: pay has a different comment on its declaration, a.h:3. Keep one of the two."], problems({ "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "declare(q)\n/** Other. */\nint pay(int a);\n" })
   end
 
+  def test_a_function_below_a_unit_test_that_is_below_a_call_keeps_its_comment
+    ["TEST(Till, Pays)", "TEST (Till, Pays)", "TEST_F(Till, Pays)", 'CATCH_TEST_CASE("a", "b")', 'SCENARIO("a", "b")'].each do |test|
+      assert_equal ["a.cpp:5: pay -> a.h:1"], moves({ "a.cpp" => "log_as(till)\n#{test}\n{\n}\n#{PAY}", "a.h" => "int pay(int amount);\n" }), test
+    end
+  end
+
+  def test_a_declaration_below_a_call_can_have_any_type_and_space
+    { "std::vector<int> pay(int a) { return a; }" => "std::vector<int> pay(int a);", "SHOP_API int pay(int a) { return a; }" => "SHOP_API int pay(int a);", "  int pay(int a) { return a; }" => "int pay(int a);" }.each do |code, declaration|
+      ["log_as(till)", "log_as(till) \t"].each { |call| assert_equal ["a.cpp:2: pay -> a.h:1"], moves({ "a.cpp" => "#{call}\n/** Pays. */\n#{code}\n", "a.h" => "#{declaration}\n" }), code }
+    end
+  end
+
+  def test_a_comment_goes_between_a_call_and_the_declaration_below_it
+    code = { "a.c" => PAY }
+
+    ["declare(q)\n", "declare(q) \t\n"].each { |call| assert_moved({ **code, "a.h" => "#{call}int pay(int amount);\n" }, { "a.c" => PAY.lines.last, "a.h" => "#{call}/** Pays. */\nint pay(int amount);\n" }) }
+    # One with more behind it on its line is a part of the declaration, so that isn't behind other
+    # code.
+    found = problems({ **code, "a.h" => "deprecated(1) extern\nint pay(int amount);\n" })
+
+    assert_equal(["a.c:1: pay is declared at a.h:1"], found.map { |text| text[/\A[^,]+/] })
+  end
+
+  def test_a_comment_in_front_of_the_body_or_the_values_of_a_function_is_on_the_function
+    assert_equal ["a.c:2: pay -> a.h:1"], moves({ "a.c" => "int pay(int a)\n/** Pays. */\n{ return a; }\n", "a.h" => "int pay(int a);\n" })
+    assert_equal ["a.cpp:2: Till::Till -> a.h:2"], moves({ "a.cpp" => "Till::Till(int a)\n/** Opens. */\n: total(a) {}\n", "a.h" => "struct Till {\n  Till(int a);\n};\n" })
+  end
+
   def test_what_a_compiler_knows_above_a_declaration_is_a_part_of_it
     ["static __attribute__((noinline))\nint pay(void) { return 1; }", "static section(\"x\")\nint pay(void) { return 1; }"].each do |code|
       %w[c cpp].each { |ending| assert_stays({ "a.#{ending}" => "/** Theirs alone. */\n#{code}\n", "a.h" => "int refund(void);\n" }) }
@@ -843,6 +873,14 @@ class DoxygenTest < Minitest::Test
     end
   end
 
+  def test_a_comment_on_a_parameter_of_a_function_without_a_type_asks_for_no_declaration
+    ["/** Coins. */\nchar coins [22] ;\nint a;", "/** A. */\nint a;\nchar coins[22];", "char coins[22];\n/** A. */\nint a;"].each do |types|
+      found = problems({ "a.c" => "pay(a, coins)\n#{types}\n{ return a; }\n", "a.h" => "" })
+
+      assert_equal ["pay"], found.map { |text| text[/(?<=: )\w+/] }, types
+    end
+  end
+
   def test_the_message_has_the_call_that_may_go_on_below_the_comment
     message = -> (macro, ending) { "a.#{ending}:2: This comment is below a.#{ending}:1, where the call of #{macro} has no semicolon, so Doxygen takes what follows for a part of it. Put a semicolon behind the call, or write MACRO_EXPANSION = YES and PREDEFINED = \"#{macro}(...)=;\" in the project's Doxyfile." }
     { "module_init(q)" => "module_init", "FAST DEFINE_LOCK(q)" => "DEFINE_LOCK", "static DEFINE_LOCK(q)" => "DEFINE_LOCK" }.to_a.product(%w[c cpp]).each do |(call, macro), ending|
@@ -859,6 +897,35 @@ class DoxygenTest < Minitest::Test
     files = { "a.c" => "module_init(q)\n/** Four. */\nstatic_assert(1, \"x\");\n/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "int pay(int a);\n" }
 
     assert_equal(["This comment"], problems(files).map { |text| text[/(?<=: )This comment/] })
+  end
+
+  # Calls of macros above a comment that Doxygen has nowhere. It leaves out each in the first list
+  # by itself.
+  LEFT_OUT = ["SHOP_LOG(1)", "_LOG(1)", "SHOP_LOG(1)\nSHOP_LOG(2)", "  SHOP_LOG (ab(cd), ef)  "].freeze
+  KEPT = ["X(1)", "Shop_LOG(1)", "SHOP_LOG(a(b(c)))", "SHOP_LOG(a,\nb)", "SHOP_LOG(1) SHOP_LOG(2)", "module_init(a)\nSHOP_LOG(1)", "SHOP_LOG(1)\nmodule_init(a)"].freeze
+
+  def test_only_a_call_that_doxygen_reads_is_to_blame
+    blamed = -> (call) { problems({ "a.c" => "#{call}\n/** Four. */\nstatic_assert(1);\n", "a.h" => "" }).map { |text| text[/(?<=: )\w+(?: comment)?/] } }
+
+    LEFT_OUT.each { |call| assert_equal ["static_assert"], blamed[call], call }
+    KEPT.each { |call| assert_equal ["This comment"], blamed[call], call }
+  end
+
+  def test_a_comment_with_no_code_below_it_does_not_blame_the_call_above
+    assert_stays({ "a.c" => "module_init(q)\n/** The end. */", "a.h" => "" })
+    assert_equal(["define_lock is code that Doxygen documents nothing with"], problems({ "a.c" => "define_lock(q) ///< Locks.\nBOOL pay(int a) { return a; }\n", "a.h" => "" }).map { |text| text[/(?<=: )[^.]+/] })
+  end
+
+  def test_the_place_of_a_declaration_below_a_call_is_its_own
+    header = "static DEFINE_LOCK(q)\n/** Other. */\nBOOL pay(int a);\n"
+
+    assert_match(/ is declared at a\.h:3, /, problems({ "a.c" => "/** Pays. */\nBOOL pay(int a) { return a; }\n", "a.h" => header }).first)
+  end
+
+  def test_a_word_in_capitals_below_a_call_may_not_be_the_type
+    ["BOOL pay(int a) { return a; }", "\n  BOOL  pay (int a) { return a; }", "TEST_RESULT pay(int a) { return a; }"].each do |code|
+      assert_equal(["This comment is below a"], problems({ "a.c" => "log_as(till)\n/** Pays. */\n#{code}\n", "a.h" => "" }).map { |text| text[/(?<=: )[^.]+/] }, code)
+    end
   end
 
   def test_a_comment_that_doxygen_loses_below_a_call_has_the_call_in_its_message
