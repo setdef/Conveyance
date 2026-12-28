@@ -4,7 +4,7 @@ module Conveyance
     class NextCode < Data
       NAMELESS: Regexp
 
-      SIGN: Regexp
+      ENDS: Array[String]
 
       # The code.
       attr_reader text: String

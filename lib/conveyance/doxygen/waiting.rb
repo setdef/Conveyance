@@ -9,9 +9,7 @@ module Conveyance
         @code = code
         # Each with its piece in the copy.
         @waiting = {} #: Hash[DocComment, Integer]
-        @waiting.compare_by_identity
         @found = {} #: Hash[DocComment, Statement?]
-        @found.compare_by_identity
         @last_line = 0
       end
 

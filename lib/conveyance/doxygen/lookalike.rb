@@ -5,7 +5,7 @@ module Conveyance
     class Lookalike < Data.define(:ours, :theirs)
       # A name in capitals, or between underscores, with parentheses or with a type and a name
       # behind it. A type in capitals has only a name there.
-      MACRO = /\b(?:_*[A-Z][A-Z\d_]*|_[A-Z]\w*_)(?:\(| (?=\w+(?: \w+)*[ *&]+\w))/
+      MACRO = /\b(?:_*[A-Z][A-Z\d_]*|_[A-Z]\w*_)(?:\(| (?=\w+[ *&]+\w))/
 
       private_constant :MACRO
 

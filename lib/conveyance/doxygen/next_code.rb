@@ -8,11 +8,11 @@ module Conveyance
       NAMELESS = /\A\s*(?:(?:static_assert|_Static_assert)\b|extern\s*"|namespace\b[^{]*=|(?:export\s+)?import\s)/
 
       # An empty declaration, or the end of a block. Behind other code, it ends a declaration.
-      SIGN = /\A[;}]\z/
+      ENDS = %w[; }].freeze
 
-      private_constant :NAMELESS, :SIGN
+      private_constant :NAMELESS, :ENDS
 
-      def nameless? = text.match?(NAMELESS) || (text.match?(SIGN) && !started)
+      def nameless? = text.match?(NAMELESS) || (ENDS.include?(text) && !started)
     end
   end
 end

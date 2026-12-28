@@ -961,6 +961,8 @@ class DoxygenTest < Minitest::Test
       ["void log(UNUSED struct till const *a)", "void log(struct till const *a);"] => ["UNUSED", "UNUSED="],
       ["void log(int UNUSED(level))", "void log(int level);"] => ["UNUSED", "UNUSED(x)=x"],
       ["void log(int level)", "void log(_In_ int level);"] => ["_In_", "_In_="],
+      ["void log(int *a)", "void log(_Inout_ int *a);"] => ["_Inout_", "_Inout_="],
+      ["void log(UNUSED char **a)", "void log(char **a);"] => ["UNUSED", "UNUSED="],
       ["void log(int level)", "LIB(void) log(int level);"] => ["LIB", "LIB(x)=x"],
     }.each do |(code, declaration), (macro, meaning)|
       files = { "a.c" => "/** Logs. */\n#{code} {}\n", "a.h" => "#{declaration}\n" }
@@ -968,6 +970,14 @@ class DoxygenTest < Minitest::Test
       assert_equal ["a.c:1: log is declared at a.h:1, #{with_macro(macro, meaning)}"], problems(files)
       assert_equal ["a.c:1: log -> a.h:1"], moves(files.merge(predefined(meaning)))
     end
+  end
+
+  def test_each_macro_gets_its_message_in_turn
+    files = { "a.c" => "/** Logs. */\nvoid log(IN int a, UNUSED int b) {}\n", "a.h" => "void log(int a, int b);\n" }
+
+    assert_equal ["a.c:1: log is declared at a.h:1, #{with_macro('IN', 'IN=')}"], problems(files)
+    assert_equal ["a.c:1: log is declared at a.h:1, #{with_macro('UNUSED', 'UNUSED=')}"], problems(files.merge(predefined("IN=")))
+    assert_equal ["a.c:1: log -> a.h:1"], moves(files.merge(predefined("IN=", "UNUSED=")))
   end
 
   def test_a_macro_that_both_files_have_can_be_the_reason
@@ -1019,9 +1029,11 @@ class DoxygenTest < Minitest::Test
     "extern \"C\" {\n%s}\n" => "extern",
     "#ifdef __cplusplus\nextern \"C\" {\n#endif\n%s#ifdef __cplusplus\n}\n#endif\n" => "extern",
     "extern \"C++\"\n{\n%s}\n" => "extern",
+    "extern\"C\" {\n%s}\n" => "extern",
     "namespace a = b;\n%s" => "namespace a",
     "import till;\n%s" => "import till",
     "export import <vector>;\n%s" => "export import",
+    "export  import till;\n%s" => "export import till",
     ";\n%s" => nil,
     "}\n%s" => nil,
   }.freeze
@@ -1090,6 +1102,8 @@ class DoxygenTest < Minitest::Test
     ["extern \"C\" int pay(int amount) { return amount; }\n", "int pay(int amount) { return amount; }\n;\n", "extern int pay(int amount)\n{ return amount; }\n"].each do |code|
       assert_equal ["a.cpp:1: pay -> a.h:1"], moves({ "a.cpp" => "/** Pays. */\n#{code}", "a.h" => "int pay(int amount);\n" }), code
     end
+    # As GNU's style has the space.
+    assert_equal ["a.c:1: data_import -> a.h:1"], moves({ "a.c" => "/** Imports. */\nint data_import (int a) { return a; }\n", "a.h" => "int data_import (int a);\n" })
     header = "int pay(int amount)\n/** Pays. */\n;\n"
 
     assert_moved({ "a.c" => PAY, "a.h" => header }, { "a.c" => PAY.lines.last, "a.h" => header })
