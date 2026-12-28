@@ -47,7 +47,7 @@ leave "third_party" "src/sqlite3.c" "examples"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Conveyance doesn't go by `EXCLUDE` in your `Doxyfile`, so what is there has to be here too. You don't have to list Git submodules, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
+Conveyance doesn't go by `EXCLUDE` in your `Doxyfile`, so what is there has to be here too. You don't have to list Git submodules, the packages that npm, vcpkg, or Bundler installed, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
 
 ## Choose what to list for generated signatures
 

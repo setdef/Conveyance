@@ -57,7 +57,7 @@ PREDEFINED      = "TILL_API(x)=x"
 
 A `Doxyfile` with those two lines will do, in the project's root or in a folder such as `docs/`. Your pages need the same two settings to show such a function under its name.
 
-A macro without parentheses, as in `TILL_API int till_pay(int amount);`, needs nothing, and neither does `__attribute__` or `__declspec`.
+A macro without parentheses, as in `TILL_API int till_pay(int amount);`, needs nothing, and neither does `__attribute__` or `__declspec`. One among the parameters that only the source file has, as in `void till_log(UNUSED int level)`, needs an entry too: `"UNUSED="`.
 
 ## 3. See what would move
 

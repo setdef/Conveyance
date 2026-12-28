@@ -8,7 +8,7 @@ C++ is hard to read for a program. `Till::pay` in `till.cpp` may be one of four 
 
 A compiler could. But it reads the code as it is built on one computer, so it needs every library that the project includes. And a compiler doesn't know what a comment documents. Doxygen's rules decide that for your readers, on the pages that they open and in the habits of the people who write the comments. So its answer is the one that counts, also where another reading would be possible.
 
-There are two exceptions, where nobody means what Doxygen says. It takes a comment at the top of a file, above the `#include` lines, for the documentation of the first function below them. And it takes `TEST(Till, Pays)` for a function called `TEST`, which would need a declaration like any other. Conveyance [leaves both comments where they are](../reference/c-and-cpp.md#comments-that-move).
+There are exceptions, where nobody means what Doxygen says. It takes a comment at the top of a file, above the `#include` lines, for the documentation of the first function below them. And it takes `TEST(Till, Pays)` for a function called `TEST`, which would need a declaration like any other. Conveyance [leaves both comments where they are](../reference/c-and-cpp.md#comments-that-move). When a comment is on a `static_assert`, which has no entry on any page, Doxygen puts it on the next function. Conveyance [asks you](../how-to/fix-what-stops-a-move.md#is-code-that-doxygen-documents-nothing-with) instead.
 
 ## Why a copy
 

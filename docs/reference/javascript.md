@@ -14,7 +14,9 @@ Conveyance reads a JavaScript file and its declaration file together, when both 
 
 It looks everywhere below the project's root, except in:
 
-- `node_modules`
+- folders of installed packages: `node_modules`, `vcpkg_installed`, and `vendor/bundle`
+- a folder of vcpkg's, which has `.vcpkg-root` in it
+- an unpacked app of Conveyance's
 - files and folders whose names start with a dot
 - a folder with a `package.json`, which is a project by itself
 

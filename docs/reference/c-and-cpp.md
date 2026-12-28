@@ -14,6 +14,9 @@ Conveyance reads them everywhere below the project's root, whatever `INPUT` and 
 - files and folders whose names start with a dot
 - a folder that a build wrote, which has `CMakeCache.txt`, `build.ninja`, or `meson-private` in it
 - a folder with a `.git` in it, such as a submodule
+- folders of installed packages: `node_modules`, `vcpkg_installed`, and `vendor/bundle`
+- a folder of vcpkg's, which has `.vcpkg-root` in it
+- an unpacked app of Conveyance's
 
 A folder is a project's root when it has `.config/conveyance/config.kdl`, `Doxyfile`, `CMakeLists.txt`, `meson.build`, `configure.ac`, or `Makefile` in it.
 
@@ -43,6 +46,7 @@ These comments stay in the source file, and Conveyance doesn't mention them:
 - a comment on an `inline` function, or in C++ on a constant, that no header declares
 - a comment on a function that several branches of an `#if` start in different ways, when the first makes it `static`, or when the comment is in a later one and each ends inside the parentheses of the parameters
 - a comment inside a function, or on a value of an array
+- a comment above a `;` by itself, or above the `}` of a block
 - a comment that says itself what it is about, with `\file`, `\fn`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
 - a comment above an `#include`, since it is about the file
 - a row of slashes with a title, such as `//////////// Payments ////////////`
@@ -69,10 +73,11 @@ When the declaration has the same comment already, the comment only leaves the s
 
 - no header declares the name, and other files could use it
 - the declaration has a different comment
-- a header has the name, and Doxygen doesn't take it for the same thing, as when the types of the parameters differ
+- a header has the name, and Doxygen doesn't take it for the same thing, as when the types of the parameters differ, or when a macro such as `UNUSED` is in one of the two alone
 - other code starts the line of the declaration
 - the comment is on a parameter
-- the comment is on the call of a macro that isn't a unit test, or on code that Doxygen documents nothing with, such as a `static_assert`
+- the comment is on the call of a macro that isn't a unit test, or on code that Doxygen documents nothing with: a `static_assert`, an `extern "C" {`, another name for a namespace, or an `import`
+- the comment is below the call of a macro without a semicolon, and what follows could be part of the call
 - a macro with parentheses is in front of the function, and `PREDEFINED` doesn't have it
 - the comment is in a branch of an `#if` that writes part of a declaration in another way than the first
 - the comment is on a namespace that several headers open, and none of them has the name of the source file

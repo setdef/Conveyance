@@ -12,7 +12,7 @@ The comment is about something that no signature file declares under that name.
 
 - If callers may use it, add its declaration to the file in the message.
 - If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it. In C and C++, make the function `static`, or put it in an unnamed namespace. In JavaScript, C, and C++, you can also start the comment with `/*`, so that it isn't a doc comment. Do that for a C function that can't be `static` because something outside of your code calls it by its name, such as an interrupt handler, `WinMain`, or the `setUp` of a test with Unity.
-- In C and C++, if the name is that of a macro, as in `module_init has no declaration`, the comment is about something below the macro's call, and [the call lacks a semicolon](#is-used-here-as-macros-are-without-a-type-in-front).
+- If the message says `in a new header`, no header has the name of the C or C++ source file. Make that header, or declare the function in one that the source file includes. The comment goes into the one that you choose.
 - If you think that it is declared, compare the names. The message has the full name, such as `Shop::Till#pay` or `shop::Till::pay`, and a declaration in another class, module, or namespace is another name.
 
 If you see this for many comments at once, the project may lack signatures altogether. In Ruby, `rbs prototype rb` writes a first version from the code.
@@ -224,24 +224,47 @@ If the project has no `Doxyfile`, make one in its root with these two lines. You
 
 ### `and Doxygen doesn't take that for the same thing`
 
-The header in the message has the name, and Doxygen takes that declaration for another one than the function in the source file. Look at both, and find what is different:
+The header in the message has the name, and Doxygen takes that declaration for another one than the function in the source file. Look at both:
 
-- **The types of the parameters.** Doxygen compares the words, so `unsigned` isn't `unsigned int`, and `string` isn't `std::string`. Write the same in both.
-- **A macro with parentheses in front of the declaration.** [Say what it stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function). `PREDEFINED` counts only when `MACRO_EXPANSION` is `YES`.
-- **A `\cond` above the declaration.** It hides the declaration from your pages, so a comment there would be hidden too. Take the declaration out of it. If the function isn't for callers, start the comment in the source file with `/*`, and it stays.
-- **Parameters in the old style,** as in `int pay(amount) int amount; { … }`. Write the types in the parentheses, in both files.
+- **If it is another function,** such as an overload, or one for another program, declare yours too, in the header that the message has for it.
+- **If the types of the parameters are written in two ways,** write them the same in both. Doxygen compares the words, so `unsigned` isn't `unsigned int`, and `string` isn't `std::string`.
+- **If a `\cond` is above the declaration,** it hides the declaration from your pages, so a comment there would be hidden too. Take the declaration out of it. If the function isn't for callers, start the comment in the source file with `/*`, and it stays.
+- **If the parameters are in the old style,** as in `int pay(amount) int amount; { … }`, write the types in the parentheses, in both files.
 
-### `is used here as macros are, without a type in front`
+### `but Doxygen doesn't take the two for the same thing, because of the macro …`
 
-The comment is above the call of a macro, as in `EXPORT_SYMBOL(till_pay);`, or right below one.
+A macro keeps the function and its declaration apart, such as an `UNUSED` that only the source file has, as in `void till_log(UNUSED int level)`. Write what the message has for it in the project's `Doxyfile`:
 
-- **If the call is above the comment and has no semicolon,** as in `module_init(till_start)`, Doxygen reads it as one with the function below. Put a semicolon behind the call. If the macro doesn't allow one, write `PREDEFINED = "module_init(x)="` and `MACRO_EXPANSION = YES` in the project's `Doxyfile`. The `PREDEFINED` in the message doesn't help here.
-- **If the macro defines something that callers use,** say in the project's `Doxyfile` what the macro stands for. The message has an example: `NAME(x)=void x(void)` for a macro with a body behind it, and `NAME(x)=int x` for any other. Put in the types that yours has. The comment then goes onto the declaration in the header, such as `extern int till_limit;` for `TILL_LIMIT(till_limit);`.
-- **Otherwise,** start the comment with `/*`, and it stays.
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+MACRO_EXPANSION = YES
+PREDEFINED      = "UNUSED="
+```
+<!-- SPDX-SnippetEnd -->
+
+With nothing behind the `=`, Doxygen leaves the macro out. For several macros, write each in quotes, with a space in between.
+
+### `is used like a macro here`
+
+The comment is above the call of a macro, as in `EXPORT_SYMBOL(till_pay);`. Only you know what the macro makes:
+
+- **If it makes nothing that needs documentation,** start the comment with `/*`, and it stays.
+- **If it makes something that callers use,** write the first `PREDEFINED` of the message in the project's `Doxyfile`, with `MACRO_EXPANSION = YES`. Change the types to those that yours has, and the place of the `x` if the name isn't the first argument. The comment then goes onto the declaration in the header, such as `extern int till_limit;` for `TILL_LIMIT(till_limit);`.
+- **If only this file uses what it makes,** write the second one, with `static`. The comment stays then.
+
+### `where the call of … has no semicolon`
+
+The comment is below the call of a macro, such as `module_init(till_start)`, and the code after the comment starts with a word that could be part of that call, as in `BOOL till_pay(long amount)`. Put a semicolon behind the call. If your compiler doesn't accept one there, write what the message has in the project's `Doxyfile`, such as `PREDEFINED = "module_init(...)=;"` with `MACRO_EXPANSION = YES`.
 
 ### `is code that Doxygen documents nothing with`
 
-The comment is above something that never has an entry on a page, such as a `static_assert`. Start it with `/*`, and it stays. If the code does declare something, a macro in it keeps Doxygen from seeing that. [Say what the macro stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function) in the project's `Doxyfile`.
+The comment is above something that never has an entry on a page: a `static_assert`, an `extern "C" {`, another name for a namespace, or an `import`. If it is about the function below, put it right above that function. Otherwise, start it with `/*`, and it stays.
+
+If the code does declare something, a macro in it keeps Doxygen from seeing that. [Say what the macro stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function) in the project's `Doxyfile`.
 
 ### `is in a branch of an #if that is another way to write part of a declaration`
 
@@ -270,7 +293,7 @@ Conveyance [reads only the first of such branches](../explanation/the-copy-that-
 
 ### `has a comment on one of its parameters`
 
-The comment is in the parentheses, as in `int pay(int amount /**< How much. */)`. Write it in the comment of the function, as `\param amount How much.`
+The comment is in the parentheses, as in `int pay(int amount /**< How much. */)`, or behind them in the old style of C, as in `int amount; /**< How much. */` below `int pay(amount)`. Write it in the comment of the function, as `\param amount How much.`
 
 ### `has a comment behind it, and its declaration`
 
