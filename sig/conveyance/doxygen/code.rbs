@@ -13,8 +13,9 @@ module Conveyance
       # The branches and braces that the code is in.
       attr_reader branches: Branches
 
-      # The statements that another file could use something of, in their order.
-      attr_reader statements: Array[Statement]
+      # The statements that another file could use something of, in their order. Each has the name of
+      # the class whose body it is in, or nil.
+      attr_reader statements: Hash[Statement, String?]
 
       # Whether the file is a header.
       attr_reader header: bool

@@ -3,8 +3,9 @@
 module Conveyance
   class Doxygen
     class Statements
-      def initialize(found, lines)
-        @found = found
+      def initialize(classes, lines)
+        @found = classes.keys
+        @free = classes.reject { |_statement, type| type }.keys
         @whole = WholeLines.new(lines)
       end
 
@@ -12,7 +13,7 @@ module Conveyance
 
       def declaration(word)
         pattern = Pattern.new(word).declaration
-        @found.find { |statement| statement.free? && statement.match?(pattern) }
+        @free.find { |statement| statement.match?(pattern) }
       end
 
       def of(line, word)

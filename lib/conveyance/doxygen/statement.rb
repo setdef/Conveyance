@@ -2,9 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class Statement < Data.define(:code, :site, :ending, :type)
-      def free? = type.nil?
-
+    class Statement < Data.define(:code, :site, :ending)
       def match?(pattern) = code.match?(pattern)
 
       def place = site.place

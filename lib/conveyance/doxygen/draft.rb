@@ -28,7 +28,7 @@ module Conveyance
 
       def last = Stretch.new(lines: @lines, from: @last, to: @end)
 
-      def statement(type) = @lines.statement(Opening.new(part).code(type), @end).with(type:)
+      def statement(type) = @lines.statement(Opening.new(part).code(type), @end)
 
       def open_call = OpenCall.new(text: @text)
 

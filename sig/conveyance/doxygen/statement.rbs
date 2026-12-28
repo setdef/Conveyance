@@ -11,18 +11,9 @@ module Conveyance
       # Where it ends.
       attr_reader ending: Spot
 
-      # The name of the class whose body it is in, or nil.
-      attr_reader type: String?
-
       # Makes one.
-      def self.new: (code: TightCode, site: Site, ending: Spot, type: String?) -> instance
-      def initialize: (code: TightCode, site: Site, ending: Spot, type: String?) -> void
-
-      # A copy in another class.
-      def with: (?type: String?) -> Statement
-
-      # Whether it is outside of a class.
-      def free?: () -> bool
+      def self.new: (code: TightCode, site: Site, ending: Spot) -> instance
+      def initialize: (code: TightCode, site: Site, ending: Spot) -> void
 
       # Whether its code matches `pattern`.
       def match?: (Regexp pattern) -> bool
