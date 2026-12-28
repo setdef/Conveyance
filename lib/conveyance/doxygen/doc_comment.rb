@@ -2,18 +2,18 @@
 
 module Conveyance
   class Doxygen
-    class DocComment < Data.define(:span, :words, :mark, :nesting, :sections, :unread)
+    class DocComment < Data.define(:span, :words, :mark, :surroundings)
       def place = span.place
 
       def file = place.file
 
       def last_line = span.last_line
 
-      def needed? = !nesting.own? && !(unread && nesting.inside?)
+      def needed? = surroundings.shared?
 
       def behind? = style.behind?
 
-      def elsewhere? = nesting.inside? || behind?
+      def elsewhere? = surroundings.inside? || behind?
 
       def in_copy = mark.in_place_of(style)
 

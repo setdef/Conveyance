@@ -34,7 +34,7 @@ module Conveyance
         named = !@code.nameless?(text)
         @waiting.each do |comment, piece|
           @found[comment] = call
-          @code.copy.mark(piece, comment.in_copy) if named && !comment.unread
+          @code.copy.mark(piece, comment.in_copy) if named && !comment.surroundings.unread
         end
         @waiting.clear
       end

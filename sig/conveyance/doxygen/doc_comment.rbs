@@ -12,19 +12,12 @@ module Conveyance
       # What stands in its place while Doxygen reads the code.
       attr_reader mark: Mark
 
-      # How deep the code around it is.
-      attr_reader nesting: Nesting
-
-      # The sections that it is in.
-      attr_reader sections: Sections
-
-      # Whether it is in a branch that is another way to write part of a declaration, which is
-      # left out.
-      attr_reader unread: bool
+      # What it stands in.
+      attr_reader surroundings: Surroundings
 
       # Makes one.
-      def self.new: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections, unread: bool) -> instance
-      def initialize: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections, unread: bool) -> void
+      def self.new: (span: Span, words: Words, mark: Mark, surroundings: Surroundings) -> instance
+      def initialize: (span: Span, words: Words, mark: Mark, surroundings: Surroundings) -> void
 
       # Where it starts.
       def place: () -> Place

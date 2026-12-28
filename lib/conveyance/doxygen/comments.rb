@@ -28,8 +28,10 @@ module Conveyance
       end
 
       private def comment(text, words, piece)
-        DocComment.new(span: @code.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), nesting: @branches.here, sections: @sections, unread: @branches.blank?)
+        DocComment.new(span: @code.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), surroundings:)
       end
+
+      private def surroundings = Surroundings.new(nesting: @branches.here, sections: @sections, unread: @branches.blank?)
 
       private def hide(section, piece)
         return if @branches.blank?

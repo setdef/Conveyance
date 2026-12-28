@@ -23,6 +23,8 @@ module Conveyance
 
       private def comment: (String text, Words words, Integer piece) -> DocComment
 
+      private def surroundings: () -> Surroundings
+
       private def hide: (String section, Integer piece) -> void
     end
   end

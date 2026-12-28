@@ -13,7 +13,7 @@ module Conveyance
 
       def to_a
         words = comment.words
-        { NOTICE => words.notice?, DIRECTIVE => words.directive?, SNIPPET => comment.sections.snippet }.filter_map { |objection, applies| [objection] if applies }
+        { NOTICE => words.notice?, DIRECTIVE => words.directive?, SNIPPET => comment.surroundings.snippet? }.filter_map { |objection, applies| [objection] if applies }
       end
     end
   end

@@ -157,13 +157,13 @@ class DoxygenCopyTest < Minitest::Test
   end
 
   def test_a_comment_in_parentheses_is_on_a_parameter
-    assert_equal [false, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.nesting.inside? }
+    assert_equal [false, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.surroundings.inside? }
   end
 
   def test_knows_which_comments_are_in_a_snippet_or_hidden
     text = "/// A\n\n// SPDX-SnippetBegin\n/// B\n// SPDX-SnippetEnd\n/** @cond X */\n/// C\n/** @endcond */\n/// D\n"
-    assert_equal [false, true, false, false], comments(text).map { |comment| comment.sections.snippet }
-    assert_equal [false, false, true, false], comments(text).map { |comment| comment.sections.hidden }
+    assert_equal [false, true, false, false], comments(text).map { |comment| comment.surroundings.snippet? }
+    assert_equal [false, false, true, false], comments(text).map { |comment| comment.surroundings.hidden? }
   end
 
   def test_a_notice_is_about_the_file_when_a_blank_line_or_a_directive_is_below_it

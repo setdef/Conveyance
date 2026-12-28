@@ -10,7 +10,7 @@ module Conveyance
       end
 
       def of(comment, home)
-        return Nowhere.unread if comment.unread
+        return Nowhere.unread if comment.surroundings.unread
 
         code = @written.below(comment)
         return if code.unit_test.macro? && !comment.elsewhere?

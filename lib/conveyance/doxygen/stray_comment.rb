@@ -4,7 +4,7 @@ module Conveyance
   class Doxygen
     class StrayComment < Data.define(:comment)
       def destination(_comment, code, headers)
-        return if comment.sections.hidden
+        return if comment.surroundings.hidden?
 
         call = code.call
         return Nowhere.below_call(call) if call

@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # What a doc comment stands in.
+    class Surroundings < Data
+      # How deep the code there is.
+      attr_reader nesting: Nesting
+
+      # The sections that it is in.
+      attr_reader sections: Sections
+
+      # Whether it is in a branch that is another way to write part of a declaration, which is
+      # left out.
+      attr_reader unread: bool
+
+      # Makes one.
+      def self.new: (nesting: Nesting, sections: Sections, unread: bool) -> instance
+      def initialize: (nesting: Nesting, sections: Sections, unread: bool) -> void
+
+      # Whether another file could need a comment there.
+      def shared?: () -> bool
+
+      # Whether a parenthesis is open there, as around parameters.
+      def inside?: () -> bool
+
+      # Whether it is in an SPDX snippet.
+      def snippet?: () -> bool
+
+      # Whether it is behind a `\cond` that isn't closed yet, so that Doxygen can pass over it.
+      def hidden?: () -> bool
+    end
+  end
+end
