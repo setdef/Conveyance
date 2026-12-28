@@ -9,8 +9,9 @@ module Conveyance
       # The code since the last statement.
       attr_reader draft: Draft
 
-      # The statements that another file could use something of.
-      attr_reader statements: Array[Statement]
+      # The statements that another file could use something of, in their order, each with the
+      # name of the class whose body it is in, or nil.
+      attr_reader statements: Hash[Statement, String?]
 
       # Whether the file is a header.
       attr_reader header: bool

@@ -16,7 +16,7 @@ module Conveyance
       # The statements of the files `paths` whose code matches `pattern`.
       def like: (Regexp pattern, Array[String] paths) -> Array[Statement]
 
-      # Where a header declares something called `word`, or nil.
+      # Where a header declares something called `word` outside of a class, or nil.
       def mention: (String word) -> Place?
     end
   end

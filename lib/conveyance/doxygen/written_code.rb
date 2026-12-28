@@ -13,7 +13,7 @@ module Conveyance
 
       def like(pattern, paths) = paths.flat_map { |path| @files.statements(path).like(pattern) }
 
-      def mention(word) = like(Pattern.new(word).declaration, @files.headers).first&.place
+      def mention(word) = @files.headers.filter_map { |path| @files.statements(path).declaration(word) }.first&.place
     end
   end
 end

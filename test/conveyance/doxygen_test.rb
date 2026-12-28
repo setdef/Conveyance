@@ -473,6 +473,13 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: pay is declared at a.h:1, #{UNLIKE}"], problems({ **in_order("/** Pays. */", "int pay(unsigned a);\n"), "a.h" => "int pay(unsigned a);\n" })
   end
 
+  def test_what_a_class_declares_is_no_declaration_of_a_free_function
+    note = "struct Note {\n  bool operator==(const Note &b) const;\n  int pay(int a);\n};\n"
+
+    assert_equal ["till.cpp:2: operator== has no declaration. Declare it in till.h."], problems({ "till.cpp" => "struct Till;\n/** Alike. */\nbool operator==(const Till &a, int b) { return true; }\n", "till.h" => "", "note.h" => note })
+    assert_equal ["order.cpp:1: pay is declared at order.h:5, #{UNLIKE}"], problems({ "order.cpp" => PAY, "order.h" => "#{note}int pay(unsigned a);\n" })
+  end
+
   def test_what_compilers_know_beside_the_language_makes_no_difference
     ["__declspec(dllexport) int pay(int amount);\n", "__attribute__((noinline)) int pay(int amount);\n", "int pay(int amount) __attribute__((pure));\n", "SHOP_API int pay(int amount) SHOP_FORMAT(1, 2);\n"].each do |header|
       assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays. */", header)), header

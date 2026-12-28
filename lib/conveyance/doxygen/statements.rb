@@ -4,11 +4,17 @@ module Conveyance
   class Doxygen
     class Statements
       def initialize(found, lines)
-        @found = found
+        @found = found.keys
+        @free = @found.reject { |statement| found[statement] }
         @whole = WholeLines.new(lines)
       end
 
       def like(pattern) = @found.select { |statement| statement.code.match?(pattern) }
+
+      def declaration(word)
+        pattern = Pattern.new(word).declaration
+        @free.find { |statement| statement.code.match?(pattern) }
+      end
 
       def of(line, word)
         # What a macro stands for isn't in the text, so its line has to do.

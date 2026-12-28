@@ -9,7 +9,7 @@ module Conveyance
         @header = header
         @copy = Copy.new
         @draft = Draft.new(lines, 0)
-        @statements = []
+        @statements = {}
       end
 
       def add(part)
@@ -21,7 +21,8 @@ module Conveyance
 
       def finish(blocks)
         # Nobody asks what is in the body of a function, or in a table.
-        @statements << @draft.statement(blocks.type) unless blocks.own?
+        type = blocks.type
+        @statements[@draft.statement(type)] = type unless blocks.own?
         @draft = @draft.next
       end
     end

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
+
 ## [0.2.11] - 2026-12-28
 
 ### Fixed
