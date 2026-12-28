@@ -11,7 +11,8 @@ Find your message by a few words of it. Fix the messages at the top of the list 
 The comment is about something that no signature file declares under that name.
 
 - If callers may use it, add its declaration to the file in the message.
-- If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it. In C and C++, make the function `static`, or put it in an unnamed namespace. In JavaScript, C, and C++, you can also start the comment with `/*`, so that it isn't a doc comment.
+- If they may not, the comment isn't part of the contract. In Ruby, make the method private, or end its `def` line with `# :nodoc:`. On a line above the method, `:nodoc:` would hide the rest of the class as well. In JavaScript, don't export it. In C and C++, make the function `static`, or put it in an unnamed namespace. In JavaScript, C, and C++, you can also start the comment with `/*`, so that it isn't a doc comment. Do that for a C function that can't be `static` because something outside of your code calls it by its name, such as an interrupt handler or `WinMain`.
+- In C and C++, if the name is that of a macro, as in `module_init has no declaration`, the comment is about what is below the macro's call. Doxygen reads the two as one when the call has no semicolon behind it. Add one, or [say what the macro stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function), as in `PREDEFINED = "module_init(x)="`.
 - If you think that it is declared, compare the names. The message has the full name, such as `Shop::Till#pay` or `shop::Till::pay`, and a declaration in another class, module, or namespace is another name.
 
 If you see this for many comments at once, the project may lack signatures altogether. In Ruby, `rbs prototype rb` writes a first version from the code.
@@ -192,7 +193,7 @@ The value has a type that another file declares, and Conveyance writes only into
 
 The message has the line and TypeScript's reason. Correct the file. If it isn't meant to be JavaScript, [leave the file alone](leave-files-alone.md) in the settings.
 
-### `there is no TypeScript` or `there is no node on your PATH`
+### `there is no TypeScript`, `there is no node on your PATH`, or `there is no node.exe on your PATH`
 
 Conveyance needs [both](../reference/javascript.md#typescript-and-nodejs) for JSDoc comments. Install the project's packages, or [Node.js](https://nodejs.org/). If only the Ruby comments matter in this job, run `conveyance check rdoc`, which needs neither.
 
@@ -228,6 +229,42 @@ The header in the message has the name, and Doxygen takes that declaration for a
 - **A `\cond` above the declaration.** It hides the declaration from your pages, so a comment there would be hidden too. Take the declaration out of it. If the function isn't for callers, start the comment in the source file with `/*`, and it stays.
 - **Parameters in the old style,** as in `int pay(amount) int amount; { … }`. Write the types in the parentheses, in both files.
 
+### `is used here as macros are, without a type in front`
+
+The comment is above the call of a macro, as in `EXPORT_SYMBOL(till_pay);`.
+
+- **If the macro declares something that callers use,** such as a variable, say in the project's `Doxyfile` what the macro stands for, such as `PREDEFINED = "TILL_LIMIT(x)=int x"` with `MACRO_EXPANSION = YES`. The comment then goes onto the declaration in the header, such as `extern int till_limit;`.
+- **Otherwise,** start the comment with `/*`, and it stays.
+
+### `is code that Doxygen documents nothing with`
+
+The comment is above something that never has an entry on a page, such as a `static_assert`. Start it with `/*`, and it stays. If the code does declare something, a macro in it keeps Doxygen from seeing that. [Say what the macro stands for](#is-a-macro-and-doxygen-takes-it-for-the-name-of-a-function) in the project's `Doxyfile`.
+
+### `is in a branch of an #if that is another way to write part of a declaration`
+
+The branches of an `#if` have different beginnings for one function, and the comment is in a branch after the first:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```c
+#ifdef TILL_WIDE
+long
+#else
+/** Returns the money in the till, in cents. */
+int
+#endif
+till_total(void)
+{
+    return 0;
+}
+```
+<!-- SPDX-SnippetEnd -->
+
+Conveyance [reads only the first of such branches](../explanation/the-copy-that-doxygen-reads.md#why-a-copy). Put the comment above the `#if`, and it moves. If the first branch is `static`, put that one last, or Conveyance takes the function for one that only its file can use. To keep the comment where it is, start it with `/*`.
+
 ### `has a comment on one of its parameters`
 
 The comment is in the parentheses, as in `int pay(int amount /**< How much. */)`. Write it in the comment of the function, as `\param amount How much.`
@@ -244,9 +281,17 @@ None of those headers has the same name as the source file, so Conveyance can't 
 
 Conveyance reads the code of every branch of an `#if`, and in this file, a brace stays open in what it read. Usually, a macro stands for the other half, such as a `BLOCK_END` for `}`, or one branch opens more braces than another. Write the brace itself, and have every branch leave the same ones open. If you can't change the file, [leave it alone](leave-files-alone.md) in the settings.
 
-### `there is no doxygen on your PATH` or `is Doxygen 1.9.0, and Conveyance reads …`
+### `there is no doxygen on your PATH`, `there is no doxygen.exe on your PATH`, or `is Doxygen 1.9.0, and Conveyance reads …`
 
 Conveyance needs [Doxygen 1.9.1 or later](../reference/compatibility.md#c-and-c-projects) for the comments in C and C++. Install it with your package manager, where it is called `doxygen`, or from [its download page](https://www.doxygen.nl/download.html). If you installed it a moment ago, open a new terminal. If only the comments in another language matter in this job, name their kind, as in `conveyance check jsdoc`.
+
+### `doesn't say its version of Doxygen` or `doesn't start`
+
+Conveyance found a `doxygen` on your `PATH`, at the path in the message, and it didn't answer to `doxygen --version`. Run that command in the project's folder, and solve what it says.
+
+- **If a version manager such as mise or asdf put it there,** it may lack a version for this folder. Set one with that tool.
+- **If the file is damaged, or for another system,** install Doxygen again.
+- **If you have another Doxygen that works,** put its folder in front on your `PATH`.
 
 ### `ended before it had read the project's files, three times`
 

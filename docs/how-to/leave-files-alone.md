@@ -34,7 +34,7 @@ A path may lead to nothing. So you can list a folder that is only there after a 
 
 ## Choose what to list in a C or C++ project
 
-Many C and C++ projects have libraries of other people in folders such as `third_party` or `extern`. List them, or Conveyance moves the comments there too:
+Many C and C++ projects have libraries of other people in folders such as `third_party` or `extern`. List them, or Conveyance moves the comments there too. If there are doc comments in your example programs, list their folder as well. No header declares the functions of an example, so each comment on one would stop the move:
 
 <!--
 SPDX-SnippetBegin
@@ -43,11 +43,11 @@ SPDX-SnippetCopyrightText: 2026 setdef
 -->
 ```kdl
 move { doxygen }
-leave "third_party" "src/sqlite3.c"
+leave "third_party" "src/sqlite3.c" "examples"
 ```
 <!-- SPDX-SnippetEnd -->
 
-You don't have to list Git submodules, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
+Conveyance doesn't go by `EXCLUDE` in your `Doxyfile`, so what is there has to be here too. You don't have to list Git submodules, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
 
 ## Choose what to list for generated signatures
 

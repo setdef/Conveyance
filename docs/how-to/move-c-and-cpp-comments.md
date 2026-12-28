@@ -10,7 +10,7 @@ You need:
 
 You don't have to build the project first, or say where its include folders are. The comments that are in a header already stay there, so a library that is only headers has nothing to move.
 
-If the project has code that you copied from elsewhere, [leave those files alone](leave-files-alone.md) in the settings first.
+Conveyance reads every source file in the project, also those that your `Doxyfile` leaves out. If comments in some of them should stay, as in code that you copied from elsewhere or in examples, [leave those files alone](leave-files-alone.md) in the settings first.
 
 ## 1. Write down what moves
 
@@ -78,6 +78,12 @@ If every line has an arrow, go on with the next step. If lines say what is wrong
 
 If there are too many for one sitting, [move the comments in parts](move-in-parts.md).
 
+If you expected more lines, look for [comments that Conveyance passes over](../reference/c-and-cpp.md#comments-that-move) without a word:
+
+- **Those with a command such as `\fn` or `\file`,** which [says what the comment is about](../reference/c-and-cpp.md#commands-that-keep-a-comment-in-place). If the function is right below the comment, take out `\fn` and what is behind it on its line, and the comment moves.
+- **Those that start with a row of stars,** as in `/*****`. Doxygen passes over them too, unless your `Doxyfile` has `JAVADOC_BANNER = YES`.
+- **Those in [files with other endings](../reference/c-and-cpp.md#files),** such as `.tpp` and `.inl`, where many C++ projects define their templates.
+
 To see how one header will read, move its comments alone, look, and take it back:
 
 <!--
@@ -115,6 +121,8 @@ Build the project, and run its tests and linters. Only comments have moved, but 
 
   > [!WARNING]
   > When `INPUT` leaves out the headers, Doxygen builds pages without the comments that moved.
+
+- **A header needs a comment with `\file` for its functions to be on its page.** Without one, Doxygen leaves out functions that are in no class or namespace, unless your `Doxyfile` has `EXTRACT_ALL = YES`. If you build your pages from the headers alone, add `/** \file */` to the top of each.
 
 - **Compare a few pages** with the ones from before.
 - **The headers that you install are the ones with the comments.** If a script takes the comments out of them, or writes one big header from many, look at what it makes.

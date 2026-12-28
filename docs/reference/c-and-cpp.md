@@ -22,7 +22,7 @@ A folder is a project's root when it has `.config/conveyance/config.kdl`, `Doxyf
 
 ## Comments that move
 
-A comment starts with `/**`, `/*!`, `///`, or `//!`. Lines of `///` or `//!` right below one another are one comment. A comment that starts with a row of stars counts too, when the project's `Doxyfile` has `JAVADOC_BANNER = YES`. A comment moves when Doxygen takes it for the documentation of one of these:
+A comment starts with `/**`, `/*!`, `///`, or `//!`. Lines of `///` or `//!` right below one another are one comment. A comment that starts with a row of stars counts too, when the project's `Doxyfile` has `JAVADOC_BANNER = YES`. A row that Doxygen reads as part of a comment moves with it: `/**********//**` at its start, or a line of slashes above and below lines of `///`. A comment moves when Doxygen takes it for the documentation of one of these:
 
 | In the source file | The name in messages |
 | - | - |
@@ -35,13 +35,14 @@ A comment starts with `/**`, `/*!`, `///`, or `//!`. Lines of `///` or `//!` rig
 
 A template is one like any other, and each overload is a separate one.
 
-A comment always moves as it is written, and takes the indentation of its declaration. The comments in every branch of an `#if` move, except those below `#if 0` or `#if false`.
+A comment always moves as it is written, and takes the indentation of its declaration. The comments in every branch of an `#if` move, except those below `#if 0` or `#if false`. Where the branches are several ways to write part of one declaration, such as its type, Conveyance [reads the first alone](../explanation/the-copy-that-doxygen-reads.md#why-a-copy).
 
 These comments stay in the source file, and Conveyance doesn't mention them:
 
 - a comment on what only its file can use: a `static` function or variable, `main`, what is in an unnamed namespace, and a type, a macro, or a member of a class that the file itself defines
 - a comment on an `inline` function, or in C++ on a constant, that no header declares
-- a comment inside a function
+- a comment on a function that several branches of an `#if` start in different ways, when the first makes it `static`, or when the comment is in a later one and each ends inside the parentheses of the parameters
+- a comment inside a function, or on a value of an array
 - a comment that says itself what it is about, with `\file`, `\fn`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
 - a comment between `\cond` and `\endcond`, unless `ENABLED_SECTIONS` in the `Doxyfile` has the section
 - a license or copyright notice with a blank line or a directive below it
@@ -68,6 +69,10 @@ When the declaration has the same comment already, the comment only leaves the s
 - a header has the name, and Doxygen doesn't take it for the same thing, as when the types of the parameters differ
 - other code starts the line of the declaration
 - the comment is on a parameter
+- the comment is on the call of a macro, or on code that Doxygen documents nothing with, such as a `static_assert`
+- a macro with parentheses is in front of the function, and `PREDEFINED` doesn't have it
+- the comment is in a branch of an `#if` that writes part of a declaration in another way than the first
+- the comment is on a namespace that several headers open, and none of them has the name of the source file
 - the comment has a license notice or a directive for a tool besides the documentation
 
 ## Commands that keep a comment in place

@@ -30,6 +30,8 @@ int till_open_posix(const char *device) { return 0; }
 
 On any one computer, half of it doesn't exist. Doxygen reads one half too, and goes by the macros that your `Doxyfile` defines, not by the computer that it is on. So your pages may never have shown `till_open_windows`. If Conveyance went by that, the comment on it would stay in the source file for good, and `conveyance check` would pass. So the copy has the code of every branch, one below the other, and the comments in all of them move.
 
+That works when each branch is whole. When one says `long`, the other says `int`, and the name of the function is below both, the two together aren't a declaration any more. The copy has only the first then, and a comment in the second is on nothing that Doxygen sees. You can tell what it is about, so Conveyance [stops and leaves that to you](../how-to/fix-what-stops-a-move.md#is-in-a-branch-of-an-if-that-is-another-way-to-write-part-of-a-declaration).
+
 **A comment can have orders for Doxygen.** `\include` has it read a file, and a `Doxyfile` can list programs for it to run, such as a filter for each source file. That is fine for your project on your computer. It isn't for a branch that a stranger sent, which you check before you have read it. In the copy, a mark stands in place of each comment, and no command is left. Of your `Doxyfile`, Conveyance passes on only [the few settings that say how to read code](../reference/c-and-cpp.md#the-projects-doxyfile).
 
 **Doxygen doesn't say where a comment is.** It says what the text of a function's documentation is, and not which lines it came from. With marks, the answer is plain: the function whose documentation has mark 12 is the one that comment 12 is about.
