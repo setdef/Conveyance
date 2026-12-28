@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `conveyance move doxygen` never moves a doc comment on a `static_assert`, an `extern "C" {`, a `;` by itself, the `}` of a block, another name for a namespace, or the import of a module. Doxygen puts such a comment on the next function, and Conveyance used to move it there, or to ask for one of the two comments when that function has another. Now a comment on a `;` or a `}` stays, and the message about any other says that Doxygen documents nothing with the code. In a header, such a comment doesn't count as one on the declaration below it.
+- A doc comment on a parameter of a C function in the old style, as in `int add(a, b) /** The first. */ int a; int b; { … }`, stops `conveyance move doxygen` with the message about a comment on a parameter. Such a comment used to move onto the function.
 - For a macro with several arguments, such as `SHOP_HANDLER(erase, 2)`, the message of `conveyance move doxygen` suggests a `PREDEFINED` that works with Doxygen 1.9.1 too, which Ubuntu 22.04 and RHEL 9 have: `SHOP_HANDLER(x, y)=void x(void)`. That version doesn't expand a macro with `...` behind a name.
 
 ## [0.2.15] - 2026-12-28

@@ -61,6 +61,8 @@ A copy does three jobs at once:
 - **Compare the line of what Doxygen documents with the line of the code below the comment.** It needs no list. But Doxygen has the line of a name, which in `typedef struct { … } till_t;` is the last one, and a namespace has the line of whichever file came first. In a header, the declaration would still have the comment, as a rival of the one that moves there.
 - **Take a macro's call for one of these when its name says so,** such as `BUILD_ASSERT`. Doxygen documents the macro itself with that comment, so it never goes on to the function below, and its message has what to do.
 
+**Doxygen says when a comment is on a parameter.** The mark is then in the `<param>` of the function, also for the types that C had behind the parentheses before 1989, as in `int pay(amount) int amount; { … }`. So the reader doesn't have to know such a function when it meets a comment in it.
+
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 
 ## What Conveyance takes from a `Doxyfile`

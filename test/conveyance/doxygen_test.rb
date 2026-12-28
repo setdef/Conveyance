@@ -1014,4 +1014,44 @@ class DoxygenTest < Minitest::Test
 
     assert_moved({ "a.c" => PAY, "a.h" => header }, { "a.c" => PAY.lines.last, "a.h" => header })
   end
+
+  # A function as C had them before 1989, with a comment on each parameter in turn.
+  OLD = [
+    "/** A. */\nint a;\nchar *b;\n",
+    "int a;\n/** B. */\nchar *b;\n",
+    "int a; /**< A. */\nchar *b;\n",
+    "int a;\nchar *b; ///< B.\n",
+    "register int a;\n\n/** B. */\nstruct till *b;\n",
+  ].freeze
+
+  def test_a_comment_on_an_old_parameter_never_moves_onto_the_function
+    header = "int add();\nint pay(int amount);\n"
+    OLD.product(["", "/** Adds. */\n"]).each do |types, own|
+      code = "#{own}int add(a, b)\n#{types}{ return a; }\n"
+      line = code.lines.index { |text| text.match?(/ [AB]\. ?/) } + 1
+      found = plan({ "a.c" => "#{code}#{PAY}", "a.h" => header })
+
+      assert_includes found.problems.map(&:to_s), "a.c:#{line}: add has a comment on one of its parameters. Write it in the comment of the function, with \\param.", code
+      refute(found.moves.any? { |move| move.to_s.start_with?("a.c:#{line}:") }, code)
+      assert_equal "a.c:#{code.lines.size + 1}: pay -> a.h:2", found.moves.last.to_s
+    end
+  end
+
+  def test_a_comment_on_an_old_parameter_of_a_static_function_stays
+    OLD.each { |types| assert_stays({ "a.c" => "static int add(a, b)\n#{types}{ return a; }\n", "a.h" => "" }) }
+  end
+
+  def test_a_comment_in_front_of_the_body_of_an_old_function_is_on_the_function
+    ["int add(a, b)\nint a;\nint b;\n/** Adds. */\n{ return a; }\n", "/** Adds. */\nint add(a, b)\nint a;\nint b;\n{ return a; }\n"].each do |code|
+      assert_equal(["add -> a.h:1"], moves({ "a.c" => code, "a.h" => "int add(int a, int b);\n" }).map { |move| move.split(": ").last })
+    end
+  end
+
+  def test_a_comment_below_a_macro_with_the_same_name_in_it_is_not_on_a_parameter
+    ["LIST(till)\n/** Pays. */\nint till;\n", "LIST(till)\nint till;\n/** Pays. */\nint till2;\n"].each do |code|
+      name = code[/till\d?(?=;\n\z)/]
+
+      assert_equal(["#{name} -> a.h:1"], moves({ "a.c" => code, "a.h" => "extern int #{name};\n" }).map { |move| move.split(": ").last })
+    end
+  end
 end

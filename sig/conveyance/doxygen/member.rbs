@@ -17,6 +17,9 @@ module Conveyance
       # The halves of marks in its documentation.
       def marks: () -> Array[[ Mark, String ]]
 
+      # Those of them that are on its parameters.
+      def parameter_marks: () -> Array[[ Mark, String ]]
+
       # Where its page says that it is.
       def place: () -> Place?
 

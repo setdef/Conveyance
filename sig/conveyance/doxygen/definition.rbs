@@ -10,6 +10,8 @@ module Conveyance
 
       @lists: Hash[String?, Array[String]]
 
+      @marks: Hash[String?, Array[[ Mark, String ]]]
+
       # The attributes of its location.
       attr_reader location: Hash[String, String]
 
@@ -17,7 +19,7 @@ module Conveyance
       def namespaces: () -> Array[String]
 
       # The halves of marks in its documentation.
-      attr_reader marks: Array[[ Mark, String ]]
+      def marks: () -> Array[[ Mark, String ]]
 
       # Starts with the element's `attributes`.
       def initialize: (Hash[String, String] attributes) -> void
@@ -30,6 +32,9 @@ module Conveyance
 
       # Hears of text in it.
       def say: (String text) -> void
+
+      # Those of them that are on its parameters.
+      def parameter_marks: () -> Array[[ Mark, String ]]
 
       # The types of its parameters, with the number of each parameter of its template in place of
       # that one's name.

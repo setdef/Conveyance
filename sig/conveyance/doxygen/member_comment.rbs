@@ -2,8 +2,6 @@ module Conveyance
   class Doxygen
     # A comment on a function, a variable, or something else that other files can use.
     class MemberComment
-      @comment: DocComment
-
       @joined: JoinedMembers
 
       @member: Member

@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # The parameters of a function, which Doxygen can have comments on.
+    class Parameters < Data
+      # The function.
+      attr_reader joined: JoinedMembers
+
+      # Makes them.
+      def self.new: (joined: JoinedMembers) -> instance
+      def initialize: (joined: JoinedMembers) -> void
+
+      # The halves of marks in their documentation, which the function has too.
+      def marks: () -> Array[[ Mark, String ]]
+
+      # Why `comment` has no declaration to go to, or nil when only its file can use the function.
+      def destination: (DocComment comment, CommentedCode _code, HeaderView _headers) -> Nowhere?
+    end
+  end
+end

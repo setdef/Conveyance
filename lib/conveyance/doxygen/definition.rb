@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class Definition
-      attr_reader :location, :marks
+      attr_reader :location
 
       def initialize(attributes)
         @attributes = attributes
@@ -11,7 +11,7 @@ module Conveyance
         @texts = {}
         # The texts of each element that can be there more than once, under its name.
         @lists = Hash.new { |lists, tag| lists[tag] = [] }
-        @marks = []
+        @marks = Hash.new { |marks, tag| marks[tag] = [] }
         @location = {}
       end
 
@@ -31,9 +31,13 @@ module Conveyance
         in ["templateparamlist", "param", *] then @lists["templateparamlist"].last << " #{text}"
         in ["innernamespace"] then @lists["innernamespace"] << text
         in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
-        else @marks.concat(Mark.in(text))
+        else @marks[@path.first].concat(Mark.in(text))
         end
       end
+
+      def marks = @marks.values.flatten(1)
+
+      def parameter_marks = @marks["param"]
 
       def namespaces = @lists["innernamespace"]
 
