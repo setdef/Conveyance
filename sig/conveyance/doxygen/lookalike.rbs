@@ -15,9 +15,8 @@ module Conveyance
       def self.new: (ours: String, theirs: String) -> instance
       def initialize: (ours: String, theirs: String) -> void
 
-      # The first macro that Doxygen reads in only one of the two, with the character behind it: a parenthesis,
-      # or a space. Nil when there is none.
-      def macro: () -> String?
+      # The first macro that Doxygen reads in only one of the two, or nil when there is none.
+      def macro: () -> LoneMacro?
     end
   end
 end

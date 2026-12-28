@@ -12,7 +12,7 @@ module Conveyance
       def macro
         found = ours.gsub(MACRO).to_a
         others = theirs.gsub(MACRO).to_a
-        [*(found - others), *(others - found)].first
+        [*(found - others), *(others - found)].first&.then { |text| LoneMacro.new(text:) }
       end
     end
   end

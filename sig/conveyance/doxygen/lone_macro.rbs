@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # A macro that Doxygen reads in only one of two declarations, and so takes them for two things.
+    class LoneMacro < Data
+      # The macro, with the character behind it: a parenthesis, or a space.
+      attr_reader text: String
+
+      # Makes one.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # What it is called.
+      def name: () -> String
+
+      # What it can stand for, as PREDEFINED in a Doxyfile has it: what is in its parentheses, or
+      # nothing.
+      def meaning: () -> String
+    end
+  end
+end
