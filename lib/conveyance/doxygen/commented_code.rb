@@ -13,13 +13,21 @@ module Conveyance
 
       def unit_test = UnitTest.new(code:, unity:)
 
-      def declares? = !code.match?(NOTHING)
+      def undocumented(headers)
+        return Nowhere.below_call(call) if call
+        # Doxygen documents nothing with a comment on a member of a class that it hasn't seen.
+        return headers.home.without(member) if member
+
+        Nowhere.unknown(start) if declares?
+      end
 
       def start = code.text[/[\w:~ ]*/].to_s
 
       def call_of(name) = (MacroCall.new(name:, code:) if start == name.to_s)
 
       def member = code.text[MEMBER, 1]
+
+      private def declares? = !code.match?(NOTHING)
     end
   end
 end

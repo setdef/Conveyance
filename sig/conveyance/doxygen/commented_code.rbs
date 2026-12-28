@@ -23,8 +23,9 @@ module Conveyance
       # It as a unit test, which it may not be.
       def unit_test: () -> UnitTest
 
-      # Whether it declares something, and doesn't end a block or only name a type.
-      def declares?: () -> bool
+      # Where a comment on it goes among `headers` when Doxygen documents nothing with that: nowhere
+      # for a reason, or nil when it declares nothing.
+      def undocumented: (HeaderView headers) -> (Destination | Nowhere)?
 
       # What is in front of its first sign.
       def start: () -> String
@@ -34,6 +35,8 @@ module Conveyance
 
       # The full name of the function that it defines outside of its class, or nil.
       def member: () -> String?
+
+      private def declares?: () -> bool
     end
   end
 end
