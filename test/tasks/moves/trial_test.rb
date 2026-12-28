@@ -30,6 +30,13 @@ class MovesTrialTest < Minitest::Test
     assert_equal ["the comment is on another declaration"], kinds(out: LISTED.sub("#pay", "#refund"))
   end
 
+  def test_finds_a_file_that_changes_without_a_move
+    files = FILES.merge("lib/other.rb" => "x = 1\n")
+    found = Dir.mktmpdir { |folder| Moves::Trial.new(project(files), conveyance: StandIn.new(moved: MOVED.merge("lib/other.rb" => "")), folder: File.join(folder, "project")).findings }
+
+    assert_equal ["a file changed that no move is from"], found.map(&:kind)
+  end
+
   def test_a_project_without_a_file_has_a_folder
     Dir.mktmpdir do |folder|
       project({}).write(File.join(folder, "project"))

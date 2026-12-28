@@ -23,7 +23,7 @@ module Moves
 
       @added = @project.files.keys.grep(@language::SIGNATURES).to_h { |path| [path, aligned(path).added] }
       @left = @moves.map(&:from).uniq.group_by(&:path).to_h { |path, places| [path, left(path, places)] }
-      strays + @moves.flat_map { |move| faults(move).map { |kind, detail| finding(kind, move, detail) } }
+      strays + others + @moves.flat_map { |move| faults(move).map { |kind, detail| finding(kind, move, detail) } }
     rescue Alignment::Broken => error
       [Finding.new(kind: "a file changed besides its comments", project: @project, place: @path, detail: error.message)]
     end
@@ -46,6 +46,13 @@ module Moves
         places = added.keys.map { |line| Place.new(path:, line:) } - listed
         places.map { |place| Finding.new(kind: "text came in that the run doesn't list", project: @project, place:, detail: added.fetch(place.line).join) }
       end
+    end
+
+    # Files that no comment comes from or goes to, which stay as they were.
+    private def others
+      paths = @project.files.keys.grep_v(@language::SIGNATURES) - @left.keys
+      changed = paths.reject { |path| @after.fetch(path) == @project.files.fetch(path) }
+      changed.map { |path| Finding.new(kind: "a file changed that no move is from", project: @project, place: path, detail: "") }
     end
 
     private def faults(move)
