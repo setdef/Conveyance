@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # The call of a macro that may make something, whose name is the first argument.
+    class MacroCall < Data
+      SEVERAL: Regexp
+
+      # The name of the macro.
+      attr_reader name: Name
+
+      # The call, and the brace of a body that is behind it.
+      attr_reader code: TightCode
+
+      # Makes one.
+      def self.new: (name: Name, code: TightCode) -> instance
+      def initialize: (name: Name, code: TightCode) -> void
+
+      # What PREDEFINED can say about a macro that makes something for other files.
+      def shared: () -> String
+
+      # What it can say about one that makes something for its file alone.
+      def kept: () -> String
+
+      private def call: () -> String
+
+      private def made: () -> String
+    end
+  end
+end

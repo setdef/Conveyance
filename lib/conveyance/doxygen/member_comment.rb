@@ -10,20 +10,21 @@ module Conveyance
         @code = code
       end
 
-      def destination(macros, written)
+      def destination(headers)
         name = @joined.name
         call = @code.call
         return Nowhere.below_call(call) if call && call.callee == name.word
         return if @member.local?
         return Nowhere.parameter(name) if @comment.nesting.inside?
-        return Nowhere.macro(name) if macros.include?(name)
+        return Nowhere.macro(name) if headers.macro?(name)
 
-        declared = @joined.declared
-        declared.any? ? Destination.new(name:, statements: written.at(declared, name.word)) : undeclared(name, written)
+        @joined.declared.any? ? headers.declaring(@joined) : undeclared(name, headers)
       end
 
-      private def undeclared(name, written)
-        Undeclared.new(name:, code: @code).destination(written) unless @member.kept? || @code.unit_test.function?
+      private def undeclared(name, headers)
+        return if @member.kept? || @code.unit_test.function?
+
+        @code.call?(name) ? Nowhere.call(MacroCall.new(name:, code: @code.code)) : headers.without(name, @member.text)
       end
     end
   end

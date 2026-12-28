@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # In place of a Home, for a source file whose name no header has.
+    class NewHome < Data
+      # The path that one would have.
+      attr_reader header: String
+
+      # Makes one.
+      def self.new: (header: String) -> instance
+      def initialize: (header: String) -> void
+
+      # That path.
+      def headers: () -> Array[String]
+
+      # What becomes of a comment on something called `name` that no header declares.
+      def without: (_Name name) -> Nowhere
+
+      # Where such a thing can be declared, as a message has it.
+      def to_a: () -> parts
+
+      # All of `found`.
+      def nearest: (Array[Statement] found) -> Array[Statement]
+    end
+  end
+end

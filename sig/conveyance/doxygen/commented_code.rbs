@@ -29,9 +29,6 @@ module Conveyance
       # Whether it starts with `name` as the call of a macro does, without a type in front.
       def call?: (Name name) -> bool
 
-      # Whether a body is behind it.
-      def body?: () -> bool
-
       # The full name of the function that it defines outside of its class, or nil.
       def member: () -> String?
     end

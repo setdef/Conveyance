@@ -17,8 +17,6 @@ module Conveyance
 
       def call?(name) = start == name.to_s
 
-      def body? = code.text.end_with?("{")
-
       def member = code.text[MEMBER, 1]
     end
   end

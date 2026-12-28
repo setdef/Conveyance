@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # Something in a source file, and the declaration with its name that Doxygen doesn't take for
+    # that.
+    class Lookalike < Data
+      MACRO: Regexp
+
+      # The code in the source file, as Doxygen reads it.
+      attr_reader ours: String
+
+      # The declaration, as Doxygen reads it, or nothing when Doxygen has nothing there.
+      attr_reader theirs: String
+
+      # Makes one.
+      def self.new: (ours: String, theirs: String) -> instance
+      def initialize: (ours: String, theirs: String) -> void
+
+      # The first macro that only one of the two has, with the character behind it: a parenthesis,
+      # or a space. Nil when there is none.
+      def macro: () -> String?
+    end
+  end
+end

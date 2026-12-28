@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # What the headers of a project have for one source file.
+    class HeaderView < Data
+      # What Doxygen says about the project.
+      attr_reader records: Records
+
+      # The project's code.
+      attr_reader written: WrittenCode
+
+      # The headers that belong to the source file.
+      attr_reader home: _Home
+
+      # Makes one.
+      def self.new: (records: Records, written: WrittenCode, home: _Home) -> instance
+      def initialize: (records: Records, written: WrittenCode, home: _Home) -> void
+
+      # Whether Doxygen takes a macro for something called `name`.
+      def macro?: (Name name) -> bool
+
+      # Where a comment on `joined` goes, which headers declare.
+      def declaring: (JoinedMembers joined) -> Destination
+
+      # What becomes of a comment on something called `name` that no header declares. `text` is its
+      # code, as Doxygen reads it.
+      def without: (Name name, String text) -> (Destination | Nowhere)
+
+      # Where a comment on the namespace `name` goes, or nil when it stays.
+      def opening: (String name) -> (Destination | Nowhere)?
+    end
+  end
+end

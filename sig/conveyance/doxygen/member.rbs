@@ -29,6 +29,9 @@ module Conveyance
       # Whether the source file `file` has it.
       def from?: (String file) -> bool
 
+      # Its code up to the end of its parameters, as Doxygen reads it.
+      def text: () -> String
+
       # Its name without what is around it.
       def word: () -> String
 

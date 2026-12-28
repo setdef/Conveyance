@@ -15,11 +15,7 @@ module Conveyance
       def initialize: (Records records, WrittenCode written) -> void
 
       # Where `comment` goes, whose headers are `home`, or nil when it stays.
-      def of: (DocComment comment, Home home) -> (Destination | Nowhere)?
-
-      private def on_nothing: (DocComment comment, CommentedCode code) -> (Destination | Nowhere)?
-
-      private def on_compound: (Compound compound, Home home) -> (Destination | Nowhere)?
+      def of: (DocComment comment, _Home home) -> (Destination | Nowhere)?
     end
   end
 end

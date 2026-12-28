@@ -20,6 +20,8 @@ module Conveyance
 
       def from?(file) = @whereabouts.source == file
 
+      def text = "#{@definition['type']} #{word}#{@definition['argsstring']}"
+
       def word = @definition["name"]
 
       def declared = (@definition.kind == "friend" || local?) ? [] : @whereabouts.declared

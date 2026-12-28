@@ -1,18 +1,37 @@
 module Conveyance
   class Doxygen
+    # Where headers can declare what a source file has.
+    interface _Home
+      # The paths of the headers.
+      def headers: () -> Array[String]
+
+      # What becomes of a comment on something called `name` that no header declares.
+      def without: (_Name name) -> (Destination | Nowhere)
+
+      # Where such a thing can be declared, as a message has it.
+      def to_a: () -> parts
+
+      # Those of `found` that are in the headers, or all when none is.
+      def nearest: (Array[Statement] found) -> Array[Statement]
+    end
+
     # The headers that belong to a source file.
     class Home < Data
-      # Their paths, or the path that one would have.
+      # Their paths.
       attr_reader headers: Array[String]
 
       # Makes one.
       def self.new: (headers: Array[String]) -> instance
       def initialize: (headers: Array[String]) -> void
 
-      # Those of `found` that are in one of them, or all when none is. The block returns
-      # the path of the file that one is in.
-      def nearest: (Array[Statement] found) { (Statement one) -> String } -> Array[Statement]
-                 | (Array[String] found) { (String one) -> String } -> Array[String]
+      # What becomes of a comment on something called `name` that no header declares.
+      def without: (_Name name) -> Destination
+
+      # Where such a thing can be declared, as a message has it.
+      def to_a: () -> parts
+
+      # Those of `found` that are in one of them, or all when none is.
+      def nearest: (Array[Statement] found) -> Array[Statement]
     end
   end
 end

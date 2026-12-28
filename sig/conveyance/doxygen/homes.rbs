@@ -2,7 +2,7 @@ module Conveyance
   class Doxygen
     # Which header belongs to a source file.
     class Homes
-      @headers: Array[SourcePath]
+      @headers: Hash[String, Array[SourcePath]]
 
       @ending: String
 
@@ -11,7 +11,7 @@ module Conveyance
 
       # The headers with the name of the source file `path`, in the folders most like its own.
       # When there are none, the one that could be added beside it.
-      def of: (String path) -> Home
+      def of: (String path) -> _Home
     end
   end
 end

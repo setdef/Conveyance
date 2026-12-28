@@ -3,13 +3,14 @@
 module Conveyance
   class Doxygen
     class Definition
-      attr_reader :types, :location, :namespaces, :marks
+      attr_reader :location, :namespaces, :marks
 
       def initialize(attributes)
         @attributes = attributes
         @path = []
         @texts = {}
         @types = []
+        @template = []
         @namespaces = []
         @marks = []
         @location = {}
@@ -20,6 +21,7 @@ module Conveyance
         case @path
         when ["location"] then @location = attributes
         when ["param"] then @types << +""
+        when ["templateparamlist", "param"] then @template << +""
         end
       end
 
@@ -28,11 +30,14 @@ module Conveyance
       def say(text)
         case @path
         in ["param", "type", *] then @types.last << text
+        in ["templateparamlist", "param", *] then @template.last << " #{text}"
         in ["innernamespace"] then @namespaces << text
         in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
         else @marks.concat(Mark.in(text))
         end
       end
+
+      def types = Template.new(parameters: @template).numbered(@types)
 
       def [](part) = @texts.fetch(part, "")
 

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `conveyance move doxygen` moves a doc comment that stands below the call of a macro without a semicolon, such as `module_init(till_start)`, or below `ALIGNED(4) static int till;` in a `.c` file. Such a comment used to stop the move with a message about the macro, also when it was on a `static` function. Where Conveyance can't tell whether the call goes on below the comment, the message has the line of the call, and what to write.
+- `conveyance move doxygen` moves the comment on a template whose parameter has another name in the header, such as `Node` for `DocNode`. The message used to say that the function has no declaration.
+- The messages of `conveyance move doxygen` about declarations say more of what people need. When a macro such as `UNUSED` among the parameters keeps a function and its declaration apart, the message has the macro and what to write in `PREDEFINED`. When the header has another function with the same name, it says where to declare this one. When no header has the name of the source file, it says that the header would be a new one. For a macro that makes something, it has what to write when only that file uses the result.
 
 ## [0.2.14] - 2026-12-28
 

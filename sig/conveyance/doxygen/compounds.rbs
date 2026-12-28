@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # The classes, namespaces, and files of a project.
+    class Compounds < Data
+      # They, as Doxygen has a page for each.
+      attr_reader found: Array[Compound]
+
+      # Makes them.
+      def self.new: (found: Array[Compound]) -> instance
+      def initialize: (found: Array[Compound]) -> void
+
+      # Which of them a comment is on.
+      def marks: () -> Marks[Compound]
+
+      # The paths of the headers that open the namespace `namespace`.
+      def headers: (String namespace) -> Array[String]
+
+      # They as things that Doxygen documents.
+      def things: () -> Array[Thing]
+    end
+  end
+end

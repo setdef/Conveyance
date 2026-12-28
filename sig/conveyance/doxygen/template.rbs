@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # The template that a function is, which has no parameters for one that is none.
+    class Template < Data
+      NAME: Regexp
+
+      # Each parameter as Doxygen has it, with its name at the end.
+      attr_reader parameters: Array[String]
+
+      # Makes one.
+      def self.new: (parameters: Array[String]) -> instance
+      def initialize: (parameters: Array[String]) -> void
+
+      # `types`, with the number of each parameter in place of its name.
+      def numbered: (Array[String] types) -> Array[String]
+    end
+  end
+end

@@ -1,15 +1,16 @@
 module Conveyance
   class Doxygen
     # A comment on a namespace, which has no one declaration.
-    class NamespaceComment
-      @name: String
+    class NamespaceComment < Data
+      # The name of the namespace.
+      attr_reader name: String
 
-      @headers: Array[String]
+      # Where headers open it.
+      attr_reader openings: Array[Statement]
 
-      @written: WrittenCode
-
-      # Takes the name of the namespace, and the paths of the headers that open it.
-      def initialize: (String name, Array[String] headers, WrittenCode written) -> void
+      # Makes one.
+      def self.new: (name: String, openings: Array[Statement]) -> instance
+      def initialize: (name: String, openings: Array[Statement]) -> void
 
       # Where it goes, or nil when it stays, since no header opens the namespace.
       def destination: () -> (Destination | Nowhere)?

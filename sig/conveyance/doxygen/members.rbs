@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # The functions, variables, and other members of a project.
+    class Members < Data
+      # They, each once.
+      attr_reader found: Array[JoinedMembers]
+
+      # Makes them.
+      def self.new: (found: Array[JoinedMembers]) -> instance
+      def initialize: (found: Array[JoinedMembers]) -> void
+
+      # Which of them a comment is on.
+      def marks: () -> Marks[JoinedMembers]
+
+      # They as things that Doxygen documents.
+      def things: () -> Array[Thing]
+
+      # The code of the one whose page says that it is at `place`, as Member#text has it, or
+      # nothing when Doxygen has none there.
+      def text_at: (Place place) -> String
+    end
+  end
+end

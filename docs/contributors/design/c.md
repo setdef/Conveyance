@@ -20,9 +20,9 @@ Five objects each have the answer to one question. The rest of the code asks the
 | - | - | - |
 | What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
 | What does a comment say? | `DocComment` | `Comments` finds them, `Waiting` has those that code follows, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
-| What does Doxygen document? | `Records` | `Things` has the documentation under each name. Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. |
+| What does Doxygen document? | `Records` | `Things` has the documentation under each name. Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. It goes by the types of the parameters, where `Template` has the number of each template parameter in place of its name, since Doxygen takes a method template with other names for another one. |
 | Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
-| Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
+| Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. `HeaderView` has what the headers offer one source file. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
 
 **The statements and the copy come from one walk,** so they can't disagree about what is in a branch, or in which block a line is. A statement in the body of a function or in a table is left out, because nothing outside of the file can use what is there. `Block` decides that from the code in front of the brace, before Doxygen has read anything. `Linkage` decides it for everything else, from what Doxygen says.
 
@@ -70,7 +70,7 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 **`Linkage` decides whether other files can use something,** by the rules of the language: `static`, an unnamed namespace, a type in a source file, and `main` keep it in its file, and so does a constant in C++ that no header declares. A comment on such a thing stays without a message. For anything else, a missing declaration is a problem.
 
-**A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" would ask for a second declaration. `Nowhere` has the reasons that people meet: other types, an unknown macro, or a `\cond` around it.
+**A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" alone would ask for a second declaration when the header has the right one. `Lookalike` compares the two as Doxygen reads them, so a macro that `PREDEFINED` already covers is in neither. When a macro is in one of the two alone, that is the reason, and the message has what to write for it. Nothing in the code says whether the header has the same function with types that are written in another way or another function with the same name, so the other message has both.
 
 **A unit test has no declaration either,** so a comment on one stays. For the macros of the test frameworks, Doxygen has many answers: a function called `TEST`, nothing at all, or the macro on the line above. So `UnitTest` goes by the code below the comment. It takes the words in a macro's name, and not a list, because a framework has dozens of such macros, and projects make some for themselves. The tests of Unity are functions, and only a file that includes `unity.h` can have one. One that a header declares moves all the same, as a runner that people write by hand needs that.
 

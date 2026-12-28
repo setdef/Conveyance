@@ -6,14 +6,14 @@ module Conveyance
       attr_reader comment: DocComment
 
       # The headers that belong to its file.
-      attr_reader home: Home
+      attr_reader home: _Home
 
       # Where it goes.
       attr_reader destination: Destination | Nowhere
 
       # Makes one.
-      def self.new: (comment: DocComment, home: Home, destination: Destination | Nowhere) -> instance
-      def initialize: (comment: DocComment, home: Home, destination: Destination | Nowhere) -> void
+      def self.new: (comment: DocComment, home: _Home, destination: Destination | Nowhere) -> instance
+      def initialize: (comment: DocComment, home: _Home, destination: Destination | Nowhere) -> void
 
       # The comment for the core.
       def to_comment: () -> Comment

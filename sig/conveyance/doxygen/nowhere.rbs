@@ -15,16 +15,22 @@ module Conveyance
       # For one on a function that Doxygen takes to be called `name`, which is a macro.
       def self.macro: (Name name) -> Nowhere
 
-      # For one on something that is declared at `place` in a way that Doxygen doesn't take
-      # for the same.
-      def self.unlike: (_Name name, Place place) -> Nowhere
+      # For one on something that is declared at `place` in a way that Doxygen doesn't take for the
+      # same. `home` is where this one can be declared.
+      def self.unlike: (_Name name, Place place, _Home home) -> Nowhere
+
+      # For one on something that is declared at `place`, where only one of the two has `macro`,
+      # as Lookalike#macro has it.
+      def self.between: (_Name name, Place place, String macro) -> Nowhere
+
+      # For one on something that no header declares, where the project lacks the header `home`.
+      def self.homeless: (_Name name, _Home home) -> Nowhere
 
       # For one on code that Doxygen documents nothing with, and which starts with `name`.
       def self.unknown: (_Name name) -> Nowhere
 
-      # For one on the call of the macro `name`, which can stand for something like `example`,
-      # where `x` is what is in the parentheses.
-      def self.call: (Name name, String example) -> Nowhere
+      # For one on `call`.
+      def self.call: (MacroCall call) -> Nowhere
 
       # For one on the namespace `name`, which several headers open.
       def self.shared: (_Name name) -> Nowhere
@@ -47,7 +53,7 @@ module Conveyance
       def explained: (Comment comment) -> Array[Comment]
 
       # The reason.
-      def objections: (DocComment _comment, Home _home, Declarations _declarations) -> Array[parts]
+      def objections: (DocComment _comment, _Home _home, Declarations _declarations) -> Array[parts]
     end
   end
 end

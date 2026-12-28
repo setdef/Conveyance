@@ -8,8 +8,9 @@ module Conveyance
 
       @attributes: Hash[String, String]
 
-      # The types of its parameters.
-      attr_reader types: Array[String]
+      @types: Array[String]
+
+      @template: Array[String]
 
       # The attributes of its location.
       attr_reader location: Hash[String, String]
@@ -31,6 +32,10 @@ module Conveyance
 
       # Hears of text in it.
       def say: (String text) -> void
+
+      # The types of its parameters, with the number of each parameter of its template in place of
+      # that one's name.
+      def types: () -> Array[String]
 
       # The text of `part`: `name`, `argsstring`, `type`, or `compoundname`. The empty string
       # when it has none.

@@ -18,7 +18,7 @@ module Conveyance
 
       # What keeps `comment`, whose headers are `home`, from going onto the nearest of the
       # declarations, which are among `declarations`.
-      def objections: (DocComment comment, Home home, Declarations declarations) -> Array[parts]
+      def objections: (DocComment comment, _Home home, Declarations declarations) -> Array[parts]
     end
   end
 end

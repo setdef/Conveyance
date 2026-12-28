@@ -2,18 +2,11 @@
 
 module Conveyance
   class Doxygen
-    class NamespaceComment
-      def initialize(name, headers, written)
-        @name = name
-        @headers = headers
-        @written = written
-      end
-
+    class NamespaceComment < Data.define(:name, :openings)
       def destination
-        return Nowhere.shared(@name) if @headers.size > 1
+        return Nowhere.shared(name) if openings.uniq(&:file).size > 1
 
-        opening = @written.like(Pattern.new(@name).namespace, @headers)
-        Destination.new(name: @name, statements: opening.take(1)) if opening.any?
+        Destination.new(name:, statements: openings.take(1)) if openings.any?
       end
     end
   end

@@ -349,8 +349,8 @@ class DoxygenTest < Minitest::Test
     # Doxygen gives the comment to both.
     inline = "static inline int pay(int amount) { return 1; }\n"
 
-    assert_equal ["order.c:1: pay is declared at a.h:1, #{UNLIKE}"], problems({ "a.h" => inline, "order.c" => PAY })
-    assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems({ "a.c" => inline.delete_prefix("static "), "order.c" => PAY })
+    assert_equal ["order.c:1: pay is declared at a.h:1, #{unlike('a new header, order.h, or in one that this file includes')}"], problems({ "a.h" => inline, "order.c" => PAY })
+    assert_equal ["order.c:1: pay has no declaration. Declare it in a new header, order.h, or in one that this file includes."], problems({ "a.c" => inline.delete_prefix("static "), "order.c" => PAY })
   end
 
   def test_a_declaration_can_say_the_types_in_another_way
@@ -480,15 +480,19 @@ class DoxygenTest < Minitest::Test
     assert_stays({ "order.c" => "static #{code}", "order.h" => "" })
   end
 
-  UNLIKE = "and Doxygen doesn't take that for the same thing. Give its parameters the same types in both, say in PREDEFINED in the project's Doxyfile what a macro in front of it stands for, or, when the declaration is in a @cond, take it out or put this comment in one too."
+  # Behind the place of a declaration in a message, where `header` can declare the other one.
+  def unlike(header) = "and Doxygen doesn't take that for the same thing. If it's another one, such as an overload, declare this one too, in #{header}. If not, write the types of the parameters the same way in both, or take the declaration out of its @cond."
+
+  # The same for one that differs by a macro, which stands for what `meaning` says.
+  def with_macro(name, meaning) = "but #{name} is only in one of the two, so Doxygen takes them for different ones. Say in the project's Doxyfile what that macro stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"#{meaning}\"."
 
   def test_a_declaration_that_doxygen_does_not_take_for_one_stops
-    ["LIB(int) pay(int amount);\n", "int pay(unsigned amount);\n", "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"].each do |header|
+    ["int pay(unsigned amount);\n", "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"].each do |header|
       line = header.lines.index { |text| text.include?("pay") } + 1
 
-      assert_equal ["order.c:1: pay is declared at order.h:#{line}, #{UNLIKE}"], problems(in_order("/** Pays. */", header))
+      assert_equal ["order.c:1: pay is declared at order.h:#{line}, #{unlike('order.h')}"], problems(in_order("/** Pays. */", header))
     end
-    assert_equal ["order.c:1: pay is declared at order.h:1, #{UNLIKE}"], problems({ "order.c" => "/** Pays. */\nint pay(a) int a; { return a; }\n", "order.h" => "int pay();\n" })
+    assert_equal ["order.c:1: pay is declared at order.h:1, #{unlike('order.h')}"], problems({ "order.c" => "/** Pays. */\nint pay(a) int a; { return a; }\n", "order.h" => "int pay();\n" })
   end
 
   def test_a_problem_with_one_comment_is_none_of_another
@@ -539,21 +543,21 @@ class DoxygenTest < Minitest::Test
 
     assert_equal ["till_test.c:2: test_pays -> till_test.h:1"], moves({ "till_test.c" => "#include \"unity.h\"\n#{test}", "till_test.h" => "void test_pays(void);\n" })
     ["#include \"community.h\"", "// #include \"unity.h\""].each do |line|
-      assert_equal ["till_test.c:2: test_pays has no declaration. Declare it in till_test.h."], problems({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" })
+      assert_equal ["till_test.c:2: test_pays has no declaration. Declare it in a new header, till_test.h, or in one that this file includes."], problems({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" })
     end
-    assert_equal ["till_test.c:2: pay has no declaration. Declare it in till_test.h."], problems({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nvoid pay(void)\n{\n}\n", "till.h" => "" })
+    assert_equal ["till_test.c:2: pay has no declaration. Declare it in a new header, till_test.h, or in one that this file includes."], problems({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nvoid pay(void)\n{\n}\n", "till.h" => "" })
   end
 
   def test_a_comment_on_something_else_in_front_of_a_unit_test_is_not_on_the_test
     test = "TEST(Till, Pays)\n{\n}\n"
 
-    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in till_test.h."], problems({ "till_test.cpp" => "int paid = 0; ///< Paid,\n              ///< in cents.\n#{test}", "till.h" => "" })
-    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in till_test.h."], problems({ "till_test.cpp" => "/// Paid.\nint paid = TEST_VALUE(1);\n", "till.h" => "" })
+    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in a new header, till_test.h, or in one that this file includes."], problems({ "till_test.cpp" => "int paid = 0; ///< Paid,\n              ///< in cents.\n#{test}", "till.h" => "" })
+    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in a new header, till_test.h, or in one that this file includes."], problems({ "till_test.cpp" => "/// Paid.\nint paid = TEST_VALUE(1);\n", "till.h" => "" })
     assert_equal ["till_test.cpp:1: TEST_API is a macro, and Doxygen takes it for the name of a function. Say in the project's Doxyfile what it stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"TEST_API(x)=x\"."], problems({ "till_test.cpp" => "/// Pays.\nTEST_API(int) pay(int amount)\n{\n}\n", "till.h" => "TEST_API(int) pay(int amount);\n" })
   end
 
   def test_the_call_of_a_macro_says_what_helps
-    message = -> (macro, example) { "#{macro} is used here as macros are, without a type in front. If it declares something, say what it stands for in PREDEFINED in the project's Doxyfile, as in PREDEFINED = \"#{macro}(x)=#{example}\", with MACRO_EXPANSION = YES. If not, start its comment with /* to keep it here." }
+    message = -> (macro, example) { "#{macro} is used like a macro here. Say in the project's Doxyfile what it makes, with MACRO_EXPANSION = YES and PREDEFINED = \"#{macro}(x)=#{example}\", or \"#{macro}(x)=static #{example}\" if only this file uses that. If it makes nothing, start its comment with /* to keep it here." }
     code = "/** One. */\nSHOP_HANDLER(one)\n{\n}\n\n/** Two. */\nSHOP_VALUE(two);\n"
     files = { "order.c" => code, "order.h" => "void one(void);\nextern int two;\n" }
 
@@ -585,14 +589,14 @@ class DoxygenTest < Minitest::Test
   end
 
   def test_the_message_has_the_first_declaration
-    assert_equal ["order.c:1: pay is declared at a.h:1, #{UNLIKE}"], problems({ **in_order("/** Pays. */", "int pay(unsigned a);\n"), "a.h" => "int pay(unsigned a);\n" })
+    assert_equal ["order.c:1: pay is declared at a.h:1, #{unlike('order.h')}"], problems({ **in_order("/** Pays. */", "int pay(unsigned a);\n"), "a.h" => "int pay(unsigned a);\n" })
   end
 
   def test_what_a_class_declares_is_no_declaration_of_a_free_function
     note = "struct Note {\n  bool operator==(const Note &b) const;\n  int pay(int a);\n};\n"
 
     assert_equal ["till.cpp:2: operator== has no declaration. Declare it in till.h."], problems({ "till.cpp" => "struct Till;\n/** Alike. */\nbool operator==(const Till &a, int b) { return true; }\n", "till.h" => "", "note.h" => note })
-    assert_equal ["order.cpp:1: pay is declared at order.h:5, #{UNLIKE}"], problems({ "order.cpp" => PAY, "order.h" => "#{note}int pay(unsigned a);\n" })
+    assert_equal ["order.cpp:1: pay is declared at order.h:5, #{unlike('order.h')}"], problems({ "order.cpp" => PAY, "order.h" => "#{note}int pay(unsigned a);\n" })
   end
 
   def test_what_compilers_know_beside_the_language_makes_no_difference
@@ -818,7 +822,7 @@ class DoxygenTest < Minitest::Test
   def test_the_call_of_a_macro_above_a_directive_keeps_its_name
     code = "/** Starts. */\nmodule_init(till_start)\n#ifdef MODULE\n#endif\n/** Pays. */\nint pay(int a) { return a; }\n"
 
-    assert_equal(["a.c:1: module_init is used here as macros are"], problems({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |text| text[/\A[^,]+/] })
+    assert_equal(["a.c:1: module_init is used like a macro here. Say in the project's Doxyfile what it makes"], problems({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |text| text[/\A[^,]+/] })
   end
 
   def test_the_types_of_old_parameters_are_no_code_below_a_call
@@ -843,5 +847,74 @@ class DoxygenTest < Minitest::Test
     files = { "a.c" => "module_init(q)\n/** Four. */\nstatic_assert(1, \"x\");\n/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => "int pay(int a);\n" }
 
     assert_equal(["This comment"], problems(files).map { |text| text[/(?<=: )This comment/] })
+  end
+
+  def test_a_template_parameter_can_have_another_name_in_the_header
+    header = "class V {\n  template <class DocNode> void start(const DocNode &n);\n};\n"
+
+    assert_empty(problems({ "v.cpp" => "/** Starts. */\ntemplate <class Node> void V::start(const Node &n) {}\n", "v.h" => header }).grep(/has no declaration/))
+    assert_moved({ "v.cpp" => "/** Starts. */\ntemplate <class Node> void V::start(const Node &n) {}\n", "v.h" => header },
+      { "v.cpp" => "template <class Node> void V::start(const Node &n) {}\n", "v.h" => header.sub("  template", "  /** Starts. */\n  template") })
+  end
+
+  def test_the_other_names_of_template_parameters_keep_overloads_apart
+    header = "template <class A, int N, class... R> void pay(A (&a)[N], R... r);\ntemplate <class A, class B> void pay(A a, B *b);\ntemplate <class A, class B> void pay(B *b, A a);\n"
+    code = "/** One. */\ntemplate <class T, int M, class... S> void pay(T (&a)[M], S... r) {}\n/** Two. */\ntemplate <class B, class C> void pay(B a, C *b) {}\n/** Three. */\ntemplate <class B, class A> void pay(A *b, B a) {}\n"
+
+    assert_equal ["till.cpp:1: pay -> till.h:1", "till.cpp:3: pay -> till.h:2", "till.cpp:5: pay -> till.h:3"], moves({ "till.cpp" => code, "till.h" => header })
+  end
+
+  # A project's Doxyfile that says what macros stand for.
+  def predefined(*meanings) = { "Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = #{meanings.map { |meaning| "\"#{meaning}\"" }.join(' ')}\n" }
+
+  LOG = "/** Logs. */\nvoid log(int level) {}\n"
+
+  def test_a_macro_in_one_of_the_two_is_in_the_message
+    {
+      ["void log(UNUSED int level)", "void log(int level);"] => ["UNUSED", "UNUSED="],
+      ["void log(UNUSED struct till const *a)", "void log(struct till const *a);"] => ["UNUSED", "UNUSED="],
+      ["void log(int UNUSED(level))", "void log(int level);"] => ["UNUSED", "UNUSED(x)=x"],
+      ["void log(int level)", "void log(_In_ int level);"] => ["_In_", "_In_="],
+      ["void log(int level)", "LIB(void) log(int level);"] => ["LIB", "LIB(x)=x"],
+    }.each do |(code, declaration), (macro, meaning)|
+      files = { "a.c" => "/** Logs. */\n#{code} {}\n", "a.h" => "#{declaration}\n" }
+
+      assert_equal ["a.c:1: log is declared at a.h:1, #{with_macro(macro, meaning)}"], problems(files)
+      assert_equal ["a.c:1: log -> a.h:1"], moves(files.merge(predefined(meaning)))
+    end
+  end
+
+  def test_a_type_in_capitals_or_a_macro_in_both_is_no_reason
+    [["void log(DWORD level)", "void log(unsigned long level);"], ["void log(FILE *a, int b)", "void log(void *a, int b);"], ["void log(IN int a)", "void log(IN long a);"]].each do |code, declaration|
+      assert_equal ["a.c:1: log is declared at a.h:1, #{unlike('a.h')}"], problems({ "a.c" => "/** Logs. */\n#{code} {}\n", "a.h" => "#{declaration}\n" })
+    end
+    known = { "a.c" => "/** Logs. */\nvoid log(UNUSED int level) {}\n", "a.h" => "void log(long level);\n", **predefined("UNUSED=") }
+
+    assert_equal ["a.c:1: log is declared at a.h:1, #{unlike('a.h')}"], problems(known)
+  end
+
+  def test_a_declaration_of_another_function_with_the_name_can_have_one_beside_it
+    files = { "one/a.c" => LOG, "one/a.h" => "", "two/b.h" => "void log(char *text);\n" }
+
+    assert_equal ["one/a.c:1: log is declared at two/b.h:1, #{unlike('one/a.h')}"], problems(files)
+    assert_equal ["one/a.c:1: log -> one/a.h:1"], moves(files.merge("one/a.h" => "void log(int level);\n"))
+  end
+
+  def test_a_header_that_does_not_exist_is_called_a_new_one
+    files = { "a.c" => "#include \"b.h\"\n#{LOG}", "b.h" => "int z;\n" }
+
+    assert_equal ["a.c:2: log has no declaration. Declare it in a new header, a.h, or in one that this file includes."], problems(files)
+    ["a.h", "b.h"].each { |header| assert_equal ["a.c:2: log -> #{header}:1"], moves(files.merge(header => "void log(int level);\n")) }
+    assert_equal ["a.cpp:1: Till::pay has no declaration. Declare it in a new header, a.h, or in one that this file includes."], problems({ "a.cpp" => "/** Pays. */\nint Till::pay() { return 1; }\n", "b.h" => "" })
+  end
+
+  def test_a_macro_can_make_what_only_its_file_uses
+    { "SHOP_HANDLER(erase)\n{\n}\n" => ["SHOP_HANDLER(x)", "void x(void)", "void erase(void);"], "SHOP_HANDLER(erase, 2)\n{\n}\n" => ["SHOP_HANDLER(x, ...)", "void x(void)", "void erase(void);"], "SHOP_VALUE(erase);\n" => ["SHOP_VALUE(x)", "int x", "extern int erase;"] }.each do |code, (macro, made, declaration)|
+      files = { "a.c" => "/** Erases. */\n#{code}", "a.h" => "#{declaration}\n" }
+
+      assert_equal(["#{macro}=#{made}", "#{macro}=static #{made}"], problems(files).first.scan(/"([^"]+)"/).flatten)
+      assert_equal ["a.c:1: erase -> a.h:1"], moves(files.merge(predefined("#{macro}=#{made}")))
+      assert_stays(files.merge("a.h" => "", **predefined("#{macro}=static #{made}")))
+    end
   end
 end

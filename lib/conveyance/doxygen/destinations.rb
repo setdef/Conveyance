@@ -5,8 +5,8 @@ module Conveyance
     class Destinations
       def initialize(records, written)
         @records = records
-        @members = records.members
-        @compounds = records.compounds
+        @members = records.members.marks
+        @compounds = records.compounds.marks
         @written = written
       end
 
@@ -16,23 +16,14 @@ module Conveyance
         code = @written.below(comment)
         return if code.unit_test.macro? && !comment.elsewhere?
 
+        headers = HeaderView.new(records: @records, written: @written, home:)
         member = @members.of(comment)
-        return MemberComment.new(comment, member, code).destination(@records.macros, @written) if member
+        return MemberComment.new(comment, member, code).destination(headers) if member
 
         compound = @compounds.of(comment)
-        compound ? on_compound(compound, home) : on_nothing(comment, code)
-      end
+        return headers.opening(compound.name) if compound
 
-      private def on_nothing(comment, code)
-        StrayComment.new(code:).destination unless comment.sections.hidden
-      end
-
-      private def on_compound(compound, home)
-        # No header opens a type or a file as a namespace, so a comment on one stays. That of a
-        # type in a header is there already, and that of one in a source file is of no use
-        # elsewhere.
-        name = compound.name
-        NamespaceComment.new(name, home.nearest(@records.headers(name), &:itself), @written).destination
+        StrayComment.new(code:).destination(home) unless comment.sections.hidden
       end
     end
   end
