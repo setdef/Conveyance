@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- In C, C++, and JavaScript projects, Conveyance passes over `node_modules`, `vcpkg_installed`, `vendor/bundle`, a folder of vcpkg's, which has `.vcpkg-root` in it, and an unpacked app of Conveyance's. `conveyance move doxygen` used to move the comments of installed packages, and to report problems about them.
 - `conveyance move doxygen` moves a doc comment that stands below the call of a macro without a semicolon, such as `module_init(till_start)`, or below `ALIGNED(4) static int till;` in a `.c` file. Such a comment used to stop the move with a message about the macro, also when it was on a `static` function. Where Conveyance can't tell whether the call goes on below the comment, the message has the line of the call, and what to write.
+
+## [0.2.14] - 2026-12-28
+
+### Fixed
+
+- In C, C++, and JavaScript projects, Conveyance passes over `node_modules`, `vcpkg_installed`, `vendor/bundle`, a folder of vcpkg's, which has `.vcpkg-root` in it, and an unpacked app of Conveyance's. `conveyance move doxygen` used to move the comments of installed packages, and to report problems about them.
 
 ## [0.2.13] - 2026-12-28
 
@@ -204,7 +209,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.13...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.14...HEAD
+[0.2.14]: https://github.com/setdef/Conveyance/releases/tag/v0.2.14
 [0.2.13]: https://github.com/setdef/Conveyance/releases/tag/v0.2.13
 [0.2.12]: https://github.com/setdef/Conveyance/releases/tag/v0.2.12
 [0.2.11]: https://github.com/setdef/Conveyance/releases/tag/v0.2.11
