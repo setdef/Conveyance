@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-28
+
 ### Fixed
 
 - `conveyance move doxygen` leaves the comments on the values of an array where they are. With Doxygen 1.18.0, each used to stop the move with a message to keep one of two comments on the array. A comment in the body of a type that a source file defines stays too when another source file has a type with the same name.
@@ -180,7 +182,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.10...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.11...HEAD
+[0.2.11]: https://github.com/setdef/Conveyance/releases/tag/v0.2.11
 [0.2.10]: https://github.com/setdef/Conveyance/releases/tag/v0.2.10
 [0.2.9]: https://github.com/setdef/Conveyance/releases/tag/v0.2.9
 [0.2.8]: https://github.com/setdef/Conveyance/releases/tag/v0.2.8
