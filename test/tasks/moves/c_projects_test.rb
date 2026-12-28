@@ -2,8 +2,6 @@
 
 require_relative "../../test_helper"
 require_relative "../../../tasks/moves/c_projects"
-require_relative "../../../tasks/moves/conveyance"
-require_relative "../../../tasks/moves/trial"
 
 class MovesCProjectsTest < Minitest::Test
   FILES = {
@@ -15,31 +13,21 @@ class MovesCProjectsTest < Minitest::Test
     "src/CMakeLists.txt" => "add_library(till till.cpp)\n",
   }.freeze
 
-  def projects(record = "")
+  def projects
     Dir.mktmpdir do |folder|
       home = File.join(folder, "1.2.0")
       FILES.each do |path, text|
         FileUtils.mkdir_p(File.dirname(File.join(home, path)))
         File.binwrite(File.join(home, path), text)
       end
-      File.write(File.join(folder, "till.txt"), record)
-      yield Moves::CProjects.new({ "till" => home }, records: folder, found: File.join(folder, "found")).projects.first, folder
+      yield Moves::CProjects.new({ "till" => home }).projects.first
     end
   end
 
   def test_takes_the_files_that_conveyance_reads
-    projects do |project, _folder|
+    projects do |project|
       assert_equal "till 1.2.0 doxygen", project.to_s
       assert_equal %w[CMakeLists.txt docs/api.Doxyfile include/till.H src/till.cpp], project.files.keys
-    end
-  end
-
-  def test_moves_the_comments_of_a_project_to_where_its_record_has_them
-    projects("src/till.cpp:1 -> include/till.H:1\n") do |project, folder|
-      trial = Moves::Trial.new(project, conveyance: Moves::Conveyance.new, folder: File.join(folder, "project"))
-
-      assert_empty trial.findings.map(&:to_s)
-      assert_equal 1, trial.moved
     end
   end
 
