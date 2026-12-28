@@ -825,6 +825,17 @@ class DoxygenTest < Minitest::Test
     assert_equal(["a.c:1: module_init is used like a macro here. Say in the project's Doxyfile what it makes"], problems({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |text| text[/\A[^,]+/] })
   end
 
+  def test_a_comment_behind_a_macro_is_on_what_is_in_front_of_it
+    ["int log(int a) HINT(nonnull);", "static int log(int a) PURE;", "ALIGNED(4) int log;"].product(%w[c cpp]).each do |code, ending|
+      files = { "a.#{ending}" => "#{code} ///< Logs.\n              ///< Now.\n\nint pay(int a) { return a; }\n", "a.h" => "int pay(int a);\n" }
+
+      refute_includes(plan(files).moves.map(&:to_s) + problems(files), "a.#{ending}:1: pay -> a.h:1")
+    end
+    header = "int log(int a) HINT(nonnull);\n  /*!< Logs. */\nint pay(int a) HINT(nonnull);\n"
+
+    assert_moved({ "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n", "a.h" => header }, { "a.c" => "int pay(int a) { return a; }\n", "a.h" => header.sub("int pay", "/** Pays. */\nint pay") })
+  end
+
   def test_the_types_of_old_parameters_are_no_code_below_a_call
     ["/** Pays. */\npay(a)\nint a;\n{ return a; }\n", "add(b, c)\nint b;\nchar c[2];\n{ return 1; }\n/** Pays. */\nint pay(int a) { return a; }\n"].each do |code|
       assert_equal ["pay -> a.h:1"], moves({ "a.c" => code, "a.h" => "int pay(int a);\n" }).map { |move| move.split(": ").last }

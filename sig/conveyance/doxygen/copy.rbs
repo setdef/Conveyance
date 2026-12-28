@@ -10,8 +10,6 @@ module Conveyance
 
       @pieces: Array[String]
 
-      @code: Integer
-
       # Starts without a piece.
       def initialize: () -> void
 
@@ -24,7 +22,8 @@ module Conveyance
       # Puts `words` in front of the piece numbered `piece`.
       def mark: (Integer piece, String words) -> void
 
-      # Ends the last code in it, which has the call of a macro without a semicolon.
+      # Ends the last code in it, which has the call of a macro without a semicolon, behind the
+      # comments that are behind that code.
       def end_call: () -> void
 
       # The line that the piece numbered `piece` starts on.

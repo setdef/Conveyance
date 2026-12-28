@@ -10,8 +10,8 @@ module Conveyance
 
       def numbered(types)
         # A parameter can have another name in each place, and is the same one by its number.
-        numbers = parameters.map { |parameter| parameter[NAME] }.each_with_index.to_h
-        types.map { |type| type.gsub(/\w+/) { |word| numbers.fetch(word, word).to_s } }
+        names = parameters.map { |parameter| parameter[NAME] }
+        types.map { |type| type.gsub(/\w+/) { |word| (names.index(word) || word).to_s } }
       end
     end
   end

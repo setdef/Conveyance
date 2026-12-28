@@ -10,6 +10,7 @@ module Conveyance
         @copy = Copy.new
         @draft = Draft.new(lines, 0)
         @statements = {}
+        @in_call = false
       end
 
       def add(part)
@@ -20,10 +21,10 @@ module Conveyance
       def block(piece) = Block.new(piece:, heading: @draft.heading, header:)
 
       def end_call(blocks, code)
-        return unless @draft.open_call.ends_above?(code)
-
-        @copy.end_call
-        finish(blocks)
+        alone = @draft.open_call.ends_above?(code)
+        @copy.end_call if alone || @in_call
+        @in_call = false
+        finish(blocks) if alone
       end
 
       def call_above(blocks, code)
@@ -31,7 +32,8 @@ module Conveyance
       end
 
       def finish(blocks)
-        @copy.end_call if @draft.open_call.goes_on?
+        # A comment behind the statement is still a part of it.
+        @in_call = @draft.open_call.goes_on?
         # Nobody asks what is in the body of a function, or in a table.
         record(blocks) unless blocks.own?
         @draft = @draft.next

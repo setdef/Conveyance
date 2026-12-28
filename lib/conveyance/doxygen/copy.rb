@@ -8,21 +8,18 @@ module Conveyance
       # the last sign.
       END_OF_CALL = ";{};"
 
-      # A piece that isn't space or a definition.
-      CODE = /\A\s*[^\s#]/
+      # A piece with code, or with a comment that is on the code in front of it.
+      CODE = %r{\A\s*(?:/\*\*<|[^\s\#/])}
 
       private_constant :END_OF_CALL, :CODE
 
       def initialize
         @pieces = []
-        @code = 0
       end
 
       def add(text)
         @pieces << text
-        piece = @pieces.size - 1
-        @code = piece if text.match?(CODE)
-        piece
+        @pieces.size - 1
       end
 
       def replace(pieces, text) = pieces.each { |piece| @pieces[piece] = text }
@@ -32,7 +29,8 @@ module Conveyance
       end
 
       def end_call
-        replace([@code], "#{@pieces.fetch(@code)}#{END_OF_CALL}")
+        last = @pieces.rindex { |piece| piece.match?(CODE) }.to_i
+        @pieces[last] = "#{@pieces[last]}#{END_OF_CALL}"
       end
 
       def line(piece) = @pieces.first(piece).sum(1) { |text| text.count("\n") }
