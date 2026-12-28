@@ -15,7 +15,7 @@ module Conveyance
 
       def include_line? = %w[include include_next].include?(name)
 
-      def macro = text[/\A\s*#\s*define\s+(\w+)/, 1]
+      def definition = text[/\A\s*#\s*define\s+\w+/]
 
       def condition = Condition.new(text)
 
@@ -24,8 +24,8 @@ module Conveyance
         # thing in each branch, so Doxygen doesn't get to know. Where one branch declares a
         # function and another has a macro in its place, Doxygen would lose the function if
         # the two had one name.
-        definition = text[/\A\s*#\s*define\s+\w+/]
-        "#{"#{definition}_as_macro" if definition}#{lines}"
+        start = definition
+        "#{"#{start}_as_macro" if start}#{lines}"
       end
 
       private def name = text[/\w+/].to_s

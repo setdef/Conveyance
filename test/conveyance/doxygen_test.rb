@@ -1000,6 +1000,18 @@ class DoxygenTest < Minitest::Test
     assert_equal ["Four."], LANGUAGE.render(Conveyance::Sources.new("a.h" => header)).values.map(&:text).reject(&:empty?)
   end
 
+  def test_a_comment_on_a_macro_with_the_name_of_an_assertion_stays
+    # C has static_assert from <assert.h>, and projects define it for compilers that lack it.
+    code = "/** Asserts. */\n#define static_assert _Static_assert\n"
+
+    assert_stays({ "a.c" => code, "a.h" => "" })
+    assert_equal ["a.c:3: pay -> a.h:3"], moves({ "a.c" => "#{code}#{PAY}", "a.h" => "#{code}int pay(int amount);\n" })
+  end
+
+  def test_a_comment_above_code_that_is_off_is_on_what_is_below
+    assert_equal ["a.c:1: pay -> a.h:1"], moves({ "a.c" => "/** Pays. */\n#if 0\nstatic_assert(1);\n#endif\nint pay(int amount) { return amount; }\n", "a.h" => "int pay(int amount);\n" })
+  end
+
   def test_a_comment_above_a_macro_that_is_off_is_on_what_is_below
     assert_equal ["a.c:1: pay -> a.h:1"], moves({ "a.c" => "/** Pays. */\n#if 0\n#define FOUR 4\n#endif\nint pay(int amount) { return amount; }\n", "a.h" => "int pay(int amount);\n" })
     found = problems({ "a.c" => "/** Four. */\n#if 0\n#define FOUR 4\n#endif\nstatic_assert(1);\n", "a.h" => "" })
