@@ -5,8 +5,7 @@ module Conveyance
     class Destinations
       def initialize(records, written)
         @records = records
-        @members = records.members.marks
-        @compounds = records.compounds.marks
+        @marks = records.marks
         @written = written
       end
 
@@ -17,11 +16,8 @@ module Conveyance
         return if code.unit_test.macro? && !comment.elsewhere?
 
         headers = HeaderView.new(records: @records, written: @written, home:)
-        member = @members.of(comment)
-        return MemberComment.new(comment, member, code).destination(headers) if member
-
-        compound = @compounds.of(comment)
-        return headers.opening(compound.name) if compound
+        thing = @marks.of(comment)
+        return thing.destination(comment, code, headers) if thing
 
         StrayComment.new(code:).destination(home) unless comment.sections.hidden
       end

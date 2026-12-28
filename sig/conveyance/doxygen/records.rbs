@@ -14,6 +14,9 @@ module Conveyance
       # Takes the members of each compound under it, and the names of the files.
       def initialize: (Hash[Definition, Array[Definition]] found, Catalog catalog) -> void
 
+      # Who has which mark. One that a compound and a member have counts for the member.
+      def marks: () -> Marks
+
       # Everything that it documents.
       def things: () -> Array[Thing]
     end

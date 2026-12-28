@@ -16,6 +16,8 @@ module Conveyance
 
       def name = @scope.name
 
+      def destination(_comment, _code, headers) = headers.opening(name)
+
       def marks = @definition.marks
 
       def opening(name) = (@file if @definition.namespaces.include?(name) && @file.to_s.match?(SourcePath::HEADER))

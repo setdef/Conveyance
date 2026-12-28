@@ -12,6 +12,8 @@ module Conveyance
         @members = Members.new(found: Joining.new(pages.flat_map(&:members)).found)
       end
 
+      def marks = Marks.new(compounds.found + members.found)
+
       def things = members.things + compounds.things
     end
   end

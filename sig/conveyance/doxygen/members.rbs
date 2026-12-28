@@ -9,9 +9,6 @@ module Conveyance
       def self.new: (found: Array[JoinedMembers]) -> instance
       def initialize: (found: Array[JoinedMembers]) -> void
 
-      # Which of them a comment is on.
-      def marks: () -> Marks[JoinedMembers]
-
       # They as things that Doxygen documents.
       def things: () -> Array[Thing]
 

@@ -5,9 +5,7 @@ module Conveyance
     class Destinations
       @records: Records
 
-      @members: Marks[JoinedMembers]
-
-      @compounds: Marks[Compound]
+      @marks: Marks
 
       @written: WrittenCode
 
