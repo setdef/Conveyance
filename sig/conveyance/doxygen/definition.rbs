@@ -4,11 +4,9 @@ module Conveyance
     class Definition
       @path: Array[String]
 
-      @texts: Hash[String, String]
+      @texts: Hash[String?, Array[String]]
 
       @attributes: Hash[String, String]
-
-      @lists: Hash[String?, Array[String]]
 
       @marks: Hash[String?, Array[[ Mark, String ]]]
 

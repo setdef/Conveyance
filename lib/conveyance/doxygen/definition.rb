@@ -8,42 +8,37 @@ module Conveyance
       def initialize(attributes)
         @attributes = attributes
         @path = []
-        @texts = {}
-        # The texts of each element that can be there more than once, under its name.
-        @lists = Hash.new { |lists, tag| lists[tag] = [] }
+        # The texts of the elements with one name, and the marks in them.
+        @texts = Hash.new { |texts, tag| texts[tag] = [] }
         @marks = Hash.new { |marks, tag| marks[tag] = [] }
         @location = {}
       end
 
       def enter(tag, attributes)
         @path << tag
-        case @path
-        when ["location"] then @location = attributes
-        when ["param"], ["templateparamlist", "param"] then @lists[@path.first] << +""
-        end
+        @location = attributes if tag == "location"
+        # The parameters of a template are in one element.
+        @texts[@path.first] << +"" if [[tag], %w[templateparamlist param]].include?(@path)
       end
 
       def leave = @path.pop
 
       def say(text)
-        case @path
-        in ["param", "type", *] then @lists["param"].last << text
-        in ["templateparamlist", "param", *] then @lists["templateparamlist"].last << " #{text}"
-        in ["innernamespace"] then @lists["innernamespace"] << text
-        in ["name" | "argsstring" | "type" | "compoundname" => part, *] then (@texts[part] ||= +"") << text
-        else @marks[@path.first].concat(Mark.in(text))
-        end
+        part, inner = @path
+        @marks[part].concat(Mark.in(text))
+        # A parameter has a name and a comment too, which don't tell functions apart.
+        @texts[part].last&.concat(text) if part != "param" || inner == "type"
       end
 
       def marks = @marks.values.flatten(1)
 
       def parameter_marks = @marks["param"]
 
-      def namespaces = @lists["innernamespace"]
+      def namespaces = @texts["innernamespace"]
 
-      def types = Template.new(parameters: @lists["templateparamlist"]).numbered(@lists["param"])
+      def types = Template.new(parameters: @texts["templateparamlist"]).numbered(@texts["param"])
 
-      def [](part) = @texts.fetch(part, "")
+      def [](part) = @texts[part].first.to_s
 
       def kind = @attributes["kind"]
 
