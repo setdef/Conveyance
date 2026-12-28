@@ -7,9 +7,11 @@ require_relative "../../tasks/ci_plan"
 
 class CiPlanTest < Minitest::Test
   # A commit's files, without a repository. +changed+ is what differs from the
-  # commit that it is compared with.
-  FakeCommit = Struct.new(:files, :changed) do
+  # commit that it is compared with, and +tags+ are the repository's.
+  FakeCommit = Struct.new(:files, :changed, :tags) do
     def read(path) = files[path]
+
+    def tag?(name) = tags.include?(name)
 
     def changed_since(_other) = changed.to_a
   end
@@ -112,29 +114,30 @@ class CiPlanTest < Minitest::Test
     assert_equal ["the CI workflow changed"], reasons(".github/workflows/ci.yml" => "on: push\n")
   end
 
-  def test_takes_a_mac_for_a_run_that_would_release
-    assert_equal ["the run would release 0.1.0"], reasons({}, version: "0.1.0")
+  def test_takes_a_mac_until_the_version_in_the_files_has_its_tag
+    assert_equal ["v0.1.0 isn't out yet"], reasons({}, tags: ["v0.0.9"])
+    assert_empty reasons({}, tags: ["v0.0.9", "v0.1.0"])
   end
 
-  def test_takes_no_mac_for_a_run_that_only_writes_the_next_version_into_the_files
-    assert_empty reasons({}, version: "0.2.0")
+  def test_takes_a_mac_for_a_run_that_no_push_started
+    assert_equal ["no push started the run, so its jobs do all of their work"], reasons({}, pushed: false)
   end
 
   def test_takes_a_mac_when_no_run_has_passed_to_compare_with
-    plan = CiPlan::Mac.new(head: FakeCommit.new(PROJECT), base: nil, version: "")
+    plan = CiPlan::Mac.new(head: FakeCommit.new(PROJECT, [], ["v0.1.0"]), base: nil, pushed: true)
 
     assert_equal ["no run has passed to compare this commit with"], plan.reasons
   end
 
   def test_the_build_cops_search_takes_a_mac_only_after_a_failure_on_one
-    assert_equal ["the job that failed ran on a Mac"], reasons({}, version: "0.1.0", failed_jobs: %w[gate macos])
-    assert_empty reasons({ "lib/door.rb" => "nil\n" }, version: "0.1.0", failed_jobs: ["linux / app"])
+    assert_equal ["the job that failed ran on a Mac"], reasons({}, tags: [], failed_jobs: %w[gate macos])
+    assert_empty reasons({ "lib/door.rb" => "nil\n" }, tags: [], pushed: false, failed_jobs: ["linux / app"])
   end
 
   def test_takes_windows_for_what_takes_a_mac_but_the_apps_gems
     assert_empty windows({})
     assert_empty windows("Gemfile.lock" => LOCK.sub("rbs (4.4.0)", "rbs (4.5.0)"), "fledge.kdl" => "name \"Other\"\n")
-    assert_equal ["the run would release 0.1.0"], windows({}, version: "0.1.0")
+    assert_equal ["v0.1.0 isn't out yet"], windows({}, tags: [])
     assert_equal ["the CI workflow changed"], windows(".github/workflows/ci.yml" => "on: push\n")
     assert_match(%r{\Alib/door\.rb has trap}, windows("lib/door.rb" => "nil\n").first)
   end
@@ -165,7 +168,22 @@ class CiPlanTest < Minitest::Test
     in_repository do |root, _base|
       assert_match(/\Amac=true\n/, program(root, "").first)
       assert_match(/\Amac=true\n/, program(root, "0" * 40).first)
-      assert_match(/\Amac=false\n/, program(root, "", "gate").first)
+      assert_match(/\Amac=false\n/, program(root, "", "FAILED_JOBS" => "gate").first)
+    end
+  end
+
+  def test_takes_a_mac_when_the_program_finds_no_tag_for_the_version_in_the_files
+    in_repository do |root, base|
+      git(root, "tag", "--delete", "v0.1.0")
+
+      assert_equal "macOS: v0.1.0 isn't out yet\nWindows: v0.1.0 isn't out yet\n", program(root, base).last
+    end
+  end
+
+  def test_takes_a_mac_when_the_program_runs_for_another_event_than_a_push
+    in_repository do |root, base|
+      assert_match(/\Amac=false\n/, program(root, base).first)
+      assert_match(/\Amac=true\n.*^windows=true\n\z/m, program(root, base, "GITHUB_EVENT_NAME" => "workflow_dispatch").first)
     end
   end
 
@@ -177,14 +195,16 @@ class CiPlanTest < Minitest::Test
   private def windows(files, options = {}) = plan(CiPlan::Windows, files, options).reasons
 
   private def plan(kind, files, options)
+    tags = options.delete(:tags) || ["v0.1.0"]
     head = PROJECT.merge(files).compact
-    kind.new(head: FakeCommit.new(head, files.keys), base: FakeCommit.new(PROJECT), version: "", **options)
+    kind.new(head: FakeCommit.new(head, files.keys, tags), base: FakeCommit.new(PROJECT), pushed: true, **options)
   end
 
   private def in_repository
     Dir.mktmpdir do |root|
       git(root, "init", "--quiet")
       commit(root, PROJECT)
+      git(root, "tag", "v0.1.0")
       yield root, git(root, "rev-parse", "HEAD").chomp
     end
   end
@@ -206,8 +226,8 @@ class CiPlanTest < Minitest::Test
     out
   end
 
-  private def program(root, base, failed_jobs = nil)
-    environment = clean.merge("VERSION" => "", "BASE" => base, "FAILED_JOBS" => failed_jobs)
+  private def program(root, base, variables = {})
+    environment = clean.merge("BASE" => base, "FAILED_JOBS" => nil, "GITHUB_EVENT_NAME" => "push", **variables)
     out, err, status = Open3.capture3(environment, RbConfig.ruby, File.expand_path("../../tasks/ci_plan.rb", __dir__), chdir: root)
     assert_predicate status, :success?, err
     [out, err]

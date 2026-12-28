@@ -9,9 +9,9 @@
 name: Docs site
 
 # A push that a person or an agent makes to trunk starts this workflow. A push
-# made with a run's token, such as Cutter's version commit, starts no workflow,
-# and neither does a tag that Cutter makes with it, so the docs job of ci.yml
-# starts this one for those.
+# made with a run's token, such as that of Cutter's commit for a release, starts
+# no workflow, and neither does a tag that Cutter makes with it, so the docs job
+# of ci.yml starts this one once the release is out.
 on:
   push:
     branches: [trunk]

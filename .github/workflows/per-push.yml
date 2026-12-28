@@ -37,3 +37,5 @@ env:
 jobs:
   gate:
     uses: ./.github/workflows/gate.yml
+    with:
+      commit: ${{ github.sha }}

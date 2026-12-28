@@ -12,22 +12,20 @@ permissions: {}
 
 jobs:
   build-cop:
-    # GitHub starts this workflow when a waiting run is replaced too. The build
-    # cop passes over a run that was canceled on its first attempt, so it gets no
-    # computer for one. A canceled rerun is different: the build cop runs its
-    # jobs again.
+    # GitHub starts this workflow when a newer push replaces a waiting run too.
+    # Nothing ran there, so the build cop has nothing to do, and gets no computer
+    # for it. A person who cancels a run looks the same here. If Cutter had made
+    # its commit in that run, the build cop takes it back in its next run, by the
+    # schedule above at the latest. A canceled rerun is different: the build cop
+    # runs its jobs again.
     if: ${{ !(github.event.workflow_run.conclusion == 'cancelled' && github.event.workflow_run.run_attempt == 1) }}
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@ea5412b8eb13e4fa490505cbf46f12c7009a6623 # v2.12.3
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
     permissions:
       contents: write
       actions: write
       issues: write
     with:
-      revert: true
-      # GitHub sends no workflow_run event for a CI run the build cop starts
-      # with the run's token, so a second job waits for that run and then
-      # starts the build cop again.
-      watch: true
+      workflow: ci.yml
       # The App's token pushes what the run's token may not: a revert of a
       # change to a workflow file.
       app-id: ${{ vars.RELEASE_APP_ID }}

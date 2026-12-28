@@ -61,12 +61,12 @@ macos-arm64 = { asset_pattern = "doxygen-*-mac-arm.zip", bin_path = "." }
 macos-x64 = { asset_pattern = "doxygen-*-mac-intel.zip", bin_path = "." }
 windows-x64 = { asset_pattern = "doxygen-*.windows.x64.bin.zip", bin_path = ".", strip_components = 0 }
 
-# Cutter's command line, which checks its settings and the changelog (rake
-# cutter). Keep its version the one the workflows in .github/workflows pin, so
+# Cutter's command line, which checks its settings, the changelog, and the
+# workflow that releases (rake cutter). Keep its version the one the workflows in .github/workflows pin, so
 # that both check by the same rules. Cutter has no build for Intel Macs, or
 # for ARM64 Windows.
 [tools."github:setdef/Cutter"]
-version = "2.12.3"
+version = "3.1.0"
 strip_components = 1
 bin_path = "."
 os = ["linux", "macos/arm64", "windows/x64"]

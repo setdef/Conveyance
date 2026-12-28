@@ -10,11 +10,11 @@ require_relative "system_code"
 # depends on the system when that code changes. CiPlan::Mac and CiPlan::Windows
 # say what else only theirs can show. CI runs this file as:
 #
-#   VERSION=... BASE=... ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
+#   BASE=... ruby tasks/ci_plan.rb >> "$GITHUB_OUTPUT"
 #
-# VERSION is the version that Cutter names for the run, empty for none. BASE is
-# the commit of the branch's last run that passed, empty for none. In the
+# BASE is the commit of the branch's last run that passed, empty for none. In the
 # build cop's search, and only there, FAILED_JOBS names the jobs that failed.
+# GitHub sets GITHUB_EVENT_NAME, which says whether a push started the run.
 class CiPlan
   # The files whose code runs on each system.
   CODE = %r{\A(?:(?:lib|tasks|test)/.+\.(?:rb|rake)|exe/.+)\z}
@@ -25,18 +25,18 @@ class CiPlan
   # The file that states the app's version.
   VERSION_FILE = "lib/conveyance/version.rb"
 
-  def initialize(head:, base:, version:, failed_jobs: nil)
+  def initialize(head:, base:, pushed:, failed_jobs: nil)
     @head = head
     @base = base
-    @version = version
+    @pushed = pushed
     @failed_jobs = failed_jobs
   end
 
   # Why the run takes the computer, and nothing when it takes none.
   def reasons
     return search unless @failed_jobs.nil?
+    return ["no push started the run, so its jobs do all of their work"] unless @pushed
 
-    release = releases? ? ["the run would release #{@version}"] : []
     release + changes
   end
 
@@ -48,10 +48,13 @@ class CiPlan
 
   private def search = @failed_jobs.include?(job) ? ["the job that failed ran on #{computer}"] : []
 
-  # Whether the run would release its version. Cutter releases a commit only
-  # when its files state that version. In a run of any other, it commits the
-  # version to them, and the run of that commit releases it.
-  private def releases? = !@version.empty? && @head.read(VERSION_FILE).to_s.include?("VERSION = \"#{@version}\"")
+  # A version without a tag is about to come out: in this run, or for 1.0.0, once
+  # a person has seen this run pass and pushes the tag. Cutter names no version
+  # for the second, so the plan goes by the tag.
+  private def release
+    version = @head.read(VERSION_FILE)[/VERSION = "(.+)"/, 1]
+    @head.tag?("v#{version}") ? [] : ["v#{version} isn't out yet"]
+  end
 
   # Names the gems that Bundler installed for the tests.
   private def bundle_key = digest(ruby(@head), pin(@head, "rust"), @head.read("Gemfile.lock").gsub(/^ +conveyance \(.*\n/, ""))
@@ -148,7 +151,7 @@ if $PROGRAM_NAME == __FILE__
   run = {
     head: Commit.new(Dir.pwd, "HEAD"),
     base: (Commit.new(Dir.pwd, base) unless base.empty?),
-    version: ENV.fetch("VERSION"),
+    pushed: ENV.fetch("GITHUB_EVENT_NAME") == "push",
     failed_jobs: ENV["FAILED_JOBS"]&.split,
   }
   plans = [CiPlan::Mac, CiPlan::Windows].map { |system| system.new(**run) }

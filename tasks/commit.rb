@@ -22,6 +22,9 @@ class Commit
     names.force_encoding(Encoding::UTF_8).split("\0") if success
   end
 
+  # Whether the repository has the tag +name+.
+  def tag?(name) = git("rev-parse", "--quiet", "--verify", "refs/tags/#{name}").last
+
   protected attr_reader :revision
 
   private def git(*words)

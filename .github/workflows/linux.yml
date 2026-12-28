@@ -5,6 +5,11 @@ name: Linux apps
 
 on:
   workflow_call:
+    inputs:
+      commit:
+        description: The full SHA of the commit to check out, which can be another than the one that was pushed.
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -33,6 +38,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
       # The image's steps run as root, and the checkout belongs to the
       # runner's user. Git refuses such a repository, which fledge build asks
@@ -82,6 +88,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.commit }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:

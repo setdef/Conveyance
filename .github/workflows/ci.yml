@@ -3,7 +3,9 @@ name: CI
 on:
   push:
     branches: [trunk, "release/**"]
-    tags: ["v*"]
+    # A person releases 1.0.0 by pushing its tag. Cutter releases every other
+    # version from a branch, and tags it itself.
+    tags: [v1.0.0]
   workflow_dispatch:
 
 permissions:
@@ -28,22 +30,34 @@ env:
 # commit that made it hang. GitHub cancels a job past its limit instead, and the
 # build cop doesn't blame a commit for a canceled job.
 jobs:
-  # Cutter's version workflow records the version this run would release, and
-  # the release job releases nothing without that record. No build writes the
-  # version: Cutter commits it to the files .config/cutter.yml lists first.
-  version:
-    uses: setdef/Cutter/.github/workflows/version.yml@ea5412b8eb13e4fa490505cbf46f12c7009a6623 # v2.12.3
+  # When the changelog lists something new, Cutter pushes a commit with the next
+  # version in the files that .config/cutter.yml lists, and a dated heading in
+  # the changelog. Every other job tests or builds that commit, and the release
+  # job tags it, so each needs this one and checks out its commit. A checkout
+  # without the ref takes the commit that was pushed, which nobody gets, and
+  # passes all the same. `cutter lint` finds one here, and
+  # test/tasks/release_commit_test.rb finds one in a workflow that CI calls.
+  prepare:
+    uses: setdef/Cutter/.github/workflows/prepare.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
     permissions:
-      contents: read
+      contents: write
+      actions: read
+      issues: write
 
   # The project's gate, on Linux.
   gate:
+    needs: prepare
     uses: ./.github/workflows/gate.yml
+    with:
+      commit: ${{ needs.prepare.outputs.commit }}
 
   # The apps for x86-64 Linux, with glibc and with musl. The job
   # check-and-gather checks them.
   linux:
+    needs: prepare
     uses: ./.github/workflows/linux.yml
+    with:
+      commit: ${{ needs.prepare.outputs.commit }}
 
   # Shows that a move loses no word of a comment: moves the comments of the gems in
   # Gemfile.lock, of packages from npm, of C and C++ projects, and of made-up projects,
@@ -51,6 +65,7 @@ jobs:
   # A release waits for it. It is one job, and Per-push doesn't run it, since the jobs
   # on GitHub are few.
   moves:
+    needs: prepare
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -59,6 +74,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
@@ -84,7 +100,7 @@ jobs:
   # job builds it. The build cop's search always builds it, since its build here
   # may be what failed, and it passes when it does nothing.
   apps-on-linux:
-    needs: version
+    needs: prepare
     runs-on: ubuntu-24.04
     # Above the limits of its steps, so that a step that hangs fails, and the
     # build cop can revert the commit that made it hang.
@@ -101,6 +117,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           # The plan compares this commit with an earlier one.
           fetch-depth: 0
           persist-credentials: false
@@ -116,12 +133,13 @@ jobs:
       # since the last run that passed, not at this push alone. The build
       # cop's search, on a bisect/ branch, takes a Mac or a Windows computer
       # only when the job that failed on trunk ran on one, or when GitHub can't
-      # say.
+      # say. Any other run that no push started takes both, since the build cop
+      # goes by it too: it takes a job that passes there for one that did all of
+      # its work, and then blames something else for the failure before.
       - id: plan
         timeout-minutes: 2
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.version.outputs.version }}
         run: |
           runs="repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs"
           base=$(gh api "$runs?branch=$GITHUB_REF_NAME&status=success&per_page=1" --jq '.workflow_runs[].head_sha') || base=
@@ -205,7 +223,7 @@ jobs:
   # reads only the caches that its own branch or trunk saved, so no run of
   # another branch writes what a release from trunk or from a tag carries.
   macos:
-    needs: apps-on-linux
+    needs: [prepare, apps-on-linux]
     runs-on: ${{ needs.apps-on-linux.outputs.mac == 'true' && 'macos-26' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
@@ -213,6 +231,7 @@ jobs:
       - if: needs.apps-on-linux.outputs.mac == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       # The gems of the tests, which were compiled for macOS.
       - id: bundle
@@ -322,7 +341,7 @@ jobs:
   # can't, each step says why, and a run with nothing to show on Windows runs it
   # on Linux, where it does nothing.
   windows:
-    needs: apps-on-linux
+    needs: [prepare, apps-on-linux]
     runs-on: ${{ needs.apps-on-linux.outputs.windows == 'true' && 'windows-2025' || 'ubuntu-24.04' }}
     timeout-minutes: 30
     defaults:
@@ -334,6 +353,7 @@ jobs:
       - if: needs.apps-on-linux.outputs.windows == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       # The gems of the tests, which were compiled for Windows, with the
       # compiler that mise.windows.toml lists.
@@ -407,7 +427,7 @@ jobs:
   # It runs once the Linux apps are built, and checks them also when the macos
   # or the windows job failed.
   check-and-gather:
-    needs: [linux, macos, windows]
+    needs: [prepare, linux, macos, windows]
     if: ${{ !cancelled() && needs.linux.result == 'success' }}
     runs-on: ubuntu-24.04
     # Above the limits of its steps, so that a check that hangs fails its step,
@@ -416,6 +436,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.prepare.outputs.commit }}
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -561,24 +582,27 @@ jobs:
           pattern: npm-*
           retention-days: 7
 
-  # Cutter's release workflow runs after every other job, and releases only
-  # when each of them passed. A run for trunk releases its commit when the
-  # changelog lists something new, and a run for a tag releases the tag. The
-  # App, whose key is in the release environment, serves a commit whose
-  # workflow files the run's token may not tag or push. That environment
-  # refuses the build cop's bisect/ branches, which release nothing.
+  # Cutter's release workflow runs after every other job, and tags and publishes
+  # the commit of the prepare job only when each of them passed. A job that
+  # GitHub skipped hasn't. In the run of the tag v1.0.0, it publishes the commit
+  # of that tag.
+  #
+  # The App, whose key is in the release environment, serves a commit whose
+  # workflow files the run's token may not tag or push. That environment refuses
+  # every other branch, such as the build cop's bisect/ branches. Cutter releases
+  # nothing there, so the job goes without the App, and passes.
   release:
-    needs: [version, apps-on-linux, gate, moves, linux, macos, windows, check-and-gather]
-    if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
-    uses: setdef/Cutter/.github/workflows/release.yml@ea5412b8eb13e4fa490505cbf46f12c7009a6623 # v2.12.3
+    needs: [prepare, apps-on-linux, gate, moves, linux, macos, windows, check-and-gather]
+    if: ${{ !cancelled() }}
+    uses: setdef/Cutter/.github/workflows/release.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
     permissions:
       contents: write
       actions: write
       issues: write
     with:
       artifact: release
-      app-id: ${{ vars.RELEASE_APP_ID }}
-      app-environment: release
+      app-id: ${{ (github.ref == 'refs/heads/trunk' || startsWith(github.ref, 'refs/heads/release/') || github.ref_type == 'tag') && vars.RELEASE_APP_ID || '' }}
+      app-environment: ${{ (github.ref == 'refs/heads/trunk' || startsWith(github.ref, 'refs/heads/release/') || github.ref_type == 'tag') && 'release' || '' }}
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
@@ -592,7 +616,7 @@ jobs:
   rubygems:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/rubygems.yml@ea5412b8eb13e4fa490505cbf46f12c7009a6623 # v2.12.3
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
     permissions:
       contents: read
       id-token: write
@@ -604,7 +628,7 @@ jobs:
   npm:
     needs: release
     if: needs.release.outputs.published == 'true'
-    uses: setdef/Cutter/.github/workflows/npm.yml@ea5412b8eb13e4fa490505cbf46f12c7009a6623 # v2.12.3
+    uses: setdef/Cutter/.github/workflows/npm.yml@ec38976c760b32d377d7d2c183455b301c24d24a # v3.1.0
     permissions:
       contents: read
       id-token: write
@@ -615,10 +639,10 @@ jobs:
       environment: release
 
   # Starts the documentation site's build (docs.yml) where no push does: after
-  # a release, whose tag starts no workflow, and in a run started with
-  # workflow_dispatch, as Cutter and the build cop start one for a commit they
-  # pushed with the run's token. Its failure leaves the run green, so that the
-  # build cop never reverts a commit over the site.
+  # a release, whose commit and tag Cutter pushes with the run's token, which
+  # starts no workflow, and in a run started with workflow_dispatch, as the build
+  # cop starts one for a revert that it pushed. Its failure leaves the run green,
+  # so that the build cop never reverts a commit over the site.
   docs:
     needs: release
     if: ${{ !cancelled() && (needs.release.outputs.published == 'true' || github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/trunk') }}

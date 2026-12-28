@@ -1,9 +1,7 @@
-title: Conveyance
-
 # People install Conveyance from its git tag, with no build between the tag
-# and Bundler, so each tagged tree has to state its version. Cutter commits a
-# new version to these files before it releases it. Bundler refuses a frozen
-# install when Gemfile.lock and version.rb differ.
+# and Bundler, so each tagged tree has to state its version. Cutter writes the
+# next version into these files, in the commit that CI then tests and Cutter tags.
+# Bundler refuses a frozen install when Gemfile.lock and version.rb differ.
 version-files:
   - path: lib/conveyance/version.rb
     kind: version.rb
@@ -11,16 +9,14 @@ version-files:
     kind: Gemfile.lock
     name: conveyance
 
-# The build cop judges a red run of this workflow before one of CI. Cutter's
-# release workflow reads the name too, and starts the workflow on each commit
-# it pushes, so that the next push has a run of its parent to compare with.
-build-cop:
-  per-push-workflow: per-push.yml
+# The build cop judges a red run of this workflow before one of CI. It also
+# starts the workflow on each revert that it pushes, so that the next push has an
+# earlier run to compare with.
+per-push-workflow: per-push.yml
 
-# Only the newest version gets fixes, as SECURITY.md says. By default, Cutter
-# cuts a release/X.Y branch for an older minor version and releases fixes
-# from it: security fixes, and from 1.0.0 on other fixes too. Empty lists
-# turn that off.
+# Only the newest version gets fixes, as SECURITY.md says. By default, from
+# 1.0.0 on, Cutter makes a release/X.Y branch for an older minor version and
+# releases fixes from it. Empty lists turn that off.
 backports:
   fixed: []
   security: []

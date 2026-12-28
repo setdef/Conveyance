@@ -45,6 +45,10 @@ class GateTest < Minitest::Test
     end
   end
 
+  def test_a_change_to_a_workflow_runs_the_tests_that_read_the_workflows
+    refute_includes left(".github/workflows/linux.yml"), "test:tasks"
+  end
+
   def test_a_change_to_the_tests_of_lib_leaves_out_what_does_not_read_them
     assert_equal [*READ_PART, *READ_CODE], left("test/conveyance/plan_test.rb")
   end
