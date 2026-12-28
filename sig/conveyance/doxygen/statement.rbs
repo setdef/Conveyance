@@ -11,9 +11,18 @@ module Conveyance
       # The room for a comment behind it.
       attr_reader behind: Behind
 
+      # The name of the class whose body it is in, or nil.
+      attr_reader type: String?
+
       # Makes one.
-      def self.new: (code: TightCode, above: Above, behind: Behind) -> instance
-      def initialize: (code: TightCode, above: Above, behind: Behind) -> void
+      def self.new: (code: TightCode, above: Above, behind: Behind, type: String?) -> instance
+      def initialize: (code: TightCode, above: Above, behind: Behind, type: String?) -> void
+
+      # A copy in another class.
+      def with: (?type: String?) -> Statement
+
+      # Whether it is outside of a class.
+      def free?: () -> bool
 
       # Whether its code matches `pattern`.
       def match?: (Regexp pattern) -> bool
