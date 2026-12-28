@@ -31,7 +31,7 @@ class DoxygenStatementsTest < Minitest::Test
 
   def test_a_macro_on_a_line_of_its_own_belongs_only_to_what_needs_it
     above = ["LIB_API\nint a;", "LIB_A\nLIB_B\nint a;", "BOOL\npay(int a);", "LIB(int)\npay(int a);", "class Till {\nBOOL\npay(int a);", "class Till {\n};\nLIB_API\nint a;", "class Till {\nTill\noperator+(int a);", "namespace shop {\nLIB_API\nint a;", "TEST(a)\n{"]
-    apart = ["LIB_API\n\nint a;", "DECLARE_IT(a)\nint b;", "DECLARE_IT(a(b), c(d))\nint b;", "class Till {\nclass Slip {\nQ_OBJECT\nSlip(int a);", "QT_BEGIN_NAMESPACE\nint b;", "class Till final : public Bank {\nQ_OBJECT\nint a;", "struct Till {\nQ_OBJECT\nQ_ENUM(A)\n~Till();", "class LIB_API shop::Till {\nQ_OBJECT\nTill(int a);"]
+    apart = ["LIB_API\n\nint a;", "DECLARE_IT(a)\nint b;", "DECLARE_IT(a(b), c(d))\nint b;", "class Till : public Bank {\nQ_OBJECT\nTill(int a);", "class Till {\nclass Slip {\nQ_OBJECT\nSlip(int a);", "QT_BEGIN_NAMESPACE\nint b;", "class Till final : public Bank {\nQ_OBJECT\nint a;", "struct Till {\nQ_OBJECT\nQ_ENUM(A)\n~Till();", "class LIB_API shop::Till {\nQ_OBJECT\nTill(int a);"]
 
     assert_equal [above.map { |text| text.lines.grep(/\A[A-Z]/).first.strip }, apart.map { |text| text.lines.last.strip[/\A~?\w+/] }], [above, apart].map { |texts| texts.map { |text| codes(text).last[/\A~?\w+(?:\(int\)|\(a\))?/] } }
   end

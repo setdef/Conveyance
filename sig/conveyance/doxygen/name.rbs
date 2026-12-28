@@ -11,8 +11,8 @@ module Conveyance
       # The file, for something that only one can use, or nil.
       attr_reader file: String?
 
-      # How many others with the same name come before it in the code, such as functions with
-      # other parameters.
+      # How many other things come before it in the code. That tells apart those with the same
+      # name, such as functions with other parameters.
       attr_reader rank: Integer
 
       # Makes a name.

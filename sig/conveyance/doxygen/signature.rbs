@@ -22,10 +22,7 @@ module Conveyance
       def self.new: (scope: String, word: String, file: String?, types: Array[String], qualifiers: Array[String?]) -> instance
       def initialize: (scope: String, word: String, file: String?, types: Array[String], qualifiers: Array[String?]) -> void
 
-      # What functions with one name have in common.
-      def common: () -> [ String, String, String? ]
-
-      # The name, with `rank` others in front that have it too.
+      # The name, with `rank` other things in front.
       def name: (Integer rank) -> Name
     end
   end

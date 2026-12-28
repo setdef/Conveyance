@@ -13,8 +13,6 @@ module Conveyance
       def found: () -> Array[JoinedMembers]
 
       private def joined: () -> Hash[Signature, Array[Member]]
-
-      private def numbered: (Array[[ Signature, Array[Member] ]] alike) -> Array[JoinedMembers]
     end
   end
 end

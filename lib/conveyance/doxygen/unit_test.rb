@@ -6,10 +6,10 @@ module Conveyance
       # GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, and Unity's fixtures have one
       # of the two words in the name of each macro that starts a test or a suite. What is behind
       # the parentheses tells one from a macro in front of a function, such as TEST_API(int).
-      MACRO = /\A(?:(?:[A-Z\d]+_)*(?:TEST|SCENARIO)(?:_[A-Z\d]+)*(?<list>\((?:[^()]++|\g<list>)*\)))+[{;]\z/
+      MACRO = /\A(?:(?:\w+_)?(?:TEST|SCENARIO)(?:_\w+)?(?<list>\((?:[^()]|\g<list>)*\)))+[{;]/
 
       # What Unity's generate_test_runner.rb takes for a test.
-      FUNCTION = /\Avoid (?:test|spec|should)\w*\(/
+      FUNCTION = /void (?:test|spec|should)\w*\(/
 
       UNITY = %r{^[ \t]*\#[ \t]*include[ \t]*["<](?:[^">\n]*/)?unity\.h[">]}
 

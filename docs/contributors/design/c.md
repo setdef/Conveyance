@@ -90,7 +90,7 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 ## Traps
 
-- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Joining` numbers those with one name by their order in the code, which no move changes.
+- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Joining` numbers all things by their order in the code, which no move changes.
 - **Doxygen has a member once for each file or class that it lists it in,** and its marks can be at any of them. `Joining` puts together those with one body.
 - **`friend` declares nothing that a comment can go onto,** though Doxygen lists it like a declaration.
 - **The first word of a statement can be a macro on a line of its own,** such as `SHOP_BEGIN_DECLS`. `Opening` takes it for a part of the file by its name, and `MacroLine` otherwise decides whether it is a part of the declaration below it.

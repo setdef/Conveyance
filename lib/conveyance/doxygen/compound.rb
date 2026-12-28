@@ -18,8 +18,6 @@ module Conveyance
 
       def marks = @definition.marks
 
-      def namespace? = @scope.namespace?
-
       def opening(name) = (@file if @definition.namespaces.include?(name) && @file.to_s.match?(SourcePath::HEADER))
     end
   end

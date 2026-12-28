@@ -14,7 +14,7 @@ module Conveyance
       def objections(comment, statements) = @found.fetch_values(*statements).flat_map { |declaration| declaration.objections(comment) }
 
       private def declaration(statement, names)
-        comments = names.flat_map { |name| @things.comments(name) }.uniq
+        comments = names.flat_map { |name| @things.comments(name) }
         Declaration.new(statement:, names:, comments: comments.select { |comment| comment.file == statement.file })
       end
     end

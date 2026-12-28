@@ -21,9 +21,6 @@ module Conveyance
       # The halves of marks in its documentation.
       def marks: () -> Array[[ Mark, String ]]
 
-      # Whether it is a namespace.
-      def namespace?: () -> bool
-
       # The path of the header that this is the page of, when that opens the namespace
       # `name`, or nil.
       def opening: (String name) -> String?

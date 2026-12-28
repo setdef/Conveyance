@@ -74,7 +74,7 @@ class DoxygenTest < Minitest::Test
     ["/**********//**\n * Pays.\n **********/", "//////////\n/// Pays.\n/// Now.\n//////////"].each do |comment|
       assert_moved(in_order(comment), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
     end
-    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("  //////////\n  /// Pays."))
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("  ////////// \t\n  /// Pays."))
     others = "/*********/\n/* A. */\n// B.\n//////////\n"
 
     assert_moved(in_order("#{others}/// Pays."), { "order.c" => in_order(others.chomp)["order.c"], "order.h" => "/// Pays.\nint pay(int amount);\n" })
@@ -385,7 +385,7 @@ class DoxygenTest < Minitest::Test
   end
 
   def test_two_constructors_with_other_callbacks_both_move
-    [["typedef void (*one)(int);", "typedef void (*two)(int, int);"], ["using one = void (*)(int);", "using two = void (*)(int, int);"], ["typedef struct till *(*one)(int);", "typedef struct __attribute__((packed)) { int a; } three;\ntypedef struct till *(*two)(char);"]].each do |types|
+    [["typedef void (*one)(int);", "typedef void (*two)(int, int);"], ["typedef __extension__ void (*one)(int);", "typedef __extension__ void (*two)(int, int);"], ["using one = void (*)(int);", "using two = void (*)(int, int);"], ["typedef struct till *(*one)(int);", "typedef struct __attribute__((packed)) { int a; } three;\ntypedef struct till *(*two)(char);"]].each do |types|
       header = "/** A callback. */\n#{types.join("\n")}\nclass Call {\npublic:\n  Call(one f, bool now);\n  Call(two f, bool now = true);\n};\n"
       line = header.lines.index { |text| text.include?("Call(one") } + 1
       code = "/** Calls one. */\nCall::Call(one f, bool now) {}\n/** Calls two. */\nCall::Call(two g,\n  bool now) {}\n"
@@ -395,7 +395,7 @@ class DoxygenTest < Minitest::Test
   end
 
   def test_a_type_with_another_name_is_the_same_type
-    ["typedef unsigned cents;\nint pay(cents a);", "typedef __attribute__ ((may_alias)) unsigned cents;\nint pay(cents a);"].each do |header|
+    ["typedef unsigned cents;\nint pay(cents a);", "typedef __attribute__((may_alias)) unsigned cents;\nint pay(cents a);", "typedef __attribute__ ((may_alias)) unsigned cents;\nint pay(cents a);"].each do |header|
       assert_equal ["order.cpp:1: pay -> order.h:2"], moves({ "order.cpp" => "/** Pays. */\nint pay(unsigned a) { return 1; }\n", "order.h" => "#{header}\n" })
     end
     header = "typedef struct till { void (*pays)(int); } till_t;\nint pay(till_t *a);\n"
@@ -523,6 +523,7 @@ class DoxygenTest < Minitest::Test
 
   def test_a_comment_on_a_unit_test_right_below_the_start_of_its_suite_stays
     assert_stays({ "till_test.cpp" => "/// A till.\nBOOST_AUTO_TEST_SUITE(till)\n/// Pays.\nBOOST_AUTO_TEST_CASE(pays)\n{\n}\nBOOST_AUTO_TEST_SUITE_END()\n", "till.h" => "" })
+    assert_stays({ "till_test.cpp" => "/// A till.\nBOOST_AUTO_TEST_SUITE(till)\nBOOST_AUTO_TEST_CASE(pays)\n{\n}\nBOOST_AUTO_TEST_SUITE_END()\n", "till.h" => "" })
   end
 
   def test_a_comment_on_a_unit_test_can_start_behind_other_code
@@ -531,11 +532,13 @@ class DoxygenTest < Minitest::Test
 
   def test_a_function_that_unity_runs_is_a_unit_test_where_no_header_declares_it
     test = "/** Pays. */\nvoid test_pays(void)\n{\n}\n"
-    ["#include \"unity.h\"", "  # include <unity/unity.h>"].each { |line| assert_stays({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" }) }
+    ["#include \"unity.h\"", "#include\"unity.h\"", "/* Tests. */\n  # include <unity/unity.h>"].each { |line| assert_stays({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" }) }
     assert_stays({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nTEST_CASE(1, 2)\nvoid should_pay(int a, int b)\n{\n}\n", "till.h" => "" })
 
     assert_equal ["till_test.c:2: test_pays -> till_test.h:1"], moves({ "till_test.c" => "#include \"unity.h\"\n#{test}", "till_test.h" => "void test_pays(void);\n" })
-    assert_equal ["till_test.c:2: test_pays has no declaration. Declare it in till.h."], problems({ "till_test.c" => "#include \"community.h\"\n#{test}", "till.h" => "" }).map { |text| text.sub("till_test.h", "till.h") }
+    ["#include \"community.h\"", "// #include \"unity.h\""].each do |line|
+      assert_equal ["till_test.c:2: test_pays has no declaration. Declare it in till_test.h."], problems({ "till_test.c" => "#{line}\n#{test}", "till.h" => "" })
+    end
     assert_equal ["till_test.c:2: pay has no declaration. Declare it in till_test.h."], problems({ "till_test.c" => "#include \"unity.h\"\n/** Pays. */\nvoid pay(void)\n{\n}\n", "till.h" => "" })
   end
 
@@ -543,6 +546,7 @@ class DoxygenTest < Minitest::Test
     test = "TEST(Till, Pays)\n{\n}\n"
 
     assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in till_test.h."], problems({ "till_test.cpp" => "int paid = 0; ///< Paid,\n              ///< in cents.\n#{test}", "till.h" => "" })
+    assert_equal ["till_test.cpp:1: paid has no declaration. Declare it in till_test.h."], problems({ "till_test.cpp" => "/// Paid.\nint paid = TEST_VALUE(1);\n", "till.h" => "" })
     assert_equal ["till_test.cpp:1: TEST_API is a macro, and Doxygen takes it for the name of a function. Say in the project's Doxyfile what it stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"TEST_API(x)=x\"."], problems({ "till_test.cpp" => "/// Pays.\nTEST_API(int) pay(int amount)\n{\n}\n", "till.h" => "TEST_API(int) pay(int amount);\n" })
   end
 

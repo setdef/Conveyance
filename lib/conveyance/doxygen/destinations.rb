@@ -26,10 +26,11 @@ module Conveyance
       end
 
       private def on_compound(compound, home)
-        # The comment of a type in a header is there already, and that of one in a source file
-        # is of no use elsewhere.
+        # No header opens a type or a file as a namespace, so a comment on one stays. That of a
+        # type in a header is there already, and that of one in a source file is of no use
+        # elsewhere.
         name = compound.name
-        NamespaceComment.new(name, home.nearest(@records.headers(name), &:itself), @written).destination if compound.namespace?
+        NamespaceComment.new(name, home.nearest(@records.headers(name), &:itself), @written).destination
       end
     end
   end

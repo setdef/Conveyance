@@ -33,6 +33,10 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal %(a = "x_________x"\n;\nb;), copied(%(a = R"x("/**\n*/)x";\nb;))
   end
 
+  def test_the_name_of_a_callback_type_in_a_header_is_one_of_a_variable
+    assert_equal " void (*one)(int);", Conveyance::Doxygen::CodeFile.new("till.h", "typedef void (*one)(int);", 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}), banner: false)).copy
+  end
+
   def test_only_a_whole_word_is_in_front_of_a_raw_string
     assert_equal '"a"HOUR"__0_"; b', copied('"a"HOUR"(%0)"; b')
   end
