@@ -12,18 +12,18 @@ module Conveyance
       # The parentheses that are open, also those around the innermost brace.
       attr_reader parentheses: Parentheses
 
-      # The sign in front.
-      attr_reader last: Sign
+      # The sign in front, or nil at the top of a file or a branch.
+      attr_reader last: Sign?
 
       # The one at the top of a file.
       def self.top: () -> Nesting
 
       # Makes one.
-      def self.new: (outer: Nesting?, blocks: Blocks, parentheses: Parentheses, last: Sign) -> instance
-      def initialize: (outer: Nesting?, blocks: Blocks, parentheses: Parentheses, last: Sign) -> void
+      def self.new: (outer: Nesting?, blocks: Blocks, parentheses: Parentheses, last: Sign?) -> instance
+      def initialize: (outer: Nesting?, blocks: Blocks, parentheses: Parentheses, last: Sign?) -> void
 
       # A copy with something else in it.
-      def with: (?outer: Nesting?, ?blocks: Blocks, ?parentheses: Parentheses, ?last: Sign) -> Nesting
+      def with: (?outer: Nesting?, ?blocks: Blocks, ?parentheses: Parentheses, ?last: Sign?) -> Nesting
 
       # The one behind `sign`, which opens no brace.
       def behind: (Sign sign) -> Nesting
@@ -34,7 +34,7 @@ module Conveyance
       # Whether a parenthesis is open, as around parameters.
       def inside?: () -> bool
 
-      # Whether a statement has started here that isn't whole.
+      # Whether a statement has started here that isn't whole. Without a sign in front, none has.
       def partial?: () -> bool
     end
   end

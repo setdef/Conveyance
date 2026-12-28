@@ -3,14 +3,10 @@
 module Conveyance
   class Doxygen
     class Sign < Data.define(:text, :piece)
-      # What whole statements end with. Nothing is one, too.
-      WHOLE = ["", ";", "{", "}", ",", ":", ")"].freeze
+      # What whole statements end with.
+      WHOLE = [";", "{", "}", ",", ":", ")"].freeze
 
       private_constant :WHOLE
-
-      def self.none = new(text: "", piece: 0)
-
-      def none? = text.empty?
 
       def opens? = text == "{"
 
@@ -20,7 +16,9 @@ module Conveyance
 
       def whole? = WHOLE.include?(text)
 
-      def heads = (text == ")") ? [piece] : []
+      def end_head(copy)
+        copy.replace([piece], ");") if text == ")"
+      end
     end
   end
 end

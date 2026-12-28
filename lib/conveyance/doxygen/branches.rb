@@ -35,7 +35,7 @@ module Conveyance
 
       # Nothing is in front of the first code of a branch.
       private def start(here)
-        @here = here.with(last: Sign.none)
+        @here = here.with(last: nil)
       end
     end
   end

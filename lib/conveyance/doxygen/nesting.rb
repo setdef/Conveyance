@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class Nesting < Data.define(:outer, :blocks, :parentheses, :last)
-      def self.top = new(outer: nil, blocks: Blocks.new(open: []), parentheses: Parentheses.none, last: Sign.none)
+      def self.top = new(outer: nil, blocks: Blocks.new(open: []), parentheses: Parentheses.none, last: nil)
 
       def behind(sign) = (sign.closes? ? outer || Nesting.top : with(parentheses: parentheses.behind(sign.text))).with(last: sign)
 
@@ -15,7 +15,7 @@ module Conveyance
 
       def inside? = parentheses.any?
 
-      def partial? = inside? || !last.whole?
+      def partial? = inside? || !(last.nil? || last.whole?)
     end
   end
 end

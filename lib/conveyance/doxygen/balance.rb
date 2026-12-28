@@ -14,7 +14,7 @@ module Conveyance
 
       def even_out(here, copy)
         # Each branch can have the head of a function whose body is below them all.
-        copy.replace(here.last.heads, ");")
+        here.last&.end_head(copy)
         copy.replace(since(here.blocks), ";")
         copy.replace(@closing, " ")
       end

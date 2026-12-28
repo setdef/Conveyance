@@ -4,21 +4,15 @@ module Conveyance
     class Sign < Data
       WHOLE: Array[String]
 
-      # The character, or the empty string for none.
+      # The character.
       attr_reader text: String
 
       # The number of the piece of the copy that it is in.
       attr_reader piece: Integer
 
-      # What is in front of the first one.
-      def self.none: () -> Sign
-
       # Makes one.
       def self.new: (text: String, piece: Integer) -> instance
       def initialize: (text: String, piece: Integer) -> void
-
-      # Whether there is none.
-      def none?: () -> bool
 
       # Whether it opens a brace.
       def opens?: () -> bool
@@ -32,8 +26,8 @@ module Conveyance
       # Whether what ends with it can be a whole statement, or a whole part of a list.
       def whole?: () -> bool
 
-      # The number of its piece when it ends the head of a function, as an array.
-      def heads: () -> Array[Integer]
+      # Ends the head of a function in `copy`, when it is behind one.
+      def end_head: (Copy copy) -> void
     end
   end
 end
