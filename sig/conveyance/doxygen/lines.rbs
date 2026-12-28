@@ -2,11 +2,11 @@ module Conveyance
   class Doxygen
     # The lines of a file.
     class Lines
-      NEXT_LINE: Regexp
-
       @file: String
 
       @lines: Array[String]
+
+      @comments: NextLineComments
 
       @starts: LineStarts
 

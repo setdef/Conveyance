@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # The comments of a file that tools take for being about the line below them.
+    class NextLineComments < Data
+      PATTERN: Regexp
+
+      # The lines of the file.
+      attr_reader lines: Array[String]
+
+      # Makes them.
+      def self.new: (lines: Array[String]) -> instance
+      def initialize: (lines: Array[String]) -> void
+
+      # The first line of those that are right above the line numbered `number`, or that line when
+      # there are none.
+      def top: (Integer number) -> Integer
+    end
+  end
+end

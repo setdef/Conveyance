@@ -3,14 +3,10 @@
 module Conveyance
   class Doxygen
     class Lines
-      # A comment that a tool takes for being about the next line.
-      NEXT_LINE = %r{\A\s*/[/*].*(?:NOLINTNEXTLINE|cppcheck-suppress|coverity\[)}
-
-      private_constant :NEXT_LINE
-
       def initialize(file, text)
         @file = file
         @lines = text.lines
+        @comments = NextLineComments.new(lines: @lines)
         @starts = LineStarts.new(@lines)
       end
 
@@ -22,9 +18,7 @@ module Conveyance
       def site(offset)
         spot = spot(offset)
         place = spot.place
-        line = place.line
-        above = @lines.first(line - 1).reverse_each.take_while { |text| text.match?(NEXT_LINE) }
-        Site.new(place:, top: line - above.size, before: spot.before)
+        Site.new(place:, top: @comments.top(place.line), before: spot.before)
       end
 
       def whole(number) = statement(text(number), @starts.of(number + 1))
