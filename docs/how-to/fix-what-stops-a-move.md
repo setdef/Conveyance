@@ -1,6 +1,6 @@
 # How to fix what stops a move
 
-This guide shows you what to do about each message of `conveyance move` and `conveyance check`. While there is one, [no file changes](../explanation/whole-moves.md#why-one-problem-stops-everything).
+This guide shows you what to do about each message of `conveyance move` and `conveyance check`. While there is one, this version [doesn't move the other comments either](../explanation/whole-moves.md#why-one-comment-holds-up-the-others).
 
 Find your message by a few words of it. Fix the messages at the top of the list first when they are about whole files, since Conveyance can only judge comments in files that it can read. Then run `conveyance check` again.
 

@@ -137,7 +137,7 @@ class CommandLineTest < Minitest::Test
 
     assert_equal [0, ""], [status, error]
     ["conveyance check", "conveyance init\n", ".config/conveyance/config.kdl", "    move { rdoc as=markdown }\n", "-C, --project <dir>", "-V, --version", "    move { jsdoc }\n", "Kinds of comment:\n  rdoc ", "\n  jsdoc ", "\n  doxygen ", "    move { doxygen }\n", "Exit status:", "130, 143", "https://conveyance.setdef.com/", "https://forum.setdef.com/c/conveyance"].each { |part| assert_includes page, part }
-    assert_includes page.tr("\n", " "), "When Conveyance can't place every comment, it doesn't change any file"
+    assert_includes page.tr("\n", " "), "When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and no code changes."
   end
 
   # tasks/check_app.rb compares each app that a release has with this file,

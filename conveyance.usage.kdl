@@ -14,7 +14,7 @@ repository "https://github.com/setdef/Conveyance"
 
 about "Move each doc comment onto the signature it documents, and keep it there"
 long_about #"""
-Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When Conveyance can't place every comment, it doesn't change any file, and says which comments it can't place and why. Running it again is always safe.
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and no code changes. Running it again is always safe.
 """#
 
 // Usage's built-in -h, -?, and help are off, so -h, --help, and help print the
@@ -32,7 +32,7 @@ flag "-C --project <dir>" global=#true help="Work on the project in this folder,
   complete type="dir"
 }
 flag "-q --quiet" global=#true help="Leave out the summary, and the moves that were made" {
-  long_help "Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and every problem is still printed."
+  long_help "Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and a run that fails still says why."
 }
 flag "--no-input" global=#true help="Never ask a question; say what is missing instead" {
   long_help "Never asks a question. Only `init` asks any, and with this flag it says what is missing instead."
@@ -70,9 +70,9 @@ flagset "run" {
 
 cmd "move" effect="write" help="Move doc comments onto their declarations" {
   long_help #"""
-  Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it doesn't change any file.
+  Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it says which one, why, and what to do, and exits with 2. This version moves the others only once that one can move.
 
-  Without a kind, it moves every kind that the project's settings list, all of them or none. In a project without a settings file, give the kind, and `--as` for `rdoc`.
+  Without a kind, it moves every kind that the project's settings list. In a project without a settings file, give the kind, and `--as` for `rdoc`.
 
   To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
 

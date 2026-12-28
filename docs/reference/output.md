@@ -25,7 +25,7 @@ A comment that documents two things has a line for each, and counts once in the 
 | `conveyance move --dry-run`, with `--quiet` or without | The moves that it would make |
 | `conveyance check`, with `--quiet` or without | The moves that `conveyance move` would make |
 
-When there is a problem, the run doesn't list any move, unless it [had already written some files](../explanation/whole-moves.md#what-happens-when-a-run-is-cut-short).
+When there is a problem, this version doesn't list any move, unless it [had already written some files](../explanation/whole-moves.md#what-happens-when-a-run-is-cut-short). A minor release [can list more](command.md#when-a-comment-cant-move).
 
 ## Problems
 
@@ -39,7 +39,7 @@ lib/shop/till.rb:30: Shop::Till#empty has no declaration. Declare it in sig/shop
 ```
 <!-- SPDX-SnippetEnd -->
 
-A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first. What keeps a run from starting, such as a mistake on the command line or a word that the settings file can't have, is one line that starts with `conveyance:`.
+A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first, also with `--quiet`. A minor release [can shorten that list](command.md#when-a-comment-cant-move) for `move --quiet`. What keeps a run from starting, such as a mistake on the command line or a word that the settings file can't have, is one line that starts with `conveyance:`.
 
 ## Summaries
 

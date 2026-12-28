@@ -2,7 +2,7 @@
 
 This guide shows you how to move the comments of a big project over several commits, when one move would be too much to review or too many messages stand in its way.
 
-A run without `--only` moves every comment or none. [`--only`](../reference/command.md#--only) makes the run about some files, and the messages about all others don't stop it.
+In this version, a comment that can't move [holds up every other one](../reference/command.md#when-a-comment-cant-move) in the run. [`--only`](../reference/command.md#--only) makes the run about some files, and the messages about all others don't stop it.
 
 ## Before you start
 
@@ -18,7 +18,7 @@ conveyance init
 ```
 <!-- SPDX-SnippetEnd -->
 
-Then count what is ahead of you. The last line says how many comments can't be placed:
+Then count what is ahead of you. The last line says how many comments can't move:
 
 <!--
 SPDX-SnippetBegin

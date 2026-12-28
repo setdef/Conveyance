@@ -185,7 +185,7 @@ conveyance: changed no file: 1 of 5 doc comments can't be placed
 
 This isn't a mistake of yours. We left something out on purpose, and Conveyance found it. Read the first line from left to right: where the comment is, what it is about, what is wrong, and what to do. There are five doc comments, and four have a declaration to go to. The fifth is on `empty`, which we never declared.
 
-Notice that Conveyance doesn't offer to move the other four. A project's comments move together or not at all. ([Why?](../explanation/whole-moves.md#why-one-problem-stops-everything))
+Notice that Conveyance doesn't offer to move the other four. In this version, they wait until the fifth can move too. ([Why?](../explanation/whole-moves.md#why-one-comment-holds-up-the-others))
 
 So let's declare `empty`. Change `sig/till.rbs` to this, with one method more at the end:
 

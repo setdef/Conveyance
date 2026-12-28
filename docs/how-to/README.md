@@ -15,6 +15,7 @@ Each guide has the steps toward one goal in your project. They assume that you k
 - [How to move comments from folders other than `lib`](choose-the-folders.md): for a Rails application, or signatures outside `sig`.
 - [How to leave files alone](leave-files-alone.md): for vendored code and generated signature files.
 - [How to move a large project's comments in parts](move-in-parts.md): a folder at a time, over days if need be.
+- [How to move all of a project's comments or none](move-all-or-none.md): for a script that runs the move.
 - [How to work in a repository with several projects](work-with-several-projects.md): gems, packages, or libraries side by side.
 
 ## Keep the comments there

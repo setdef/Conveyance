@@ -1,14 +1,16 @@
-# About moves that are whole or not made
+# About moves that lose nothing
 
 Conveyance rewrites files that people wrote with care. It could get that wrong in ways that nobody notices for months: a comment on the wrong method, or one that is in neither file. Most of how it behaves, including what annoys people about it, comes from preventing that.
 
-## Why one problem stops everything
+## Why one comment holds up the others
 
-A project may have 400 doc comments and one that can't move. Conveyance could move the 399, and mention the other. It doesn't move any.
+A project may have 400 doc comments and one that can't move. Conveyance could move the 399, and mention the other. This version doesn't move any.
 
-If it moved what it could, a half-moved project would be the usual result, and each run would leave another half. The person who runs it would have to read a list to learn which contracts are where. With all or nothing, there are two states, and `conveyance check` can tell them apart. It also means that a run that failed has cost nothing: there is nothing to undo.
+With all or nothing, a project has two states, and `conveyance check` can tell them apart. Nobody has to read a list to learn which contracts are where. And a run that failed has cost nothing: there is nothing to undo.
 
-The price is a long list of messages in front of the first move of a big project. That is [what `--only` is for](../how-to/move-in-parts.md). It makes the run about fewer files, and among those the rule is the same. A project with comments in several languages counts as one project, so a problem in one language stops the other as well.
+The price is a long list of messages in front of the first move of a big project, also when the 399 have nothing to do with the one. That is a good argument for the other way, which formatters take: when Prettier can't parse one of two files, it formats the other, reports the first, and fails. Conveyance could do the same without losing a comment, since one that can't move would stay where it is, and Git shows what a run changed. So a later 1.x release can move the comments that can move. The reference has [what stays the same](../reference/command.md#when-a-comment-cant-move) when it does.
+
+In this version, [`--only`](../how-to/move-in-parts.md) is the way around a long list. It makes the run about fewer files, and among those the rule is the same. A project with comments in several languages counts as one project, so a problem in one language holds up the others too.
 
 ## Why it asks instead of guessing
 

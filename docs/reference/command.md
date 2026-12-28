@@ -2,7 +2,7 @@
 
 # The `conveyance` command
 
-Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When Conveyance can't place every comment, it doesn't change any file, and says which comments it can't place and why. Running it again is always safe.
+Moves each doc comment in a project's implementation onto the matching declaration in its signature files, and removes it from the implementation. When a comment can't move, Conveyance says which one, why, and what to do. No comment gets lost, and no code changes. Running it again is always safe.
 
 <!--
 SPDX-SnippetBegin
@@ -46,9 +46,9 @@ conveyance check
 
 ## `conveyance move`
 
-Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it doesn't change any file.
+Moves doc comments onto their declarations, and lists the moves. When a comment can't move, it says which one, why, and what to do, and exits with 2. This version moves the others only once that one can move.
 
-Without a kind, it moves every kind that the project's settings list, all of them or none. In a project without a settings file, give the kind, and `--as` for `rdoc`.
+Without a kind, it moves every kind that the project's settings list. In a project without a settings file, give the kind, and `--as` for `rdoc`.
 
 To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
 
@@ -225,7 +225,7 @@ Works on the project in this folder, not the current one. The folder has to be t
 
 ### `-q, --quiet`
 
-Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and every problem is still printed.
+Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and a run that fails still says why.
 
 - **Commands:** every command
 
@@ -260,3 +260,23 @@ In a [CI job](../how-to/check-in-ci.md) or a [Git hook](../how-to/check-before-a
 | `143` | SIGTERM stopped the run. Run the same command again to finish. |
 
 On macOS and Linux, the signal ends the program, and a shell gives such an ending the number in the table. On Windows, the program exits with the number.
+
+## When a comment can't move
+
+A comment can't move when [something is wrong with it or its declaration](../how-to/fix-what-stops-a-move.md), when Conveyance can't read a file, or when a program that it needs, such as Doxygen, is missing. The pages about each kind of comment say that such a thing stops the move.
+
+In every 1.x release:
+
+- **`move` and `check` exit with 2,** and say which comments can't move, or which file or program is in the way, why, and what to do. With `--quiet`, `move` says at least that some can't.
+- **No comment is lost,** and none goes onto something that it isn't about.
+- **No code changes.** `check` and `move --dry-run` don't change any file.
+
+A minor release can change these:
+
+| What | In this version |
+| - | - |
+| The other comments of the run, after `move` | They stay too, whatever their kind. |
+| The moves that could be made, in the output of `check` and `move --dry-run` | They aren't in it. |
+| The output of `move --quiet` | It has a line for each problem. |
+
+To move all of the comments or none in every 1.x release, run `check` first, and don't run `move` when it exits with 2. ([How to do that in a script](../how-to/move-all-or-none.md))

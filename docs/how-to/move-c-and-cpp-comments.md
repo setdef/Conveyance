@@ -71,7 +71,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each. Expect two kinds in a project that has never been tidied:
+If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it. Do that before you go on. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each. Expect two kinds in a project that has never been tidied:
 
 - **A function has a comment and no declaration in a header.** If only its own file uses it, make it `static`, and its comment stays. Otherwise, [declare it](fix-what-stops-a-move.md#has-no-declaration-declare-it-in-).
 - **A function has a comment in both files,** often a short one in the header and a long one in the source file. Doxygen prints the two as one. [Put them together](fix-what-stops-a-move.md#has-a-different-comment-on-its-declaration) in one of the files.

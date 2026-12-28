@@ -1,7 +1,7 @@
 Moves each doc comment in a project's implementation onto the matching
 declaration in its signature files, and removes it from the implementation. When
-Conveyance can't place every comment, it doesn't change any file, and says which
-comments it can't place and why. Running it again is always safe.
+a comment can't move, Conveyance says which one, why, and what to do. No comment
+gets lost, and no code changes. Running it again is always safe.
 
 Usage: conveyance [FLAGS] <SUBCOMMAND>
 
@@ -17,7 +17,7 @@ Flags:
                        doesn't look in the folders above it.
   -q, --quiet          Leaves out the summary, what a run is doing, and the
                        moves that were made. `check` and `--dry-run` still list
-                       what would move, and every problem is still printed.
+                       what would move, and a run that fails still says why.
       --no-input       Never asks a question. Only `init` asks any, and with
                        this flag it says what is missing instead.
   -h, --help           Print help, or a command's help after its name

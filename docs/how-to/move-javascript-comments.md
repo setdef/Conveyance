@@ -55,7 +55,7 @@ npx conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If every line has an arrow, go on. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each.
+If every line has an arrow, go on. If lines say what is wrong instead, each says what to do about it. Do that before you go on. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each.
 
 If you expected more lines, look for JavaScript files without a declaration file beside them. Conveyance passes over those without a word.
 

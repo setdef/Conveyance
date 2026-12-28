@@ -60,7 +60,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it, and nothing moves until all of them are gone. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each. In a project with many comments, most are likely to be about one thing: [something that is documented and not declared](fix-what-stops-a-move.md#has-no-declaration-declare-it-in-). If there are too many for one sitting, [move the comments in parts](move-in-parts.md).
+If every line has an arrow, go on with the next step. If lines say what is wrong instead, each says what to do about it. Do that before you go on. [How to fix what stops a move](fix-what-stops-a-move.md) has more about each. In a project with many comments, most are likely to be about one thing: [something that is documented and not declared](fix-what-stops-a-move.md#has-no-declaration-declare-it-in-). If there are too many for one sitting, [move the comments in parts](move-in-parts.md).
 
 To see how the comments of one file will read, move them alone, look, and take it back:
 

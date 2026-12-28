@@ -86,7 +86,7 @@ move {
 ```
 <!-- SPDX-SnippetEnd -->
 
-A run then moves every kind or none, and a check needs Node.js for `jsdoc` and Doxygen for `doxygen`. In a job that has neither, `conveyance check rdoc` checks the Ruby comments alone.
+A run is then about every kind, and needs Node.js for `jsdoc` and Doxygen for `doxygen`. In a job that has neither, `conveyance check rdoc` checks the Ruby comments alone. If something stops the comments of another language, `conveyance move rdoc` moves those in Ruby without them.
 
 ## Share one TypeScript
 

@@ -260,7 +260,7 @@ conveyance: changed no file: 1 of 3 doc comments can't be placed
 
 This isn't a mistake of yours. We left something out on purpose, and Conveyance found it. Read the first line from left to right: where the comment is, what it is about, what is wrong, and what to do. There are three doc comments to move, and two have a declaration to go to. The third is on `till_empty`, which we never declared.
 
-Notice that Conveyance doesn't offer to move the other two. A project's comments move together or not at all. ([Why?](../explanation/whole-moves.md#why-one-problem-stops-everything))
+Notice that Conveyance doesn't offer to move the other two. In this version, they wait until the third can move too. ([Why?](../explanation/whole-moves.md#why-one-comment-holds-up-the-others))
 
 So let's declare `till_empty`. Change `include/till.h` to this, with one function more at the end:
 
