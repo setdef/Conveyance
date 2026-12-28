@@ -2,21 +2,16 @@
 
 module Conveyance
   class Doxygen
-    class Blocks
-      def initialize(header)
-        @header = header
-        @heading = Heading.new(words: [])
-        @own = {}
-      end
+    class Blocks < Data.define(:open)
+      def into(block) = with(open: [*open, block])
 
-      def take(text, piece)
-        return @heading = @heading.behind(text) unless %w[; { }].include?(text)
+      def outermost = open.first
 
-        @own[piece] = !@heading.shared?(@header) if text == "{"
-        @heading = Heading.new(words: [])
-      end
+      def type = open.last&.type
 
-      def own?(braces) = braces.any? { |piece| @own[piece] }
+      def own? = open.any?(&:own?)
+
+      def pieces_since(other) = (open - other.open).map(&:piece)
     end
   end
 end

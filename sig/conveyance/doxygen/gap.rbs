@@ -1,0 +1,12 @@
+module Conveyance
+  class Doxygen
+    # A part that Doxygen gets nothing of, such as one in a branch that is left out.
+    class Gap < Part
+      # As many bytes of space, with the ends of its lines.
+      def code: () -> String
+
+      # The ends of its lines.
+      def to_s: () -> String
+    end
+  end
+end

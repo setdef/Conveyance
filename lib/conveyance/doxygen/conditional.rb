@@ -3,34 +3,35 @@
 module Conveyance
   class Doxygen
     class Conditional
-      def initialize(condition, outer)
+      attr_reader :around
+
+      def initialize(condition, outer, around)
         @outer = outer
+        @around = around
         @blank = condition.never?
-        @alone = condition.always? || outer.nesting.inside?
-        @closing = []
+        @alone = condition.always? || outer.inside?
+        @balance = Balance.new(outer.blocks)
       end
 
-      def blank? = @blank
+      def blank? = @blank || @around.blank?
 
-      def close(here, piece)
-        @closing << piece if here.opened_since(@outer).empty?
+      def close(blocks, piece)
+        @balance.close(blocks, piece)
+        @around.close(blocks, piece)
       end
 
-      def turn(condition, here, &)
-        # The code goes on at the depth that the last branch leaves it at, so the braces of
-        # those before it can't count.
+      def turn(condition, here, copy)
         @alone ||= !@blank && here.partial?
         @blank = @alone || condition.never?
         return here if @alone
 
-        # Each branch can have the head of a function whose body is below them all.
-        { ");" => here.heads, ";" => here.opened_since(@outer), " " => @closing }.each { |text, pieces| pieces.each { |piece| yield piece, text } }
+        # The code goes on at the depth that the last branch leaves it at, so the braces of
+        # those before it can't count.
+        @balance.even_out(here, copy)
         @outer
       end
 
-      def end(here)
-        here.with(last: @outer.last) unless here.last
-      end
+      def end(here) = here.last.none? ? here.with(last: @outer.last) : here
     end
   end
 end

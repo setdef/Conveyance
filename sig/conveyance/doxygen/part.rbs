@@ -1,22 +1,24 @@
 module Conveyance
   class Doxygen
-    # A word, a sign, a literal, or another part of the code, as Doxygen gets it.
+    # A piece of a file's text, and by itself one of code.
     class Part < Data
-      LITERAL: Regexp
-
-      # The part as the file has it.
+      # Its text.
       attr_reader text: String
 
-      # Makes a part.
+      # Makes one.
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
 
-      # As many line ends as it has.
-      def lines: () -> String
+      # What there is of it for a statement, as many bytes long as its text.
+      def code: () -> String
 
-      # The part with as many line ends, and with nothing in it that Doxygen could take for a
-      # comment or a command.
+      # What Doxygen reads in its place, on as many lines.
       def to_s: () -> String
+
+      # The last character of it that isn't space, or nil.
+      def sign: () -> String?
+
+      private def lines: () -> String
     end
   end
 end

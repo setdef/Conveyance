@@ -3,21 +3,20 @@
 module Conveyance
   class Doxygen
     class Files
-      attr_reader :headers
+      attr_reader :headers, :catalog, :comments
 
-      def initialize(texts)
-        @texts = texts
-        @headers = texts.keys.grep(SourcePath::HEADER)
-        @statements = {}
+      def initialize(texts, vocabulary)
+        paths = texts.keys
+        @headers = paths.grep(SourcePath::HEADER)
+        @catalog = Catalog.new(paths)
+        @files = texts.each_with_index.to_h { |(path, text), number| [path, CodeFile.new(path, text, number, vocabulary)] }
+        FileError.gather(paths) { |path| @files.fetch(path).confirm }
+        @comments = @files.values.flat_map(&:comments)
       end
 
-      def statements(path) = @statements[path] ||= Statements.new(path, @texts.fetch(path))
+      def copies = @catalog.names(@files.transform_values(&:copy))
 
-      def at(place, word) = statements(place.file).of(place, word)
-
-      def like(pattern, paths) = paths.flat_map { |path| statements(path).like(pattern) }
-
-      def mention(word) = like(Pattern.new(word).declaration, @headers.select { |path| @texts.fetch(path).include?(word) }).first&.place
+      def statements(path) = @files.fetch(path).statements
     end
   end
 end

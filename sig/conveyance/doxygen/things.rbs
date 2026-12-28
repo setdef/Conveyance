@@ -1,0 +1,34 @@
+module Conveyance
+  class Doxygen
+    # Everything in a project that Doxygen documents.
+    class Things
+      @records: Records
+
+      @comments: Hash[Mark, DocComment]
+
+      @named: Hash[Name, Thing]
+
+      @marks: Marks
+
+      # Takes what Doxygen says, and the comments that it placed.
+      def initialize: (Records records, Array[DocComment] comments) -> void
+
+      # What the documentation says, under each name.
+      def entries: () -> Hash[Name, Entry]
+
+      # The comments on what has the name `name`.
+      def comments: (Name name) -> Array[DocComment]
+
+      # The names that are macros.
+      def macros: () -> Macros
+
+      # The paths of the headers that open the namespace `namespace`.
+      def headers: (String namespace) -> Array[String]
+
+      # What `comment` is on, or nil when Doxygen documents nothing with it.
+      def documented_by: (DocComment comment) -> Thing?
+
+      private def documented: (Thing thing) -> Documented
+    end
+  end
+end

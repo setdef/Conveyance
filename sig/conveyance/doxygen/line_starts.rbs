@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # Where each line of a file starts, counted in bytes.
+    class LineStarts
+      @starts: Array[Integer]
+
+      # Takes the lines with their ends.
+      def initialize: (Array[String] lines) -> void
+
+      # The number of the line that has `offset` bytes in front of a place in it.
+      def number: (Integer offset) -> Integer
+
+      # How many bytes are in front of the line numbered `number`.
+      def of: (Integer number) -> Integer
+    end
+  end
+end

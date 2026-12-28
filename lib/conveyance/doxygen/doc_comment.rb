@@ -2,31 +2,16 @@
 
 module Conveyance
   class Doxygen
-    class DocComment
-      attr_reader :span, :mark, :circumstances, :place, :last_line, :style
+    class DocComment < Data.define(:span, :words, :mark, :nesting, :sections)
+      def place = span.place
 
-      def initialize(span, mark, circumstances)
-        text = span.text
-        @span = span
-        @mark = mark
-        @circumstances = circumstances
-        @place = span.place
-        @last_line = @place.line + text.count("\n")
-        @style = CommentStyle.of(text)
-      end
+      def file = place.file
 
-      def words = @words ||= Words.in(@span.text)
+      def last_line = place.line + span.text.count("\n")
 
-      def about_code?(vocabulary) = words.about_code?(vocabulary, alone: @circumstances.apart)
+      def in_copy = mark.in_place_of(CommentStyle.of(span.text))
 
-      def documents?(vocabulary) = about_code?(vocabulary) && !@circumstances.own
-
-      def read_as(vocabulary)
-        section = words.section
-        return "/** \\#{section} */" if section
-
-        @mark.in_place_of(@style) if documents?(vocabulary)
-      end
+      def named(name, homes) = Comment.new(place:, name:, notice: "", text: words.to_s, lines: span.lines, homes:, removal: span.removal, revealed: "")
     end
   end
 end

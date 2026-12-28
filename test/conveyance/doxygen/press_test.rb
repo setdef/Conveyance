@@ -32,7 +32,7 @@ class DoxygenPressTest < Minitest::Test
   def test_reads_what_doxygen_says_about_a_member
     pay = pages({ "f0.h" => TILL }).fetch("shop::Till").fetch(0)
 
-    assert_equal ["pay", "int", "function", "yes"], [pay["name"], pay["type"], pay.traits.kind, pay.traits.attributes["const"]]
+    assert_equal ["pay", "int", "function", "yes"], [pay["name"], pay["type"], pay.kind, pay.qualifiers.first]
     assert_equal ["const char *", "void(*)(int)"], pay.types.map { |type| type.sub("* ", "*") }
     assert_equal %w[f0.h 5], pay.location.values_at("file", "line")
     assert_equal [%w[0n2 b], %w[0n2 d]], (pay.marks.map { |mark, half| [mark.number, half] })
@@ -42,7 +42,7 @@ class DoxygenPressTest < Minitest::Test
     file, shop, till = compounds({ "f0.h" => TILL }).keys.sort_by { |compound| compound["compoundname"] }
 
     assert_equal ["f0.h", "shop", "shop::Till"], [file, shop, till].map { |compound| compound["compoundname"] }
-    assert_equal ["class", ["shop"]], [till.traits.kind, file.namespaces]
+    assert_equal ["class", ["shop"]], [till.kind, file.namespaces]
     assert_equal %w[0n1 0n1], (till.marks.map { |mark, _half| mark.number })
   end
 

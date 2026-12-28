@@ -4,20 +4,26 @@ module Conveyance
     class Lines
       NEXT_LINE: Regexp
 
+      @file: String
+
       @lines: Array[String]
 
-      @statements: Hash[Place, Statement]
+      @starts: LineStarts
 
-      # Takes the file's text.
-      def initialize: (String text) -> void
+      # Takes the path of the file and its text.
+      def initialize: (String file, String text) -> void
 
-      # The site of what starts at `span`.
-      def site: (Span span) -> Site
+      # The spot with `offset` bytes of the text in front of it.
+      def spot: (Integer offset) -> Spot
 
-      # The line at `place` as if it had one statement and nothing else, the same each time.
-      def statement: (Place place) -> Statement
+      # Where a comment on the declaration that starts at `offset` goes: above those
+      # comments that a tool takes for being about the next line.
+      def site: (Integer offset) -> Site
 
-      private def whole: (Place place, String code) -> Statement
+      # The line numbered `number`, taken for one statement.
+      def whole: (Integer number) -> Statement
+
+      private def text: (Integer number) -> String
     end
   end
 end

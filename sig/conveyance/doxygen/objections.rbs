@@ -1,6 +1,6 @@
 module Conveyance
   class Doxygen
-    # What in a comment keeps it from moving as it is.
+    # What is in a doc comment that has to stay in the source file.
     class Objections < Data
       NOTICE: String
 
@@ -11,11 +11,11 @@ module Conveyance
       # The comment.
       attr_reader comment: DocComment
 
-      # Makes objections.
+      # Makes one.
       def self.new: (comment: DocComment) -> instance
       def initialize: (comment: DocComment) -> void
 
-      # Each, as Comment#problem takes it.
+      # A message for each.
       def to_a: () -> Array[parts]
     end
   end

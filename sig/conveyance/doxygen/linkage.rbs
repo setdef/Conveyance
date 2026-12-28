@@ -1,28 +1,31 @@
 module Conveyance
   class Doxygen
-    # Which files can use something.
-    class Linkage
+    # Which files can use something, by the rules of C and C++.
+    class Linkage < Data
       REPEATED: Array[String]
 
-      @traits: Traits
+      # What Doxygen says about it.
+      attr_reader definition: Definition
 
-      @scope: Scope
+      # What it is in.
+      attr_reader scope: Scope
 
-      @kept: Constancy
+      # The path of the source file that has it, or nil.
+      attr_reader source: String?
 
-      @word: String
+      # Makes one.
+      def self.new: (definition: Definition, scope: Scope, source: String?) -> instance
+      def initialize: (definition: Definition, scope: Scope, source: String?) -> void
 
-      # Takes what Doxygen says about it, what it is in, and the source file that has it, or nil.
-      def initialize: (Definition definition, Scope scope, String? source) -> void
-
-      # Whether no other file can use it, whatever that declares.
+      # Whether its file alone can use it, whatever a header says.
       def local?: () -> bool
 
-      # Whether no other file can use it unless a header shares it: a constant in C++, or an
-      # inline function.
-      def unshared?: () -> bool
+      # Whether its file alone can use it as long as no header declares it, as with an
+      # `inline` function.
+      def kept?: () -> bool
 
       private def free?: () -> bool
+
       private def alone?: () -> bool
     end
   end

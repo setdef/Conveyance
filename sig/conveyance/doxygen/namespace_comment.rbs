@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # A comment on a namespace, which has no one declaration.
+    class NamespaceComment
+      @name: Name
+
+      @headers: Array[String]
+
+      @written: WrittenCode
+
+      # Takes the name of the namespace, and the paths of the headers that open it.
+      def initialize: (Name name, Array[String] headers, WrittenCode written) -> void
+
+      # Where it goes, or nil when it stays, since no header opens the namespace.
+      def destination: () -> (Destination | Nowhere)?
+    end
+  end
+end

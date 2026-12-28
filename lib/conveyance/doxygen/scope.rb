@@ -2,31 +2,18 @@
 
 module Conveyance
   class Doxygen
-    class Scope
+    class Scope < Data.define(:kind, :name, :source)
       TYPES = %w[class struct union interface].freeze
 
       private_constant :TYPES
 
-      attr_reader :name
+      def type? = TYPES.include?(kind)
 
-      def initialize(kind, name, source)
-        @kind = kind
-        @name = name
-        @source = source
-      end
+      def namespace? = kind == "namespace"
 
-      def type? = TYPES.include?(@kind)
+      def local? = name.include?("anonymous_namespace{") || (type? && !source.nil?)
 
-      def namespace? = @kind == "namespace"
-
-      def local? = @name.include?("anonymous_namespace{") || (type? && !@source.nil?)
-
-      def to_s = (type? || namespace?) ? "#{@name}::" : ""
-
-      def signature(definition, file)
-        name = Name.new(scope: to_s, word: definition["name"], file:)
-        Signature.new(name:, types: definition.types, qualifiers: definition.traits.qualifiers)
-      end
+      def to_s = (type? || namespace?) ? "#{name}::" : ""
     end
   end
 end

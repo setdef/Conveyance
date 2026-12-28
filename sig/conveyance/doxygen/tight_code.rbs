@@ -1,48 +1,25 @@
 module Conveyance
   class Doxygen
-    # Code without comments, and without the spaces that decide nothing.
+    # Code with a space only between two words that need one, so that two pieces of code that
+    # say the same are the same.
     class TightCode < Data
-      APART: Regexp
-
-      MACRO: Regexp
-
-      TYPE: Regexp
-
       SPACE: Regexp
 
       # The code.
       attr_reader text: String
 
-      # `code`, which has no comment, without such spaces.
+      # Tightens `code`.
       def self.of: (String code) -> TightCode
 
-      # Makes tight code of a text that is.
+      # Makes one.
       def self.new: (text: String) -> instance
       def initialize: (text: String) -> void
-
-      # Whether it is no part of the statement below it.
-      def apart?: () -> bool
-
-      # Whether it is one macro.
-      def macro?: () -> bool
-
-      # The name of the class that it opens, or nil.
-      def type: () -> String?
-
-      # A copy with another text.
-      def with: (text: String) -> TightCode
-
-      # The code with `other` on the lines below it.
-      def in_front_of: (TightCode other) -> TightCode
 
       # Whether it matches `pattern`.
       def match?: (Regexp pattern) -> bool
 
-      # The parameters of the function `word` in it, or nil.
+      # The parameters of the function called `word` in it, or nil when it has none.
       def parameters: (String word) -> Parameters?
-
-      # The member that it defines outside of its class, such as `Till::pay`, or nil.
-      def member: () -> String?
     end
   end
 end

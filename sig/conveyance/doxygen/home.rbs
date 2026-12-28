@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # The headers that belong to a source file.
+    class Home < Data
+      # Their paths, or the path that one would have.
+      attr_reader headers: Array[String]
+
+      # Makes one.
+      def self.new: (headers: Array[String]) -> instance
+      def initialize: (headers: Array[String]) -> void
+
+      # Those of `found` that are in one of them, or all when none is. The block returns
+      # the path of the file that one is in.
+      def nearest: (Array[Statement] found) { (Statement one) -> String } -> Array[Statement]
+                 | (Array[String] found) { (String one) -> String } -> Array[String]
+    end
+  end
+end

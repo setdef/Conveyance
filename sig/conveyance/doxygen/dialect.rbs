@@ -6,8 +6,6 @@ module Conveyance
 
       COMPILERS: Array[String]
 
-      ALIAS: Regexp
-
       @doxyfile: Doxyfile
 
       # The commands that its comments can have.

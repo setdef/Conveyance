@@ -2,18 +2,14 @@
 
 module Conveyance
   class Doxygen
-    class Finding
-      attr_reader :aim, :to_comment
+    class Finding < Data.define(:comment, :home, :destination)
+      def lost? = destination.lost?
 
-      def initialize(comment, homes, aim)
-        @aim = aim
-        @to_comment = MovableComment.new(comment:, homes:).on(aim.name)
-        @judgment = Judgment.new(comment, aim, homes)
-      end
+      def counted? = destination.counted
 
-      def placed? = !@aim.obstacle
+      def to_comment = comment.named(destination.name, home.headers)
 
-      def problems(declarations) = @judgment.objections(declarations).map { |objection| @to_comment.problem(objection) }
+      def problems(declarations) = destination.objections(comment, home, declarations).map { |objection| to_comment.problem(objection) }
     end
   end
 end

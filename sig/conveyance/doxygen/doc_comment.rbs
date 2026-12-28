@@ -1,44 +1,42 @@
 module Conveyance
   class Doxygen
-    # A comment in one of the styles that Doxygen reads. Lines below one another that start with
-    # `///` or `//!` are one comment.
-    class DocComment
-      @words: Words?
-
+    # A comment in one of the styles that Doxygen reads, about the code beside it. Lines
+    # below one another that start with `///` or `//!` are one comment.
+    class DocComment < Data
       # Where it is.
       attr_reader span: Span
+
+      # What it says.
+      attr_reader words: Words
 
       # What stands in its place while Doxygen reads the code.
       attr_reader mark: Mark
 
-      # What is around it.
-      attr_reader circumstances: Circumstances
+      # How deep the code around it is.
+      attr_reader nesting: Nesting
+
+      # The sections that it is in.
+      attr_reader sections: Sections
+
+      # Makes one.
+      def self.new: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections) -> instance
+      def initialize: (span: Span, words: Words, mark: Mark, nesting: Nesting, sections: Sections) -> void
 
       # Where it starts.
-      attr_reader place: Place
+      def place: () -> Place
+
+      # The path of its file.
+      def file: () -> String
 
       # The last line that it is on.
-      attr_reader last_line: Integer
+      def last_line: () -> Integer
 
-      # How it starts.
-      attr_reader style: CommentStyle
+      # What Doxygen reads in its place.
+      def in_copy: () -> String
 
-      # Makes a doc comment.
-      def initialize: (Span span, Mark mark, Circumstances circumstances) -> void
-
-      # What it says.
-      def words: () -> Words
-
-      # Whether it is about the code beside it, and not about something that it names, for a
-      # program, or a notice by itself. `vocabulary` has the project's commands for that.
-      def about_code?: (Vocabulary vocabulary) -> bool
-
-      # Whether other files could need it there, so that it isn't in a block of its file's own.
-      def documents?: (Vocabulary vocabulary) -> bool
-
-      # What Doxygen reads in its place, on one line: its mark, or the empty string for a comment
-      # that stays where it is.
-      def read_as: (Vocabulary vocabulary) -> String?
+      # The comment as one on what has the name `name`, for the core. `homes` are the
+      # headers that belong to its file.
+      def named: (Name name, Array[String] homes) -> Comment
     end
   end
 end

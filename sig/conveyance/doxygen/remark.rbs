@@ -1,0 +1,26 @@
+module Conveyance
+  class Doxygen
+    # A comment in any style.
+    class Remark < Data
+      # Its text.
+      attr_reader gap: Gap
+
+      # Whether nothing but a blank line, a directive, or the end of the file comes after
+      # it.
+      attr_reader apart: bool
+
+      # Makes one.
+      def self.new: (gap: Gap, apart: bool) -> instance
+      def initialize: (gap: Gap, apart: bool) -> void
+
+      # Its text.
+      def text: () -> String
+
+      # What there is of it for a statement, as many bytes long as its text.
+      def code: () -> String
+
+      # A space, which keeps the words on its two sides apart, and the ends of its lines.
+      def to_s: () -> String
+    end
+  end
+end

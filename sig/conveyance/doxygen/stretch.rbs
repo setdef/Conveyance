@@ -1,0 +1,27 @@
+module Conveyance
+  class Doxygen
+    # The text of a file from one place to another.
+    class Stretch < Data
+      # The lines of the file.
+      attr_reader lines: Lines
+
+      # How many bytes of the file are in front of it.
+      attr_reader from: Integer
+
+      # How many bytes there are up to its end.
+      attr_reader to: Integer
+
+      # Makes one.
+      def self.new: (lines: Lines, from: Integer, to: Integer) -> instance
+      def initialize: (lines: Lines, from: Integer, to: Integer) -> void
+
+      # The span with the text `text`, which it has.
+      def span: (String text) -> Span
+
+      # The statement that it is, whose code is `code`.
+      def statement: (String code) -> Statement
+
+      private def ending: () -> Spot
+    end
+  end
+end

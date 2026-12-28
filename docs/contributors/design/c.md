@@ -8,11 +8,25 @@ How Doxygen comments move from a project's C and C++ source files onto the decla
 
 **Doxygen never says where a comment is.** Its XML has the place of a function and of its declaration, and the text of the comment. So Conveyance puts a *mark*, a word that nobody writes, in the place of each doc comment. What has the mark in the XML is what the comment documents.
 
-**Conveyance finds the comments and the statements itself.** `Lexer` takes a file apart into comments, directives, and code, as a compiler does before it knows what anything means. `StatementReader` puts the code together into statements, each up to a `;` or a brace. Conveyance needs those for one thing that Doxygen doesn't say: where a declaration starts, which can be lines above its name.
+**Conveyance finds the comments and the statements itself.** `Lexer` takes a file apart into comments, directives, and code, as a compiler does before it knows what anything means. `CodeReader` puts the code together into statements, each up to a `;` or a brace. Conveyance needs those for one thing that Doxygen doesn't say: where a declaration starts, which can be lines above its name.
+
+## The five parts
+
+Five objects each have the answer to one question. The rest of the code asks them, and what is behind each is its concern alone.
+
+| Question | Object | What is behind it |
+| - | - | - |
+| What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
+| What does a comment say? | `DocComment` | `Comments` finds them, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
+| What does Doxygen document? | `Things` | Doxygen has a function once for its declaration, once for its definition, and once more for each namespace. `Joining` puts these together into one `Thing`. |
+| Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
+| Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
+
+**The statements and the copy come from one walk,** so they can't disagree about what is in a branch, or in which block a line is. A statement in the body of a function or in a table is left out, because nothing outside of the file can use what is there. `Block` decides that from the code in front of the brace, before Doxygen has read anything. `Linkage` decides it for everything else, from what Doxygen says.
 
 Two choices come from the text, and not from Doxygen:
 
-- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `DefinedCode` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
+- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `Overload` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
 - **Which header belongs to a source file.** `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
 
 ## The copy that Doxygen reads
@@ -31,7 +45,7 @@ A copy does three jobs at once:
 - **It is complete.** With the project's directives, Doxygen passes over every branch that is off. In lwIP, that was 1,377 of 1,713 comments.
 - **Its lines are right.** Up to version 1.14.0, Doxygen counts too few lines below a comment that starts on the line of a `#define`.
 
-**The braces of several branches are one set of braces in the copy.** Where two branches each open the body of a function that is closed below them, `Conditional` ends the head of the first with a `;`. Where a branch is another way to write part of a statement, such as one of two return types, only the first is there. A branch under `#if 0` isn't on any computer, and `Condition` leaves it out. When a brace stays open to the end of a file all the same, the run stops at the file: Doxygen would take what is below for the body of a function, and the comments there would stay without a message.
+**The braces of several branches are one set of braces in the copy.** Where two branches each open the body of a function that is closed below them, `Balance` ends the head of the first with a `;`. Where a branch is another way to write part of a statement, such as one of two return types, only the first is there. A branch under `#if 0` isn't on any computer, and `Condition` leaves it out. When a brace stays open to the end of a file all the same, the run stops at the file: Doxygen would take what is below for the body of a function, and the comments there would stay without a message.
 
 **A mark has two halves,** a brief description and the rest. In some moves, Doxygen loses one of them alone, as it does when a free operator is also a `friend`.
 
@@ -51,7 +65,7 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 **`Linkage` decides whether other files can use something,** by the rules of the language: `static`, an unnamed namespace, a type in a source file, and `main` keep it in its file, and so does a constant in C++ that no header declares. A comment on such a thing stays without a message. For anything else, a missing declaration is a problem.
 
-**A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" would ask for a second declaration. `Obstacle` has the reasons that people meet: other types, an unknown macro, or a `\cond` around it.
+**A function that a header mentions and Doxygen doesn't join gets a message of its own.** "Declare it" would ask for a second declaration. `Nowhere` has the reasons that people meet: other types, an unknown macro, or a `\cond` around it.
 
 **A namespace has no one declaration.** Its comment moves when the header that belongs to the file opens the namespace, or when one header alone does.
 
@@ -74,10 +88,10 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 ## Traps
 
-- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Ranking` numbers the overloads of a name by their order in the code, which no move changes.
-- **Doxygen has a member once for each file or class that it lists it in,** and its marks can be at any of them. `Joins` puts together those with one body.
+- **Doxygen gives a definition the types of its declaration once that has a comment.** A signature holds for one reading, so `Overloads` numbers those with one name by their order in the code, which no move changes.
+- **Doxygen has a member once for each file or class that it lists it in,** and its marks can be at any of them. `Joining` puts together those with one body.
 - **`friend` declares nothing that a comment can go onto,** though Doxygen lists it like a declaration.
-- **The first word of a statement can be a macro on a line of its own,** such as `SHOP_BEGIN_DECLS`. `TightCode` takes it for a part of the file by its name, and otherwise for a part of the declaration below it.
+- **The first word of a statement can be a macro on a line of its own,** such as `SHOP_BEGIN_DECLS`. `Opening` takes it for a part of the file by its name, and `MacroLine` otherwise decides whether it is a part of the declaration below it.
 - **A header can declare a name in two branches.** The comment goes onto the first. The project's pages then have it only when Doxygen reads that branch.
 - **Doxygen looks at the end of a file's name** to tell C from C++, so a copy keeps it.
 

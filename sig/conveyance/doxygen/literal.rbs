@@ -1,0 +1,16 @@
+module Conveyance
+  class Doxygen
+    # A string, a character, a number with separators in it, or a sign that could start a
+    # command.
+    class Literal < Part
+      QUOTED: Regexp
+
+      # Its words, with space for each sign in it.
+      def code: () -> String
+
+      # The same literal without anything in it that Doxygen could take for a comment or a
+      # command.
+      def to_s: () -> String
+    end
+  end
+end

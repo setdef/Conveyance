@@ -5,7 +5,7 @@ require "conveyance/doxygen"
 require "timeout"
 
 class DoxygenStatementsTest < Minitest::Test
-  def all(text) = Conveyance::Doxygen::Statements.new("till.h", text).like(//)
+  def all(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.like(//)
 
   def codes(text) = all(text).map { |statement| statement.code.text }
 
@@ -44,7 +44,7 @@ class DoxygenStatementsTest < Minitest::Test
     # Where each value took as long as all before it, this took a minute.
     found = Timeout.timeout(20) { codes("int a[] = {\n#{'0x1f, ' * 40_000}};\n") }
 
-    assert_equal ["int a[]={", "#{'0x1f,' * 40_000}}", ";"], found
+    assert_equal ["int a[]={", ";"], found
   end
 
   def test_a_comment_is_no_code
@@ -53,8 +53,7 @@ class DoxygenStatementsTest < Minitest::Test
 
   # A comment with `lines` on the statement that has `word`, which is on `line`.
   def with_comment(text, line, word, *lines)
-    place = Conveyance::Place.new(file: "till.h", line:)
-    edit = Conveyance::Doxygen::Statements.new("till.h", text).of(place, word).addition(lines)
+    edit = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.of(line, word).room(lines).addition(lines)
     Conveyance::Sources.new("till.h" => text).revise(Conveyance::Edits.new([edit]))["till.h"]
   end
 

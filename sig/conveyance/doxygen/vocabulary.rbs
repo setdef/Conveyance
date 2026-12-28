@@ -7,30 +7,22 @@ module Conveyance
 
       ELSEWHERE: Regexp
 
-      COMMAND: Regexp
-
-      # The project's aliases, each with what it stands for. One that stands for such a command
-      # counts as one.
-      attr_reader aliases: Hash[String, String]
+      # The project's aliases. One that stands for such a command counts as one.
+      attr_reader aliases: Aliases
 
       # Whether a comment that starts with a row of stars is documentation too.
       attr_reader banner: bool
 
       # Makes a vocabulary.
-      def self.new: (aliases: Hash[String, String], ?banner: bool) -> instance
-      def initialize: (aliases: Hash[String, String], ?banner: bool) -> void
+      def self.new: (aliases: Aliases, ?banner: bool) -> instance
+      def initialize: (aliases: Aliases, ?banner: bool) -> void
 
       # Whether `comment` is written in a style that Doxygen reads.
       def documentation?: (String comment) -> bool
 
-      # A copy with other aliases.
-      def with: (aliases: Hash[String, String]) -> Vocabulary
-
       # Whether `text`, the words of a comment, has such a command, or one that opens or closes
       # a group.
       def elsewhere?: (String text) -> bool
-
-      private def alias_elsewhere?: (String name) -> bool
     end
   end
 end

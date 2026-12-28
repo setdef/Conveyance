@@ -1,44 +1,31 @@
 module Conveyance
   class Doxygen
-    # The code of a file as Doxygen gets it, while it is written: every branch of an `#if`, no
-    # directive but definitions, and no character that Doxygen could take for a command.
+    # The code of a file, while it is read: the copy for Doxygen and the statements, side by
+    # side.
     class Code
-      @header: bool
+      # What Doxygen reads.
+      attr_reader copy: Copy
 
-      @callback: CallbackType
+      # The code since the last statement.
+      attr_reader draft: Draft
 
-      @branches: Branches
+      # The statements that another file could use something of.
+      attr_reader statements: Array[Statement]
 
-      @blocks: Blocks
+      # Whether the file is a header.
+      attr_reader header: bool
 
-      # The text so far, with as many lines as what was read.
-      attr_reader pieces: Pieces
+      # Starts at the top of the file with `lines`.
+      def initialize: (Lines lines, header: bool) -> void
 
-      # Starts at the top of a file, which is a header or not.
-      def initialize: (bool header) -> void
+      # Adds a part, and returns the number of the piece that the copy has for it.
+      def add: (Part | Remark part) -> Integer
 
-      # Whether the code here is read, and not in a branch that is left out.
-      def read?: () -> bool
+      # What the last brace opens, which is the piece numbered `piece`.
+      def block: (Integer piece) -> Block
 
-      # Whether the code here is in parentheses, as parameters are.
-      def parameters?: () -> bool
-
-      # Whether the code here is in a block that no other file can use anything of.
-      def own?: () -> bool
-
-      # The line of the outermost brace that is still open, or nil.
-      def unclosed: () -> Integer?
-
-      # Leaves `comment` out, and returns the number of the piece in its place.
-      def pass: (String comment) -> Integer
-
-      # Adds a part of the code.
-      def take: (String text) -> void
-
-      # Adds what is left of a directive.
-      def direct: (String text) -> void
-
-      private def write: (Part part) -> Integer
+      # Ends a statement in `blocks`.
+      def finish: (Blocks blocks) -> void
     end
   end
 end

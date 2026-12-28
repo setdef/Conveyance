@@ -2,11 +2,11 @@
 
 module Conveyance
   class Doxygen
-    class UnclosedBrace < Data.define(:file, :line)
-      def above(comments)
-        return if comments.none? { |comment| comment.last_line >= line }
+    class UnclosedBrace < Data.define(:place)
+      def above(line)
+        return if line < place.line
 
-        raise FileError.about("#{file}:#{line}", "a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings")
+        raise FileError.about(place.to_s, "a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings")
       end
     end
   end

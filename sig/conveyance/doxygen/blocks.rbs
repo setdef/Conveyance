@@ -1,23 +1,31 @@
 module Conveyance
   class Doxygen
-    # The blocks of a file that are its own business, found while the code is read.
-    class Blocks
-      @header: bool
+    # The blocks that are open at one place of a file.
+    class Blocks < Data
+      # They, with the outermost first.
+      attr_reader open: Array[Block]
 
-      @heading: Heading
+      # Makes one.
+      def self.new: (open: Array[Block]) -> instance
+      def initialize: (open: Array[Block]) -> void
 
-      # Whether other files have no use for what is in the block that each brace opens, by the
-      # number of the piece of text that the brace is.
-      @own: Hash[Integer, bool]
+      # A copy with something else in it.
+      def with: (?open: Array[Block]) -> Blocks
 
-      # Starts at the top of a file, which is a header or not.
-      def initialize: (bool header) -> void
+      # Those that are open in `block`, which is in all of these.
+      def into: (Block block) -> Blocks
 
-      # Hears of `text`, a part of the code that is the piece of text numbered `piece`.
-      def take: (String text, Integer piece) -> void
+      # The one that is in no other, or nil.
+      def outermost: () -> Block?
 
-      # Whether one of the blocks that `braces` open is such a one.
-      def own?: (Array[Integer] braces) -> bool
+      # The name of the class whose body this is, or nil.
+      def type: () -> String?
+
+      # Whether no other file can use what is here.
+      def own?: () -> bool
+
+      # The pieces of the braces that are open here, and weren't in `other` further up.
+      def pieces_since: (Blocks other) -> Array[Integer]
     end
   end
 end

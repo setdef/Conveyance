@@ -1,0 +1,32 @@
+module Conveyance
+  class Doxygen
+    # The code of one file, read once: its statements, its doc comments, and the copy that
+    # Doxygen reads.
+    class CodeFile
+      @file: String
+
+      @copy: Copy
+
+      @end: Nesting
+
+      @last_line: Integer
+
+      # The doc comments that another file could need, with those that are about something
+      # else left out.
+      attr_reader comments: Array[DocComment]
+
+      # The statements that another file could use something of.
+      attr_reader statements: Statements
+
+      # Reads `text`, which the file `file` has. `number` is another one for each file of a
+      # project. `vocabulary` says what is a doc comment.
+      def initialize: (String file, String text, Integer number, Vocabulary vocabulary) -> void
+
+      # What Doxygen reads.
+      def copy: () -> String
+
+      # Raises FileError when a brace that nothing closes has a doc comment below it.
+      def confirm: () -> void
+    end
+  end
+end

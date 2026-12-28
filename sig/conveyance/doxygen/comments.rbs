@@ -1,0 +1,33 @@
+module Conveyance
+  class Doxygen
+    # The doc comments of a file, as they are found from top to bottom.
+    class Comments
+      @number: Integer
+
+      @vocabulary: Vocabulary
+
+      @copy: Copy
+
+      @sections: Sections
+
+      # Those that another file could need, with those that are about something else left
+      # out.
+      attr_reader found: Array[DocComment]
+
+      # The last line of the last one, needed elsewhere or not, or 0.
+      attr_reader last_line: Integer
+
+      # Starts at the top of a file. `number` is another one for each file of a project.
+      # `copy` gets a mark for each comment.
+      def initialize: (Integer number, Vocabulary vocabulary, Copy copy) -> void
+
+      # Hears of a comment in any style, which is `stretch` of the file, and the piece
+      # numbered `piece` in the copy.
+      def take: (Remark remark, Stretch stretch, Integer piece, Nesting nesting) -> void
+
+      private def hide: (String section, Integer piece) -> void
+
+      private def document: (DocComment comment, Integer piece) -> void
+    end
+  end
+end

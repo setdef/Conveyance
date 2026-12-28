@@ -1,19 +1,21 @@
 module Conveyance
   class Doxygen
-    # Whether something is a constant that C++ keeps in its file.
-    class Constancy
+    # Whether a variable is a constant that each file has for itself. In C, one is like any
+    # other variable.
+    class Constancy < Data
       TYPE: Regexp
 
-      @type: String
+      # What Doxygen says about it.
+      attr_reader definition: Definition
 
-      @traits: Traits
+      # The path of the source file that has it, or nil.
+      attr_reader source: String?
 
-      @source: String
+      # Makes one.
+      def self.new: (definition: Definition, source: String?) -> instance
+      def initialize: (definition: Definition, source: String?) -> void
 
-      # Takes the type of something, its traits, and the source file that has it, or nil.
-      def initialize: (String type, Traits traits, String? source) -> void
-
-      # Whether it is.
+      # Whether each file has its own.
       def kept?: () -> bool
 
       private def constant?: () -> bool

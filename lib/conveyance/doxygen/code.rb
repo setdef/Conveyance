@@ -3,43 +3,27 @@
 module Conveyance
   class Doxygen
     class Code
-      attr_reader :pieces
+      attr_reader :copy, :draft, :statements, :header
 
-      def initialize(header)
+      def initialize(lines, header:)
         @header = header
-        @pieces = Pieces.new
-        @callback = CallbackType.new(@pieces)
-        @branches = Branches.new
-        @blocks = Blocks.new(header)
+        @copy = Copy.new
+        @draft = Draft.new(lines, 0)
+        @statements = []
       end
 
-      def read? = !@branches.blank?
-
-      def parameters? = @branches.parameters?
-
-      def own? = @blocks.own?(@branches.braces)
-
-      def unclosed = @branches.braces.first&.then { |piece| @pieces.line(piece) }
-
-      def pass(comment) = @pieces.add(" #{Part.new(text: comment).lines}")
-
-      def take(text)
-        piece = write(Part.new(text:))
-        return unless read? && text.match?(/\S/)
-
-        @branches.take(text, piece)
-        @blocks.take(text, piece)
-        # The types that a source file defines stay in it, and so do their comments.
-        @callback.take(text, piece) if @header
+      def add(part)
+        @draft.add(part)
+        @copy.add(part.to_s)
       end
 
-      def direct(text)
-        directive = Directive.new(text:)
-        @branches.direct(directive) { |piece, changed| @pieces.replace(piece, changed) }
-        write(directive)
-      end
+      def block(piece) = Block.new(piece:, heading: @draft.heading, header:)
 
-      private def write(part) = @pieces.add(read? ? part.to_s : part.lines)
+      def finish(blocks)
+        # Nobody asks what is in the body of a function, or in a table.
+        @statements << @draft.statement(blocks.type) unless blocks.own?
+        @draft = @draft.next
+      end
     end
   end
 end

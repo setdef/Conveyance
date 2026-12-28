@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # Which of the sections that comments open and close the code is in.
+    class Sections < Data
+      SNIPPET: Regexp
+
+      # Whether it is in an SPDX snippet.
+      attr_reader snippet: bool
+
+      # Whether it is behind a `\cond` that isn't closed yet, so that Doxygen can pass over
+      # it.
+      attr_reader hidden: bool
+
+      # Makes one.
+      def self.new: (snippet: bool, hidden: bool) -> instance
+      def initialize: (snippet: bool, hidden: bool) -> void
+
+      # A copy with something else in it.
+      def with: (?snippet: bool, ?hidden: bool) -> Sections
+
+      # Those behind a comment with the text `text`, in any style.
+      def behind: (String text) -> Sections
+
+      # Those behind `command`, a `cond` or an `endcond`.
+      def into: (String command) -> Sections
+    end
+  end
+end

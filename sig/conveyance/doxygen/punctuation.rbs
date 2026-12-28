@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # What the signs in the code do: they open and close, and they end statements.
+    class Punctuation
+      @code: Code
+
+      @branches: Branches
+
+      @callback: CallbackType?
+
+      # Takes the code and the branches, which it moves on.
+      def initialize: (Code code, Branches branches) -> void
+
+      # Hears of `text`, a part that `code` has, and of its last sign.
+      def take: (String text, Sign sign) -> void
+    end
+  end
+end

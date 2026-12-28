@@ -1,0 +1,17 @@
+module Conveyance
+  class Doxygen
+    # The lines of a file that are taken for a statement each, since a macro in them stands
+    # for one that the text doesn't have.
+    class WholeLines
+      @lines: Lines
+
+      @found: Hash[Integer, Statement]
+
+      # Takes the lines.
+      def initialize: (Lines lines) -> void
+
+      # The line numbered `number`, which is the same statement each time.
+      def statement: (Integer number) -> Statement
+    end
+  end
+end

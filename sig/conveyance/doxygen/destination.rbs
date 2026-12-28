@@ -1,0 +1,27 @@
+module Conveyance
+  class Doxygen
+    # The declarations that a comment could go onto. Without one, the core asks for a
+    # declaration.
+    class Destination < Data
+      # The name of what the comment is on.
+      attr_reader name: Name
+
+      # The declarations.
+      attr_reader statements: Array[Statement]
+
+      # Makes one.
+      def self.new: (name: Name, statements: Array[Statement]) -> instance
+      def initialize: (name: Name, statements: Array[Statement]) -> void
+
+      # Always false.
+      def lost?: () -> bool
+
+      # Always true, since the comment counts as one on what has the name.
+      def counted: () -> bool
+
+      # What keeps `comment`, whose headers are `home`, from going onto the nearest of the
+      # declarations, which are among `declarations`.
+      def objections: (DocComment comment, Home home, Declarations declarations) -> Array[parts]
+    end
+  end
+end

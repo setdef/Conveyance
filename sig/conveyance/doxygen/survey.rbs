@@ -1,23 +1,25 @@
 module Conveyance
   class Doxygen
-    # What a project's files have, once Doxygen has read them.
+    # What a project's Doxygen comments document, and where they go.
     class Survey
-      @inquiry: Inquiry
-
       @comments: Array[DocComment]
 
-      @documentation: Documentation
+      @things: Things
 
-      # Takes the text of each file, the comments that have a mark, and what Doxygen found.
-      def initialize: (Hash[String, String] texts, Array[DocComment] comments, Census census) -> void
+      @homes: Homes
 
-      # What the documentation says about each name.
-      def entries: () -> Hash[_Name, Entry]
+      @destinations: Destinations
 
-      # The comments that could move, and the declarations that could take them.
+      # Takes the files, and the members of each compound that Doxygen has under it.
+      def initialize: (Files files, Hash[Definition, Array[Definition]] pages) -> void
+
+      # What the documentation says, under each name.
+      def entries: () -> Hash[Name, Entry]
+
+      # The comments that can't stay, and the declarations that they could go onto.
       def reading: () -> Reading
 
-      private def movable: () -> Array[DocComment]
+      private def finding: (DocComment comment) -> Finding?
     end
   end
 end

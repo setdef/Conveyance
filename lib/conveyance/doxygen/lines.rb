@@ -8,25 +8,32 @@ module Conveyance
 
       private_constant :NEXT_LINE
 
-      def initialize(text)
-        @lines = ["", *text.lines]
-        @statements = {}
+      def initialize(file, text)
+        @file = file
+        @lines = text.lines
+        @starts = LineStarts.new(@lines)
       end
 
-      def site(span)
-        place = span.place
+      def spot(offset)
+        line = @starts.number(offset)
+        Spot.new(place: Place.new(file: @file, line:), line: text(line), column: offset - @starts.of(line))
+      end
+
+      def site(offset)
+        spot = spot(offset)
+        place = spot.place
         top = place.line
-        top -= 1 while @lines.fetch(top - 1).match?(NEXT_LINE)
-        Site.new(place:, top:, before: span.before)
+        top -= 1 while top > 1 && text(top - 1).match?(NEXT_LINE)
+        Site.new(place:, top:, before: spot.before)
       end
 
-      def statement(place) = @statements[place] ||= whole(place, @lines.fetch(place.line))
-
-      private def whole(place, code)
-        text = code.lstrip
-        ending = Ending.new(place:, before: code.delete_suffix(text), text:, after: "")
-        Statement.new(site(ending), TightCode.of(code), ending)
+      def whole(number)
+        line = text(number)
+        from = @starts.of(number)
+        Stretch.new(lines: self, from: from + line[/\A\s*/].to_s.bytesize, to: from + line.chomp.bytesize).statement(line)
       end
+
+      private def text(number) = @lines.fetch(number - 1)
     end
   end
 end

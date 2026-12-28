@@ -9,15 +9,13 @@ module Conveyance
       # for part of a type.
       COMPILERS = %w[__attribute__(x)= __declspec(x)= __extension__=].freeze
 
-      ALIAS = /([\w-]+)(?:\{.*?\})?=(.*)/m
-
-      private_constant :SWITCHES, :COMPILERS, :ALIAS
+      private_constant :SWITCHES, :COMPILERS
 
       attr_reader :vocabulary
 
       def initialize(doxyfile)
         @doxyfile = doxyfile
-        @vocabulary = Vocabulary.new(aliases: doxyfile["ALIASES"].filter_map { |value| value.match(ALIAS)&.captures }.to_h, banner: doxyfile.on?("JAVADOC_BANNER"))
+        @vocabulary = Vocabulary.new(aliases: Aliases.of(doxyfile["ALIASES"]), banner: doxyfile.on?("JAVADOC_BANNER"))
       end
 
       def settings = switches.merge(lists)

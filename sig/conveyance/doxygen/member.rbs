@@ -1,43 +1,52 @@
 module Conveyance
   class Doxygen
-    # A function, a variable, or something else that a compound has.
+    # What Doxygen says in one place about a function, a variable, or something else that a
+    # compound has.
     class Member
+      @definition: Definition
+
+      @scope: Scope
+
       @whereabouts: Whereabouts
 
-      @source: String?
+      @linkage: Linkage
 
-      @traits: Traits
-
-      # What tells it from others with the same name.
-      attr_reader signature: Signature
-
-      # Which files can use it.
-      attr_reader linkage: Linkage
+      # Takes what Doxygen says, what the member is in, and where it is.
+      def initialize: (Definition definition, Scope scope, Whereabouts whereabouts) -> void
 
       # The halves of marks in its documentation.
-      attr_reader marks: Array[[ Mark, String ]]
-
-      # Takes what Doxygen says about it, what it is in, and where it is.
-      def initialize: (Definition definition, Scope scope, Whereabouts whereabouts) -> void
+      def marks: () -> Array[[ Mark, String ]]
 
       # Where its page says that it is.
       def place: () -> Place?
 
-      # Where headers declare it.
-      def declared: () -> Array[Place]
+      # Always false.
+      def namespace?: () -> bool
 
-      # Whether other files can use it by the declaration that this is.
-      def shared?: () -> bool
+      # Whether its file alone can use it, whatever a header says.
+      def local?: () -> bool
+
+      # Whether its file alone can use it as long as no header declares it.
+      def kept?: () -> bool
 
       # Whether the source file `file` has it.
       def from?: (String file) -> bool
 
+      # Its name without what is around it.
+      def word: () -> String
+
+      # Where headers declare it for other files. A `friend` declares nothing.
+      def declared: () -> Array[Place]
+
       # Whether it is where the thing is defined, and not where a header declares it.
       def definition?: () -> bool
 
-      # Where its definition is, and its name without what is around it, or nil and the
-      # name when it isn't defined. Two members with the same place are one thing.
+      # Where its definition is, or nil, and its word. Two members with the same are one
+      # thing.
       def body: () -> [ Place?, String ]
+
+      # What tells it from others with the same name.
+      def signature: () -> Signature
     end
   end
 end

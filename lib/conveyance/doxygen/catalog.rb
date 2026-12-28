@@ -3,13 +3,13 @@
 module Conveyance
   class Doxygen
     class Catalog
-      attr_reader :files
-
       def initialize(paths)
         # Doxygen's settings and pages have these in place of the names that a project
         # gives its files, which could hold anything.
         @files = paths.each_with_index.to_h { |path, number| ["f#{number}#{File.extname(path)}", path] }
       end
+
+      def names(texts) = @files.transform_values { |path| texts.fetch(path) }
 
       def path(name) = @files[name]
 

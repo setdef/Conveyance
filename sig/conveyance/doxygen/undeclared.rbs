@@ -1,17 +1,20 @@
 module Conveyance
   class Doxygen
-    # Something without a declaration that Doxygen takes for it.
-    class Undeclared
-      @files: Files
+    # Something that other files can use, and that no header declares.
+    class Undeclared < Data
+      # Its name.
+      attr_reader name: Name
 
-      @definition: DefinedCode
+      # Its definition.
+      attr_reader code: CommentedCode
 
-      # Takes the project's files, and the code of the thing.
-      def initialize: (Files files, DefinedCode definition) -> void
+      # Makes one.
+      def self.new: (name: Name, code: CommentedCode) -> instance
+      def initialize: (name: Name, code: CommentedCode) -> void
 
-      # Why the comment on it, which has `name`, has nowhere to go, or nil when there is
-      # nothing to say but that.
-      def obstacle: (Name name) -> Obstacle?
+      # Where its comment goes: nowhere, when something that people can do helps, or onto
+      # the declaration that is missing.
+      def destination: (WrittenCode written) -> (Destination | Nowhere)
     end
   end
 end

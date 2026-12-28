@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # The declarations that comments could go onto.
+    class Declarations
+      @things: Things
+
+      @found: Hash[Statement, Declaration]
+
+      # Takes where the comments go, and what Doxygen documents.
+      def initialize: (Array[Destination | Nowhere] destinations, Things things) -> void
+
+      # All of them.
+      def to_a: () -> Array[Declaration]
+
+      # What keeps `comment` from going onto `statements`, which are some of them.
+      def objections: (DocComment comment, Array[Statement] statements) -> Array[parts]
+
+      private def declaration: (Statement statement, Array[Name] names) -> Declaration
+    end
+  end
+end

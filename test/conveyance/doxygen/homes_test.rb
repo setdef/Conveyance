@@ -4,7 +4,7 @@ require_relative "../../test_helper"
 require "conveyance/doxygen"
 
 class DoxygenHomesTest < Minitest::Test
-  def homes(path, *headers) = Conveyance::Doxygen::Homes.new(headers).of(path)
+  def homes(path, *headers) = Conveyance::Doxygen::Homes.new(headers).of(path).headers
 
   def test_the_header_with_the_same_name_is_the_home
     assert_equal %w[include/till.h], homes("src/till.c", "include/order.h", "include/till.h")

@@ -1,36 +1,28 @@
 module Conveyance
   class Doxygen
-    # The copy of a file that Doxygen reads. It has as many lines as the file, and none of its
-    # comments, only a mark for each that is documentation.
+    # What Doxygen reads in place of a file, while it is written: as many lines, in numbered
+    # pieces. It has every branch of an `#if`, no directive but definitions, and a mark in
+    # the place of each comment that Doxygen has to place.
     class Copy
-      @file: String
+      @pieces: Array[String]
 
-      @vocabulary: Vocabulary
+      # Starts without a piece.
+      def initialize: () -> void
 
-      @code: Code
+      # Adds `text` as the next piece, and returns its number.
+      def add: (String text) -> Integer
 
-      @comments: DocComments
+      # Puts `text` in the place of each piece whose number is in `pieces`.
+      def replace: (Array[Integer] pieces, String text) -> void
 
-      @lexer: Lexer
+      # Puts `words` in front of the piece numbered `piece`.
+      def mark: (Integer piece, String words) -> void
 
-      # Makes the copy of `text`, which the file `file` has. `number` is another one for each
-      # file of a project.
-      def initialize: (String file, String text, Integer number, Vocabulary vocabulary) -> void
+      # The line that the piece numbered `piece` starts on.
+      def line: (Integer piece) -> Integer
 
-      # The copy's text.
+      # The text of all pieces.
       def to_s: () -> String
-
-      # The comments that have a mark in the copy, from top to bottom.
-      def comments: () -> Array[DocComment]
-
-      # The comments that have a mark, or would have one outside of a block of the file's own.
-      def documentation: () -> Array[DocComment]
-
-      # The outermost brace that is still open at its end, or nil.
-      def unclosed: () -> UnclosedBrace?
-
-      private def take: (String? kind, String text) -> void
-      private def comment: (String text) -> void
     end
   end
 end

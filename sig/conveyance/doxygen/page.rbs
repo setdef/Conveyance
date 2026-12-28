@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # A compound, with what Doxygen says about its members.
+    class Page < Data
+      # The compound.
+      attr_reader compound: Compound
+
+      # What Doxygen says about each member.
+      attr_reader definitions: Array[Definition]
+
+      # Makes one.
+      def self.new: (compound: Compound, definitions: Array[Definition]) -> instance
+      def initialize: (compound: Compound, definitions: Array[Definition]) -> void
+
+      # The page of what `definition` is about, whose members are `definitions`. `catalog`
+      # has the names of the files.
+      def self.of: (Definition definition, Array[Definition] definitions, Catalog catalog) -> Page
+
+      # The members.
+      def members: (Catalog catalog) -> Array[Member]
+    end
+  end
+end

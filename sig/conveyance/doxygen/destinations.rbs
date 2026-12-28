@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # Says where each comment goes: onto a declaration, or nowhere for a reason. One that is
+    # of no use to other files stays.
+    class Destinations
+      @things: Things
+
+      @written: WrittenCode
+
+      # Takes what Doxygen documents, and the code.
+      def initialize: (Things things, WrittenCode written) -> void
+
+      # Where `comment` goes, whose headers are `home`, or nil when it stays.
+      def of: (DocComment comment, Home home) -> (Destination | Nowhere)?
+
+      private def on_nothing: (DocComment comment) -> (Destination | Nowhere)?
+
+      private def on_namespace: (Name name, Home home) -> (Destination | Nowhere)?
+    end
+  end
+end

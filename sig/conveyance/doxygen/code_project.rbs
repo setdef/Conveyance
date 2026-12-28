@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # The code of a project, and what its Doxyfile says about it.
+    class CodeProject
+      @sources: Sources
+
+      @dialect: Dialect
+
+      # Takes the files of the project.
+      def initialize: (Sources sources) -> void
+
+      # The settings for Doxygen, with the value of each under its name.
+      def settings: () -> Hash[String, String]
+
+      # The files with code, which are read now. Raises FileError as Files does.
+      def files: () -> Files
+    end
+  end
+end

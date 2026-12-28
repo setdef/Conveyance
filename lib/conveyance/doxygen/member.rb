@@ -3,28 +3,37 @@
 module Conveyance
   class Doxygen
     class Member
-      attr_reader :signature, :linkage, :marks
-
       def initialize(definition, scope, whereabouts)
+        @definition = definition
+        @scope = scope
         @whereabouts = whereabouts
-        @source = whereabouts.source
-        @traits = definition.traits
-        @marks = definition.marks
-        @linkage = Linkage.new(definition, scope, @source)
-        @signature = scope.signature(definition, (@source if linkage.local?))
+        @linkage = Linkage.new(definition:, scope:, source: whereabouts.source)
       end
+
+      def marks = @definition.marks
 
       def place = @whereabouts.place
 
-      def declared = @whereabouts.declared
+      def namespace? = false
 
-      def from?(file) = @source == file
+      def local? = @linkage.local?
 
-      def shared? = @traits.kind != "friend" && !linkage.local?
+      def kept? = @linkage.kept?
+
+      def from?(file) = @whereabouts.source == file
+
+      def word = @definition["name"]
+
+      def declared = (@definition.kind == "friend" || local?) ? [] : @whereabouts.declared
 
       def definition? = place.eql?(@whereabouts.body)
 
-      def body = [@whereabouts.body, signature.name.word]
+      def body = [@whereabouts.body, word]
+
+      def signature
+        name = Name.new(scope: @scope.to_s, word:, file: (@whereabouts.source if local?))
+        Signature.new(name:, types: @definition.types, qualifiers: @definition.qualifiers)
+      end
     end
   end
 end

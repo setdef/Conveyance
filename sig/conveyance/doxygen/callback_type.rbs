@@ -2,18 +2,16 @@ module Conveyance
   class Doxygen
     # Finds each `typedef` that names a type of function, while the code is read.
     class CallbackType
-      @pieces: Pieces
+      @copy: Copy
 
-      # The number of the piece of text that is the last `typedef`, while its statement goes on.
-      @start: Integer?
+      @start: [ Integer, String ]?
 
-      # The last word.
-      @word: String?
+      @word: String
 
-      # Takes the text, in which it makes each such name one of a variable.
-      def initialize: (Pieces pieces) -> void
+      # Takes the copy, in which it makes each such name one of a variable.
+      def initialize: (Copy copy) -> void
 
-      # Hears of `text`, a part of the code that is the piece of text numbered `piece`.
+      # Hears of `text`, a part of the code that is the piece numbered `piece`.
       def take: (String text, Integer piece) -> void
 
       private def found: () -> void

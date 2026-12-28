@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # A place between two characters of a file.
+    class Spot < Data
+      # Its line.
+      attr_reader place: Place
+
+      # The text of the line.
+      attr_reader line: String
+
+      # How many bytes of the line are in front of it.
+      attr_reader column: Integer
+
+      # Makes one.
+      def self.new: (place: Place, line: String, column: Integer) -> instance
+      def initialize: (place: Place, line: String, column: Integer) -> void
+
+      # What the line has in front of it.
+      def before: () -> String
+
+      # What the line has behind it, without its end.
+      def after: () -> String
+    end
+  end
+end

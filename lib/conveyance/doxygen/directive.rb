@@ -2,7 +2,7 @@
 
 module Conveyance
   class Doxygen
-    class Directive < Part
+    class Directive < Gap
       ROLES = {
         **%w[if ifdef ifndef].product(["open"]).to_h,
         **%w[else elif elifdef elifndef].product(["turn"]).to_h,

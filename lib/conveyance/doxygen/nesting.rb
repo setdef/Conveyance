@@ -2,30 +2,20 @@
 
 module Conveyance
   class Doxygen
-    class Nesting < Data.define(:outer, :braces, :parentheses)
-      # What ends a statement, unless it is in parentheses.
-      ENDS = %w[; { }].freeze
+    class Nesting < Data.define(:outer, :blocks, :parentheses, :last)
+      def self.top = new(outer: nil, blocks: Blocks.new(open: []), parentheses: Parentheses.none, last: Sign.none)
 
-      private_constant :ENDS
+      def behind(sign) = (sign.closes? ? outer || Nesting.top : with(parentheses: parentheses.behind(sign.text))).with(last: sign)
 
-      def self.none = new(outer: nil, braces: [], parentheses: Parentheses.none)
-
-      def take(sign, piece)
-        case sign
+      def into(block, sign)
         # A parameter can have braces, as in `till a = {}`, and what is in them is in the
         # parentheses too.
-        when "{" then with(outer: self, braces: [*braces, piece])
-        when "}" then outer || Nesting.none
-        when "(", ")", ";" then with(parentheses: parentheses.behind(sign))
-        else self
-        end
+        with(outer: self, blocks: blocks.into(block), last: sign)
       end
 
       def inside? = parentheses.any?
 
-      def whole?(sign) = ENDS.include?(sign) && !inside?
-
-      def opened_since(other) = braces - other.braces
+      def partial? = inside? || !last.whole?
     end
   end
 end

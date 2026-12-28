@@ -3,10 +3,9 @@
 module Conveyance
   class Doxygen
     class Documented
-      def initialize(things, known)
-        marks = things.flat_map(&:marks).uniq.map(&:first)
+      def initialize(marks, known)
         # How many halves of each comment there are.
-        @halves = marks.filter_map { |mark| known[mark] }.tally
+        @halves = marks.filter_map { |mark, _half| known[mark] }.tally
       end
 
       def comments = @halves.keys

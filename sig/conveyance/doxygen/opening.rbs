@@ -1,0 +1,27 @@
+module Conveyance
+  class Doxygen
+    # Where a declaration starts in the code since the one in front of it: below the labels
+    # and the macros that are no part of it.
+    class Opening
+      APART: Regexp
+
+      MACRO: Regexp
+
+      @text: String
+
+      @scanner: StringScanner
+
+      @macros: Array[Integer]
+
+      # Takes the code.
+      def initialize: (String text) -> void
+
+      # How many bytes are in front of the declaration, in the class `type` or in none.
+      def start: (String? type) -> Integer
+
+      private def pass: () -> Object?
+
+      private def part?: (Integer start, String? type) -> bool
+    end
+  end
+end

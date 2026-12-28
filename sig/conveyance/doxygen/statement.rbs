@@ -1,34 +1,31 @@
 module Conveyance
   class Doxygen
     # A declaration, or another piece of code up to a `;` or a brace, in a file.
-    class Statement
-      @site: Site
-
-      @ending: Ending
-
-      @line: Integer
-
+    class Statement < Data
       # Its code.
       attr_reader code: TightCode
 
+      # The room for a comment above it.
+      attr_reader above: Above
+
+      # The room for a comment behind it.
+      attr_reader behind: Behind
+
+      # Makes one.
+      def self.new: (code: TightCode, above: Above, behind: Behind) -> instance
+      def initialize: (code: TightCode, above: Above, behind: Behind) -> void
+
       # Where it starts.
-      attr_reader place: Place
+      def place: () -> Place
 
       # The path of its file.
-      attr_reader file: String
-
-      # Takes where it starts, its code, and what ends it.
-      def initialize: (Site site, TightCode code, Ending ending) -> void
+      def file: () -> String
 
       # Whether it goes over `line`.
       def covers?: (Integer line) -> bool
 
-      # The edit that puts a comment with `lines` above it, or behind it for one that is about
-      # what is in front.
-      def addition: (Array[String] lines) -> Edit
-
-      # What keeps `comment` from going there.
-      def objections: (DocComment comment) -> Array[parts]
+      # The room for a comment with `lines`.
+      def room: (Array[String] lines) -> (Above | Behind)
     end
   end
 end

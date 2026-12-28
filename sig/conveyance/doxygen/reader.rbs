@@ -12,7 +12,7 @@ module Conveyance
       # What is in `sources`. The same sources are read once.
       def survey: (Sources sources) -> Survey
 
-      private def read: (Hash[String, String] files, Dialect dialect) -> Survey
+      private def read: (CodeProject project) -> Survey
     end
   end
 end

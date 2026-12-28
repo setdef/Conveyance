@@ -1,0 +1,33 @@
+module Conveyance
+  class Doxygen
+    # The code below a comment in a source file.
+    class CommentedCode < Data
+      NOTHING: Regexp
+
+      MEMBER: Regexp
+
+      # The code.
+      attr_reader code: TightCode
+
+      # Makes one.
+      def self.new: (code: TightCode) -> instance
+      def initialize: (code: TightCode) -> void
+
+      # Whether it declares something, and doesn't end a block or only name a type.
+      def declares?: () -> bool
+
+      # What is in front of its first sign.
+      def start: () -> String
+
+      # Whether it starts with `name` as the call of a macro does, without a type in front.
+      def call?: (Name name) -> bool
+
+      # The full name of the function that it defines outside of its class, or nil.
+      def member: () -> String?
+
+      # Those of `statements` that declare the function `word` with the parameters that it
+      # has here.
+      def declared_by: (Array[Statement] statements, String word) -> Array[Statement]
+    end
+  end
+end

@@ -2,27 +2,29 @@ module Conveyance
   class Doxygen
     # Where in the branches of its `#if` directives the code of a file is, while it is read.
     class Branches
-      @open: Array[Conditional]
+      @copy: Copy
 
-      @here: Juncture
+      @innermost: Conditional | WholeFile
 
-      # Starts at the top of a file.
-      def initialize: () -> void
+      # How deep in braces and parentheses the code is here.
+      attr_reader here: Nesting
+
+      # Starts at the top of a file, whose copy is `copy`.
+      def initialize: (Copy copy) -> void
 
       # Whether the code here is in a branch that is left out.
       def blank?: () -> bool
 
-      # Whether the code here is in parentheses, as parameters are.
-      def parameters?: () -> bool
+      # What there is of `part` here, which is a gap in a branch that is left out.
+      def read: (Part part) -> Part
 
-      # The numbers of the pieces of text that the open braces are, the outermost first.
-      def braces: () -> Array[Integer]
+      # Goes on behind `sign`. The block returns what a brace opens.
+      def behind: (Sign sign) { () -> Block } -> void
 
-      # Hears of `text`, a part of the code that is the piece of text numbered `piece`.
-      def take: (String text, Integer piece) -> void
+      # Goes on below a directive.
+      def take: (Directive directive) -> void
 
-      # Hears of a directive. Yields as Conditional#turn does.
-      def direct: (Directive directive) { (Integer piece, String text) -> void } -> void
+      private def start: (Nesting here) -> void
     end
   end
 end

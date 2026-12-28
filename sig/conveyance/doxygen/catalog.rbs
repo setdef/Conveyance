@@ -2,11 +2,13 @@ module Conveyance
   class Doxygen
     # The files that Doxygen gets a copy of, and the names that the copies have.
     class Catalog
-      # The path of each file under the name of its copy.
-      attr_reader files: Hash[String, String]
+      @files: Hash[String, String]
 
       # Gives each of `paths` a name.
       def initialize: (Array[String] paths) -> void
+
+      # The copies in `texts`, which are there under the paths of the files, under their names.
+      def names: (Hash[String, String] texts) -> Hash[String, String]
 
       # The path of the file whose copy is `name`, or nil.
       def path: (String name) -> String?

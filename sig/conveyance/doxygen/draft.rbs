@@ -1,0 +1,40 @@
+module Conveyance
+  class Doxygen
+    # The code since the end of the last statement, while it is read, with space in place of
+    # what isn't code.
+    class Draft
+      @lines: Lines
+
+      @last: Integer
+
+      @end: Integer
+
+      @text: String
+
+      @part: Integer
+
+      # Starts with `start` bytes of the file in front.
+      def initialize: (Lines lines, Integer start) -> void
+
+      # Adds a part.
+      def add: (Part | Remark part) -> void
+
+      # Hears of a directive. What is in front of one is no part of a statement below it.
+      def split: () -> void
+
+      # All of it, as TightCode has it, which is what a brace at its end opens.
+      def heading: () -> String
+
+      # The last part that was added.
+      def last: () -> Stretch
+
+      # The statement that ends here, in the class `type` or in none.
+      def statement: (String? type) -> Statement
+
+      # The one behind it.
+      def next: () -> Draft
+
+      private def stretch: (Integer from) -> Stretch
+    end
+  end
+end

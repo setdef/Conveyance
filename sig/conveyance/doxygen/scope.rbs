@@ -1,35 +1,34 @@
 module Conveyance
   class Doxygen
-    # What members are in: a file, a class, a namespace, or something else.
-    class Scope
+    # What a member is in: a class, a namespace, or a file.
+    class Scope < Data
       TYPES: Array[String]
 
-      @kind: String?
+      # The word that Doxygen has for it, such as `class`.
+      attr_reader kind: String?
 
-      @source: String?
-
-      # Its name, with those around it, such as `shop::Till`.
+      # Its name, with those around it.
       attr_reader name: String
 
-      # Takes what it is, its name, and the source file that has it, or nil.
-      def initialize: (String? kind, String name, String? source) -> void
+      # The path of the source file that has it, or nil when a header has it.
+      attr_reader source: String?
 
-      # Whether it is a class or another type.
+      # Makes one.
+      def self.new: (kind: String?, name: String, source: String?) -> instance
+      def initialize: (kind: String?, name: String, source: String?) -> void
+
+      # Whether it is a class, or another type with members.
       def type?: () -> bool
 
       # Whether it is a namespace.
       def namespace?: () -> bool
 
-      # Whether no other file can name it: a namespace without a name, and a type that a source
-      # file defines.
+      # Whether only one file can use what is in it. A type in a source file is known there
+      # alone.
       def local?: () -> bool
 
-      # What is in front of the names of its members.
+      # What is in front of the name of a member, such as `shop::Till::`.
       def to_s: () -> String
-
-      # The signature of the member that `definition` is about. `file` is the only one that can
-      # use it, or nil.
-      def signature: (Definition definition, String? file) -> Signature
     end
   end
 end

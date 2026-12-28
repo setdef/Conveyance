@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # The room for a doc comment behind a declaration, for one that is about what is in
+    # front.
+    class Behind < Data
+      # The room above the declaration.
+      attr_reader above: Above
+
+      # Where the declaration ends.
+      attr_reader ending: Spot
+
+      # Makes one.
+      def self.new: (above: Above, ending: Spot) -> instance
+      def initialize: (above: Above, ending: Spot) -> void
+
+      # The edit that puts a comment with `lines` there.
+      def addition: (Array[String] lines) -> Edit
+
+      # What keeps a comment from going there.
+      def objections: () -> Array[parts]
+    end
+  end
+end

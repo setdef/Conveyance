@@ -6,8 +6,7 @@ module Conveyance
 
       @texts: Hash[String, String]
 
-      # The attributes of its element.
-      attr_reader traits: Traits
+      @attributes: Hash[String, String]
 
       # The types of its parameters.
       attr_reader types: Array[String]
@@ -36,6 +35,15 @@ module Conveyance
       # The text of `part`: `name`, `argsstring`, `type`, or `compoundname`. The empty string
       # when it has none.
       def []: (String part) -> String
+
+      # The word that Doxygen has for what it is, such as `function`.
+      def kind: () -> String?
+
+      # Whether it has `trait`, such as `static`.
+      def on?: (String trait) -> bool
+
+      # What behind the parameters tells a method from another.
+      def qualifiers: () -> Array[String?]
     end
   end
 end

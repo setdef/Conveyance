@@ -1,0 +1,27 @@
+module Conveyance
+  class Doxygen
+    # A comment on a function, a variable, or something else that other files can use.
+    class MemberComment
+      @comment: DocComment
+
+      @thing: Thing
+
+      @name: Name
+
+      @written: WrittenCode
+
+      # Takes the comment, and what it is on.
+      def initialize: (DocComment comment, Thing thing, WrittenCode written) -> void
+
+      # Where it goes, or nil when it stays. `macros` has the names that are none of a
+      # function.
+      def destination: (Macros macros) -> (Destination | Nowhere)?
+
+      private def code: () -> CommentedCode
+
+      private def declared: () -> Destination
+
+      private def undeclared: () -> (Destination | Nowhere)?
+    end
+  end
+end

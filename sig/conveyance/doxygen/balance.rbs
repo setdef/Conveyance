@@ -1,0 +1,23 @@
+module Conveyance
+  class Doxygen
+    # The braces of one branch of an `#if`, which has to leave the code as deep as it found
+    # it unless it is the last one.
+    class Balance
+      @outer: Blocks
+
+      @closing: Array[Integer]
+
+      # Starts a branch in `outer`.
+      def initialize: (Blocks outer) -> void
+
+      # Hears of a brace that closes the innermost of `blocks`, the piece numbered `piece`.
+      def close: (Blocks blocks, Integer piece) -> void
+
+      # Changes the pieces of `copy` so that a branch that ends `here` leaves no brace open
+      # and closes none from above it.
+      def even_out: (Nesting here, Copy copy) -> void
+
+      private def since: (Blocks blocks) -> Array[Integer]
+    end
+  end
+end

@@ -3,18 +3,21 @@
 module Conveyance
   class Doxygen
     class Survey
-      def initialize(texts, comments, census)
-        names = NameIndex.new(census.members)
-        @inquiry = Inquiry.new(census, names, Files.new(texts))
-        @comments = comments
-        @documentation = Documentation.new(census.things(names), comments)
+      def initialize(files, pages)
+        @comments = files.comments
+        @things = Things.new(Records.new(pages, files.catalog), @comments)
+        @homes = Homes.new(files.headers)
+        @destinations = Destinations.new(@things, WrittenCode.new(files))
       end
 
-      def entries = @documentation.entries
+      def entries = @things.entries
 
-      def reading = Findings.new(movable.filter_map { |comment| @inquiry.finding(comment) }, @documentation).reading
+      def reading = Findings.new(@comments.filter_map { |comment| finding(comment) if comment.file.match?(SourcePath::SOURCE) }, @things).reading
 
-      private def movable = @comments.select { |comment| comment.place.file.match?(SourcePath::SOURCE) }
+      private def finding(comment)
+        home = @homes.of(comment.file)
+        @destinations.of(comment, home)&.then { |destination| Finding.new(comment:, home:, destination:) }
+      end
     end
   end
 end

@@ -1,0 +1,33 @@
+module Conveyance
+  class Doxygen
+    # What a brace opens.
+    class Block < Data
+      TYPE: Regexp
+
+      INSIDE: Regexp
+
+      OPEN: Regexp
+
+      # The number of the piece of the copy that is the brace.
+      attr_reader piece: Integer
+
+      # The code from the end of the statement in front up to the brace, as TightCode has
+      # it.
+      attr_reader heading: String
+
+      # Whether it is in a header.
+      attr_reader header: bool
+
+      # Makes one.
+      def self.new: (piece: Integer, heading: String, header: bool) -> instance
+      def initialize: (piece: Integer, heading: String, header: bool) -> void
+
+      # The name of the class that it is the body of, or nil.
+      def type: () -> String?
+
+      # Whether no other file can use what is in it: the body of a function, a value, or a
+      # type in a source file.
+      def own?: () -> bool
+    end
+  end
+end

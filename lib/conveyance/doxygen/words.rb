@@ -34,7 +34,7 @@ module Conveyance
 
       def about_code?(vocabulary, alone:)
         # A notice by itself is about the file. One in the comment on something may not be.
-        documentation? && !vocabulary.elsewhere?(@prose) && !section && !(alone && notice?)
+        documentation? && !vocabulary.elsewhere?(@prose) && !(alone && notice?)
       end
 
       def to_s = @text

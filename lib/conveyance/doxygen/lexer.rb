@@ -5,29 +5,26 @@ require "strscan"
 module Conveyance
   class Doxygen
     class Lexer
+      KINDS = { "directive" => Directive, "literal" => Literal }.freeze
+
       # Nothing but a blank line or a directive comes next.
       APART = /[ \t]*(?:\n[ \t]*(?:\n|\#|\z)|\z)/
 
-      private_constant :APART
+      private_constant :KINDS, :APART
 
-      def initialize(file, text)
-        @file = file
+      def initialize(text)
         @scanner = StringScanner.new(text, fixed_anchor: true)
-        @position = Position.new(text)
       end
 
       def each
         while (text = @scanner.scan(Token::PATTERN))
-          yield kind, text
-          @position.pass(text)
+          yield @scanner["comment"] ? remark(text) : kind.new(text:)
         end
       end
 
-      def span(text) = Span.new(place: Place.new(file: @file, line: @position.line), before: @position.before, text:, after: @scanner.check(/[^\n]*/).to_s)
+      private def remark(text) = Remark.new(gap: Gap.new(text:), apart: !@scanner.match?(APART).nil?)
 
-      def apart? = !@scanner.match?(APART).nil?
-
-      private def kind = %w[directive comment].find { |name| @scanner[name] }
+      private def kind = KINDS.find { |group, _kind| @scanner[group] }&.last || Part
     end
   end
 end

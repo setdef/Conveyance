@@ -3,18 +3,14 @@
 module Conveyance
   class Doxygen
     class Findings
-      def initialize(findings, documentation)
-        placed, lost = findings.partition(&:placed?)
+      def initialize(findings, things)
         @findings = findings
-        @lost = lost
-        @declarations = DeclarationList.new(placed.map(&:aim), documentation)
+        @declarations = Declarations.new(findings.map(&:destination), things)
       end
 
-      def reading = Reading.new(comments: comments(@findings), declarations: @declarations.to_a, problems:, explained: comments(@lost))
+      def reading = Reading.new(comments: comments(@findings), declarations: @declarations.to_a, problems: @findings.flat_map { |finding| finding.problems(@declarations) }, explained: comments(@findings.select(&:lost?)))
 
-      private def problems = @findings.flat_map { |finding| finding.problems(@declarations) }
-
-      private def comments(findings) = findings.select { |finding| finding.aim.counted? }.map(&:to_comment)
+      private def comments(findings) = findings.select(&:counted?).map(&:to_comment)
     end
   end
 end

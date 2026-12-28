@@ -1,0 +1,18 @@
+module Conveyance
+  class Doxygen
+    # Puts together the members that are one thing.
+    class Joining
+      @members: Array[Member]
+
+      @defined: Hash[[ Place?, String ], Signature]
+
+      # Takes every member of a project.
+      def initialize: (Array[Member] members) -> void
+
+      # The things that they are.
+      def things: () -> Array[Thing]
+
+      private def joined: () -> Array[[ Signature, Array[Member] ]]
+    end
+  end
+end

@@ -1,0 +1,33 @@
+module Conveyance
+  class Doxygen
+    # Something that Doxygen documents, with everything that it says about it in several
+    # places.
+    class Thing < Data
+      # Its name.
+      attr_reader name: Name
+
+      # What Doxygen says in each place.
+      attr_reader records: Array[Member | Compound]
+
+      # Makes one.
+      def self.new: (name: Name, records: Array[Member | Compound]) -> instance
+      def initialize: (name: Name, records: Array[Member | Compound]) -> void
+
+      # Where the first page with it says that it is.
+      def place: () -> Place
+
+      # The halves of marks in its documentation.
+      def marks: () -> Array[[ Mark, String ]]
+
+      # Where headers declare it for other files.
+      def declared: () -> Array[Place]
+
+      # Whether the source file `file` has it.
+      def in?: (String file) -> bool
+
+      # What Doxygen says about it in the source file `file`, or in the first place when it
+      # isn't there.
+      def record: (String file) -> (Member | Compound)
+    end
+  end
+end

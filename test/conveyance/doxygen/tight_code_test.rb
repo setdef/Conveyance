@@ -39,8 +39,8 @@ class DoxygenTightCodeTest < Minitest::Test
   def test_knows_a_member_that_is_defined_outside_of_its_class
     members = { "int Till::pay(int a) {" => "Till::pay", "shop::Till<int>::~Till() {" => "shop::Till<int>::~Till", "Till &Till::operator +=(int a) {" => "Till::operator+=" }
 
-    assert_equal members.values, members.keys.map { |text| code(text).member }
-    assert_equal [nil, nil, nil], ["int pay(int a) {", "int a = Till::pay(1);", "int Till::paid;"].map { |text| code(text).member }
+    assert_equal members.values, members.keys.map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text)).member }
+    assert_equal [nil, nil, nil], ["int pay(int a) {", "int a = Till::pay(1);", "int Till::paid;"].map { |text| Conveyance::Doxygen::CommentedCode.new(code: code(text)).member }
   end
 
   # The code of `texts` that the pattern `role` of `word` matches.
@@ -59,15 +59,13 @@ class DoxygenTightCodeTest < Minitest::Test
     assert_equal opened, matching(:namespace, "big::shop", *opened, "namespace workshop {", "using namespace shop;", "namespace shops {", "namespace a = shop;")
   end
 
-  def statement(text) = Conveyance::Doxygen::Statements.new("till.h", text).like(/pay/).first
+  def statement(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.like(/pay/).first
 
-  def comment(text) = Conveyance::Doxygen::Copy.new("till.c", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: {})).comments.first
-
-  def objections(text, comment) = statement(text).objections(comment(comment)).map { |parts| parts.map(&:to_s).join }
+  def objections(text, comment) = statement(text).room([comment]).objections.map { |parts| parts.map(&:to_s).join }
 
   def test_a_comment_needs_a_place_on_the_line
     above = "/// Pays."
-    behind = "int a; ///< Pays."
+    behind = "///< Pays."
 
     assert_empty objections("  int pay; int b;", above)
     assert_empty objections("  int pay; ", behind)

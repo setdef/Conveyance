@@ -3,18 +3,13 @@
 module Conveyance
   class Doxygen
     class Part < Data.define(:text)
-      LITERAL = /\A(?:u8|[uUL])?R?(["'])(.*?)\1?\z/m
+      def code = text
 
-      private_constant :LITERAL
+      def to_s = text
 
-      def lines = "\n" * text.count("\n")
+      def sign = text.rstrip[-1]
 
-      def to_s
-        # What is in a literal decides nothing, and Doxygen could take it for a comment. Outside
-        # comments, no character is left that could start a command or a directive.
-        quote, inside = text.match(LITERAL)&.captures
-        quote ? "#{quote}#{inside.to_s.gsub(/\W/, '_')}#{quote}#{lines}" : text.delete("\\\\@'#")
-      end
+      private def lines = "\n" * text.count("\n")
     end
   end
 end

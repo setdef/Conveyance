@@ -7,11 +7,14 @@ module Conveyance
 
       def text = comments.map { |comment| comment.words.to_s }.join("\n")
 
-      def document(comment) = [statement.addition(comment.lines)]
+      def document(comment)
+        lines = comment.lines
+        [statement.room(lines).addition(lines)]
+      end
 
       def undocument = comments.map { |comment| comment.span.removal }
 
-      def objections(comment) = comments.empty? ? statement.objections(comment) : []
+      def objections(comment) = comments.empty? ? statement.room(comment.span.lines).objections : []
     end
   end
 end

@@ -1,22 +1,22 @@
 module Conveyance
   class Doxygen
-    # The statements of a file.
+    # The statements of a file that another file could use something of.
     class Statements
-      @lines: Lines
-
       @found: Array[Statement]
 
-      # Goes through `text`, which the file `file` has.
-      def initialize: (String file, String text) -> void
+      @whole: WholeLines
+
+      # Takes the statements in their order, and the lines of the file.
+      def initialize: (Array[Statement] found, Lines lines) -> void
 
       # Those whose code matches `pattern`, in their order.
       def like: (Regexp pattern) -> Array[Statement]
 
-      # The one that has `word` at `place`, or the whole line when `word` isn't in the text, since
-      # a macro stands for it.
-      def of: (Place place, String word) -> Statement
+      # The one that has `word` on `line`, or the whole line when `word` isn't in the text,
+      # since a macro stands for it.
+      def of: (Integer line, String word) -> Statement
 
-      # The first that starts on the line `line` or below it, or nil.
+      # The first that starts on `line` or below it, or nil.
       def below: (Integer line) -> Statement?
     end
   end

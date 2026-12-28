@@ -1,0 +1,26 @@
+module Conveyance
+  class Doxygen
+    # The commands that a project's Doxyfile adds, and what each stands for.
+    class Aliases < Data
+      ALIAS: Regexp
+
+      COMMAND: Regexp
+
+      # The text that each stands for, under its name.
+      attr_reader texts: Hash[String, String]
+
+      # Those that `values`, the values of the setting ALIASES, define.
+      def self.of: (Array[String] values) -> Aliases
+
+      # Makes one.
+      def self.new: (texts: Hash[String, String]) -> instance
+      def initialize: (texts: Hash[String, String]) -> void
+
+      # A copy with something else in it.
+      def with: (?texts: Hash[String, String]) -> Aliases
+
+      # Everything that the commands in `text` stand for, also through one another.
+      def behind: (String text) -> Array[String]
+    end
+  end
+end

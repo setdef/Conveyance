@@ -4,11 +4,11 @@ require_relative "../../test_helper"
 require "conveyance/doxygen"
 
 class DoxygenCopyTest < Minitest::Test
-  def copy(text, aliases: {}) = Conveyance::Doxygen::Copy.new("till.c", text, 3, Conveyance::Doxygen::Vocabulary.new(aliases:))
+  def file(text, aliases: {}) = Conveyance::Doxygen::CodeFile.new("till.c", text, 3, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: aliases)))
 
   # The copy, with M for each mark.
   def copied(text, **)
-    copied = copy(text, **).to_s
+    copied = file(text, **).copy
 
     assert_equal text.count("\n"), copied.count("\n"), "the copy has other lines"
     copied.gsub(/cvyb3n(\d+)e\. cvyd3n\1e/, "M")
@@ -31,6 +31,10 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_a_raw_string_can_have_quotes_and_lines
     assert_equal %(a = "x_________x"\n;\nb;), copied(%(a = R"x("/**\n*/)x";\nb;))
+  end
+
+  def test_only_a_whole_word_is_in_front_of_a_raw_string
+    assert_equal '"a"HOUR"__0_"; b', copied('"a"HOUR"(%0)"; b')
   end
 
   def test_only_definitions_are_left_of_directives
@@ -112,27 +116,21 @@ class DoxygenCopyTest < Minitest::Test
   end
 
   def test_a_brace_that_nothing_closes_hides_the_comments_below_it
-    lost = copy("int a() { }\n\nint b() { {\n}\n/** C. */\nint c();\n")
-    fault = assert_raises(Conveyance::FileError) { lost.unclosed.above(lost.documentation) }
+    fault = assert_raises(Conveyance::FileError) { file("int a() { }\n\nint b() { {\n}\n/** C. */\nint c();\n").confirm }
 
     assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
-    assert_equal 1, copy("int b() {\n{\n").unclosed.line
-    beside = copy("int b() { /** C. */\n")
-
-    assert_raises(Conveyance::FileError) { beside.unclosed.above(beside.documentation) }
-    assert_nil copy("/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n").unclosed
-    harmless = copy("/** B. */\nint b() { {\n}\n")
-
-    assert_nil harmless.unclosed.above(harmless.documentation)
+    assert_match(/\Atill\.c:1: /, assert_raises(Conveyance::FileError) { file("int b() {\n{\n/** C. */\n").confirm }.message)
+    assert_raises(Conveyance::FileError) { file("int b() { /** C. */\n").confirm }
+    ["/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n", "/** B. */\nint b() { {\n}\n"].each { |text| assert_nil file(text).confirm }
   end
 
-  def comments(text, **) = copy(text, **).comments
+  def comments(text, **) = file(text, **).comments
 
   def test_lines_below_one_another_are_one_comment
     assert_equal [[1, "A\nb"], [3, "C"], [5, "D"], [6, "E"], [7, "F"]], comments("/// A\n/// b\n//! C\n\n//! D\nint a; //! E\n/** F */\n").map { |comment| [comment.place.line, comment.words.to_s] }
   end
 
-  def said(text, file: "till.cpp") = Conveyance::Doxygen::Copy.new(file, text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: {})).comments.map { |comment| comment.words.to_s }
+  def said(text, file: "till.cpp") = Conveyance::Doxygen::CodeFile.new(file, text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).comments.map { |comment| comment.words.to_s }
 
   def test_what_is_in_a_block_of_the_file_alone_has_no_mark
     ["int a() {", "int a() const noexcept {", "auto a() -> struct b {", "int a[] = {", "const Names A::names {", "struct a b(int c) {", "struct a {", "typedef enum {", "class A : public B {", "namespace a { int b() { if (c) {"].each { |text| assert_empty said("#{text}\n/// A.\nint a;\n"), text }
@@ -141,23 +139,20 @@ class DoxygenCopyTest < Minitest::Test
   end
 
   def test_a_comment_in_parentheses_is_on_a_parameter
-    assert_equal [false, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.circumstances.parameter }
+    assert_equal [false, true, false], comments("/** A */ int a(/** B */ int b = c({ /** C */ })); /** D */ e").map { |comment| comment.nesting.inside? }
   end
 
   def test_knows_which_comments_are_in_a_snippet_or_hidden
     text = "/// A\n\n// SPDX-SnippetBegin\n/// B\n// SPDX-SnippetEnd\n/** @cond X */\n/// C\n/** @endcond */\n/// D\n"
-    around = comments(text).map(&:circumstances)
-
-    assert_equal [false, true, false, false], around.map(&:snippet)
-    assert_equal [false, false, true, false], around.map(&:hidden)
-    assert_equal [true, false, false, true], around.map(&:apart)
+    assert_equal [false, true, false, false], comments(text).map { |comment| comment.sections.snippet }
+    assert_equal [false, false, true, false], comments(text).map { |comment| comment.sections.hidden }
   end
 
-  def test_only_a_blank_line_or_a_directive_sets_a_comment_apart
-    apart = ["/// A  \n  \nint a;", "/// A\n  #define B", "/// A \t", "/// A\n"].map { |text| comments(text).first.circumstances.apart }
+  def test_a_notice_is_about_the_file_when_a_blank_line_or_a_directive_is_below_it
+    notice = "/// Copyright 2026 A shop."
 
-    assert_equal [true, true, true, true], apart
-    assert_equal [false, false], ["/** A */ int a;\n\n", "/** A */a;\n\n"].map { |text| comments(text).first.circumstances.apart }
+    ["#{notice}  \n  \nint a;", "#{notice}\n  #define B", "#{notice} \t", "#{notice}\n"].each { |text| assert_empty comments(text), text }
+    ["#{notice}\nint a;", "/** Copyright 2026 A shop. */ int a;\n\n"].each { |text| assert_equal 1, comments(text).size, text }
     assert_equal 2, comments("\n/// A\n").first.place.line
   end
 

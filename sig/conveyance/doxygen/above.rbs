@@ -1,0 +1,19 @@
+module Conveyance
+  class Doxygen
+    # The room for a doc comment above a declaration.
+    class Above < Data
+      # Where the declaration starts.
+      attr_reader site: Site
+
+      # Makes one.
+      def self.new: (site: Site) -> instance
+      def initialize: (site: Site) -> void
+
+      # The edit that puts a comment with `lines` there.
+      def addition: (Array[String] lines) -> Edit
+
+      # What keeps a comment from going there.
+      def objections: () -> Array[parts]
+    end
+  end
+end

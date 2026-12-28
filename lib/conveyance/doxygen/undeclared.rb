@@ -2,13 +2,13 @@
 
 module Conveyance
   class Doxygen
-    class Undeclared
-      def initialize(files, definition)
-        @files = files
-        @definition = definition
-      end
+    class Undeclared < Data.define(:name, :code)
+      def destination(written)
+        return Nowhere.call(name) if code.call?(name)
 
-      def obstacle(name) = @definition.call?(name.to_s) ? Obstacle.call(name) : Obstacle.unlike(@files.mention(name.word))
+        place = written.mention(name.word)
+        place ? Nowhere.unlike(name, place) : Destination.new(name:, statements: [])
+      end
     end
   end
 end

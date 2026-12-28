@@ -1,11 +1,11 @@
 module Conveyance
   class Doxygen
-    # The comments on some things that are one, such as a function and its declaration.
+    # The comments on one thing, as far as Doxygen has them.
     class Documented
       @halves: Hash[DocComment, Integer]
 
-      # Takes the things, and each comment under its mark.
-      def initialize: (Array[Member | Compound] things, Hash[Mark, DocComment] known) -> void
+      # Takes the halves of marks in what Doxygen says about it, and each comment under its mark.
+      def initialize: (Array[[ Mark, String ]] marks, Hash[Mark, DocComment] known) -> void
 
       # Each comment once.
       def comments: () -> Array[DocComment]

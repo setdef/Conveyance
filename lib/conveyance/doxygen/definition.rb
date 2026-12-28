@@ -3,10 +3,10 @@
 module Conveyance
   class Doxygen
     class Definition
-      attr_reader :traits, :types, :location, :namespaces, :marks
+      attr_reader :types, :location, :namespaces, :marks
 
       def initialize(attributes)
-        @traits = Traits.new(attributes:)
+        @attributes = attributes
         @path = []
         @texts = {}
         @types = []
@@ -35,6 +35,12 @@ module Conveyance
       end
 
       def [](part) = @texts.fetch(part, "")
+
+      def kind = @attributes["kind"]
+
+      def on?(trait) = @attributes[trait] == "yes"
+
+      def qualifiers = @attributes.values_at("const", "refqual")
     end
   end
 end

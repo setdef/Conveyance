@@ -1,29 +1,45 @@
 module Conveyance
   class Doxygen
-    # A file, a class, a namespace, or another thing that has members.
+    # What Doxygen says about a class, a namespace, a file, or something else with members.
     class Compound
-      @namespaces: Array[String]
+      @definition: Definition
+
+      @file: String?
 
       # What its members are in.
       attr_reader scope: Scope
 
-      # Where it is, or nil for a file.
+      # Where its page says that it is.
       attr_reader place: Place?
 
-      # The path of the file that it is, or nil.
-      attr_reader file: String?
-
-      # The halves of marks in its documentation.
-      attr_reader marks: Array[[ Mark, String ]]
-
-      # Takes what Doxygen says about it, and the names of the files.
+      # Takes what Doxygen says, and the names of the files.
       def initialize: (Definition definition, Catalog catalog) -> void
 
-      # Its name, as an entry of the documentation has it.
+      # Its name.
       def name: () -> Name
 
-      # Whether it is a file with `namespace` in it.
-      def opens?: (Compound namespace) -> bool
+      # The halves of marks in its documentation.
+      def marks: () -> Array[[ Mark, String ]]
+
+      # Always false, since a member comes first where one comment is on both.
+      def from?: (String _file) -> bool
+
+      # None, since only a member has a declaration.
+      def declared: () -> Array[Place]
+
+      # Whether its comment is of no use elsewhere. That of a type in a header is there
+      # already.
+      def local?: () -> bool
+
+      # Always true.
+      def kept?: () -> bool
+
+      # Whether it is a namespace.
+      def namespace?: () -> bool
+
+      # The path of the header that this is the page of, when that opens the namespace
+      # `name`, or nil.
+      def opening: (String name) -> String?
     end
   end
 end

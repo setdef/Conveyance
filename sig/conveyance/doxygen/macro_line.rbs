@@ -1,18 +1,18 @@
 module Conveyance
   class Doxygen
-    # A macro that is all that a line has.
+    # A macro that is all that a line has, above other code.
     class MacroLine < Data
       COMPLETE: Regexp
 
-      # The macro.
-      attr_reader code: TightCode
+      # Its text.
+      attr_reader text: String
 
-      # Makes a line.
-      def self.new: (code: TightCode) -> instance
-      def initialize: (code: TightCode) -> void
+      # Makes one.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
 
-      # Whether it is part of `below`, the code on the lines below it, which is in the class
-      # `type`, or in none.
+      # Whether it is part of the declaration `below` it. `type` is the name of the class
+      # that they are in, or nil.
       def part_of?: (TightCode below, String? type) -> bool
     end
   end
