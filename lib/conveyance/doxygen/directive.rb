@@ -11,7 +11,9 @@ module Conveyance
 
       private_constant :ROLES
 
-      def role = ROLES[text[/\w+/].to_s]
+      def role = ROLES[name]
+
+      def include_line? = %w[include include_next].include?(name)
 
       def condition = Condition.new(text)
 
@@ -23,6 +25,8 @@ module Conveyance
         definition = text[/\A\s*#\s*define\s+\w+/]
         "#{"#{definition}_as_macro" if definition}#{lines}"
       end
+
+      private def name = text[/\w+/].to_s
     end
   end
 end

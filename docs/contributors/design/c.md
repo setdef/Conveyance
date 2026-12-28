@@ -19,7 +19,7 @@ Five objects each have the answer to one question. The rest of the code asks the
 | Question | Object | What is behind it |
 | - | - | - |
 | What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
-| What does a comment say? | `DocComment` | `Comments` finds them, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
+| What does a comment say? | `DocComment` | `Comments` finds them, `Waiting` has those that code follows, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
 | What does Doxygen document? | `Things` | Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `JoinedMembers`. |
 | Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
 | Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
@@ -48,6 +48,8 @@ A copy does three jobs at once:
 **A mark has two halves,** a brief description and the rest. In some moves, Doxygen loses one of them alone, as it does when a free operator is also a `friend`.
 
 **What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. The same goes for a comment in the body of a function, on a value of an array, or in a type of a source file: Doxygen 1.18.0 would give one on a value to the array itself. `Vocabulary` has the commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
+
+**Where a comment stands decides it too.** One above an `#include` is about the file, also without `\file`. Doxygen puts it on the first function or namespace below, where it would be the rival of the comment that is on that. It gets no mark in a header either, for the same reason. So `Waiting` holds each comment back, and gives it its mark only when `CodeReader` comes to code, or to the end of the file. Other comments and directives in between don't count, so an include guard or an `#if` around the first `#include` changes nothing. A comment behind code, such as `///<`, is on what is in front of it.
 
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 

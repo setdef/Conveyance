@@ -3,14 +3,14 @@
 module Conveyance
   class Doxygen
     class Comments
-      attr_reader :found, :last_line
+      attr_reader :last_line
 
-      def initialize(number, vocabulary, copy)
+      def initialize(number, vocabulary, copy, waiting)
         @number = number
         @vocabulary = vocabulary
         @copy = copy
+        @waiting = waiting
         @sections = Sections.new(snippet: false, hidden: false)
-        @found = []
         @last_line = 0
       end
 
@@ -35,11 +35,9 @@ module Conveyance
       private def document(comment, piece)
         @last_line = comment.last_line
         nesting = comment.nesting
-        unread = comment.unread
-        return if nesting.blocks.own? || (unread && nesting.inside?)
+        return if nesting.blocks.own? || (comment.unread && nesting.inside?)
 
-        @found << comment
-        @copy.mark(piece, comment.in_copy) unless unread
+        @waiting.add(comment, piece)
       end
     end
   end

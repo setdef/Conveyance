@@ -9,9 +9,13 @@ module Conveyance
 
       def last_line = place.line + span.text.count("\n")
 
-      def in_copy = mark.in_place_of(CommentStyle.of(span.text))
+      def behind? = style.behind?
+
+      def in_copy = mark.in_place_of(style)
 
       def named(name, homes) = Comment.new(place:, name:, notice: "", text: words.to_s, lines: span.lines, homes:, removal: span.removal, revealed: "")
+
+      private def style = CommentStyle.of(span.text)
     end
   end
 end

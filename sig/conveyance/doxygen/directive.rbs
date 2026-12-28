@@ -8,11 +8,16 @@ module Conveyance
       # nil.
       def role: () -> String?
 
+      # Whether it is an `#include` or an `#include_next`.
+      def include_line?: () -> bool
+
       # What it asks.
       def condition: () -> Condition
 
       # The name of the macro that it defines, if it does, and the ends of its lines.
       def to_s: () -> String
+
+      private def name: () -> String
     end
   end
 end

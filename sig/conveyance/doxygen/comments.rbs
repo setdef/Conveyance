@@ -10,16 +10,15 @@ module Conveyance
 
       @sections: Sections
 
-      # Those that another file could need, with those that are about something else left
-      # out.
-      attr_reader found: Array[DocComment]
+      @waiting: Waiting
 
       # The last line of the last one, needed elsewhere or not, or 0.
       attr_reader last_line: Integer
 
       # Starts at the top of a file. `number` is another one for each file of a project.
-      # `copy` gets a mark for each comment.
-      def initialize: (Integer number, Vocabulary vocabulary, Copy copy) -> void
+      # `waiting` gets those that another file could need, and `copy` what starts or ends a
+      # section.
+      def initialize: (Integer number, Vocabulary vocabulary, Copy copy, Waiting waiting) -> void
 
       # Hears of a comment in any style, which is `stretch` of the file, and the piece
       # numbered `piece` in the copy.

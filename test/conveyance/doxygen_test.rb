@@ -629,4 +629,26 @@ class DoxygenTest < Minitest::Test
       assert_stays(in_order(banner))
     end
   end
+
+  def test_a_comment_at_the_top_of_a_file_is_about_the_file
+    assert_stays({ "order.c" => "/** The orders of a shop. */\n#include_next <order.h>\nint pay(int amount) { return amount; }\n", "order.h" => "int pay(int amount);\n" })
+    assert_stays({ "order.c" => "/** The orders of a shop. */\n\n#include \"order.h\"\n\nint pay(int amount) { return amount; }\n", "order.h" => "int pay(int amount);\n" })
+    assert_stays({ "order.cpp" => "/** order.cpp - payments */\n\n#include \"order.h\"\n\nnamespace shop {\n}\n", "order.h" => "namespace shop {\n}\n" })
+    assert_stays({ "order.c" => "/** The orders of a shop. */\n/* Money. */\n#ifdef HAVE_CONFIG_H\n# include \"config.h\"\n#endif\nint pay(int amount) { return amount; }\n", "order.h" => "int pay(int amount);\n" })
+  end
+
+  def test_a_comment_at_the_top_of_a_file_is_no_rival_of_the_one_on_a_function
+    assert_equal ["order.c:4: pay -> order.h:1"], moves({ "order.c" => "/** The orders of a shop. */\n#include \"order.h\"\n\n/** Pays. */\nint pay(int amount) { return amount; }\n", "order.h" => "int pay(int amount);\n" })
+    header = "/** The orders of a shop. */\n#ifndef ORDER_H\n#define ORDER_H\n#include <stddef.h>\nint pay(int amount);\n#endif\n"
+
+    assert_equal ["order.c:1: pay -> order.h:5"], moves({ "order.c" => PAY, "order.h" => header })
+  end
+
+  def test_only_a_comment_above_an_include_is_about_the_file
+    assert_stays({ "order.c" => "/** Pays. */\n\n#include \"order.h\"\nint pay(int amount) { return amount; }\n", "order.h" => "int pay(int amount);\n" })
+    ["/** Pays. */\n\n", "/** Pays. */\n#ifdef TILL\nTILL_API\n#endif\n"].each do |above|
+      assert_equal ["order.c:1: pay -> order.h:1"], moves({ "order.c" => "#{above}int pay(int amount) { return amount; }\n#include \"order.h\"\n", "order.h" => "int pay(int amount);\n" })
+    end
+    assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => "int paid = 0; /**< How much was paid. */\n#include \"order.h\"\n", "order.h" => "extern int paid;\n" })
+  end
 end

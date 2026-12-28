@@ -1,0 +1,30 @@
+module Conveyance
+  class Doxygen
+    # The doc comments of a file that could be about code, each until what comes after it
+    # shows whether it is.
+    class Waiting
+      @copy: Copy
+
+      @waiting: Array[[DocComment, Integer]]
+
+      # Those that are about code, from the top of the file. It is complete after a last
+      # `code_follows`.
+      attr_reader found: Array[DocComment]
+
+      # `copy` gets a mark for each comment that is found.
+      def initialize: (Copy copy) -> void
+
+      # Takes a comment, which is the piece numbered `piece` in the copy. One behind code is
+      # found at once.
+      def add: (DocComment comment, Integer piece) -> void
+
+      # Code, or the end of the file, comes next. The comments since the last of either are
+      # found, and get their marks.
+      def code_follows: () -> void
+
+      # An `#include` comes next, so the comments since the last code are about the file, and
+      # aren't found. Doxygen would put one on the first function or namespace below.
+      def include_follows: () -> void
+    end
+  end
+end

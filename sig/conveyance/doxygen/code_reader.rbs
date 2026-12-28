@@ -6,12 +6,14 @@ module Conveyance
 
       @comments: Comments
 
+      @waiting: Waiting
+
       @branches: Branches
 
       @punctuation: Punctuation
 
-      # Takes what gets the code, and what gets the comments.
-      def initialize: (Code code, Comments comments) -> void
+      # Takes what gets the code, what gets the comments, and what hears what comes after them.
+      def initialize: (Code code, Comments comments, Waiting waiting) -> void
 
       # Reads `text`, and returns how deep the code is at its end.
       def read: (String text) -> Nesting

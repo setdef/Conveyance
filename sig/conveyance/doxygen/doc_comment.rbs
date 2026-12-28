@@ -35,12 +35,17 @@ module Conveyance
       # The last line that it is on.
       def last_line: () -> Integer
 
+      # Whether it is on what is in front of it, as `///<` is.
+      def behind?: () -> bool
+
       # What Doxygen reads in its place.
       def in_copy: () -> String
 
       # The comment as one on what has the name `name`, for the core. `homes` are the
       # headers that belong to its file.
       def named: (_Name name, Array[String] homes) -> Comment
+
+      private def style: () -> CommentStyle
     end
   end
 end

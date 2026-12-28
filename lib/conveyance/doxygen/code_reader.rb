@@ -3,9 +3,10 @@
 module Conveyance
   class Doxygen
     class CodeReader
-      def initialize(code, comments)
+      def initialize(code, comments, waiting)
         @code = code
         @comments = comments
+        @waiting = waiting
         @branches = Branches.new(code.copy)
         @punctuation = Punctuation.new(code, @branches)
       end
@@ -18,6 +19,7 @@ module Conveyance
           else code(part)
           end
         end
+        @waiting.code_follows
         @branches.here
       end
 
@@ -27,6 +29,7 @@ module Conveyance
       end
 
       private def directive(directive)
+        @waiting.include_follows if directive.include_line?
         @branches.take(directive)
         @code.add(@branches.read(directive))
         @code.draft.split unless @branches.here.inside?
@@ -35,7 +38,10 @@ module Conveyance
       private def code(part)
         piece = @code.add(@branches.read(part))
         sign = part.sign
-        @punctuation.take(part.text, Sign.new(text: sign, piece:)) if sign && !@branches.blank?
+        return unless sign && !@branches.blank?
+
+        @waiting.code_follows
+        @punctuation.take(part.text, Sign.new(text: sign, piece:))
       end
     end
   end
