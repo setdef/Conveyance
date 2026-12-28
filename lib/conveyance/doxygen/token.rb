@@ -17,9 +17,11 @@ module Conveyance
                    |(?:u8|[uUL])?(?:"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)
                    |\d[\w.]*(?:'\w[\w.]*)+
                    |[\\@\#])
+        # A comment above such a block isn't on what is in it, unlike one above `extern "C" int a;`.
+        | extern\s*"C(?:\+\+)?"\s*\{
         # As much as there is without a sign or a word that code is taken apart at. A table can
         # have a hundred thousand numbers.
-        | (?:(?!typedef\b)[A-Za-z_]\w*+(?!["'])|\d[\w.]*+(?!')|[^\w\s"'\\@\#(){};/]|/(?![*/])|[^\S\n]++(?!\#)|\n(?![ \t]*\#))+
+        | (?:(?!typedef\b|extern\s*"C(?:\+\+)?"\s*\{)[A-Za-z_]\w*+(?!["'])|\d[\w.]*+(?!')|[^\w\s"'\\@\#(){};/]|/(?![*/])|[^\S\n]++(?!\#)|\n(?![ \t]*\#))+
         | \w+
         | .
       }mx

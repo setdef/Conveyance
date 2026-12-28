@@ -23,6 +23,9 @@ module Conveyance
       # a statement below it.
       def split: () -> void
 
+      # Whether there is none yet.
+      def blank?: () -> bool
+
       # All of it, as TightCode has it, which is what a brace at its end opens.
       def heading: () -> String
 

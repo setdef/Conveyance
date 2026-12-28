@@ -22,6 +22,8 @@ module Conveyance
         @below = +""
       end
 
+      def blank? = !@text.match?(/\S/)
+
       def heading = TightCode.of(@text).text
 
       def last = Stretch.new(lines: @lines, from: @last, to: @end)

@@ -11,6 +11,9 @@ module Conveyance
       # Whether it is an `#include` or an `#include_next`.
       def include_line?: () -> bool
 
+      # The name of the macro that it defines, or nil.
+      def macro: () -> String?
+
       # What it asks.
       def condition: () -> Condition
 

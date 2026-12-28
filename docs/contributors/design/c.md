@@ -56,6 +56,11 @@ A copy does three jobs at once:
 
 **Where a comment stands decides it too.** One above an `#include` is about the file, also without `\file`. Doxygen puts it on the first function or namespace below, where it would be the rival of the comment that is on that. It gets no mark in a header either, for the same reason. So `Waiting` holds each comment back, and gives it its mark only when `CodeReader` comes to code, or to the end of the file. Other comments and directives in between don't count, so an include guard or an `#if` around the first `#include` changes nothing. A comment behind code, such as `///<`, is on what is in front of it.
 
+**Some code can't have a name, and a comment above it gets no mark.** Doxygen holds on to a comment on an assertion, on `extern "C" {`, or on an empty declaration, and puts it on the next function. `NextCode` has what the grammar of the language lets stand without a name, which is a short list that no project adds to. A macro in between, as in `#define FOUR 4` above an assertion about it, takes the comment first. The other ways that were weighed:
+
+- **Compare the line of what Doxygen documents with the line of the code below the comment.** It needs no list. But Doxygen has the line of a name, which in `typedef struct { … } till_t;` is the last one, and a namespace has the line of whichever file came first. In a header, the declaration would still have the comment, as a rival of the one that moves there.
+- **Take a macro's call for one of these when its name says so,** such as `BUILD_ASSERT`. Doxygen documents the macro itself with that comment, so it never goes on to the function below, and its message has what to do.
+
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 
 ## What Conveyance takes from a `Doxyfile`

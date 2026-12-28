@@ -15,6 +15,8 @@ module Conveyance
 
       def include_line? = %w[include include_next].include?(name)
 
+      def macro = text[/\A\s*#\s*define\s+(\w+)/, 1]
+
       def condition = Condition.new(text)
 
       def to_s

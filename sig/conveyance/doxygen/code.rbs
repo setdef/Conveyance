@@ -41,6 +41,9 @@ module Conveyance
       # above it ends, also without a semicolon.
       def end_call: (String code) -> void
 
+      # Whether `text`, which comes next, can't declare a name.
+      def nameless?: (String text) -> bool
+
       # Hears that `code` comes next, below a comment. Returns the call above that Doxygen takes
       # both for a part of, or nil.
       def call_above: (String code) -> Statement?

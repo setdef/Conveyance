@@ -1,7 +1,7 @@
 module Conveyance
   class Doxygen
-    # What the directives in the code do: they start and end branches, and an `#include` takes the
-    # comments above it.
+    # What the directives in the code do: they start and end branches, and take the comments above
+    # them that are about a macro or the file.
     class Directives
       @code: Code
 
@@ -14,6 +14,8 @@ module Conveyance
 
       # Takes a directive, which comes next.
       def take: (Directive directive) -> void
+
+      private def meet: (Directive directive) -> void
     end
   end
 end

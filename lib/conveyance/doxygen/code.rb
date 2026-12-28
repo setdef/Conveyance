@@ -34,6 +34,8 @@ module Conveyance
         finish(@branches.blocks) if alone
       end
 
+      def nameless?(text) = NextCode.new(text:, started: !@draft.blank?).nameless?
+
       def call_above(code)
         record(@branches.blocks).tap { @draft.split } if @draft.open_call.takes?(code)
       end

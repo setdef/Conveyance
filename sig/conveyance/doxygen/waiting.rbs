@@ -18,15 +18,12 @@ module Conveyance
       def initialize: (Code code) -> void
 
       # Takes a comment, which is the piece numbered `piece` in the copy. It waits when another file
-      # could need it. One behind code is found at
-      # once.
+      # could need it. One behind code is found at once.
       def add: (DocComment comment, Integer piece) -> void
 
-      # `text` comes next, or the empty string at the end of the file. The comments since
-      # the last code are found, and get their marks, unless it can't declare a name. Doxygen would
-      # put a mark there on the next function, also when that has another.
       # `text` comes next, or the empty string at the end of the file. The comments since the last
-      # code are found, and get their marks.
+      # code are found, and get their marks, unless it can't declare a name. Doxygen would put a mark
+      # there on the next function, also when that has another.
       def code_follows: (String text) -> void
 
       # An `#include` comes next, so the comments since the last code are about the file, and

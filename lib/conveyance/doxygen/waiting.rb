@@ -33,9 +33,10 @@ module Conveyance
 
       private def settle(text)
         call = @code.call_above(text)
+        named = !@code.nameless?(text)
         @waiting.each do |comment, piece|
           @found[comment] = call
-          @code.copy.mark(piece, comment.in_copy) unless comment.unread
+          @code.copy.mark(piece, comment.in_copy) if named && !comment.unread
         end
         @waiting.clear
       end

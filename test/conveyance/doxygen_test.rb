@@ -860,6 +860,13 @@ class DoxygenTest < Minitest::Test
     assert_equal(["This comment"], problems(files).map { |text| text[/(?<=: )This comment/] })
   end
 
+  def test_a_comment_that_doxygen_loses_below_a_call_has_the_call_in_its_message
+    # With several pointers, it has the comment nowhere, and with one parameter, on the call.
+    files = { "a.c" => "static SHOP_TABLE(a, b)\n\n/** Pays. */\nstatic int pay(char **key, char *end)\n{\nreturn 0; }\n", "a.h" => "" }
+
+    assert_equal(["a.c:3: This comment is below a.c:1, where the call of SHOP_TABLE has no semicolon"], problems(files).map { |text| text[/\A[^,]+, [^,]+/] })
+  end
+
   def test_a_template_parameter_can_have_another_name_in_the_header
     header = "class V {\n  template <class DocNode> void start(const DocNode &n);\n};\n"
 
@@ -934,5 +941,77 @@ class DoxygenTest < Minitest::Test
       assert_equal ["a.c:1: erase -> a.h:1"], moves(files.merge(predefined("#{macro}=#{made}")))
       assert_stays(files.merge("a.h" => "", **predefined("#{macro}=static #{made}")))
     end
+  end
+
+  # Code that declares nothing a comment could be on, as the grammar of C or C++ has it. Doxygen
+  # puts a comment above it on the next function, and each has a `%s` where that one is.
+  NAMELESS = {
+    "static_assert(sizeof(int) == 4, \"four\");\n%s" => "static_assert",
+    "_Static_assert(sizeof(int) == 4, \"four\");\n%s" => "_Static_assert",
+    "extern \"C\" {\n%s}\n" => "extern",
+    "#ifdef __cplusplus\nextern \"C\" {\n#endif\n%s#ifdef __cplusplus\n}\n#endif\n" => "extern",
+    "extern \"C++\"\n{\n%s}\n" => "extern",
+    "namespace a = b;\n%s" => "namespace a",
+    "import till;\n%s" => "import till",
+    "export import <vector>;\n%s" => "export import",
+    ";\n%s" => nil,
+    "}\n%s" => nil,
+  }.freeze
+
+  def test_a_comment_on_code_that_takes_none_never_moves_onto_the_function_below
+    NAMELESS.to_a.product(%w[c cpp]).each do |(code, name), ending|
+      file = "a.#{ending}"
+      above = code.start_with?("}") ? "extern \"C\" {\n" : ""
+      [PAY, PAY.sub("/** Pays. */\n", "")].each do |pay|
+        text = "#{above}/** Four bytes. */\n#{code % pay}"
+        found = plan({ file => text, "a.h" => "int pay(int amount);\n" })
+        line = text.lines.index("/** Pays. */\n")
+
+        assert_equal (line ? ["#{file}:#{line + 1}: pay -> a.h:1"] : []), found.moves.map(&:to_s), text
+        assert_equal [*name].map { |start| "#{start} is code that Doxygen documents nothing with" }, found.problems.map { |problem| problem.to_s[/(?<=: )[^.]+/] }, text
+      end
+    end
+  end
+
+  def test_a_comment_on_code_that_takes_none_in_a_header_is_not_on_the_declaration_below
+    NAMELESS.each_key do |code|
+      above = code.start_with?("}") ? "extern \"C\" {\n" : ""
+      header = "#{above}/** Four bytes. */\n#{code % "int pay(int amount);\n"}"
+
+      assert_moved({ "a.cpp" => PAY, "a.h" => header }, { "a.cpp" => PAY.lines.last, "a.h" => header.sub("int pay", "/** Pays. */\nint pay") })
+    end
+  end
+
+  def test_a_comment_on_an_assertion_is_not_on_the_namespace_below
+    code = "/** Four bytes. */\nstatic_assert(sizeof(int) == 4);\nnamespace shop {\n}\n"
+
+    assert_empty plan({ "a.cpp" => code, "a.h" => "namespace shop {\n}\n" }).moves.map(&:to_s)
+  end
+
+  def test_a_comment_on_a_macro_above_code_that_takes_none_is_on_the_macro
+    NAMELESS.each_key do |code|
+      above = code.start_with?("}") ? "extern \"C\" {\n" : ""
+
+      assert_equal ["pay -> a.h:1"], moves({ "a.cpp" => "#{above}/** Four. */\n#define FOUR 4\n#{code % PAY}", "a.h" => "int pay(int amount);\n" }).map { |move| move.split(": ").last }, code
+    end
+    header = "/** Four. */\n#define FOUR 4\nextern \"C\" {\nint pay(int amount);\n}\n"
+
+    assert_equal ["Four."], LANGUAGE.render(Conveyance::Sources.new("a.h" => header)).values.map(&:text).reject(&:empty?)
+  end
+
+  def test_a_comment_above_a_macro_that_is_off_is_on_what_is_below
+    assert_equal ["a.c:1: pay -> a.h:1"], moves({ "a.c" => "/** Pays. */\n#if 0\n#define FOUR 4\n#endif\nint pay(int amount) { return amount; }\n", "a.h" => "int pay(int amount);\n" })
+    found = problems({ "a.c" => "/** Four. */\n#if 0\n#define FOUR 4\n#endif\nstatic_assert(1);\n", "a.h" => "" })
+
+    assert_equal(["static_assert is code that Doxygen documents nothing with"], found.map { |text| text[/(?<=: )[^.]+/] })
+  end
+
+  def test_what_only_looks_like_code_that_takes_none_keeps_its_comment
+    ["extern \"C\" int pay(int amount) { return amount; }\n", "int pay(int amount) { return amount; }\n;\n", "extern int pay(int amount)\n{ return amount; }\n"].each do |code|
+      assert_equal ["a.cpp:1: pay -> a.h:1"], moves({ "a.cpp" => "/** Pays. */\n#{code}", "a.h" => "int pay(int amount);\n" }), code
+    end
+    header = "int pay(int amount)\n/** Pays. */\n;\n"
+
+    assert_moved({ "a.c" => PAY, "a.h" => header }, { "a.c" => PAY.lines.last, "a.h" => header })
   end
 end

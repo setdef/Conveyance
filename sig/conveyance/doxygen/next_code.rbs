@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # The code that comes next below a comment, up to its first sign.
+    class NextCode < Data
+      NAMELESS: Regexp
+
+      SIGN: Regexp
+
+      # The code.
+      attr_reader text: String
+
+      # Whether it goes on with a statement that has started above the comment.
+      attr_reader started: bool
+
+      # Makes one.
+      def self.new: (text: String, started: bool) -> instance
+      def initialize: (text: String, started: bool) -> void
+
+      # Whether it starts something that can't declare a name, so that Doxygen documents nothing
+      # with a comment above it, and puts that on what comes later.
+      def nameless?: () -> bool
+    end
+  end
+end
