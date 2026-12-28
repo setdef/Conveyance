@@ -2,8 +2,6 @@ module Conveyance
   class Doxygen
     # The call of a macro that may make something, whose name is the first argument.
     class MacroCall < Data
-      SEVERAL: Regexp
-
       # The name of the macro.
       attr_reader name: Name
 

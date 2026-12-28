@@ -3,16 +3,11 @@
 module Conveyance
   class Doxygen
     class MacroCall < Data.define(:name, :code)
-      # More than one argument.
-      SEVERAL = /\A\w+\([^()]*,/
-
-      private_constant :SEVERAL
-
       def shared = "#{call}=#{made}"
 
       def kept = "#{call}=static #{made}"
 
-      private def call = "#{name.word}(x#{', ...' if code.match?(SEVERAL)})"
+      private def call = "#{name.word}(#{ArgumentList.new(text: code.text).parameters.join(', ')})"
 
       private def made = code.text.end_with?("{") ? "void x(void)" : "int x"
     end

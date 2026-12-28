@@ -1,0 +1,22 @@
+module Conveyance
+  class Doxygen
+    # The arguments in the call of a macro.
+    class ArgumentList < Data
+      INSIDE: Regexp
+
+      NAMES: Array[String]
+
+      # The code of the call, as TightCode has it.
+      attr_reader text: String
+
+      # Makes one.
+      def self.new: (text: String) -> instance
+      def initialize: (text: String) -> void
+
+      # A name for each argument, as the definition of the macro can have them. The first is `x`.
+      def parameters: () -> Array[String]
+
+      private def separators: () -> Integer
+    end
+  end
+end
