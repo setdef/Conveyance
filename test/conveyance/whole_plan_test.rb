@@ -51,10 +51,10 @@ class WholePlanTest < Minitest::Test
   end
 
   def test_the_shortfall_counts_the_comments_of_every_language
-    assert_equal "1 of 3 doc comments can't be placed", whole(TILL, LOST).shortfall.to_s
+    assert_equal "1 of 3 doc comments can't move, and this version moves the others only once it can", whole(TILL, LOST).shortfall.to_s
   end
 
   def test_the_shortfall_counts_problems_when_not_every_comment_was_read
-    assert_equal "2 problems", whole(LOST, unread: [UNREAD]).shortfall.to_s
+    assert_equal "2 problems, and this version moves doc comments only once every problem is solved", whole(LOST, unread: [UNREAD]).shortfall.to_s
   end
 end

@@ -1,19 +1,22 @@
 module Conveyance
-  # The doc comments of a run that can't be placed, among all that it read, as the
+  # The doc comments of a run that can't move, among all that it read, as the
   # summary of the run says it.
   class StuckComments < Data
-    # Where each comment that can't be placed starts. Each is one of +places+.
+    # Where each comment that can't move starts. Each is one of +places+.
     attr_reader stuck: Set[Place]
 
     # Where each doc comment that was read starts.
     attr_reader places: Set[Place]
 
-    # Holds the comments that can't be placed and all that were read.
+    # Holds the comments that can't move and all that were read.
     def self.new: (stuck: Set[Place], places: Set[Place]) -> instance
     def initialize: (stuck: Set[Place], places: Set[Place]) -> void
 
-    # How many of the doc comments can't be placed, such as `2 of 14 doc
-    # comments can't be placed`.
+    # How many of the doc comments can't move, such as `2 of 14 doc comments
+    # can't move`, and unless that is all of them, what this version waits for
+    # before it moves the others.
     def to_s: () -> String
+
+    private def wait: () -> String
   end
 end

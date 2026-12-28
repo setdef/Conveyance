@@ -51,8 +51,8 @@ The last line sums up the run. `--quiet` leaves it out.
 | `conveyance: every doc comment is on its declaration` | 0 |
 | `conveyance: 4 doc comments would move`, after `move --dry-run` | 0 |
 | `conveyance: 4 doc comments would move`, after `check` | 1 |
-| `conveyance: changed no file: 1 of 4 doc comments can't be placed` | 2 |
-| `conveyance: changed no file: 1 problem` | 2 |
+| `conveyance: changed no file: 1 of 4 doc comments can't move, and this version moves the others only once it can` | 2 |
+| `conveyance: changed no file: 1 problem, and this version moves doc comments only once every problem is solved` | 2 |
 | `conveyance: stopped with 2 doc comments moved. Running the same command again finishes the move` | 2 |
 
 With `--only`, the second reads `every doc comment that --only names is on its declaration`.

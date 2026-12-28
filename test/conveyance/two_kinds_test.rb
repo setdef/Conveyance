@@ -74,10 +74,10 @@ class TwoKindsTest < Minitest::Test
     keep("lib/b.web" => "gone: Opens.\n")
     before = texts
 
-    assert_equal [2, "", "lib/b.web:1: gone has no declaration. Declare it in sig/b.web.\n#{said("changed no file: 1 of 3 doc comments can't be placed")}"], run_by_settings
+    assert_equal [2, "", "lib/b.web:1: gone has no declaration. Declare it in sig/b.web.\n#{said("changed no file: 1 of 3 doc comments can't move, and this version moves the others only once it can")}"], run_by_settings
     keep("lib/c.txt" => "lost: Gives it back.\n")
 
-    assert_equal ["lib/b.web:1: gone has no declaration. Declare it in sig/b.web.", "lib/c.txt:1: lost has no declaration. Declare it in sig/c.txt.", said("changed no file: 2 of 3 doc comments can't be placed").chomp], run_in[2].lines(chomp: true)
+    assert_equal ["lib/b.web:1: gone has no declaration. Declare it in sig/b.web.", "lib/c.txt:1: lost has no declaration. Declare it in sig/c.txt.", said("changed no file: 2 of 3 doc comments can't move, and this version moves the others only once they can").chomp], run_in[2].lines(chomp: true)
     assert_equal before.values_at(0, 1, 3, 4), texts.values_at(0, 1, 3, 4)
   end
 
@@ -87,7 +87,7 @@ class TwoKindsTest < Minitest::Test
     assert_equal [2, "", <<~LINES], run_by_settings
       lib/a.txt: not valid UTF-8. Save it as UTF-8.
       lib/b.web:1: gone has no declaration. Declare it in sig/b.web.
-      conveyance: changed no file: 2 problems
+      conveyance: changed no file: 2 problems, and this version moves doc comments only once every problem is solved
     LINES
   end
 
@@ -97,9 +97,9 @@ class TwoKindsTest < Minitest::Test
     missing = said("there is no Node.js. Install it")
     problem = "lib/c.txt:1: lost has no declaration. Declare it in sig/c.txt.\n"
 
-    assert_equal [2, "", "#{missing}#{problem}#{said('changed no file: 2 problems')}"], run_by_settings
+    assert_equal [2, "", "#{missing}#{problem}#{said('changed no file: 2 problems, and this version moves doc comments only once every problem is solved')}"], run_by_settings
     assert_equal [2, "", missing + problem], run_in("check", quiet: true)
-    assert_equal [2, "", "#{missing}#{said('changed no file: 1 problem')}"], run_in(kinds: ["jsdoc"])
+    assert_equal [2, "", "#{missing}#{said('changed no file: 1 problem, and this version moves doc comments only once every problem is solved')}"], run_in(kinds: ["jsdoc"])
   end
 
   def test_a_file_saved_during_the_run_stops_both

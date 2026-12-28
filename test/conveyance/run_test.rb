@@ -247,7 +247,7 @@ class RunTest < Minitest::Test
     keep(SETTINGS, "move { rdoc as=markdown }")
     FileUtils.remove_entry(File.join(@root, "sig"))
 
-    assert_equal "sig: #{Errno::ENOENT.new.message}. Fix that.\n#{said('changed no file: 1 problem')}", run_by_settings[2]
+    assert_equal "sig: #{Errno::ENOENT.new.message}. Fix that.\n#{said('changed no file: 1 problem, and this version moves doc comments only once every problem is solved')}", run_by_settings[2]
   end
 
   def test_asks_for_what_neither_the_settings_nor_the_command_line_say
@@ -327,21 +327,38 @@ class RunTest < Minitest::Test
     before = texts
     problem = "shop/lib/a.txt:2: refund has no declaration. Declare it in shop/sig/a.txt.\n"
 
-    assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't be placed")], run_in(@folder, "check", folder: "shop")
+    assert_equal [2, "", problem + said("changed no file: 1 of 2 doc comments can't move, and this version moves the others only once it can")], run_in(@folder, "check", folder: "shop")
     assert_equal [2, "", problem], run_in(@folder, folder: "shop", quiet: true)
     assert_equal before, texts
+  end
+
+  def test_says_that_it_moves_the_others_only_once_those_that_cannot_move_can
+    keep("lib/a.txt", "pay: Takes it.\nrefund: Gives it back.\nvoid: Cancels.\n")
+    keep("sig/a.txt", "pay\nrefund\n")
+    one = said("changed no file: 1 of 3 doc comments can't move, and this version moves the others only once it can")
+
+    %w[move dry-run check].each { |action| assert_equal one, run_in(@root, action)[2].lines.last }
+    keep("sig/a.txt", "pay\n")
+
+    assert_equal said("changed no file: 2 of 3 doc comments can't move, and this version moves the others only once they can"), run_in[2].lines.last
+  end
+
+  def test_says_only_how_many_cannot_move_when_none_of_them_can
+    keep("lib/a.txt", "void: Cancels.\nopen: Opens.\n")
+
+    assert_equal said("changed no file: 2 of 2 doc comments can't move"), run_in[2].lines.last
   end
 
   def test_counts_each_comment_it_cannot_place_once
     keep("lib/a.txt", "refund,void: Gives it back.\n")
 
-    assert_includes run_in[2], said("changed no file: 1 of 1 doc comment can't be placed")
+    assert_includes run_in[2], said("changed no file: 1 of 1 doc comment can't move")
   end
 
   def test_counts_problems_when_none_is_about_a_comment
     keep("lib/a.txt", "pay: Takes it.\n!Broken.\n")
 
-    assert_includes run_in[2], said("changed no file: 1 problem")
+    assert_includes run_in[2], said("changed no file: 1 problem, and this version moves doc comments only once every problem is solved")
   end
 
   def test_names_every_file_it_cannot_read
@@ -349,7 +366,7 @@ class RunTest < Minitest::Test
     keep("sig/a.txt", "na\xEFve")
     wrong = ": not valid UTF-8. Save it as UTF-8.\n"
 
-    assert_equal [2, "", "lib/a.txt#{wrong}sig/a.txt#{wrong}#{said('changed no file: 2 problems')}"], run_in
+    assert_equal [2, "", "lib/a.txt#{wrong}sig/a.txt#{wrong}#{said('changed no file: 2 problems, and this version moves doc comments only once every problem is solved')}"], run_in
   end
 
   def test_a_file_saved_during_the_run_stops_it_before_any_write
@@ -429,7 +446,7 @@ class RunTest < Minitest::Test
     File.symlink(@folder, File.join(@root, "lib", "outside"))
     refusal = "lib/outside: a link to a folder outside the project. Remove the link.\n"
 
-    assert_equal [2, "", refusal + said("changed no file: 1 problem")], run_in(@root, "check")
+    assert_equal [2, "", refusal + said("changed no file: 1 problem, and this version moves doc comments only once every problem is solved")], run_in(@root, "check")
   end
 
   def test_follows_a_link_before_the_two_dots_after_it

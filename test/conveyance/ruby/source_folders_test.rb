@@ -105,7 +105,7 @@ class SourceFoldersTest < Minitest::Test
     status, out, err = run_in
 
     assert_equal [2, ""], [status, out]
-    assert_equal "lib/a.rb:1: Till is declared at other/a.rbs:1 and sig/a.rbs:1. Keep one of them.\n#{said('changed no file: 1 of 1 doc comment can\'t be placed')}", err
+    assert_equal "lib/a.rb:1: Till is declared at other/a.rbs:1 and sig/a.rbs:1. Keep one of them.\n#{said('changed no file: 1 of 1 doc comment can\'t move')}", err
     assert_equal "class Till\nend\n", read("sig/a.rbs")
   end
 
@@ -113,7 +113,7 @@ class SourceFoldersTest < Minitest::Test
     keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "other/.keep" => "", "sig/.keep" => "")
     settle('to "sig" "other"')
 
-    assert_equal "lib/a.rb:1: Till has no declaration. Declare it in sig/a.rbs or other/a.rbs.\n#{said('changed no file: 1 of 1 doc comment can\'t be placed')}", run_in.last
+    assert_equal "lib/a.rb:1: Till has no declaration. Declare it in sig/a.rbs or other/a.rbs.\n#{said('changed no file: 1 of 1 doc comment can\'t move')}", run_in.last
   end
 
   def test_says_what_is_wrong_with_every_folder
@@ -127,7 +127,7 @@ class SourceFoldersTest < Minitest::Test
       #{settings}: "/tmp" isn't a path from the project's root. Name a folder in the project.
       #{settings}: "" isn't a path from the project's root. Name a folder in the project.
       #{settings}: .. leads out of the project. Name a folder in it.
-      conveyance: changed no file: 4 problems
+      conveyance: changed no file: 4 problems, and this version moves doc comments only once every problem is solved
     LINES
     assert_equal "# Pays.\nclass Till\nend\n", read("lib/a.rb")
   end
@@ -140,7 +140,7 @@ class SourceFoldersTest < Minitest::Test
     settings = Conveyance::Settings::FILE
 
     assert_equal [2, ""], [status, out]
-    assert_match(%r{\A#{settings}: from has app: .+\. Fix that\.\n#{settings}: from has lib/a\.rb: .+\. Fix that\.\n#{settings}: to has types: .+\. Fix that\.\nconveyance: changed no file: 3 problems\n\z}, err)
+    assert_match(%r{\A#{settings}: from has app: .+\. Fix that\.\n#{settings}: from has lib/a\.rb: .+\. Fix that\.\n#{settings}: to has types: .+\. Fix that\.\nconveyance: changed no file: 3 problems, and this version moves doc comments only once every problem is solved\n\z}, err)
   end
 
   def test_a_folder_that_no_settings_give_is_not_said_to_be_from_them
@@ -191,7 +191,7 @@ class SourceFoldersTest < Minitest::Test
     keep("lib/a.rb" => "# Pays.\nclass Till\nend\n", "sig/.keep" => "", "other/.keep" => "")
     keep(".config/conveyance/config.kdl" => %(move { rdoc as=written { to "sig" "other"; }; }\nleave "other"\n))
 
-    assert_equal "lib/a.rb:1: Till has no declaration. Declare it in sig/a.rbs.\n#{said('changed no file: 1 of 1 doc comment can\'t be placed')}", run_in.last
+    assert_equal "lib/a.rb:1: Till has no declaration. Declare it in sig/a.rbs.\n#{said('changed no file: 1 of 1 doc comment can\'t move')}", run_in.last
   end
 
   def test_the_root_and_folders_with_marks_are_spelled_as_they_are
@@ -208,7 +208,7 @@ class SourceFoldersTest < Minitest::Test
     File.symlink(File.join(@folder, "elsewhere"), File.join(@root, "app"))
     settle('from "./app/" "lib"')
 
-    assert_equal "#{Conveyance::Settings::FILE}: from has app: a link to a folder outside the project. Remove the link.\n#{said('changed no file: 1 problem')}", run_in.last
+    assert_equal "#{Conveyance::Settings::FILE}: from has app: a link to a folder outside the project. Remove the link.\n#{said('changed no file: 1 problem, and this version moves doc comments only once every problem is solved')}", run_in.last
   end
 
   def test_a_folder_name_is_not_a_pattern

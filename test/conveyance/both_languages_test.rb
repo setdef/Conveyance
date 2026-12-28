@@ -67,7 +67,7 @@ class BothLanguagesTest < Minitest::Test
       status, out, err = run_of("check")
 
       assert_equal [2, ""], [status, out]
-      assert_match(/\Aconveyance: there is no TypeScript .*\nconveyance: changed no file: 1 problem\n\z/, err)
+      assert_match(/\Aconveyance: there is no TypeScript .*\nconveyance: changed no file: 1 problem, and this version moves doc comments only once every problem is solved\n\z/, err)
     end
   end
 end

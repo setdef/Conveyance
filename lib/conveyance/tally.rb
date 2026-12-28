@@ -9,6 +9,8 @@ module Conveyance
       of("doc comment", moves.map { |move| move.comment.place }.uniq)
     end
 
+    def pronoun = (number == 1) ? "it" : "they"
+
     def to_s = "#{number} #{noun}#{'s' unless number == 1}"
   end
 end

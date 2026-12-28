@@ -179,7 +179,7 @@ SPDX-SnippetCopyrightText: 2026 setdef
 -->
 ```text
 lib/till.rb:24: Till#empty has no declaration. Declare it in sig/till.rbs.
-conveyance: changed no file: 1 of 5 doc comments can't be placed
+conveyance: changed no file: 1 of 5 doc comments can't move, and this version moves the others only once it can
 ```
 <!-- SPDX-SnippetEnd -->
 

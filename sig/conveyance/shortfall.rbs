@@ -14,9 +14,10 @@ module Conveyance
     def self.new: (places: Set[Place], problems: Array[Problem], unread: Array[unread]) -> instance
     def initialize: (places: Set[Place], problems: Array[Problem], unread: Array[unread]) -> void
 
-    # How many of the doc comments can't be placed, as StuckComments says it, or
-    # how many problems there are when none is at a doc comment or some files
-    # couldn't be read.
+    # How many of the doc comments can't move, as StuckComments says it, or how
+    # many problems there are when none is at a doc comment or some files
+    # couldn't be read, and that this version moves doc comments once every
+    # problem is solved.
     def to_s: () -> String
   end
 end

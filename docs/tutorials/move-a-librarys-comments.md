@@ -254,7 +254,7 @@ SPDX-SnippetCopyrightText: 2026 setdef
 -->
 ```text
 src/till.c:29: till_empty has no declaration. Declare it in include/till.h.
-conveyance: changed no file: 1 of 3 doc comments can't be placed
+conveyance: changed no file: 1 of 3 doc comments can't move, and this version moves the others only once it can
 ```
 <!-- SPDX-SnippetEnd -->
 

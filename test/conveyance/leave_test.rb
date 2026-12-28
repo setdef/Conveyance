@@ -102,7 +102,7 @@ class LeaveTest < Minitest::Test
     assert_equal [2, "", <<~LINES], run_of("move")
       #{settings}: ../elsewhere leads out of the project. Name a file or folder in it.
       #{settings}: "/tmp" isn't a path from the project's root. Name a file or folder in the project.
-      conveyance: changed no file: 2 problems
+      conveyance: changed no file: 2 problems, and this version moves doc comments only once every problem is solved
     LINES
     assert_equal PROJECT.fetch("lib/shop.rb"), read("lib/shop.rb")
   end
@@ -114,7 +114,7 @@ class LeaveTest < Minitest::Test
 
     assert_equal [2, "", <<~LINES], run_of("move")
       #{Conveyance::Settings::FILE}: ../elsewhere leads out of the project. Name a file or folder in it.
-      conveyance: changed no file: 1 problem
+      conveyance: changed no file: 1 problem, and this version moves doc comments only once every problem is solved
     LINES
   end
 

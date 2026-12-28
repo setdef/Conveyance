@@ -212,7 +212,7 @@ SPDX-SnippetCopyrightText: 2026 setdef
 -->
 ```text
 till.js:31: Till#empty has no declaration. Declare it in till.d.ts.
-conveyance: changed no file: 1 of 5 doc comments can't be placed
+conveyance: changed no file: 1 of 5 doc comments can't move, and this version moves the others only once it can
 ```
 <!-- SPDX-SnippetEnd -->
 

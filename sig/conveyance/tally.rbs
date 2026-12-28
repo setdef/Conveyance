@@ -23,6 +23,10 @@ module Conveyance
     # The doc comments that `moves` take from the implementation.
     def self.comments: (Array[Move] moves) -> Tally
 
+    # The word that stands for the things, `it` for one and `they` for another
+    # number.
+    def pronoun: () -> String
+
     # The number and the noun, in the plural when the number isn't 1.
     def to_s: () -> String
   end
