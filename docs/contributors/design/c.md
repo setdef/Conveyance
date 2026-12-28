@@ -10,6 +10,11 @@ How Doxygen comments move from a project's C and C++ source files onto the decla
 
 **Conveyance finds the comments and the statements itself.** `Lexer` takes a file apart into comments, directives, and code, as a compiler does before it knows what anything means. `CodeReader` puts the code together into statements, each up to a `;` or a brace. Conveyance needs those for one thing that Doxygen doesn't say: where a declaration starts, which can be lines above its name.
 
+Two choices come from the text, and not from Doxygen:
+
+- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `Overload` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
+- **Which header belongs to a source file.** `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
+
 ## The five parts
 
 Five objects each have the answer to one question. The rest of the code asks them, and what is behind each is its concern alone.
@@ -18,16 +23,11 @@ Five objects each have the answer to one question. The rest of the code asks the
 | - | - | - |
 | What does a file have? | `CodeFile` | `CodeReader` goes over the text once. `Code` gets every part of it, and from that come the statements and the `Copy` for Doxygen. `Branches` knows which `#if` the code is in, and `Nesting` how deep in braces. |
 | What does a comment say? | `DocComment` | `Comments` finds them, `Words` has the text without its marks, and `Vocabulary` the project's commands. |
-| What does Doxygen document? | `Things` | Doxygen has a function once for its declaration, once for its definition, and once more for each namespace. `Joining` puts these together into one `Thing`. |
+| What does Doxygen document? | `Things` | Doxygen has a member once for each file, class, or namespace that it lists it in. `Joining` puts these together into one `Thing`. |
 | Who can use it? | `Linkage` | `Constancy` has the rule for constants, which differs between C and C++. |
 | Where does a comment go? | `Destinations` | A comment on a member, on a namespace, and on nothing that Doxygen has are a class each. The answer is a `Destination`, `Nowhere` with a reason, or nil when the comment stays. |
 
 **The statements and the copy come from one walk,** so they can't disagree about what is in a branch, or in which block a line is. A statement in the body of a function or in a table is left out, because nothing outside of the file can use what is there. `Block` decides that from the code in front of the brace, before Doxygen has read anything. `Linkage` decides it for everything else, from what Doxygen says.
-
-Two choices come from the text, and not from Doxygen:
-
-- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `Overload` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
-- **Which header belongs to a source file.** `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
 
 ## The copy that Doxygen reads
 
@@ -45,11 +45,11 @@ A copy does three jobs at once:
 - **It is complete.** With the project's directives, Doxygen passes over every branch that is off. In lwIP, that was 1,377 of 1,713 comments.
 - **Its lines are right.** Up to version 1.14.0, Doxygen counts too few lines below a comment that starts on the line of a `#define`.
 
-**The braces of several branches are one set of braces in the copy.** Where two branches each open the body of a function that is closed below them, `Balance` ends the head of the first with a `;`. Where a branch is another way to write part of a statement, such as one of two return types, only the first is there, and `Choice` has that rule. A comment in another one is a problem, since nothing says what it is on, unless it is on a parameter. A branch under `#if 0` isn't on any computer, and `Condition` leaves it out. When a brace stays open to the end of a file all the same, the run stops at the file: Doxygen would take what is below for the body of a function, and the comments there would stay without a message.
+**The braces of several branches are one set of braces in the copy.** Where two branches each open the body of a function that is closed below them, `Balance` ends the head of the first with a `;`. Where a branch is another way to write part of a statement, such as one of two return types, only the first is there, and `Choice` has that rule. A comment in another one is a problem, since nothing says what it is on, unless it is on a parameter. A branch under `#if 0` isn't on any computer, so `Choice` leaves it out too. When a brace stays open to the end of a file all the same, the run stops at the file: Doxygen would take what is below for the body of a function, and the comments there would stay without a message.
 
 **A mark has two halves,** a brief description and the rest. In some moves, Doxygen loses one of them alone, as it does when a free operator is also a `friend`.
 
-**What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. `Vocabulary` has those commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
+**What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. The same goes for a comment in the body of a function, on a value of an array, or in a type of a source file: Doxygen 1.18.0 would give one on a value to the array itself. `Vocabulary` has the commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
 
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 
