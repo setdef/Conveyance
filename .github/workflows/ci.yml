@@ -449,7 +449,9 @@ jobs:
       # Each archive is checked where no Ruby is, so the check runs on the Ruby
       # that the archive carries. AlmaLinux 8 has the oldest glibc that the app
       # runs on. Alpine 3.20 has musl 1.2.5, the oldest that it runs on: the
-      # app's Ruby calls statx, which older musl lacks.
+      # app's Ruby calls statx, which older musl lacks. Doxygen is a person's own
+      # program, so a check that the app moves its comments installs the
+      # distribution's, which for musl is Alpine's.
       - name: Check the archive on AlmaLinux 8
         if: ${{ !cancelled() }}
         run: >-
@@ -465,8 +467,21 @@ jobs:
         run: >-
           docker run --rm --init -v "$PWD:/project:ro" -w /project/tmp/check/x86_64-linux-musl
           alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
-          sh -c 'tar -xzf Conveyance-x86_64-linux-musl.tar.gz -C /tmp &&
-          /tmp/Conveyance-x86_64-linux-musl/bin/ruby /project/tasks/check_app.rb Conveyance-x86_64-linux-musl.tar.gz'
+          sh -c 'apk add -q doxygen &&
+          tar -xzf Conveyance-x86_64-linux-musl.tar.gz -C /tmp &&
+          /tmp/Conveyance-x86_64-linux-musl/bin/ruby /project/tasks/check_app.rb --doxygen Conveyance-x86_64-linux-musl.tar.gz'
+        timeout-minutes: 5
+      # AlmaLinux 8 has Doxygen 1.8.14, older than any that the app uses, so the
+      # archive for glibc moves Doxygen comments on Ubuntu 22.04, whose 1.9.1 is
+      # the oldest that the app does use.
+      - name: Check that the archive for glibc moves Doxygen comments
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --init -v "$PWD:/project:ro" -w /project/tmp/check/x86_64-linux
+          ubuntu:22.04@sha256:f8094bc50f643efc04935a4bc01e4050c7e117cfaefc6653c8215aa876f7762f
+          sh -c 'apt-get -qq update && apt-get -qq install --no-install-recommends doxygen >/dev/null &&
+          tar -xzf Conveyance-x86_64-linux.tar.gz -C /tmp &&
+          /tmp/Conveyance-x86_64-linux/bin/ruby /project/tasks/check_app.rb --doxygen Conveyance-x86_64-linux.tar.gz'
         timeout-minutes: 5
       # Alpine 3.20 has no Node.js that the check can bring with it, so the
       # archive moves JSDoc comments on Node.js's image for musl.
