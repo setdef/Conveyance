@@ -10,7 +10,7 @@ module Conveyance
 
       def self.none = new(open: 0)
 
-      def behind(sign) = with(open: [open + CHANGES.fetch(sign, 0), 0].max)
+      def behind(sign) = CHANGES.key?(sign) ? with(open: [open + CHANGES.fetch(sign), 0].max) : self
 
       def any? = open.positive?
     end
