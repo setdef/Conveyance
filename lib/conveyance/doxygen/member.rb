@@ -14,7 +14,7 @@ module Conveyance
 
       def parameter_marks = @definition.parameter_marks
 
-      def place = @whereabouts.place
+      def place = @whereabouts.place #: Place
 
       def local? = @linkage.local?
 

@@ -20,8 +20,8 @@ module Conveyance
       # Those of them that are on its parameters.
       def parameter_marks: () -> Array[[ Mark, String ]]
 
-      # Where its page says that it is.
-      def place: () -> Place?
+      # Where its page says that it is. Doxygen's XML has that for every member.
+      def place: () -> Place
 
       # Whether its file alone can use it, whatever a header says.
       def local?: () -> bool
