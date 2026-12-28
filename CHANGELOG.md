@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `conveyance move doxygen` moves a doc comment with `\fn`, `\var`, `\property`, or `\namespace`, or with `\overload` and a function behind it, when Doxygen takes that for the thing right below the comment. The comment moves as it is written. It used to stay without a message, so `conveyance check doxygen` can now find moves and problems in a project where it passed. A comment whose command names something else stays.
+- In a C or C++ header, a comment with one of these commands counts as the one on the declaration right below it. When the source file has a different comment, the move stops. It used to put that above the declaration as a second one.
+
 ### Fixed
 
 - `conveyance move doxygen` leaves out only what `EXCLUDE` or `EXCLUDE_PATTERNS` lists in your `Doxyfile`. With 0.2.19, source files that `INPUT`, `RECURSIVE`, and `FILE_PATTERNS` don't reach stayed as they were when these settings reached others. With `INPUT = include examples`, no comment in `src/` moved, and `conveyance check` passed. Now those comments move, so the check can fail until you run `conveyance move`.

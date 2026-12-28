@@ -30,7 +30,7 @@ Five objects each have the answer to one question. The rest of the code asks the
 
 **Doxygen never sees a project's files.** It gets a copy of each, with as many lines, in which:
 
-- **every doc comment is a mark,** and every other comment is gone
+- **every doc comment is a mark,** with the command in front that says what the comment is about, if it has one, and every other comment is gone
 - **every branch of an `#if` is there,** one below the other, without the directives
 - **every string is blank,** and every `\`, `@`, and `#` is gone
 - **every macro has another name than in the project,** and stands for nothing
@@ -52,7 +52,7 @@ A copy does three jobs at once:
 
 **A mark has two halves,** a brief description and the rest. In some moves, Doxygen loses one of them alone, as it does when a free operator is also a `friend`.
 
-**What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. The same goes for a comment in the body of a function, on a value of an array, or in a type of a source file: Doxygen 1.18.0 would give one on a value to the array itself. `Vocabulary` has the commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
+**What a comment says decides whether it gets a mark.** One with `\file`, `\defgroup`, or another command that says what the comment is about isn't about the code below it, so it gets none, stays, and is no problem. `\fn` and four others [get two](#a-comment-that-says-what-it-is-about). The same goes for a comment in the body of a function, on a value of an array, or in a type of a source file: Doxygen 1.18.0 would give one on a value to the array itself. `Vocabulary` has the commands, and looks into the aliases of the project's `Doxyfile`. `\cond` and `\endcond` stay in the copy as they are, since Doxygen has to leave out what is between them.
 
 **Where a comment stands decides it too.** One above an `#include` is about the file, also without `\file`. Doxygen puts it on the first function or namespace below, where it would be the rival of the comment that is on that. It gets no mark in a header either, for the same reason. So `Waiting` holds each comment back, and gives it its mark only when `CodeReader` comes to code, or to the end of the file. Other comments and directives in between don't count, so an include guard or an `#if` around the first `#include` changes nothing. A comment behind code, such as `///<`, is on what is in front of it.
 
@@ -73,6 +73,23 @@ A copy does three jobs at once:
 The other way that was weighed is to take what is defined in the comment's file. One file often defines both. No move changes a base, a `using`, or a template, so what the pages show in the other places follows from the comment itself, before the move and after it.
 
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
+
+## A comment that says what it is about
+
+**A comment with `\fn` moves when it is about the very thing below it,** and Doxygen alone knows whether it is. It goes by overloads, namespaces, templates, and qualifiers, and it takes `\fn pay` only for a function without parameters or for the one method of that name in its class. So such a comment gets two marks: one with the command, and one without it, right above the code. What has both is what the comment is about, and right there. When nothing has both, the comment stays without a problem, since where it stands says nothing.
+
+- **`MarkPair` has the rule,** and `Definition` leaves out a mark without its partner, so no other code knows of commands. The comment is then gone from the documentation that the core compares, also when the move is why Doxygen no longer takes the command. Inside a class template, Doxygen doesn't take `\fn T Drawer<T>::take(T)` for the method, though it does outside, so that move stops.
+- **The marks without a command are all right above the code,** below the last of several comments. Doxygen adds a comment to one with a command that follows it, so a mark in between would be on what the next command is for.
+- **What is behind the command goes through `Lexer`,** like the project's code, and for the same reason: nothing in it can start another command.
+- **Five commands count:** `\fn`, `\var`, `\property`, `\namespace`, and `\overload`. The others are for things such as a type or a macro. No other file can use one that a source file defines, so the comment above it would stay with a mark too.
+- **Two commands in one comment are two comments to Doxygen,** so such a comment doesn't get a mark.
+
+The other ways that were weighed:
+
+- **Compare the command with the code below, as text.** Conveyance would need Doxygen's rules for what a command matches, and would be wrong wherever the two differ.
+- **Compare the line of what has the mark with the line of the code.** Doxygen has the line of a name, a namespace has that of whichever file came first, and a method that a class declares has that of the declaration.
+- **Run Doxygen twice,** with the commands and without. It gives the same answer, and Doxygen takes most of the time of a run.
+- **Leave the command out of the copy.** A comment on another function would move onto the one below it.
 
 ## What Conveyance takes from a `Doxyfile`
 

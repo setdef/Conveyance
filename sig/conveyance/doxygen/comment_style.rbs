@@ -20,6 +20,9 @@ module Conveyance
 
       # Whether it is about what is in front of it.
       def behind?: () -> bool
+
+      # Puts `mark`, that of the comment, into `copy`, where the comment is the piece numbered `piece`.
+      def mark_in: (Copy copy, Integer piece, Mark mark) -> void
     end
   end
 end

@@ -425,11 +425,9 @@ class DoxygenTest < Minitest::Test
   def test_a_comment_about_something_else_stays
     [
       "/** @file order.c\n * Payments. */",
-      "/** \\fn int pay(int amount)\n * Pays. */",
       "/** @defgroup money Money\n * @{\n */",
       "/** @} */",
       "//! @{",
-      "/** \\overload int pay(int)\n */",
       "/** @name Money */",
       "/** \\addtogroup money */",
       "/** */",
@@ -439,6 +437,116 @@ class DoxygenTest < Minitest::Test
       "// Pays.",
       "/***\n * Pays. */",
     ].each { |comment| assert_stays(in_order(comment)) }
+  end
+
+  # A comment with a command that says what it is about, above the code.
+  def about(command) = "/** \\#{command}\n * \\brief Pays. */"
+
+  def test_a_comment_that_says_it_is_about_the_function_below_moves_as_it_is_written
+    ["fn int pay(int amount)", "fn pay(int)", "fn int pay(int amount);", "fn int pay(int a) \\brief Now.", "fn int \\\n * pay(int amount)", "overload int pay(int amount)"].each do |command|
+      comment = about(command)
+
+      assert_moved(in_order(comment), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
+    end
+    assert_moved(in_order("/// @fn int pay(int amount)\n/// Pays."), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "/// @fn int pay(int amount)\n/// Pays.\nint pay(int amount);\n" })
+  end
+
+  def test_the_parameters_in_a_command_can_have_a_line_each
+    code = "#{about("fn int pay(int amount,\n *             int tip)")}\nint pay(int amount, int tip) { return 1; }\n"
+
+    assert_equal ["order.c:1: pay -> order.h:1"], moves({ "order.c" => code, "order.h" => "int pay(int amount, int tip);\n" })
+    # Behind \overload, Doxygen reads one line alone.
+    assert_stays({ "order.cpp" => code.sub("fn", "overload"), "order.h" => "int pay(int amount, int tip);\n" })
+  end
+
+  def test_a_comment_that_says_it_is_about_something_else_stays
+    ["fn int refund(int amount)", "fn int pay(long amount)", "fn int pay(int amount, int tip)", "var pay", "def pay", "namespace pay", "struct pay", "fn int pay(int amount)\n * \\fn int refund(int amount)", "fn int pay(int amount)\n * \\ingroup money \\{"].each do |command|
+      files = { "order.c" => "#{about(command)}\nint pay(int amount) { return 1; }\nint refund(int amount) { return 1; }\n", "order.h" => "int pay(int amount);\nint refund(int amount);\n" }
+
+      assert_stays(files)
+    end
+  end
+
+  def test_a_comment_goes_onto_the_overload_that_it_names
+    header = "int pay(int a);\nint pay(double a);\nint pay(int a, int b);\n"
+    code = header.gsub(";", " { return 1; }")
+
+    header.lines(chomp: true).each_with_index do |declaration, index|
+      comment = about("fn #{declaration.chop}")
+
+      assert_equal ["till.cpp:#{index + 1}: pay -> till.h:#{index + 1}"], moves({ "till.cpp" => code.lines.insert(index, "#{comment}\n").join, "till.h" => header })
+      assert_stays({ "till.cpp" => code.lines.insert((index + 1) % 3, "#{comment}\n").join, "till.h" => header })
+    end
+  end
+
+  def test_a_command_can_name_what_people_write_in_cpp
+    code = DEFINED.keys.reject { |definition| definition.include?("Drawer<T>") }.map do |definition|
+      command = definition.include?("opened") ? "var int Till::opened" : "fn #{definition[/\A.*?(?= \{| :)/]}"
+      "#{about(command)}\n#{definition}\n"
+    end
+    found = moves({ "till.cpp" => "#include \"till.hpp\"\nnamespace shop {\n#{code.join}}\n", "till.hpp" => TILL })
+
+    assert_equal DEFINED.values.drop(1), (found.map { |move| Integer(move[/\d+\z/]) })
+  end
+
+  def test_a_command_can_name_a_variable_or_a_namespace
+    ["var int paid", "var paid", "property int paid"].each do |command|
+      assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => "#{about(command)}\nint paid = 0;\n", "order.h" => "extern int paid;\n" }), command
+    end
+    code = "#{about('namespace shop')}\nnamespace shop {\n}\n"
+
+    assert_equal ["till.cpp:1: shop -> till.h:1"], moves({ "till.cpp" => code, "till.h" => "namespace shop {\n}\n" })
+    assert_stays({ "till.cpp" => code.sub("namespace shop", "namespace bank"), "till.h" => "namespace shop {\n}\nnamespace bank {\n}\n" })
+  end
+
+  def test_a_comment_with_a_command_gets_the_messages_that_every_comment_gets
+    comment = about("fn int pay(int amount)")
+
+    assert_equal ["order.c:1: pay has no declaration. Declare it in order.h."], problems(in_order(comment, ""))
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:2. Keep one of the two."], problems(in_order(comment, "/** Other. */\nint pay(int amount);\n"))
+    assert_equal ["order.c:1: pay is declared at order.h:1, #{unlike('order.h')}"], problems(in_order(comment, "int pay(unsigned amount);\n"))
+    assert_stays({ "order.c" => "#{about('fn static int pay(int amount)')}\nstatic int pay(int amount) { return 1; }\n", "order.h" => "" })
+  end
+
+  def test_a_comment_with_a_command_in_a_header_is_one_on_the_declaration_below_it
+    comment = about("fn int pay(int amount)")
+
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:3. Keep one of the two."], problems(in_order("/** Pays. */", "#{comment}\nint pay(int amount);\n"))
+    assert_moved(in_order(comment, "#{comment}\nint pay(int amount);\n"), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays. */", "int pay(int amount);\n#{comment}\nint refund(int amount);\n"))
+  end
+
+  def test_a_command_that_doxygen_does_not_take_in_the_header_stops
+    # Inside of the class, Doxygen finds no method for a command with `Drawer<T>` in it.
+    files = { "drawer.cpp" => "#{about('fn T Drawer<T>::take(T most)')}\ntemplate <class T> T Drawer<T>::take(T most) { return most; }\n", "drawer.h" => "template <class T> class Drawer {\npublic:\n  T take(T most);\n};\n" }
+
+    assert_equal ["drawer.cpp:1: Drawer::take would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
+    assert_equal ["drawer.cpp:1: Drawer::take -> drawer.h:3"], moves(files.merge("drawer.cpp" => files["drawer.cpp"].sub("fn T Drawer<T>", "fn T Drawer")))
+  end
+
+  def test_where_a_comment_with_a_command_stands_counts_beside_other_comments
+    pays, refunds = %w[pay refund].map { |name| "#{about("fn int #{name}(int a)")}\n" }
+    code = "int pay(int a) { return a; }\nint refund(int a) { return a; }\n"
+    header = { "a.h" => "int pay(int a);\nint refund(int a);\n" }
+
+    assert_equal ["a.c:3: pay -> a.h:1"], moves({ "a.c" => "#{refunds}/** Pays. */\n#{code}", **header })
+    assert_equal ["a.c:3: pay -> a.h:1"], moves({ "a.c" => "#{refunds}#{pays}#{code}", **header })
+    assert_equal ["a.c:1: pay -> a.h:1"], moves({ "a.c" => "/** Pays. */\n#{code}#{pays}", **header })
+    assert_equal ["a.c:3: pay has another comment at a.c:1. Keep one of the two."], problems({ "a.c" => "#{pays}/** Pays. */\n#{code}", **header })
+    # Neither is above what both name.
+    assert_stays({ "a.c" => "#{refunds}#{refunds.sub('Pays', 'Gives back')}#{code}", **header })
+  end
+
+  def test_a_comment_with_a_command_that_is_not_above_code_stays
+    header = { "a.h" => "int pay(int a);\nextern int paid;\nextern int owed;\n" }
+
+    ["int pay(int a /** \\fn int pay(int a)\n * Pays. */) { return a; }\n", "int paid = 0; /**< \\var int paid\n * Paid. */\n", "int paid = 0; /**< \\var int owed\n * Owed. */\nint owed = 0;\n", "#{about('fn int pay(int a)')}\n#include \"a.h\"\nint pay(int a) { return a; }\n"].each do |code|
+      assert_stays({ "a.c" => code, **header })
+    end
+  end
+
+  def test_a_command_in_an_alias_stays
+    assert_stays(in_order(about("func int pay(int amount)")).merge("Doxyfile" => "ALIASES = func=@fn\n"))
   end
 
   def test_a_comment_that_only_mentions_such_a_command_moves

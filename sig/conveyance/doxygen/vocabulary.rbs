@@ -1,7 +1,6 @@
 module Conveyance
   class Doxygen
-    # The commands in a project's comments that say what a comment is about, so that it isn't
-    # about the code below it.
+    # The commands in a project's comments that say what a comment is about.
     class Vocabulary < Data
       BANNER: Regexp
 
@@ -20,9 +19,9 @@ module Conveyance
       # Whether `comment` is written in a style that Doxygen reads.
       def documentation?: (String comment) -> bool
 
-      # Whether `text`, the words of a comment, has such a command, or one that opens or closes
-      # a group.
-      def elsewhere?: (String text) -> bool
+      # Whether `text`, the words of a comment, has more such commands than its `subject`, or one
+      # that opens or closes a group, so that the comment isn't about the code beside it.
+      def elsewhere?: (String text, Subject? subject) -> bool
     end
   end
 end

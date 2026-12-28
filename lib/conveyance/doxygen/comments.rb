@@ -27,7 +27,7 @@ module Conveyance
       end
 
       private def comment(text, words, piece)
-        DocComment.new(span: @code.span(text), words:, mark: Mark.new(number: "#{@number}n#{piece}"), surroundings: @place.surroundings)
+        DocComment.new(span: @code.span(text), words:, subject: words.subject, mark: Mark.new(number: "#{@number}n#{piece}"), surroundings: @place.surroundings)
       end
     end
   end

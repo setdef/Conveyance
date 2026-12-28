@@ -14,6 +14,8 @@ module Conveyance
       def doxygen? = !start.empty?
 
       def behind? = start.end_with?("<")
+
+      def mark_in(copy, piece, mark) = copy.mark(piece, "/**#{'<' if behind?} #{mark} */")
     end
   end
 end

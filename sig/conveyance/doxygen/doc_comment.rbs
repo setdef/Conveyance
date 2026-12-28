@@ -9,6 +9,9 @@ module Conveyance
       # What it says.
       attr_reader words: Words
 
+      # What it says itself that it is about, or nil.
+      attr_reader subject: Subject?
+
       # What stands in its place while Doxygen reads the code.
       attr_reader mark: Mark
 
@@ -16,8 +19,8 @@ module Conveyance
       attr_reader surroundings: Surroundings
 
       # Makes one.
-      def self.new: (span: Span, words: Words, mark: Mark, surroundings: Surroundings) -> instance
-      def initialize: (span: Span, words: Words, mark: Mark, surroundings: Surroundings) -> void
+      def self.new: (span: Span, words: Words, subject: Subject?, mark: Mark, surroundings: Surroundings) -> instance
+      def initialize: (span: Span, words: Words, subject: Subject?, mark: Mark, surroundings: Surroundings) -> void
 
       # Where it starts.
       def place: () -> Place
@@ -28,7 +31,8 @@ module Conveyance
       # The last line that it is on.
       def last_line: () -> Integer
 
-      # Whether another file could need it.
+      # Whether another file could need it. One with a command that isn't above code says nothing
+      # about what is beside it.
       def needed?: () -> bool
 
       # Whether it is on what is in front of it, as `///<` is.
@@ -37,8 +41,9 @@ module Conveyance
       # Whether what is below it isn't what it is on: it is behind that, or on a parameter.
       def elsewhere?: () -> bool
 
-      # What Doxygen reads in its place.
-      def in_copy: () -> String
+      # Puts its mark into `copy`, where it is the piece numbered `piece`, and the last piece is right
+      # above the code below it.
+      def mark_in: (Copy copy, Integer piece) -> void
 
       # The comment as one on what has the name `name`, for the core. `homes` are the
       # headers that belong to its file.

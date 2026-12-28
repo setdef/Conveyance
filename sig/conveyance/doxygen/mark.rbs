@@ -5,8 +5,6 @@ module Conveyance
     class Mark < Data
       FOUND: Regexp
 
-      HALVES: Array[String]
-
       # The number of the file and the number in the file, as in `3n14`.
       attr_reader number: String
 
@@ -15,14 +13,15 @@ module Conveyance
       def initialize: (number: String) -> void
 
       # Each mark in `text`, which Doxygen wrote, with the half that is there: `b` for the brief
-      # description, or `d` for the rest.
+      # description, or `d` for the rest. One of a MarkPair has other letters.
       def self.in: (String text) -> Array[[ Mark, String ]]
-
-      # The comment with the mark that Doxygen reads in place of one in `style`.
-      def in_place_of: (CommentStyle style) -> String
 
       # Both halves, as a comment has them: its first sentence and its second.
       def to_s: () -> String
+
+      # It with other letters for its halves than those of a comment that is on what is beside it:
+      # `names` has one for each.
+      def halves: (Array[String] names) -> String
     end
   end
 end

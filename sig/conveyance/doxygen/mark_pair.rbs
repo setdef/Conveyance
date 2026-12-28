@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # The two places where a comment that says itself what it is about has its mark: on that, and
+    # right above the code below it. The comment is about the code below when both are on one thing.
+    class MarkPair < Data
+      SAID: Array[String]
+
+      BELOW: Array[String]
+
+      # The mark of the comment.
+      attr_reader mark: Mark
+
+      # Makes one.
+      def self.new: (mark: Mark) -> instance
+      def initialize: (mark: Mark) -> void
+
+      # Those of `found`, all the marks that the documentation of one thing has, that show what is on
+      # it: each one of a pair that is there whole, once, and each that is no part of a pair.
+      def self.agreeing: (Array[[ Mark, String ]] found) -> Array[[ Mark, String ]]
+
+      # What stands beside the command.
+      def said: () -> String
+
+      # What stands right above the code below.
+      def below: () -> String
+    end
+  end
+end

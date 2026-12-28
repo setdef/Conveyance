@@ -1,6 +1,6 @@
 module Conveyance
   class Doxygen
-    # A comment that Doxygen documents nothing with.
+    # A comment that Doxygen documents nothing with, or not what is beside it.
     class StrayComment < Data
       # The comment.
       attr_reader comment: DocComment
@@ -10,7 +10,7 @@ module Conveyance
       def initialize: (comment: DocComment) -> void
 
       # Where it goes among `headers`, with `code` below it, or nil when it stays, since nothing is
-      # declared there.
+      # declared there, or since the comment says that it is about something else.
       def destination: (DocComment _comment, CommentedCode code, HeaderView headers) -> (Destination | Nowhere)?
     end
   end

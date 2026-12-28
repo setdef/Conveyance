@@ -37,6 +37,9 @@ module Conveyance
       # commands for something else, and `alone` says whether nothing is right below it.
       def about_code?: (Vocabulary vocabulary, alone: bool) -> bool
 
+      # The command with which it says itself what it is about, or nil.
+      def subject: () -> Subject?
+
       # The text.
       def to_s: () -> String
 

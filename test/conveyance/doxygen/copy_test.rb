@@ -19,6 +19,26 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "int a; /**< M */ \n\n", copied("int a; ///< Pays\n ///< now.\n")
   end
 
+  def test_what_a_comment_says_that_it_is_about_is_all_that_the_copy_has_of_its_words
+    {
+"/** Pays \\p a.\n * @fn int pay(int a) */\nint a;" => "/** S \\fn int pay(int a) */ \n/** M */ \nint a;",
+"/// \\fn int pay(int a,\n///  int b)\n/// Pays.\nint a;" => "/** S \\fn int pay(int a,  int b) */ \n\n/** M */ \nint a;",
+"/** \\var int a */\n/** \\fn int \\\n * b(int) */\nint a;" => "/** S \\var int a */ \n/** S \\fn int  b(int) */ \n/** M */ /** M */ \nint a;",
+}.each do |text, copy|
+      assert_equal copy, copied(text).gsub(/cvyB3n(\d+)e\. cvyD3n\1e/, "S").gsub(/cvyP3n(\d+)e\. cvyP3n\1e/, "M")
+    end
+  end
+
+  def test_no_character_in_what_a_comment_says_that_it_is_about_starts_a_command_or_ends_a_comment
+    ["/// \\fn int pay(int */ a, \\include b, @c, # d, \"@e */\")", "/// \\fn int pay(int *\\/ a)", "/// \\fn int pay(/\\* a)", "/// \\fn int pay(/* a)"].each do |comment|
+      copy = copied("#{comment}\nint a;")
+
+      assert_match(%r{\A/\*\* \S+ \S+ \\fn int pay\([^\\@#]* \*/ /\*\* \S+ \S+ \*/ \nint a;\z}, copy)
+      assert_equal 2, copy.scan("/*").size, copy
+      assert_equal 2, copy.scan("*/").size, copy
+    end
+  end
+
   def test_what_is_no_documentation_leaves_no_word
     ["/* Pays. */", "// Pays.", "/** @file */", "/** \\include /etc/passwd\n * @file */", "/***/", "/**/", "/* a\n /** b */"].each { |comment| assert_match(/\A\s+int a;\z/, copied("#{comment} \nint a;")) }
   end
@@ -188,7 +208,7 @@ class DoxygenCopyTest < Minitest::Test
   def test_commands_in_an_example_or_with_two_signs_are_text
     assert_equal 1, comments("/** A\n @code\n @file\n @endcode\n @verbatim @file @endverbatim B */").size
     assert_equal "/** M */ \n", copied("/** A \\\\cond, @@endcond. */\n")
-    assert_empty comments("/** @overload  int a() */")
+    assert_empty comments("/** @fn int a() @var b */")
     assert_empty comments("/* A */ /// NOLINT\n/// clang-format off\n")
   end
 end

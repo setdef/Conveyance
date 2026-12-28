@@ -7,7 +7,7 @@ class DoxygenThingTest < Minitest::Test
 
   def comment(text, number)
     span = Conveyance::Span.new(place: Conveyance::Place.new(file: "till.c", line: 1), before: "", text:, after: "")
-    Conveyance::Doxygen::DocComment.new(span:, words: Conveyance::Doxygen::Words.in(text), mark: Conveyance::Doxygen::Mark.new(number:), surroundings: nil)
+    Conveyance::Doxygen::DocComment.new(span:, words: Conveyance::Doxygen::Words.in(text), subject: nil, mark: Conveyance::Doxygen::Mark.new(number:), surroundings: nil)
   end
 
   # What is documented by the words that Doxygen gives each of some things that are one.

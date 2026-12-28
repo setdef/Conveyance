@@ -1,0 +1,29 @@
+module Conveyance
+  class Doxygen
+    # The command with which a comment itself says what it is about, as in `\fn int pay(int a)`.
+    class Subject < Data
+      COMMAND: Regexp
+
+      EDGE: Regexp
+
+      # The command with what is behind it, without the mark in front.
+      attr_reader command: String
+
+      # The first one in `text`, the words of a comment, or nil. It names one thing that a header
+      # can declare.
+      def self.in: (String text) -> Subject?
+
+      # Makes one.
+      def self.new: (command: String) -> instance
+      def initialize: (command: String) -> void
+
+      # Puts `mark`, that of the comment, into `copy`. The comment is the piece numbered `piece`, and
+      # the last piece is right above the code below it.
+      def mark_in: (Copy copy, Integer piece, Mark mark) -> void
+
+      # The command as Doxygen gets to read it. Nothing in it can start another command, or end the
+      # comment that it is in.
+      def to_s: () -> String
+    end
+  end
+end

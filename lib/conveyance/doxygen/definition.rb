@@ -30,7 +30,7 @@ module Conveyance
         @texts[part].last&.concat(text) if part != "param" || inner == "type"
       end
 
-      def marks = @marks.values.flatten(1)
+      def marks = MarkPair.agreeing(@marks.values.flatten(1))
 
       def parameter_marks = @marks["param"]
 
