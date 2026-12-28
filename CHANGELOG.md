@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When a declaration has one doc comment in front and another behind it, the message about a third in the source file says that it is different. With the same words in the two, it used to say that the documentation would read differently.
 - When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
 - `conveyance move doxygen` leaves a row of slashes with a title, such as `//////////// Payments ////////////`, where it is. With five or more slashes at its start, such a row used to move onto the declaration below it, or stop the move.
 - `conveyance move doxygen` leaves a doc comment that stands above an `#include` where it is, in a source file or a header, since it is about the file. Such a comment at the top of a file used to move onto the first function or namespace below, or to stop the move with a message to keep one of two comments there.

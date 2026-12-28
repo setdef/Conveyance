@@ -220,6 +220,10 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: pay is declared behind other code at all.h:1. Start a line with its declaration."], problems({ "order.c" => PAY, "all.h" => "int refund(void); int pay(int amount);\n" })
   end
 
+  def test_two_comments_on_a_declaration_are_not_one_with_the_words_of_both
+    assert_equal ["order.c:1: pay has a different comment on its declaration, order.h:2. Keep one of the two."], problems(in_order("/** Pays.\n * Now. */", "/** Pays. */\nint pay(int amount); ///< Now.\n"))
+  end
+
   def test_a_header_can_declare_a_name_twice
     twice = -> (one, other) { "#if A\n#{one}int pay(int amount);\n#else\n#{other}int pay(int amount);\n#endif\n" }
 

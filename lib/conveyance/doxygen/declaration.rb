@@ -5,7 +5,7 @@ module Conveyance
     class Declaration < Data.define(:statement, :names, :comments)
       def place = statement.place
 
-      def text = comments.map { |comment| comment.words.to_s }.join("\n")
+      def text = comments.map { |comment| comment.words.to_s }.join
 
       def document(comment)
         lines = comment.lines
