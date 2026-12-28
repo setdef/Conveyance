@@ -17,7 +17,7 @@ module Conveyance
 
       def start = code.text[/[\w:~ ]*/].to_s
 
-      def call?(name) = start == name.to_s
+      def call_of(name) = (MacroCall.new(name:, code:) if start == name.to_s)
 
       def member = code.text[MEMBER, 1]
     end

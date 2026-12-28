@@ -24,7 +24,8 @@ module Conveyance
       private def undeclared(name, headers)
         return if @member.kept? || @code.unit_test.function?
 
-        @code.call?(name) ? Nowhere.call(MacroCall.new(name:, code: @code.code)) : headers.without(name, @member.text)
+        call = @code.call_of(name)
+        call ? Nowhere.call(call) : headers.without(name, @member.text)
       end
     end
   end

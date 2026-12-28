@@ -29,8 +29,8 @@ module Conveyance
       # What is in front of its first sign.
       def start: () -> String
 
-      # Whether it starts with `name` as the call of a macro does, without a type in front.
-      def call?: (Name name) -> bool
+      # It as the call of the macro `name`, or nil when it has a type in front.
+      def call_of: (Name name) -> MacroCall?
 
       # The full name of the function that it defines outside of its class, or nil.
       def member: () -> String?
