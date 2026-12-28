@@ -35,8 +35,8 @@ module Conveyance
       # The line that it ends on.
       def last_line: () -> Integer
 
-      # Whether it goes over `line`.
-      def covers?: (Integer line) -> bool
+      # The lines that it goes over.
+      def lines: () -> Enumerator[Integer, Integer]
 
       # The room for a comment with `lines`.
       def room: (Array[String] lines) -> (Above | Behind)

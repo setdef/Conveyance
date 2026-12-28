@@ -8,6 +8,8 @@ module Conveyance
 
       @whole: WholeLines
 
+      @over: Hash[Integer, Array[Statement]]
+
       # Takes the statements in their order, each with the name of the class that it is in or nil, and
       # the lines of the file.
       def initialize: (Hash[Statement, String?] classes, Lines lines) -> void

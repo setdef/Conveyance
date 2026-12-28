@@ -7,6 +7,8 @@ module Conveyance
         @found = classes.keys
         @free = classes.reject { |_statement, type| type }.keys
         @whole = WholeLines.new(lines)
+        # Doxygen has thousands of members in a large header, and each can be looked up by its line.
+        @over = @found.flat_map { |statement| statement.lines.map { |line| [line, statement] } }.group_by(&:first).transform_values { |pairs| pairs.map(&:last) }
       end
 
       def like(pattern) = @found.select { |statement| statement.match?(pattern) }
@@ -19,7 +21,7 @@ module Conveyance
       def of(line, word)
         # What a macro stands for isn't in the text, so its line has to do.
         name = Pattern.new(word).name
-        @found.find { |statement| statement.covers?(line) && statement.match?(name) } || @whole.statement(line)
+        @over[line]&.find { |statement| statement.match?(name) } || @whole.statement(line)
       end
 
       def below(line) = @found.find { |statement| statement.last_line >= line }
