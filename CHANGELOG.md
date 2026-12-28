@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-28
+
 ### Fixed
 
 - A C or C++ header under `leave` with a `{` that no `}` closes, as when a macro stands for the `}`, no longer stops `conveyance move doxygen`. Nothing that it declares takes a comment, and a comment in a source file that belongs to it stays there without a message.
@@ -220,7 +222,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.15...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.16...HEAD
+[0.2.16]: https://github.com/setdef/Conveyance/releases/tag/v0.2.16
 [0.2.15]: https://github.com/setdef/Conveyance/releases/tag/v0.2.15
 [0.2.14]: https://github.com/setdef/Conveyance/releases/tag/v0.2.14
 [0.2.13]: https://github.com/setdef/Conveyance/releases/tag/v0.2.13
