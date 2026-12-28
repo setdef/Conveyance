@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move doxygen` moves the doc comment on a C++ method onto the declaration of that method when a class overrides it. The comment used to go for the declaration of the override, and the move then stopped with the message that the method would read differently in the documentation.
+
 ## [0.2.16] - 2026-12-28
 
 ### Fixed

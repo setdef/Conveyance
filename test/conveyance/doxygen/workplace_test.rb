@@ -46,6 +46,7 @@ class DoxygenWorkplaceTest < Minitest::Test
         XML_PROGRAMLISTING = NO
         HAVE_DOT = NO
         FULL_PATH_NAMES = NO
+        INHERIT_DOCS = NO
         INPUT = f0.c f1.h
       TEXT
     end

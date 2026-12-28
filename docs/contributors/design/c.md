@@ -63,6 +63,13 @@ A copy does three jobs at once:
 
 **Doxygen says when a comment is on a parameter.** The mark is then in the `<param>` of the function, also for the types that C had behind the parentheses before 1989, as in `int pay(amount) int amount; { … }`. So the reader doesn't have to know such a function when it meets a comment in it.
 
+**A method that overrides another has only the comment that is on itself,** though Doxygen shows that of the base class on its page when it has none. Conveyance turns that off with `INHERIT_DOCS`, so nothing has to tell the two apart. Two other ways were weighed:
+
+- **Take the one that is defined in the comment's file.** One file often defines both.
+- **Pass over a method that has `<reimplements>` in the XML.** An override with a comment has that too.
+
+A move changes neither the classes nor their bases, so what the project's pages show on an override follows from the comment on the base, before the move and after it.
+
 **The documentation that the core compares is the set of comments under each name,** as Doxygen placed their marks, and not the text of the pages. So a difference in what Doxygen makes of a comment's text alone, as when `\ref till` stands in another file, isn't found.
 
 ## What Conveyance takes from a `Doxyfile`

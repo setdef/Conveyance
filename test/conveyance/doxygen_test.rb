@@ -1080,4 +1080,17 @@ class DoxygenTest < Minitest::Test
       assert_empty found.moves.map(&:to_s) + found.problems.map(&:to_s)
     end
   end
+
+  def test_a_method_that_is_overridden_keeps_its_comment
+    base = { "tool.h" => "class Tool {\npublic:\n  virtual void pressed(int a);\n};\n", "tool.cpp" => "/** Handles a press. */\nvoid Tool::pressed(int a) {}\n" }
+
+    %w[Ann Zed].each do |name|
+      override = { "#{name}.h" => "class #{name} : public Tool {\npublic:\n  void pressed(int a) override;\n};\n", "#{name}.cpp" => "void #{name}::pressed(int a) {}\n" }
+
+      assert_equal ["tool.cpp:1: Tool::pressed -> tool.h:3"], moves(base.merge(override)), name
+      # One source file can define both, and the class can be in it too.
+      assert_equal ["tool.cpp:1: Tool::pressed -> tool.h:3"], moves(override.slice("#{name}.h").merge(base, "tool.cpp" => base["tool.cpp"] + override["#{name}.cpp"])), name
+      assert_equal ["tool.cpp:1: Tool::pressed -> tool.h:3"], moves(base.merge("tool.cpp" => base["tool.cpp"] + override.values.join)), name
+    end
+  end
 end
