@@ -2,10 +2,11 @@
 
 module Conveyance
   class Doxygen
-    class Page < Data.define(:compound, :definitions)
-      def self.of(definition, definitions, catalog) = new(compound: Compound.new(definition, catalog), definitions:)
-
-      def members(catalog) = definitions.map { |definition| Member.new(definition, compound.scope, Whereabouts.new(definition.location, catalog)) }
+    class Page < Data.define(:compound, :members)
+      def self.of(definition, definitions, catalog)
+        compound = Compound.new(definition, catalog)
+        new(compound:, members: definitions.map { |member| Member.new(member, compound.scope, Whereabouts.new(member.location, catalog)) })
+      end
     end
   end
 end

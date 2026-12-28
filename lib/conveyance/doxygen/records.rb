@@ -9,7 +9,7 @@ module Conveyance
         pages = found.map { |compound, members| Page.of(compound, members, catalog) }
         @macros = Macros.new(found.values.flatten)
         @compounds = Compounds.new(found: pages.map(&:compound))
-        @members = Members.new(found: Joining.new(pages.flat_map { |page| page.members(catalog) }).found)
+        @members = Members.new(found: Joining.new(pages.flat_map(&:members)).found)
       end
 
       def things = members.things + compounds.things
