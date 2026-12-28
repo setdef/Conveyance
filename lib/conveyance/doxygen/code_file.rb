@@ -8,11 +8,11 @@ module Conveyance
       def initialize(file, text, number, vocabulary)
         lines = Lines.new(file, text)
         code = Code.new(lines, header: file.match?(SourcePath::HEADER))
-        waiting = Waiting.new(code.copy)
-        comments = Comments.new(number, vocabulary, code.copy, waiting)
+        @copy = code.copy
+        waiting = Waiting.new(@copy)
+        comments = Comments.new(number, vocabulary, @copy, waiting)
         @file = file
         @unity = UnitTest.unity?(text)
-        @copy = code.copy
         @end = CodeReader.new(code, comments, waiting).read(text)
         @comments = waiting.found
         @last_line = comments.last_line

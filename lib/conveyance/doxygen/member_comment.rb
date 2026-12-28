@@ -3,28 +3,26 @@
 module Conveyance
   class Doxygen
     class MemberComment
-      def initialize(comment, joined, written)
+      def initialize(comment, joined, code)
         @comment = comment
         @joined = joined
         @member = joined.member(comment.file)
-        @name = joined.name
-        @written = written
+        @code = code
       end
 
-      def destination(macros)
+      def destination(macros, written)
         return if @member.local?
-        return Nowhere.parameter(@name) if @comment.nesting.inside?
-        return Nowhere.macro(@name) if macros.include?(@name)
 
-        @joined.declared.any? ? declared : undeclared
+        name = @joined.name
+        return Nowhere.parameter(name) if @comment.nesting.inside?
+        return Nowhere.macro(name) if macros.include?(name)
+
+        declared = @joined.declared
+        declared.any? ? Destination.new(name:, statements: declared.map { |place| written.at(place, name.word) }) : undeclared(name, written)
       end
 
-      private def code = @written.below(@comment)
-
-      private def declared = Destination.new(name: @name, statements: @joined.declared.map { |place| @written.at(place, @name.word) })
-
-      private def undeclared
-        Undeclared.new(name: @name, code:).destination(@written) unless @member.kept? || code.unit_test.function?
+      private def undeclared(name, written)
+        Undeclared.new(name:, code: @code).destination(written) unless @member.kept? || @code.unit_test.function?
       end
     end
   end

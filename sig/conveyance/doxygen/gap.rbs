@@ -7,6 +7,9 @@ module Conveyance
 
       # The ends of its lines.
       def to_s: () -> String
+
+      # None, since it has no code.
+      def sign: () -> nil
     end
   end
 end

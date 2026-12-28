@@ -16,7 +16,7 @@ module Conveyance
           case part
           when Remark then comment(part)
           when Directive then directive(part)
-          else code(part)
+          else code(@branches.read(part))
           end
         end
         @waiting.code_follows
@@ -36,9 +36,8 @@ module Conveyance
       end
 
       private def code(part)
-        piece = @code.add(@branches.read(part))
-        sign = part.sign
-        return unless sign && !@branches.blank?
+        piece = @code.add(part)
+        sign = part.sign or return
 
         @waiting.code_follows
         @punctuation.take(part.text, Sign.new(text: sign, piece:))

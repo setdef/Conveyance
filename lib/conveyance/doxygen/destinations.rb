@@ -12,17 +12,19 @@ module Conveyance
 
       def of(comment, home)
         return Nowhere.unread if comment.unread
-        return if @written.below(comment).unit_test.macro? && !comment.elsewhere?
+
+        code = @written.below(comment)
+        return if code.unit_test.macro? && !comment.elsewhere?
 
         member = @members.of(comment)
-        return MemberComment.new(comment, member, @written).destination(@records.macros) if member
+        return MemberComment.new(comment, member, code).destination(@records.macros, @written) if member
 
         compound = @compounds.of(comment)
-        compound ? on_compound(compound, home) : on_nothing(comment)
+        compound ? on_compound(compound, home) : on_nothing(comment, code)
       end
 
-      private def on_nothing(comment)
-        StrayComment.new(code: @written.below(comment)).destination unless comment.sections.hidden
+      private def on_nothing(comment, code)
+        StrayComment.new(code:).destination unless comment.sections.hidden
       end
 
       private def on_compound(compound, home)
