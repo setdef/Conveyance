@@ -18,12 +18,6 @@ module Conveyance
       def call?(name) = start == name.to_s
 
       def member = code.text[MEMBER, 1]
-
-      def declared_by(statements, word)
-        parameters = code.parameters(word) or return []
-
-        statements.select { |statement| statement.code.parameters(word)&.alike?(parameters) }
-      end
     end
   end
 end

@@ -6,34 +6,8 @@ require "conveyance/doxygen"
 class DoxygenTightCodeTest < Minitest::Test
   def code(text) = Conveyance::Doxygen::TightCode.of(text)
 
-  # Whether two functions can have the same parameters.
-  def alike?(one, other) = code("int pay(#{one})").parameters("pay").alike?(code("int pay(#{other});").parameters("pay"))
-
-  def test_parameters_are_alike_whatever_their_names_are
-    assert alike?("int a, const char *b", "int, const char *name")
-    assert alike?("", "")
-    assert alike?("void (*f)(int), int a[2]", "void (*callback)(int), int b[2]")
-    assert alike?("int a, bool b", "int amount = 50, bool now = 1 == 2")
-    assert alike?("void (*f)(int), int a[10]", "void (*)(int), int[10]")
-  end
-
-  def test_parameters_of_other_types_or_another_number_are_not
-    refute alike?("int a", "double a")
-    refute alike?("int a", "int a, int b")
-    refute alike?("int a, int b", "int a")
-    refute alike?("void (*f)(int)", "void (*f)(double)")
-    refute alike?("one *f", "two *f")
-    refute alike?("int a[2]", "int a[3]")
-  end
-
   def test_space_counts_only_between_two_words
     assert_equal "unsigned int pay(int a,char*b)", code("  unsigned   int  pay (  int\n\n a ,  char  *  b  )  ").text
-  end
-
-  def test_only_a_function_has_parameters
-    assert_nil code("int pay;").parameters("pay")
-    assert_nil code("int repay(int a);").parameters("pay")
-    refute_nil code("bool operator ==(int a);").parameters("operator==")
   end
 
   def test_knows_a_member_that_is_defined_outside_of_its_class

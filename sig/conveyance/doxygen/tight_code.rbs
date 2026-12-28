@@ -17,9 +17,6 @@ module Conveyance
 
       # Whether it matches `pattern`.
       def match?: (Regexp pattern) -> bool
-
-      # The parameters of the function called `word` in it, or nil when it has none.
-      def parameters: (String word) -> Parameters?
     end
   end
 end

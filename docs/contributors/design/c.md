@@ -10,10 +10,7 @@ How Doxygen comments move from a project's C and C++ source files onto the decla
 
 **Conveyance finds the comments and the statements itself.** `Lexer` takes a file apart into comments, directives, and code, as a compiler does before it knows what anything means. `CodeReader` puts the code together into statements, each up to a `;` or a brace. Conveyance needs those for one thing that Doxygen doesn't say: where a declaration starts, which can be lines above its name.
 
-Two choices come from the text, and not from Doxygen:
-
-- **Which of two overloads a comment goes onto, when they differ in a callback.** Doxygen 1.18.0 takes a function with a pointer to one type of function for one with a pointer to another. `Overload` compares the parameters as they are written, and Doxygen's answer counts when none are alike.
-- **Which header belongs to a source file.** `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
+**Which header belongs to a source file comes from their paths,** and not from Doxygen. `Homes` goes by the name of the file, and then by how many folders the two paths share. How deep the folders are in one another doesn't count, since `include/shop/till.h` belongs to `src/till.c`.
 
 ## The five parts
 
@@ -37,6 +34,7 @@ Five objects each have the answer to one question. The rest of the code asks the
 - **every branch of an `#if` is there,** one below the other, without the directives
 - **every string is blank,** and every `\`, `@`, and `#` is gone
 - **every macro has another name than in the project,** and stands for nothing
+- **every type of callback in a header is a variable,** since Doxygen 1.18.0 takes a function with a callback of one type for one with a callback of another, unless it doesn't know that they are types
 - **the file has a number for a name**
 
 A copy does three jobs at once:

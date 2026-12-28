@@ -15,8 +15,6 @@ module Conveyance
       end
 
       def namespace = /\A(?:inline )?namespace (?:\w+::)*#{@word[/\w+\z/]}\{\z/
-
-      def head = /(?<!\w)#{@word}\((?<parameters>(?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/
     end
   end
 end

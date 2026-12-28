@@ -15,9 +15,6 @@ module Conveyance
 
       # One that opens the namespace that it is the full name of.
       def namespace: () -> Regexp
-
-      # One that has a function with that name, with what is in its parentheses as `parameters`.
-      def head: () -> Regexp
     end
   end
 end

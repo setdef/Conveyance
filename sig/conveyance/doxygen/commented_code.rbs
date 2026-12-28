@@ -24,10 +24,6 @@ module Conveyance
 
       # The full name of the function that it defines outside of its class, or nil.
       def member: () -> String?
-
-      # Those of `statements` that declare the function `word` with the parameters that it
-      # has here.
-      def declared_by: (Array[Statement] statements, String word) -> Array[Statement]
     end
   end
 end
