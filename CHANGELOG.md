@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move doxygen` leaves the comments on the values of an array where they are. With Doxygen 1.18.0, each used to stop the move with a message to keep one of two comments on the array. A comment in the body of a type that a source file defines stays too when another source file has a type with the same name.
+
 ## [0.2.10] - 2026-12-27
 
 ### Added
