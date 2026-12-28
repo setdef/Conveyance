@@ -379,21 +379,21 @@ jobs:
         with:
           name: npm-x64-mingw-ucrt
           path: tmp/dist
-      # Only Windows runs the app: that it starts, moves comments, JSDoc comments
-      # too with each TypeScript, and stops at Ctrl-C there, from its archive,
-      # its gem, and its package for npm. A release waits for this. The checks
-      # run on the Ruby that the archive
-      # carries, which Windows' own tar unpacks. The gem is installed with the
-      # `gem` on PATH, and the package needs no Ruby.
+      # Only Windows runs the app: that it starts, moves comments, Doxygen
+      # comments with the Doxygen that mise.toml lists and JSDoc comments with
+      # each TypeScript too, and stops at Ctrl-C there, from its archive, its gem,
+      # and its package for npm. A release waits for this. The checks run on the
+      # Ruby that the archive carries, which Windows' own tar unpacks. The gem is
+      # installed with the `gem` on PATH, and the package needs no Ruby.
       - if: needs.apps-on-linux.outputs.windows == 'true'
         run: |
           "$SYSTEMROOT/System32/tar.exe" -xf tmp/dist/Conveyance-x64-mingw-ucrt.zip -C tmp/dist
           ruby=tmp/dist/Conveyance-x64-mingw-ucrt/ruby/bin/ruby.exe
           ts6=$(mise where http:typescript)
           ts7="$(mise where http:typescript-7);$(mise where http:typescript-7-program)"
-          "$ruby" tasks/check_app.rb tmp/dist/Conveyance-x64-mingw-ucrt.zip "$ts6" "$ts7"
-          "$ruby" tasks/check_app.rb tmp/dist/conveyance-*-x64-mingw-ucrt.gem "$ts6" "$ts7"
-          "$ruby" tasks/check_app.rb tmp/dist/setdef-conveyance-win32-x64-*.tgz "$ts6" "$ts7"
+          "$ruby" tasks/check_app.rb --doxygen tmp/dist/Conveyance-x64-mingw-ucrt.zip "$ts6" "$ts7"
+          "$ruby" tasks/check_app.rb --doxygen tmp/dist/conveyance-*-x64-mingw-ucrt.gem "$ts6" "$ts7"
+          "$ruby" tasks/check_app.rb --doxygen tmp/dist/setdef-conveyance-win32-x64-*.tgz "$ts6" "$ts7"
         timeout-minutes: 10
 
   # Checks the Linux apps where they weren't built, then gathers the files of
