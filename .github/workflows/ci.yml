@@ -46,7 +46,8 @@ jobs:
     uses: ./.github/workflows/linux.yml
 
   # Shows that a move loses no word of a comment: moves the comments of the gems in
-  # Gemfile.lock, of packages from npm, and of made-up projects, and compares the text.
+  # Gemfile.lock, of packages from npm, of C and C++ projects, and of made-up projects,
+  # and compares the text.
   # A release waits for it. It is one job, and Per-push doesn't run it, since the jobs
   # on GitHub are few.
   moves:
@@ -65,6 +66,7 @@ jobs:
           install_args: >-
             github:outfit-rb/builds rust http:libclang http:clang-headers node http:typescript http:typescript-7 http:typescript-7-program
             http:point-geometry http:vfile http:unified http:yaml http:noble-hashes http:io-ts http:lit-html http:kysely
+            github:doxygen/doxygen http:keepassxc http:libusb http:tiled
           add_shims_to_path: false
       - run: echo "BUNDLE_PATH=$RUNNER_TEMP/bundle" >> "$GITHUB_ENV"
       - run: bundle install

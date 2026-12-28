@@ -11,9 +11,9 @@ module Moves
   # many don't come back. Those numbers change only when Conveyance does something else
   # than before, and a person looks at what that is before writing the new ones here.
   Origin = Data.define(:comments, :stopped, :away) do
-    # What is wrong, by the kind of fault. +messages+ are those of the runs that
-    # stopped at a comment.
-    def faults(project, after, messages)
+    # What is wrong, by the kind of fault, given the Outcome of the move.
+    def faults(project, outcome)
+      after, messages = [outcome.after, outcome.messages]
       missing = comments.reject { |place, said| project.language.said(above(project, after, place)) == said }
       {
         "runs stopped at #{messages.size} comments, not #{stopped}" => (messages if messages.size != stopped),

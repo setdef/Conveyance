@@ -57,7 +57,7 @@ module Moves
 
     private def faults(move)
       comment, stayed, came = [comment(move), @left.dig(move.from.path, move.from.line), @added.dig(move.to.path, top(move)).to_a]
-      declaration = lines(move.to.path).fetch(move.to.line - 1)
+      declaration = @language.declaration(lines(move.to.path), move.to.line)
       {
         "words are lost" => lost(comment, stayed + came, move),
         "the text isn't as it was written" => (altered(comment, stayed, came) unless @project.kind.include?("--as=markdown")),

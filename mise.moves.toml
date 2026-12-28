@@ -1,7 +1,8 @@
 # What the check of moves needs besides mise.toml (rake moves): npm packages whose .js
-# and .d.ts files have the same comments. mise reads this file only with MISE_ENV=moves,
-# so that nobody else downloads them. No code of theirs is run. When one is updated, or
-# another is added, write its numbers in tasks/moves/npm_packages.rb.
+# and .d.ts files have the same comments, and published C and C++ projects. mise reads
+# this file only with MISE_ENV=moves, so that nobody else downloads them. No code of
+# theirs is run. When one is updated, or another is added, write its numbers in
+# tasks/moves/npm_packages.rb, or its record in tasks/moves/recorded/.
 [tools]
 "http:point-geometry" = { version = "1.1.0", url = "https://registry.npmjs.org/@mapbox/point-geometry/-/point-geometry-1.1.0.tgz", checksum = "sha256:9bf202082ba414ef99d82ca466445bfeddff3631922cfa74f9b4ce5caafde038", strip_components = 1 }
 "http:vfile" = { version = "6.0.3", url = "https://registry.npmjs.org/vfile/-/vfile-6.0.3.tgz", checksum = "sha256:a0dbad2fd8dcc9ae9f652dee6ba49a1db5db2843a8ec2ceb9190ccdba0e0df0c", strip_components = 1 }
@@ -11,3 +12,6 @@
 "http:io-ts" = { version = "2.2.22", url = "https://registry.npmjs.org/io-ts/-/io-ts-2.2.22.tgz", checksum = "sha256:7e666632d12cbe29eb7afdd1ac704561da61eb64ff868359dde511c53cf20be5", strip_components = 1 }
 "http:lit-html" = { version = "3.3.3", url = "https://registry.npmjs.org/lit-html/-/lit-html-3.3.3.tgz", checksum = "sha256:ae004138a6327c362fee8e48db2a8ee9619a6ca3014c802857395e6ac447a0eb", strip_components = 1 }
 "http:kysely" = { version = "0.29.10", url = "https://registry.npmjs.org/kysely/-/kysely-0.29.10.tgz", checksum = "sha256:a1835363314556e5340320ce231bf333cc9cdd7273a6236f2236a47190c22a48", strip_components = 1 }
+"http:keepassxc" = { version = "2.8.0", url = "https://github.com/keepassxreboot/keepassxc/releases/download/2.8.0/keepassxc-2.8.0-src.tar.xz", checksum = "sha256:4ed4b77d375f021fc04648c257fedfb41dc13c6bd5c4965d8ded31284c9c653c", strip_components = 1 }
+"http:libusb" = { version = "1.0.30", url = "https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2", checksum = "sha256:fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf", strip_components = 1 }
+"http:tiled" = { version = "1.12.2", url = "https://github.com/mapeditor/tiled/archive/refs/tags/v1.12.2.tar.gz", checksum = "sha256:3564bd1601b1b170dc894c7e66a2e5c61849b3fb8612e944c84fd97115cce248", strip_components = 1 }

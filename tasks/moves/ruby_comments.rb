@@ -30,6 +30,9 @@ module Moves
     # The line that a comment on the declaration at +number+ goes above.
     def self.top(_lines, number) = number
 
+    # The text of the declaration that starts on line +number+.
+    def self.declaration(lines, number) = lines.fetch(number - 1)
+
     # +text+ without the comments that start at +numbers+. Where none does, nothing
     # is taken out.
     def self.without_comments(text, numbers)

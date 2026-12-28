@@ -11,6 +11,10 @@ module Moves
     def to_s = "#{from} (#{name})"
   end
 
+  # What the runs of a trial made of a project: the text of each file +after+, the
+  # +messages+ of those that stopped at a comment, and the +moves+ of the last one.
+  Outcome = Data.define(:after, :messages, :moves)
+
   # What a run of Conveyance printed, and how it ended: its exit status, or nil
   # when it was still running at the time limit.
   Answer = Data.define(:out, :err, :status) do

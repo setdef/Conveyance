@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "strscan"
+require_relative "downloads"
 require_relative "js_comments"
 require_relative "origin"
 require_relative "project"
@@ -28,14 +29,7 @@ module Moves
     }.freeze
 
     # The folder of each, where mise put it. mise.moves.toml has where they are from.
-    def self.installed
-      NUMBERS.keys.to_h do |name|
-        folder = IO.popen({ "MISE_ENV" => "moves" }, ["mise", "where", "http:#{name}"], err: File::NULL, &:read).chomp
-        raise ArgumentError, "#{name} isn't installed. Run MISE_ENV=moves mise install" if folder.empty?
-
-        [name, folder]
-      end
-    end
+    def self.installed = Downloads.folders(NUMBERS.keys)
 
     # +folders+ has the folder of each package by its name, and +home+ is a folder that
     # has a version of TypeScript in it, and its name.

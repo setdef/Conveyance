@@ -57,12 +57,12 @@ module Moves
       return [finding("a run printed something else than moves", answer.out)] if @moves.include?(nil)
 
       after = @project.read(@folder)
-      searches = [-> { Audit.new(@project, after, @moves).findings }, -> { from_origin(after) }, -> { again(after) }, -> { interrupted(after) }]
+      searches = [-> { Audit.new(@project, after, @moves).findings }, -> { from_origin(Outcome.new(after:, messages: @messages, moves: @moves)) }, -> { again(after) }, -> { interrupted(after) }]
       searches.lazy.flat_map(&:call)
     end
 
-    private def from_origin(after)
-      faults = @project.origin&.faults(@project, after, @messages).to_h
+    private def from_origin(outcome)
+      faults = @project.origin&.faults(@project, outcome).to_h
       faults.map { |kind, details| Finding.new(kind:, project: @project, place: nil, detail: details.first(DETAILS).join("\n"), shrinks: false) }
     end
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../test_helper"
+require_relative "../../../tasks/moves/c_projects"
 require_relative "../../../tasks/moves/npm_packages"
 require_relative "../../../tasks/moves/trial"
 
@@ -23,7 +24,7 @@ class MovesNpmPackagesTest < Minitest::Test
   # What is wrong when a move leaves +types+ in the declaration file.
   def faults(types, messages = [], **)
     project = project(**)
-    project.origin.faults(project, { "till.d.ts" => types }, messages)
+    project.origin.faults(project, Moves::Outcome.new(after: { "till.d.ts" => types }, messages:, moves: []))
   end
 
   def test_takes_off_the_comments_that_the_code_has_too
@@ -50,6 +51,6 @@ class MovesNpmPackagesTest < Minitest::Test
   def test_every_package_has_its_numbers_and_its_pin
     pinned = File.read(File.expand_path("../../../mise.moves.toml", __dir__)).scan(/^"http:([\w-]+)" = /).flatten
 
-    assert_equal pinned, Moves::NpmPackages::NUMBERS.keys
+    assert_equal pinned - Moves::CProjects::NAMES, Moves::NpmPackages::NUMBERS.keys
   end
 end
