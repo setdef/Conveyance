@@ -9,10 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `conveyance move doxygen` moves the doc comment on a C++ method onto the declaration of that method when a class overrides it. The comment used to go for the declaration of the override, and the move then stopped with the message that the method would read differently in the documentation.
 - `conveyance move doxygen` moves the doc comment on a C++ function or constant onto its declaration when a `using`, such as `using Till::pay;`, takes it over elsewhere. The comment used to go onto the `using`, to stop the move, or to stay in the source file without a message. A comment on a `using` in a source file stays there, and no longer stops the move.
 - A comment on a method of a class template moves when the source file has a special version of the template, such as `template <> class Drawer<int>`. With Doxygen 1.13.2 and later, it used to stay without a message.
 - A doc comment on the definition of a macro called `static_assert`, such as `#define static_assert _Static_assert`, stays without a message. It used to stop `conveyance move doxygen` as one on an assertion.
+
+## [0.2.17] - 2026-12-28
+
+### Fixed
+
+- `conveyance move doxygen` moves the doc comment on a C++ method onto the declaration of that method when a class overrides it. The comment used to go for the declaration of the override, and the move then stopped with the message that the method would read differently in the documentation.
 
 ## [0.2.16] - 2026-12-28
 
@@ -229,7 +234,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.16...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.17...HEAD
+[0.2.17]: https://github.com/setdef/Conveyance/releases/tag/v0.2.17
 [0.2.16]: https://github.com/setdef/Conveyance/releases/tag/v0.2.16
 [0.2.15]: https://github.com/setdef/Conveyance/releases/tag/v0.2.15
 [0.2.14]: https://github.com/setdef/Conveyance/releases/tag/v0.2.14
