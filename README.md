@@ -8,7 +8,7 @@ Put your docs where your types are, and keep them there.
 
 Your function's signature says that `percent` is a number. It also can't be more than 50, and you say so in a comment above the code. The people who call the function never see that comment. When they use your JavaScript package, their editor reads its `.d.ts` file. When they install your C or C++ library, they get its headers. A Ruby project with [RBS](https://github.com/ruby/rbs) signatures has the same split: types in `sig/`, docs in `lib/`.
 
-With one command, Conveyance moves every doc comment in your code onto the signature it documents: your RBS, your `.d.ts` files, or your headers. Your users then find the whole contract in one file: what to give, what comes back, and what can go wrong. Your code keeps the comments that are about the code. When a comment has nowhere to go, Conveyance says which one and what to do about it, and leaves every file as it was.
+With one command, Conveyance moves every doc comment in your code onto the signature it documents: your RBS, your `.d.ts` files, or your headers. Your users then find the whole contract in one file: what to give, what comes back, and what can go wrong. Your code keeps the comments that are about the code. When a comment has nowhere to go, Conveyance says which one and what to do about it. No comment gets lost.
 
 It is for Ruby developers who write RBS, in gems and in Rails applications, for JavaScript developers who write `.d.ts` files, and for C and C++ developers who write [Doxygen](https://www.doxygen.nl/) comments.
 
@@ -377,7 +377,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-It lists each comment and where it would go, and never changes a file.
+It lists each comment that would move and where it would go, and never changes a file.
 
 In a large project, the first run usually finds what you documented and never declared. Each line says where the comment is, what is wrong, and what to do:
 
