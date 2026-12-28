@@ -5,18 +5,18 @@ module Conveyance
       # Its code.
       attr_reader code: TightCode
 
-      # The room for a comment above it.
-      attr_reader above: Above
+      # Where a comment above it goes.
+      attr_reader site: Site
 
-      # The room for a comment behind it.
-      attr_reader behind: Behind
+      # Where it ends.
+      attr_reader ending: Spot
 
       # The name of the class whose body it is in, or nil.
       attr_reader type: String?
 
       # Makes one.
-      def self.new: (code: TightCode, above: Above, behind: Behind, type: String?) -> instance
-      def initialize: (code: TightCode, above: Above, behind: Behind, type: String?) -> void
+      def self.new: (code: TightCode, site: Site, ending: Spot, type: String?) -> instance
+      def initialize: (code: TightCode, site: Site, ending: Spot, type: String?) -> void
 
       # A copy in another class.
       def with: (?type: String?) -> Statement

@@ -25,8 +25,7 @@ module Conveyance
 
       def statement(code, to)
         from = to - code.lstrip.bytesize
-        above = Above.new(site: site(from))
-        Statement.new(code: TightCode.of(code), above:, behind: Behind.new(above:, ending: spot(from + code.strip.bytesize)), type: nil)
+        Statement.new(code: TightCode.of(code), site: site(from), ending: spot(from + code.strip.bytesize), type: nil)
       end
 
       private def text(number) = @lines.fetch(number - 1)
