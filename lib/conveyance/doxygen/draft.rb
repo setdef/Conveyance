@@ -23,16 +23,11 @@ module Conveyance
 
       def heading = TightCode.of(@text).text
 
-      def last = stretch(@last)
+      def last = Stretch.new(lines: @lines, from: @last, to: @end)
 
-      def statement(type)
-        code = Opening.new(@text.byteslice(@part..).to_s).code(type)
-        stretch(@end - code.bytesize).statement(code)
-      end
+      def statement(type) = @lines.statement(Opening.new(@text.byteslice(@part..).to_s).code(type), @end)
 
       def next = Draft.new(@lines, @end)
-
-      private def stretch(from) = Stretch.new(lines: @lines, from:, to: @end)
     end
   end
 end

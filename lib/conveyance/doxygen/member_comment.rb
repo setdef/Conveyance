@@ -18,7 +18,7 @@ module Conveyance
         return Nowhere.macro(name) if macros.include?(name)
 
         declared = @joined.declared
-        declared.any? ? Destination.new(name:, statements: declared.map { |place| written.at(place, name.word) }) : undeclared(name, written)
+        declared.any? ? Destination.new(name:, statements: written.at(declared, name.word)) : undeclared(name, written)
       end
 
       private def undeclared(name, written)

@@ -3,21 +3,20 @@
 module Conveyance
   class Doxygen
     class CodeFile
-      attr_reader :comments, :statements
+      attr_reader :statements
 
       def initialize(file, text, number, vocabulary)
         lines = Lines.new(file, text)
         code = Code.new(lines, header: file.match?(SourcePath::HEADER))
-        @copy = code.copy
-        waiting = Waiting.new(@copy)
-        comments = Comments.new(number, vocabulary, @copy, waiting)
         @file = file
         @unity = UnitTest.unity?(text)
-        @end = CodeReader.new(code, comments, waiting).read(text)
-        @comments = waiting.found
-        @last_line = comments.last_line
+        @copy = code.copy
+        @comments = Comments.new(number, vocabulary, @copy)
+        @end = CodeReader.new(code, @comments).read(text)
         @statements = Statements.new(code.statements, lines)
       end
+
+      def comments = @comments.found
 
       def copy = @copy.to_s
 
@@ -28,7 +27,7 @@ module Conveyance
 
       def confirm
         brace = @end.blocks.outermost or return
-        UnclosedBrace.new(place: Place.new(file: @file, line: @copy.line(brace.piece))).above(@last_line)
+        UnclosedBrace.new(place: Place.new(file: @file, line: @copy.line(brace.piece))).above(@comments.last_line)
       end
     end
   end

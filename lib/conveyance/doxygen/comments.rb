@@ -5,14 +5,20 @@ module Conveyance
     class Comments
       attr_reader :last_line
 
-      def initialize(number, vocabulary, copy, waiting)
+      def initialize(number, vocabulary, copy)
         @number = number
         @vocabulary = vocabulary
         @copy = copy
-        @waiting = waiting
+        @waiting = Waiting.new(copy)
         @sections = Sections.new(snippet: false, hidden: false)
         @last_line = 0
       end
+
+      def found = @waiting.found
+
+      def code_follows = @waiting.code_follows
+
+      def include_follows = @waiting.include_follows
 
       def take(remark, stretch, piece, branches)
         text = remark.text

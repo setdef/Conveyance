@@ -12,10 +12,10 @@ module Conveyance
 
       def take(text, sign)
         piece = sign.piece
-        around = @branches.here.blocks
+        around = @branches.blocks
         @callback&.take(text, piece)
         @branches.behind(sign) { @code.block(piece) }
-        @code.finish(around) if sign.end? && !@branches.here.inside?
+        @code.finish(around) if sign.end? && !@branches.inside?
       end
     end
   end

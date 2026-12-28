@@ -11,11 +11,11 @@ module Conveyance
 
       @end: Nesting
 
-      @last_line: Integer
+      @comments: Comments
 
       # The doc comments that another file could need, with those that are about something
       # else left out.
-      attr_reader comments: Array[DocComment]
+      def comments: () -> Array[DocComment]
 
       # The statements that another file could use something of.
       attr_reader statements: Statements

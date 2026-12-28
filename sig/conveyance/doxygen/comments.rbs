@@ -15,10 +15,19 @@ module Conveyance
       # The last line of the last one, needed elsewhere or not, or 0.
       attr_reader last_line: Integer
 
-      # Starts at the top of a file. `number` is another one for each file of a project.
-      # `waiting` gets those that another file could need, and `copy` what starts or ends a
+      # Starts at the top of a file. `number` is another one for each file of a project. `copy`
+      # gets a mark for each comment that another file could need, and what starts or ends a
       # section.
-      def initialize: (Integer number, Vocabulary vocabulary, Copy copy, Waiting waiting) -> void
+      def initialize: (Integer number, Vocabulary vocabulary, Copy copy) -> void
+
+      # Those that another file could need, as Waiting#found has them.
+      def found: () -> Array[DocComment]
+
+      # Hears that code, or the end of the file, comes next.
+      def code_follows: () -> void
+
+      # Hears that an `#include` comes next.
+      def include_follows: () -> void
 
       # Hears of a comment in any style, which is `stretch` of the file, and the piece
       # numbered `piece` in the copy.

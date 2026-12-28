@@ -9,7 +9,7 @@ module Conveyance
 
       def below(comment) = @files.below(comment)
 
-      def at(place, word) = @files.statements(place.file).of(place.line, word)
+      def at(places, word) = places.map { |place| @files.statements(place.file).of(place.line, word) }
 
       def like(pattern, paths) = paths.flat_map { |path| @files.statements(path).like(pattern) }
 

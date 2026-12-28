@@ -33,8 +33,6 @@ module Conveyance
 
       # The one behind it.
       def next: () -> Draft
-
-      private def stretch: (Integer from) -> Stretch
     end
   end
 end

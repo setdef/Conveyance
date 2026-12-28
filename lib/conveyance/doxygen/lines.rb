@@ -27,10 +27,12 @@ module Conveyance
         Site.new(place:, top: line - above.size, before: spot.before)
       end
 
-      def whole(number)
-        line = text(number)
-        from = @starts.of(number)
-        Stretch.new(lines: self, from: from + line[/\s*/].to_s.bytesize, to: from + line.chomp.bytesize).statement(line)
+      def whole(number) = statement(text(number), @starts.of(number + 1))
+
+      def statement(code, to)
+        from = to - code.lstrip.bytesize
+        above = Above.new(site: site(from))
+        Statement.new(code: TightCode.of(code), above:, behind: Behind.new(above:, ending: spot(from + code.strip.bytesize)))
       end
 
       private def text(number) = @lines.fetch(number - 1)

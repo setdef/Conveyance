@@ -12,6 +12,12 @@ module Conveyance
       # Starts at the top of a file, whose copy is `copy`.
       def initialize: (Copy copy) -> void
 
+      # The braces that are open here.
+      def blocks: () -> Blocks
+
+      # Whether the code here is in parentheses.
+      def inside?: () -> bool
+
       # Whether the code here is on no computer.
       def off?: () -> bool
 

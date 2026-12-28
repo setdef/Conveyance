@@ -11,6 +11,10 @@ module Conveyance
         @here = Nesting.top
       end
 
+      def blocks = @here.blocks
+
+      def inside? = @here.inside?
+
       def off? = @open.any?(&:off?)
 
       def blank? = @open.any?(&:blank?)
@@ -18,7 +22,7 @@ module Conveyance
       def read(part) = blank? ? Gap.new(text: part.text) : part
 
       def behind(sign)
-        @open.each { |conditional| conditional.close(@here.blocks, sign.piece) } if sign.closes?
+        @open.each { |conditional| conditional.close(blocks, sign.piece) } if sign.closes?
         @here = sign.opens? ? @here.into(yield, sign) : @here.behind(sign)
       end
 

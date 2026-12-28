@@ -17,11 +17,6 @@ module Conveyance
 
       # The span with the text `text`, which it has.
       def span: (String text) -> Span
-
-      # The statement that it is, whose code is `code`.
-      def statement: (String code) -> Statement
-
-      private def ending: () -> Spot
     end
   end
 end
