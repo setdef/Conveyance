@@ -13,9 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `conveyance move doxygen` leaves a doc comment on a unit test where it is, without a message, for GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, and Unity. One such comment used to keep every other comment in the project from moving.
 - For a comment on a macro with a body behind it, the message suggests a `PREDEFINED` that works: `SHOP_HANDLER(x)=void x(void)`. With the `int x` that it had, the next run said something else about the same code.
 - The last line of `conveyance check doxygen` counts every comment that can't be placed. It used to leave out those on a macro, on a parameter, on code that Doxygen documents nothing with, and in a branch of an `#if` that is another way to write part of a declaration.
-- When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
 - `conveyance move doxygen` leaves a row of slashes with a title, such as `//////////// Payments ////////////`, where it is. With five or more slashes at its start, such a row used to move onto the declaration below it, or stop the move.
 - `conveyance move doxygen` leaves a doc comment that stands above an `#include` where it is, in a source file or a header, since it is about the file. Such a comment at the top of a file used to move onto the first function or namespace below, or to stop the move with a message to keep one of two comments there.
+
+## [0.2.12] - 2026-12-28
+
+### Fixed
+
+- When no header declares a C++ function, `conveyance move doxygen` says so, also when some class has a method or an operator of the same name. The message used to say that the function is declared where the class has that one.
 
 ## [0.2.11] - 2026-12-28
 
@@ -192,7 +197,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.11...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.12...HEAD
+[0.2.12]: https://github.com/setdef/Conveyance/releases/tag/v0.2.12
 [0.2.11]: https://github.com/setdef/Conveyance/releases/tag/v0.2.11
 [0.2.10]: https://github.com/setdef/Conveyance/releases/tag/v0.2.10
 [0.2.9]: https://github.com/setdef/Conveyance/releases/tag/v0.2.9
