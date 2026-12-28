@@ -9,7 +9,7 @@ module Conveyance
 
       def self.unlike(name, place, home) = new(name:, reason: ["is declared at ", place, ", and Doxygen doesn't take that for the same thing. If it's another one, such as an overload, declare this one too, ", *home, ". If not, write the types of the parameters the same way in both, or take the declaration out of its @cond"])
 
-      def self.between(name, place, macro) = new(name:, reason: ["is declared at ", place, ", but #{macro.chop} is only in one of the two, so Doxygen takes them for different ones. Say in the project's Doxyfile what that macro stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"#{macro.sub(/.\z/, '(' => '(x)=x', ' ' => '=')}\""])
+      def self.between(name, place, macro) = new(name:, reason: ["is declared at ", place, ", but Doxygen doesn't take the two for the same thing, because of the macro #{macro.chop}. Say in the project's Doxyfile what that stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"#{macro.sub(/.\z/, '(' => '(x)=x', ' ' => '=')}\""])
 
       def self.homeless(name, home) = new(name:, reason: ["has no declaration. Declare it ", *home])
 

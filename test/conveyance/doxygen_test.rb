@@ -483,8 +483,8 @@ class DoxygenTest < Minitest::Test
   # Behind the place of a declaration in a message, where `header` can declare the other one.
   def unlike(header) = "and Doxygen doesn't take that for the same thing. If it's another one, such as an overload, declare this one too, in #{header}. If not, write the types of the parameters the same way in both, or take the declaration out of its @cond."
 
-  # The same for one that differs by a macro, which stands for what `meaning` says.
-  def with_macro(name, meaning) = "but #{name} is only in one of the two, so Doxygen takes them for different ones. Say in the project's Doxyfile what that macro stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"#{meaning}\"."
+  # The same for one that a macro sets apart, which stands for what `meaning` says.
+  def with_macro(name, meaning) = "but Doxygen doesn't take the two for the same thing, because of the macro #{name}. Say in the project's Doxyfile what that stands for, such as MACRO_EXPANSION = YES and PREDEFINED = \"#{meaning}\"."
 
   def test_a_declaration_that_doxygen_does_not_take_for_one_stops
     ["int pay(unsigned amount);\n", "/** @cond PRIVATE */\nint pay(int amount);\n/** @endcond */\n"].each do |header|
@@ -882,6 +882,13 @@ class DoxygenTest < Minitest::Test
       assert_equal ["a.c:1: log is declared at a.h:1, #{with_macro(macro, meaning)}"], problems(files)
       assert_equal ["a.c:1: log -> a.h:1"], moves(files.merge(predefined(meaning)))
     end
+  end
+
+  def test_a_macro_that_both_files_have_can_be_the_reason
+    files = { "a.c" => "/** Pays. */\nEXPORT(int)\npay(int a) { return a; }\n", "a.h" => "EXPORT(int) pay(int a);\n" }
+
+    assert_equal ["a.c:1: pay is declared at a.h:1, #{with_macro('EXPORT', 'EXPORT(x)=x')}"], problems(files)
+    assert_equal ["a.c:1: pay -> a.h:1"], moves(files.merge(predefined("EXPORT(x)=x")))
   end
 
   def test_a_type_in_capitals_or_a_macro_in_both_is_no_reason

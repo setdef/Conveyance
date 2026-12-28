@@ -19,8 +19,8 @@ module Conveyance
       # same. `home` is where this one can be declared.
       def self.unlike: (_Name name, Place place, _Home home) -> Nowhere
 
-      # For one on something that is declared at `place`, where only one of the two has `macro`,
-      # as Lookalike#macro has it.
+      # For one on something that is declared at `place`, where the reason is `macro`, as
+      # Lookalike#macro has it.
       def self.between: (_Name name, Place place, String macro) -> Nowhere
 
       # For one on something that no header declares, where the project lacks the header `home`.
