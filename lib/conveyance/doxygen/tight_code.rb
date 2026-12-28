@@ -7,6 +7,8 @@ module Conveyance
 
       private_constant :SPACE
 
+      def self.none = new(text: "")
+
       def self.of(code) = new(text: code.split.join(" ").gsub(SPACE, ""))
 
       def match?(pattern) = text.match?(pattern)

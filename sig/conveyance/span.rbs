@@ -17,6 +17,9 @@ module Conveyance
     def self.new: (place: Place, before: String, text: String, after: String) -> instance
     def initialize: (place: Place, before: String, text: String, after: String) -> void
 
+    # The line that the comment ends on.
+    def last_line: () -> Integer
+
     # The comment's lines, without the margin that the first one has.
     def lines: () -> Array[String]
 

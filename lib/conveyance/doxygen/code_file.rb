@@ -23,8 +23,8 @@ module Conveyance
       def copy = @copy.to_s
 
       def below(comment)
-        code = @statements.below(comment.last_line)&.code || TightCode.new(text: "")
-        CommentedCode.new(code:, unit_test: UnitTest.new(code:, unity: @unity), call: @waiting.found[comment])
+        code = @statements.below(comment.last_line)&.code || TightCode.none
+        CommentedCode.new(code:, unity: @unity, call: @waiting.found[comment])
       end
 
       def confirm

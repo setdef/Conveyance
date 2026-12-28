@@ -8,6 +8,9 @@ module Conveyance
       # The code.
       attr_reader text: String
 
+      # No code.
+      def self.none: () -> TightCode
+
       # Tightens `code`.
       def self.of: (String code) -> TightCode
 

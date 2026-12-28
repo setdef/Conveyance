@@ -2,6 +2,8 @@
 
 module Conveyance
   class Span < Data.define(:place, :before, :text, :after)
+    def last_line = place.line + text.count("\n")
+
     def lines = text.gsub(/\n[ \t]{0,#{margin.size}}/, "\n").split("\n")
 
     def removal = Edit.new(place:, count: text.lines.size, lines: [before.rstrip, margin + after.lstrip].grep(/\S/))

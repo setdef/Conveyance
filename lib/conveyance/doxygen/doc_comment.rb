@@ -7,7 +7,7 @@ module Conveyance
 
       def file = place.file
 
-      def last_line = place.line + span.text.count("\n")
+      def last_line = span.last_line
 
       def needed? = !nesting.own? && !(unread && nesting.inside?)
 
