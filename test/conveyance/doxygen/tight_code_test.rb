@@ -33,7 +33,7 @@ class DoxygenTightCodeTest < Minitest::Test
     assert_equal opened, matching(:namespace, "big::shop", *opened, "namespace workshop {", "using namespace shop;", "namespace shops {", "namespace a = shop;")
   end
 
-  def statement(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.like(/pay/).first
+  def statement(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}), banner: false)).statements.like(/pay/).first
 
   def objections(text, comment) = statement(text).room([comment]).objections.map { |parts| parts.map(&:to_s).join }
 

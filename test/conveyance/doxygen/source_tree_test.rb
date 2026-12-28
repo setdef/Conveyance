@@ -30,7 +30,7 @@ class DoxygenSourceTreeTest < Minitest::Test
   end
 
   def test_passes_over_what_a_build_wrote_and_another_repository
-    keep("a.c", "build/a.c", "build/CMakeCache.txt", "out/debug/a.c", "out/debug/build.ninja", "obj/a.c", "obj/meson-private/x", "deps/till/a.c", "deps/till/.git")
+    keep("a.c", "build/a.c", "build/CMakeCache.txt", "out/debug/a.c", "out/debug/build.ninja", "obj/a.c", "obj/meson-private/x", "deps/till/a.c", "deps/till/a.h", "deps/till/.git")
 
     assert_equal %w[a.c], files
   end

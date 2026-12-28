@@ -4,7 +4,7 @@ require_relative "../../test_helper"
 require "conveyance/doxygen"
 
 class DoxygenCopyTest < Minitest::Test
-  def file(text, aliases: {}) = Conveyance::Doxygen::CodeFile.new("till.c", text, 3, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: aliases)))
+  def file(text, aliases: {}) = Conveyance::Doxygen::CodeFile.new("till.c", text, 3, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: aliases), banner: false))
 
   # The copy, with M for each mark.
   def copied(text, **)
@@ -69,6 +69,10 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "\nint a(\n\n\n\nint c);", copied("#ifdef A\nint a(\n#else\nint b(\n#endif\nint c);")
   end
 
+  def test_an_empty_branch_is_no_way_to_write_part_of_a_statement
+    assert_equal "int\n\n\na();\n", copied("int\n#if A\n#else\na();\n#endif")
+  end
+
   def test_the_heads_of_a_function_are_apart
     assert_equal "\nint a(int b);\n\nint a(void)\n\n{ }", copied("#ifdef A\nint a(int b)\n#else\nint a(void)\n#endif\n{ }")
   end
@@ -91,6 +95,7 @@ class DoxygenCopyTest < Minitest::Test
 
   def test_the_parts_of_a_list_are_whole_in_every_branch
     assert_equal "enum { a,\n\nb,\n\nc,\n\n}", copied("enum { a,\n#if A\nb,\n#else\nc,\n#endif\n}")
+    assert_equal "enum { a, \n\nb, \n\nc,\n\n}", copied("enum { a, \n#if A\nb, \n#else\nc,\n#endif\n}")
     assert_equal "\npublic:\n\nprivate:\n\nint a;", copied("#if A\npublic:\n#else\nprivate:\n#endif\nint a;")
     assert_equal "\n\nint b();\n", copied("#if A\n#else\nint b();\n#endif")
   end
@@ -129,7 +134,7 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal "till.c:3: a { has no } in the branches that Conveyance reads, so Doxygen would take the comments below it for part of what it opens. Close it, or list the file under leave in Conveyance's settings.", fault.message
     assert_match(/\Atill\.c:1: /, assert_raises(Conveyance::FileError) { file("int b() {\n{\n/** C. */\n").confirm }.message)
     assert_raises(Conveyance::FileError) { file("int b() { /** C. */\n").confirm }
-    ["/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n", "/** B. */\nint b() { {\n}\n"].each { |text| assert_nil file(text).confirm }
+    ["/** B. */\nint b() {\n#if A\n{\n#else\n{\n#endif\n}\n}\n", "/** B. */\nint b() { {\n}\n", "int b() {\n"].each { |text| assert_nil file(text).confirm }
   end
 
   def comments(text, **) = file(text, **).comments
@@ -138,12 +143,13 @@ class DoxygenCopyTest < Minitest::Test
     assert_equal [[1, "A\nb"], [3, "C"], [5, "D"], [6, "E"], [7, "F"]], comments("/// A\n/// b\n//! C\n\n//! D\nint a; //! E\n/** F */\n").map { |comment| [comment.place.line, comment.words.to_s] }
   end
 
-  def said(text, file: "till.cpp") = Conveyance::Doxygen::CodeFile.new(file, text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).comments.map { |comment| comment.words.to_s }
+  def said(text, file: "till.cpp") = Conveyance::Doxygen::CodeFile.new(file, text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}), banner: false)).comments.map { |comment| comment.words.to_s }
 
   def test_what_is_in_a_block_of_the_file_alone_has_no_mark
     ["int a() {", "int a() const noexcept {", "auto a() -> struct b {", "int a[] = {", "const Names A::names {", "struct a b(int c) {", "struct a {", "typedef enum {", "class A : public B {", "namespace a { int b() { if (c) {"].each { |text| assert_empty said("#{text}\n/// A.\nint a;\n"), text }
     ["namespace a {", "inline namespace a::b {", "extern \"C\" {", "SHOP_NAMESPACE {", "struct a { int b; };", "int a() { return 1; }"].each { |text| assert_equal ["A."], said("#{text}\n/// A.\nint a;\n"), text }
-    ["struct a {", "template <class T> class LIB a : b {", "enum class a {"].each { |text| assert_equal ["A."], said("#{text}\n/// A.\nint a;\n", file: "till.hpp"), text }
+    ["struct a b() const {", "struct a &b() & {", "struct a b() const noexcept {", "struct a b = {"].each { |text| assert_empty said("#{text}\n/// A.\nint a;\n", file: "till.hpp"), text }
+    ["struct a {", "struct a : b<c>, d {", "template <class T> class LIB a : b {", "enum class a {"].each { |text| assert_equal ["A."], said("#{text}\n/// A.\nint a;\n", file: "till.hpp"), text }
   end
 
   def test_a_comment_in_parentheses_is_on_a_parameter
@@ -159,7 +165,7 @@ class DoxygenCopyTest < Minitest::Test
   def test_a_notice_is_about_the_file_when_a_blank_line_or_a_directive_is_below_it
     notice = "/// Copyright 2026 A shop."
 
-    ["#{notice}  \n  \nint a;", "#{notice}\n  #define B", "#{notice} \t", "#{notice}\n"].each { |text| assert_empty comments(text), text }
+    ["#{notice}  \n  \nint a;", "#{notice}\n  #define B", "#{notice} \t", "#{notice}\n", "/** Copyright 2026 A shop. */ \t\n\nint a;"].each { |text| assert_empty comments(text), text }
     ["#{notice}\nint a;", "/** Copyright 2026 A shop. */ int a;\n\n"].each { |text| assert_equal 1, comments(text).size, text }
     assert_equal 2, comments("\n/// A\n").first.place.line
   end
@@ -170,7 +176,7 @@ class DoxygenCopyTest < Minitest::Test
   end
 
   def test_what_a_comment_says_is_without_its_marks
-    said = { "/**A*/" => "A", "/** A  \n *B\n */" => "A\nB", "/** A **/" => "A", "/// A \t\n///  B" => "A\n B", "/*!<A\n\t  *\tB*/" => "A\nB", "/** a*b */" => "a*b" }
+    said = { "/**A*/" => "A", "/** A  \n *B\n */" => "A\nB", "/** A **/" => "A", "/// A \t\n///  B" => "A\n B", "/*!<A\n\t  *\tB*/" => "A\nB", "/** a*b */" => "a*b", "/// a */ b" => "a */ b", "/*!\n  A\n\tB" => "A\nB" }
 
     assert_equal said.values, (said.keys.map { |text| Conveyance::Doxygen::Words.in(text).to_s })
   end

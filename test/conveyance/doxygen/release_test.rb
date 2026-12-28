@@ -52,6 +52,6 @@ class DoxygenReleaseTest < Minitest::Test
   end
 
   def test_a_program_that_does_not_start
-    assert_match(/\A#{Regexp.escape(__FILE__)} doesn't start: \S.+\. Install Doxygen again, or put the folder of another one in front of its folder on your PATH\z/, refusal(__FILE__) { |program| Conveyance::Doxygen::Release.of(program) })
+    assert_match(/\A#{Regexp.escape(__FILE__)} doesn't start: [^-]+\. Install Doxygen again, or put the folder of another one in front of its folder on your PATH\z/, refusal(__FILE__) { |program| Conveyance::Doxygen::Release.of(program) })
   end
 end

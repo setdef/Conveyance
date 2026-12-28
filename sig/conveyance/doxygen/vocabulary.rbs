@@ -14,8 +14,8 @@ module Conveyance
       attr_reader banner: bool
 
       # Makes a vocabulary.
-      def self.new: (aliases: Aliases, ?banner: bool) -> instance
-      def initialize: (aliases: Aliases, ?banner: bool) -> void
+      def self.new: (aliases: Aliases, banner: bool) -> instance
+      def initialize: (aliases: Aliases, banner: bool) -> void
 
       # Whether `comment` is written in a style that Doxygen reads.
       def documentation?: (String comment) -> bool

@@ -3,10 +3,10 @@
 module Conveyance
   class Doxygen
     class Words
-      MARKS = %r{\*+/\s*\z|^[ \t]*/{4,}[ \t]*$|^[ \t]*(?:/\*+/)?(?://[/!]<?|/\*(?:\*+|!)<?|\*(?!/))?[ \t]?|[ \t]+$}
+      MARKS = %r{\*+/\z|^[ \t]*(?:/\*+/)?(?:(?:/{3,}|//!|/\*[*!]+)<?|\*(?!/))?[ \t]?|[ \t]+$}
 
       # What Doxygen prints as it is written.
-      EXAMPLE = /[\\@](code|verbatim)\b.*?[\\@]end\1\b/m
+      EXAMPLE = /[\\@]code\b.*?[\\@]endcode\b|[\\@]verbatim\b.*?[\\@]endverbatim\b/m
 
       SECTION = /(?<![\\@])[\\@](cond\b[\w !&|()]*|endcond\b)/
 
@@ -23,7 +23,7 @@ module Conveyance
 
       def initialize(text)
         @text = text
-        @prose = text.gsub(EXAMPLE, "")
+        @prose = text.split(EXAMPLE).join
       end
 
       def section = @prose[SECTION, 1]

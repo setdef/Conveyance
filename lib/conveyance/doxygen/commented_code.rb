@@ -13,7 +13,7 @@ module Conveyance
 
       def declares? = !code.match?(NOTHING)
 
-      def start = code.text[/\A[\w:~ ]*/].to_s.strip
+      def start = code.text[/[\w:~ ]*/].to_s
 
       def call?(name) = start == name.to_s
 

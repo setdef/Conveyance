@@ -6,7 +6,7 @@ module Conveyance
       def addition(lines)
         line = ending.line.rstrip
         first, *rest = lines
-        Edit.new(place: ending.place, count: 1, lines: ["#{line} #{first}", *rest.map { |more| "#{line[/\A[ \t]*/]}#{more}" }])
+        Edit.new(place: ending.place, count: 1, lines: ["#{line} #{first}", *rest.map { |more| "#{line[/[ \t]*/]}#{more}" }])
       end
 
       def objections

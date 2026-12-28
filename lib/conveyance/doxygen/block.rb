@@ -3,13 +3,13 @@
 module Conveyance
   class Doxygen
     class Block < Data.define(:piece, :heading, :header)
-      TYPE = /\A[^{]*\b(?:class|struct|union)\b[^{]*?(\w+)(?: final)?(?::(?!:)[^{]*)?\{\z/
+      TYPE = /\b(?:class|struct|union)\b.*?(\w+)(?: final)?(?::(?!:).*)?\{/
 
       # The body of a function, or a value.
-      INSIDE = /=|->|\)(?: ?(?:const|volatile|noexcept|override|final|try)\b|&)*\{\z/
+      INSIDE = /=|->|\)(?: ?(?:const|volatile|noexcept|override|final|try)\b|&)*\{/
 
       # A word alone is a macro, which can stand for a namespace.
-      OPEN = /\A\w+\{\z|\b(?:namespace|extern)\b/
+      OPEN = /\A\w+\{|\b(?:namespace|extern)\b/
 
       private_constant :TYPE, :INSIDE, :OPEN
 

@@ -5,7 +5,7 @@ require "conveyance/doxygen"
 require "timeout"
 
 class DoxygenStatementsTest < Minitest::Test
-  def all(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.like(//)
+  def all(text) = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}), banner: false)).statements.like(//)
 
   def codes(text) = all(text).map { |statement| statement.code.text }
 
@@ -30,10 +30,14 @@ class DoxygenStatementsTest < Minitest::Test
   end
 
   def test_a_macro_on_a_line_of_its_own_belongs_only_to_what_needs_it
-    above = ["LIB_API\nint a;", "LIB_A\nLIB_B\nint a;", "BOOL\npay(int a);", "LIB(int)\npay(int a);", "class Till {\nBOOL\npay(int a);", "class Till {\n};\nLIB_API\nint a;", "namespace shop {\nLIB_API\nint a;", "TEST(a)\n{"]
-    apart = ["LIB_API\n\nint a;", "DECLARE_IT(a)\nint b;", "class Till final : public Bank {\nQ_OBJECT\nint a;", "struct Till {\nQ_OBJECT\nQ_ENUM(A)\n~Till();", "class LIB_API shop::Till {\nQ_OBJECT\nTill(int a);"]
+    above = ["LIB_API\nint a;", "LIB_A\nLIB_B\nint a;", "BOOL\npay(int a);", "LIB(int)\npay(int a);", "class Till {\nBOOL\npay(int a);", "class Till {\n};\nLIB_API\nint a;", "class Till {\nTill\noperator+(int a);", "namespace shop {\nLIB_API\nint a;", "TEST(a)\n{"]
+    apart = ["LIB_API\n\nint a;", "DECLARE_IT(a)\nint b;", "DECLARE_IT(a(b), c(d))\nint b;", "class Till {\nclass Slip {\nQ_OBJECT\nSlip(int a);", "QT_BEGIN_NAMESPACE\nint b;", "class Till final : public Bank {\nQ_OBJECT\nint a;", "struct Till {\nQ_OBJECT\nQ_ENUM(A)\n~Till();", "class LIB_API shop::Till {\nQ_OBJECT\nTill(int a);"]
 
     assert_equal [above.map { |text| text.lines.grep(/\A[A-Z]/).first.strip }, apart.map { |text| text.lines.last.strip[/\A~?\w+/] }], [above, apart].map { |texts| texts.map { |text| codes(text).last[/\A~?\w+(?:\(int\)|\(a\))?/] } }
+  end
+
+  def test_a_parenthesis_that_nothing_closes_is_about_its_statement_alone
+    assert_equal ["SHOP(int a;", "int b;"], codes("SHOP( int a;\nint b;\n")
   end
 
   def test_a_directive_inside_a_declaration_is_no_end
@@ -53,7 +57,7 @@ class DoxygenStatementsTest < Minitest::Test
 
   # A comment with `lines` on the statement that has `word`, which is on `line`.
   def with_comment(text, line, word, *lines)
-    edit = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}))).statements.of(line, word).room(lines).addition(lines)
+    edit = Conveyance::Doxygen::CodeFile.new("till.h", text, 0, Conveyance::Doxygen::Vocabulary.new(aliases: Conveyance::Doxygen::Aliases.new(texts: {}), banner: false)).statements.of(line, word).room(lines).addition(lines)
     Conveyance::Sources.new("till.h" => text).revise(Conveyance::Edits.new([edit]))["till.h"]
   end
 
@@ -78,10 +82,10 @@ class DoxygenStatementsTest < Minitest::Test
   end
 
   def test_a_word_that_a_macro_makes_has_its_line
-    text = "  DECLARE(pay)\n\tDECLARE(refund)\n  int a;\n"
+    text = "  DECLARE(pay)\n\t DECLARE(refund)\n  int a;\n"
 
-    assert_equal "  DECLARE(pay)\n\t/// Gives back.\n\tDECLARE(refund)\n  int a;\n", with_comment(text, 2, "do_refund", "/// Gives back.")
-    assert_equal "  DECLARE(pay) ///< Pays.\n\tDECLARE(refund)\n  int a;\n", with_comment(text, 1, "do_pay", "///< Pays.")
+    assert_equal "  DECLARE(pay)\n\t /// Gives back.\n\t DECLARE(refund)\n  int a;\n", with_comment(text, 2, "do_refund", "/// Gives back.")
+    assert_equal "  DECLARE(pay) ///< Pays.\n\t DECLARE(refund)\n  int a;\n", with_comment(text, 1, "do_pay", "///< Pays.")
   end
 
   def test_a_comment_goes_above_every_directive_about_the_next_line

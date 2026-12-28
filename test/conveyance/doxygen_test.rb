@@ -59,6 +59,10 @@ class DoxygenTest < Minitest::Test
     MOVED_H
   end
 
+  def test_a_comment_in_front_of_the_code_on_a_line_leaves_the_line
+    assert_moved({ "order.c" => "/** Pays. */ int pay(void) { return 1; }\nint a;\n", "order.h" => "int pay(void);\n" }, { "order.c" => "int pay(void) { return 1; }\nint a;\n", "order.h" => "/** Pays. */\nint pay(void);\n" })
+  end
+
   def test_every_style_of_comment_moves
     ["/** Pays. */", "/*! Pays. */", "/// Pays.\n/// Now.", "//! Pays.\n//!\n//! Now.", "/*!\n  Pays.\n*/"].each do |comment|
       assert_moved({ "order.c" => "#{comment}\nint pay(void) { return 1; }\n", "order.h" => "int pay(void);\n" },
@@ -70,6 +74,7 @@ class DoxygenTest < Minitest::Test
     ["/**********//**\n * Pays.\n **********/", "//////////\n/// Pays.\n/// Now.\n//////////"].each do |comment|
       assert_moved(in_order(comment), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
     end
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("  //////////\n  /// Pays."))
     others = "/*********/\n/* A. */\n// B.\n//////////\n"
 
     assert_moved(in_order("#{others}/// Pays."), { "order.c" => in_order(others.chomp)["order.c"], "order.h" => "/// Pays.\nint pay(int amount);\n" })
@@ -80,7 +85,15 @@ class DoxygenTest < Minitest::Test
 
     assert_stays(in_order(comment))
     assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order(comment).merge("Doxyfile" => "JAVADOC_BANNER = YES\n"))
-    assert_stays(in_order("/**********/").merge("Doxyfile" => "JAVADOC_BANNER = YES\n"))
+    ["/**********/", "/* Pays. */", "/* It was: /*** Pays. */"].each { |other| assert_stays(in_order(other).merge("Doxyfile" => "JAVADOC_BANNER = YES\n")) }
+  end
+
+  def test_the_marks_of_a_comment_make_no_difference
+    ["/// Pays.\n/// Now.", "/**\n * Pays.\n * Now.\n */", "/*!\n    Pays.\n    Now.\n*/", "//////////\n//! Pays.  \n//! Now.\n//////////", "/*****//** Pays.\n * Now. **/", "/**********\n * Pays.\n * Now.\n **********/"].each do |comment|
+      files = in_order(comment, "/** Pays.\n * Now. */\nint pay(int amount);\n").merge("Doxyfile" => "JAVADOC_BANNER = YES\n")
+
+      assert_equal ["order.c:1: pay -> order.h:3"], moves(files), comment
+    end
   end
 
   def test_a_comment_can_be_in_any_script
@@ -218,6 +231,12 @@ class DoxygenTest < Minitest::Test
 
   def test_a_header_that_does_not_belong_to_the_file_needs_a_place_too
     assert_equal ["order.c:1: pay is declared behind other code at all.h:1. Start a line with its declaration."], problems({ "order.c" => PAY, "all.h" => "int refund(void); int pay(int amount);\n" })
+  end
+
+  def test_a_message_has_each_declaration_once
+    files = { "unix.c" => PAY, "windows.c" => PAY, "a.h" => "int pay(int amount);\n", "b.h" => "int pay(int amount);\n" }
+
+    assert_equal ["unix.c", "windows.c"].map { |file| "#{file}:1: pay is declared at a.h:1 and b.h:1. Keep one of them, or move it to #{file.sub('.c', '.h')}." }, problems(files)
   end
 
   def test_two_comments_on_a_declaration_are_not_one_with_the_words_of_both
@@ -479,6 +498,7 @@ class DoxygenTest < Minitest::Test
     unlike = LANGUAGE.read(Conveyance::Sources.new(in_order("/** Pays. */", "int pay(unsigned amount);\n")))
 
     assert_equal [1, 1], [unlike.comments.size, unlike.explained.size]
+    assert_equal [""], unlike.comments.map(&:notice)
   end
 
   def test_the_call_of_a_macro_says_what_helps
@@ -534,6 +554,9 @@ class DoxygenTest < Minitest::Test
 
     assert_equal ["order.c:1: shop_pay -> order.h:1"], moves(files)
     assert_equal ["windows.c:1: shop_pay has another comment at order.c:1. Keep one of the two."], problems(files.merge("windows.c" => files["order.c"]))
+    two = { "Doxyfile" => "MACRO_EXPANSION = YES\nPREDEFINED = \"SHOP_DECLARE(x)=int shop_##x(void); int shop_##x##_all(void);\"\n", "order.h" => "/** Pays. */\n#{files['order.h']}" }
+
+    assert_equal ["order.c:1: shop_pay -> order.h:2"], moves(files.merge(two))
   end
 
   def test_a_macro_of_the_project_never_renames_a_function
@@ -581,6 +604,13 @@ class DoxygenTest < Minitest::Test
     assert_equal ["order.c:1: paid -> order.h:1"], moves({ "order.c" => code, "order.h" => "extern int paid, owed;\n" })
     assert_equal ["order.c:1: paid -> order.h:2"], moves({ "order.c" => code, "order.h" => "/** What was paid. */\nextern int paid, owed;\n" })
     assert_equal ["order.c:3: owed gets a different comment at order.c:1 for the same declaration, order.h:1. Make the two the same."], problems({ "order.c" => code.sub("int owed", "/** What is owed. */\nint owed"), "order.h" => "extern int paid, owed;\n" })
+  end
+
+  def test_a_comment_that_would_be_on_another_name_after_the_move_stops
+    # Doxygen gives the comment of such a declaration to the first name.
+    message = "would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."
+
+    assert_equal ["order.c:1: paid #{message}", "order.c:2: owed #{message}"], problems({ "order.c" => "int paid = 0;\n/** What is owed. */\nint owed = 0;\n", "order.h" => "extern int paid, owed;\n" })
   end
 
   def test_a_comment_goes_above_what_belongs_to_the_declaration

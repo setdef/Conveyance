@@ -22,15 +22,15 @@ module Conveyance
       def site(offset)
         spot = spot(offset)
         place = spot.place
-        top = place.line
-        top -= 1 while top > 1 && text(top - 1).match?(NEXT_LINE)
-        Site.new(place:, top:, before: spot.before)
+        line = place.line
+        above = @lines.first(line - 1).reverse_each.take_while { |text| text.match?(NEXT_LINE) }
+        Site.new(place:, top: line - above.size, before: spot.before)
       end
 
       def whole(number)
         line = text(number)
         from = @starts.of(number)
-        Stretch.new(lines: self, from: from + line[/\A\s*/].to_s.bytesize, to: from + line.chomp.bytesize).statement(line)
+        Stretch.new(lines: self, from: from + line[/\s*/].to_s.bytesize, to: from + line.chomp.bytesize).statement(line)
       end
 
       private def text(number) = @lines.fetch(number - 1)

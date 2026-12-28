@@ -17,6 +17,10 @@ class DoxygenHomesTest < Minitest::Test
     assert_equal %w[Inc/Legacy/can.h], homes("Src/Legacy/can.c", "Inc/Legacy/can.h", "Inc/can.h")
   end
 
+  def test_only_whole_names_of_folders_count
+    assert_equal %w[include/net/util.h], homes("src/net/util.c", "cents/util.h", "include/net/util.h")
+  end
+
   def test_two_that_are_as_near_are_both_homes
     assert_equal %w[a/till.h b/till.h], homes("till.c", "a/till.h", "b/till.h")
   end
