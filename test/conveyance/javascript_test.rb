@@ -1123,7 +1123,7 @@ class JavaScriptTest < Minitest::Test
   def test_names_every_file_that_typescript_cannot_read
     error = assert_raises(Conveyance::FileError) { plan("\nexport function pay( {\n", "export function;\n") }
 
-    assert_equal ["lib/shop.js:2", "lib/shop.d.ts:1"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["lib/shop.js:2", "lib/shop.d.ts:1"], error.problems.map { |problem| problem.spot.to_s }
     assert_match(%r{\Alib/shop\.js:2: TypeScript can't read this \(.+\)\. Correct it\.$}, error.message)
   end
 

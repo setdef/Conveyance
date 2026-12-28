@@ -11,7 +11,7 @@ module Conveyance
 
       def module? = facts.fetch(:module)
 
-      def problems = facts.fetch(:mistakes).map { |mistake| FileProblem.new(path: Path.new(file: "#{file}:#{mistake[:line]}"), message: "TypeScript can't read this (#{mistake[:message]}). Correct it.") }
+      def problems = facts.fetch(:mistakes).map { |mistake| FileProblem.new(spot: Place.new(file:, line: mistake.fetch(:line)), message: "TypeScript can't read this (#{mistake[:message]}). Correct it.") }
 
       def scope = Scope.new(file:, names: facts.fetch(:scope))
 

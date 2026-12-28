@@ -19,7 +19,7 @@ class WholePlanTest < Minitest::Test
 
   LOST = { "lib/app.txt" => "void: Cancels.\nopen: Opens.\n", "sig/app.txt" => "open\n" }.freeze
 
-  UNREAD = Conveyance::FileProblem.new(path: Conveyance::Path.new(file: "lib/b.txt"), message: "not valid UTF-8.")
+  UNREAD = Conveyance::FileProblem.new(spot: Conveyance::Path.new(file: "lib/b.txt"), message: "not valid UTF-8.")
 
   def test_a_name_in_two_languages_is_two_names
     both = whole(TILL, WEB)

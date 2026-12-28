@@ -8,6 +8,9 @@ module Conveyance
     # without the last period.
     def self.about: (String file, String wrong) -> FileError
 
+    # The same for one line of a file, or for a file, at `spot`.
+    def self.at: (Path | Place spot, String wrong) -> FileError
+
     # Yields each item. When the block raises FileError for some, the others get
     # their turn first, and then one FileError has the problems of all.
     # Steep can't type `&:prepare` with a type variable, so changes and the

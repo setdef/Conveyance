@@ -479,7 +479,7 @@ class RunTest < Minitest::Test
   class DiskFull < Conveyance::Project
     def write(revisions)
       super(revisions.reject { |revision| revision.file == "lib/b.txt" }) { |file| yield file }
-      raise Conveyance::FileError.new([Conveyance::FileProblem.new(path: Conveyance::Path.new(file: "lib/b.txt"), message: "No space left on device.")])
+      raise Conveyance::FileError.new([Conveyance::FileProblem.new(spot: Conveyance::Path.new(file: "lib/b.txt"), message: "No space left on device.")])
     end
   end
 

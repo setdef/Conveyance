@@ -14,7 +14,7 @@ module Conveyance
       end
 
       private def refuse(location, wrong)
-        raise FileError.about("#{file}:#{location.start_line}", "not valid #{wrong}")
+        raise FileError.at(Place.new(file:, line: location.start_line), "not valid #{wrong}")
       end
     end
   end

@@ -1,15 +1,15 @@
 module Conveyance
   # A problem with a whole file, which keeps a run from reading or writing it.
   class FileProblem < Data
-    # The file, from the project's root.
-    attr_reader path: Path
+    # The file, or the line of it that is wrong, from the project's root.
+    attr_reader spot: Path | Place
 
     # What is wrong with it, and what to do about it.
     attr_reader message: String
 
     # Makes a problem.
-    def self.new: (path: Path, message: String) -> instance
-    def initialize: (path: Path, message: String) -> void
+    def self.new: (spot: Path | Place, message: String) -> instance
+    def initialize: (spot: Path | Place, message: String) -> void
 
     # This problem, or when `given` has the folder that it is about, with the word
     # of the settings that gives it, a problem of the settings file that says so.

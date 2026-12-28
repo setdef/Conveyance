@@ -410,13 +410,13 @@ class RubyTest < Minitest::Test
   def test_names_every_signature_file_that_rbs_cannot_parse
     error = assert_raises(Conveyance::FileError) { plan("", "class Till\n  def x: (\nend\n", "sig/z.rbs": "end\n") }
 
-    assert_equal ["sig/shop.rbs:3", "sig/z.rbs:1"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["sig/shop.rbs:3", "sig/z.rbs:1"], error.problems.map { |problem| problem.spot.to_s }
   end
 
   def test_names_every_file_that_ruby_or_rbs_cannot_parse
     error = assert_raises(Conveyance::FileError) { plan("# Pays.\nclass Till\n", "end\n", "lib/z.rb": "x = 1\ndef pay = )\ndef take = )\n") }
 
-    assert_equal ["lib/shop.rb:2", "lib/z.rb:2", "sig/shop.rbs:1"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["lib/shop.rb:2", "lib/z.rb:2", "sig/shop.rbs:1"], error.problems.map { |problem| problem.spot.to_s }
     assert_match(%r{\Alib/shop\.rb:2: not valid Ruby \(.+\)\. Correct it, or have RDoc leave it out in \.rdoc_options or a \.document file\.$}, error.message)
   end
 

@@ -122,7 +122,7 @@ class ProjectTest < Minitest::Test
 
     error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
 
-    assert_equal ["lib/a.rb", "lib/b.rb"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["lib/a.rb", "lib/b.rb"], error.problems.map { |problem| problem.spot.to_s }
     assert_equal error.problems.join("\n"), error.message
   end
 
@@ -148,7 +148,7 @@ class ProjectTest < Minitest::Test
     end
 
     assert_equal ["new", "saved by an editor"], [text_of("sig/a.rbs"), text_of("lib/a.rb")]
-    assert_equal ["lib/a.rb"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["lib/a.rb"], error.problems.map { |problem| problem.spot.to_s }
     assert_equal %w[lib/a.rb sig/a.rbs], files
   end
 
@@ -188,7 +188,7 @@ class ProjectTest < Minitest::Test
 
     error = refusing_drafts_in("lib", "sig") { assert_raises(Conveyance::FileError) { write("sig/a.rbs" => "new", "lib/a.rb" => "new") } }
 
-    assert_equal ["sig/a.rbs", "lib/a.rb"], error.problems.map { |problem| problem.path.to_s }
+    assert_equal ["sig/a.rbs", "lib/a.rb"], error.problems.map { |problem| problem.spot.to_s }
   end
 
   def test_writes_through_a_link_inside_the_project
