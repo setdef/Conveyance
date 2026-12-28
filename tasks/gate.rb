@@ -29,7 +29,7 @@ class Gate
     Step.new(task: "bundle:frozen", proof: /Bundle complete!/),
     Step.new(task: "test:lib", proof: COVERED),
     Step.new(task: "test:javascript", proof: COVERED, reads: %r{\A(?:(?:lib|test)/conveyance/javascript|test/[^/]+\z|tasks/(?:typescript_packages|test_\w+)\.rb\z)}),
-    Step.new(task: "test:doxygen", proof: COVERED, reads: %r{\A(?:(?:lib|test)/conveyance/doxygen|test/[^/]+\z|tasks/test_\w+\.rb\z)}),
+    Step.new(task: "test:doxygen", proof: COVERED, reads: %r{\A(?:(?:lib|test)/conveyance/doxygen|test/[^/]+\z|(?:test/)?tasks/(?:test_\w+|app_check|move_check|doxygen_check(?:_test)?)\.rb\z)}),
     Step.new(task: "test:tasks", proof: /^Every test passed/, reads: %r{\A(?:tasks/|exe/|test/tasks/|test/[^/]+\z|[^/]+\.kdl\z)}),
     Step.new(task: "rubocop", proof: /no offenses detected/),
     Step.new(task: "rubycritic", proof: /Score: /, reads: %r{\A(?:exe|lib|sig)/}),

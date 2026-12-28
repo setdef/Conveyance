@@ -282,19 +282,20 @@ jobs:
         with:
           name: npm-arm64-darwin
           path: tmp/dist
-      # Only a Mac runs the app: that it starts, moves comments, JSDoc comments
-      # too with each TypeScript, and stops at Ctrl-C there, from its archive,
-      # its gem, and its package for npm. A release waits for this. The check of
-      # the package runs on the Ruby that the archive carries, since a person
-      # who has it from npm needs none.
+      # Only a Mac runs the app: that it starts, moves comments, Doxygen comments
+      # with the Doxygen that mise.toml lists and JSDoc comments with each
+      # TypeScript too, and stops at Ctrl-C there, from its archive, its gem, and
+      # its package for npm. A release waits for this. The check of the package
+      # runs on the Ruby that the archive carries, since a person who has it from
+      # npm needs none.
       - if: needs.apps-on-linux.outputs.mac == 'true'
         run: |
           ts6=$(mise where http:typescript)
           ts7=$(mise where http:typescript-7):$(mise where http:typescript-7-program)
-          ruby tasks/check_app.rb tmp/dist/Conveyance-arm64-darwin.tar.gz "$ts6" "$ts7"
-          ruby tasks/check_app.rb tmp/dist/conveyance-*-arm64-darwin.gem "$ts6" "$ts7"
+          ruby tasks/check_app.rb --doxygen tmp/dist/Conveyance-arm64-darwin.tar.gz "$ts6" "$ts7"
+          ruby tasks/check_app.rb --doxygen tmp/dist/conveyance-*-arm64-darwin.gem "$ts6" "$ts7"
           tar -xzf tmp/dist/Conveyance-arm64-darwin.tar.gz -C tmp/dist
-          tmp/dist/Conveyance-arm64-darwin/bin/ruby tasks/check_app.rb tmp/dist/setdef-conveyance-darwin-arm64-*.tgz "$ts6" "$ts7"
+          tmp/dist/Conveyance-arm64-darwin/bin/ruby tasks/check_app.rb --doxygen tmp/dist/setdef-conveyance-darwin-arm64-*.tgz "$ts6" "$ts7"
         timeout-minutes: 10
       # What this job built and checked, which the release takes, and the
       # packages for npm.

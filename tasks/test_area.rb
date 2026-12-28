@@ -14,11 +14,11 @@ TestArea = Data.define(:name, :tests, :code) do
   def self.all(tests: Dir["test/**/*.rb"], code: Dir["lib/**/*.rb"])
     tasks = tests.grep(%r{\Atest/tasks/})
     languages = %w[javascript doxygen].map do |language|
-      files = %r{/conveyance/#{language}(?:_test)?(?:\.rb\z|/)}
+      files = %r{/(?:conveyance/#{language}(?:_test)?(?:\.rb\z|/)|tasks/#{language}_check_test\.rb\z)}
       new(name: language, tests: tests.grep(files), code: code.grep(files))
     end
     rest = new(name: "lib", tests: tests - tasks - languages.flat_map(&:tests), code: code - languages.flat_map(&:code))
-    [rest, *languages, new(name: "tasks", tests: tasks, code: [])]
+    [rest, *languages, new(name: "tasks", tests: tasks - languages.flat_map(&:tests), code: [])]
   end
 
   # The +areas+ without those that +names+ has, and what to print about these. A name

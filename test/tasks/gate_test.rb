@@ -32,7 +32,7 @@ class GateTest < Minitest::Test
   end
 
   def test_a_change_to_what_reads_doxygen_runs_its_tests
-    ["lib/conveyance/doxygen.rb", "lib/conveyance/doxygen/reader.rb", "test/conveyance/doxygen_test.rb", "test/doxygen.rb", "tasks/test_area.rb"].each do |file|
+    ["lib/conveyance/doxygen.rb", "lib/conveyance/doxygen/reader.rb", "test/conveyance/doxygen_test.rb", "test/doxygen.rb", "tasks/test_area.rb", "tasks/move_check.rb", "tasks/doxygen_check.rb", "test/tasks/doxygen_check_test.rb"].each do |file|
       refute_includes left(file), "test:doxygen", file
     end
     assert_includes left("lib/conveyance/doxygen.rb"), "test:javascript"
