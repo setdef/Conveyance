@@ -11,17 +11,13 @@ module Conveyance
 
       @balance: Balance
 
-      # The one that it is in a branch of, or the whole file.
-      attr_reader around: Conditional | WholeFile
+      # Starts the first branch, below a directive that asks `condition`, at `outer`.
+      def initialize: (Condition condition, Nesting outer) -> void
 
-      # Starts the first branch, below a directive that asks `condition`, at `outer`, which
-      # is in `around`.
-      def initialize: (Condition condition, Nesting outer, Conditional | WholeFile around) -> void
-
-      # Whether the branch is on no computer, or one around it.
+      # Whether the branch is on no computer.
       def off?: () -> bool
 
-      # Whether the branch is left out, or one around it.
+      # Whether the branch is left out.
       def blank?: () -> bool
 
       # Hears of a brace that closes the innermost of `blocks`, the piece numbered `piece`.

@@ -26,8 +26,7 @@ module Conveyance
       def last = stretch(@last)
 
       def statement(type)
-        text = @text.byteslice(@part..).to_s
-        code = text.byteslice((Opening.new(text).start(type))..).to_s
+        code = Opening.new(@text.byteslice(@part..).to_s).code(type)
         stretch(@end - code.bytesize).statement(code)
       end
 

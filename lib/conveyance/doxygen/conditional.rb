@@ -3,23 +3,17 @@
 module Conveyance
   class Doxygen
     class Conditional
-      attr_reader :around
-
-      def initialize(condition, outer, around)
+      def initialize(condition, outer)
         @outer = outer
-        @around = around
         @choice = Choice.new(condition, inside: outer.inside?)
         @balance = Balance.new(outer.blocks)
       end
 
-      def off? = @choice.off? || @around.off?
+      def off? = @choice.off?
 
-      def blank? = @choice.left_out? || @around.blank?
+      def blank? = @choice.left_out?
 
-      def close(blocks, piece)
-        @balance.close(blocks, piece)
-        @around.close(blocks, piece)
-      end
+      def close(blocks, piece) = @balance.close(blocks, piece)
 
       def turn(condition, here, copy)
         @choice.turn(condition, partial: here.partial?)

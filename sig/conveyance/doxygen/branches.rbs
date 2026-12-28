@@ -4,7 +4,7 @@ module Conveyance
     class Branches
       @copy: Copy
 
-      @innermost: Conditional | WholeFile
+      @open: Array[Conditional]
 
       # How deep in braces and parentheses the code is here.
       attr_reader here: Nesting

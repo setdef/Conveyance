@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "strscan"
-
 module Conveyance
   class Doxygen
     class Opening
@@ -9,35 +7,37 @@ module Conveyance
       # part of the file. None is part of what is below it.
       APART = /\s*\n|(?:(?:public|protected|private|signals|Q_SIGNALS)[\w\s]*:|(?:\w*_)?(?:BEGIN|START|END|DECLS)(?:_\w*)?)(?=\s)/
 
-      # A macro that is all that a line has.
-      MACRO = /\w*[A-Z]{2}\w*[ \t]*(?<list>\((?:[^()]++|\g<list>)*\))?[ \t]*\n/
+      # A macro that is all that a line has, with the space in front of what is below it.
+      MACRO = /\w*[A-Z]{2}\w*[ \t]*(?<list>\((?:[^()]|\g<list>)*\))?[ \t]*\n[^\S\n]*/
 
-      private_constant :APART, :MACRO
+      # Each begins where the one before it ends.
+      LINE = /\G[^\S\n]*(?:#{APART}|(?<macro>#{MACRO}))/
+
+      private_constant :APART, :MACRO, :LINE
 
       def initialize(text)
-        @text = text
-        @scanner = StringScanner.new(text)
         @macros = []
-        nil while pass
+        @rest = text
+        text.scan(LINE) do
+          line = Regexp.last_match #: MatchData
+          pass(line)
+        end
       end
 
-      def start(type)
-        start = @scanner.pos
-        start = @macros.pop while @macros.any? && part?(start, type)
-        start
+      def code(type)
+        code = @rest.lstrip
+        @macros.reverse_each do |macro|
+          break unless macro.part_of?(TightCode.of(code), type)
+
+          code = "#{macro.text}#{code}"
+        end
+        code
       end
 
-      private def pass
-        @scanner.skip(/[^\S\n]+/)
-        start = @scanner.pos
-        return @macros.clear if @scanner.skip(APART)
-
-        @macros << start if @scanner.skip(MACRO)
-      end
-
-      private def part?(start, type)
-        from = @macros.fetch(-1)
-        MacroLine.new(text: @text.byteslice(from...start).to_s).part_of?(TightCode.of(@text.byteslice(start..).to_s), type)
+      private def pass(line)
+        @rest = line.post_match
+        macro = line[:macro]
+        macro ? @macros << MacroLine.new(text: macro) : @macros.clear
       end
     end
   end
