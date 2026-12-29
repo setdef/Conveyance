@@ -4,6 +4,8 @@ module Conveyance
   class Landing < Data.define(:claim, :declaration)
     def landings = [self]
 
+    def settled? = !problem
+
     def file = declaration.place.file
 
     def within?(selection) = selection.include?(file)

@@ -4,6 +4,8 @@ module Conveyance
   class Unsettled < Data.define(:claim, :candidates)
     def landings = []
 
+    def settled? = false
+
     def within?(selection) = places.any? { |place| selection.include?(place.file) }
 
     def problem = claim.problem(objection)

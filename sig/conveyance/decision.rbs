@@ -22,7 +22,10 @@ module Conveyance
     # A landing for each name with one nearest declaration, also when the comment stays.
     def landings: () -> Array[Landing]
 
-    # The move onto all of those. It can be made only when there is no problem.
+    # Whether the comment can go onto a declaration for each of its names.
+    def settled?: () -> bool
+
+    # The move onto all of those. It can be made only when they are settled.
     def move: () -> Move
 
     # A problem for each name under which the comment can't land, except for those where a

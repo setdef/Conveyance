@@ -8,6 +8,8 @@ module Conveyance
 
     def landings = placements.flat_map(&:landings)
 
+    def settled? = placements.all?(&:settled?)
+
     def move = Move.new(comment:, landings:)
 
     def problems = placements.reject { |placement| placement.claim.explained? }.filter_map(&:problem)

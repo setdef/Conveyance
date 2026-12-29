@@ -14,6 +14,9 @@ module Conveyance
     # This one.
     def landings: () -> Array[Landing]
 
+    # Whether the declaration can take the comment.
+    def settled?: () -> bool
+
     # The declaration's file.
     def file: () -> String
 

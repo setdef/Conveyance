@@ -10,7 +10,7 @@ module Conveyance
       @scope = Scope.new(selection, @decisions)
     end
 
-    def moves = @scope.decisions.select { |decision| decision.landings.reject(&:problem).size == decision.placements.size }.map(&:move)
+    def moves = @scope.decisions.select(&:settled?).map(&:move)
 
     def problems = @scope.decisions.flat_map(&:problems) + contested.flat_map(&:problems)
 

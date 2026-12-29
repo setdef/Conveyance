@@ -15,6 +15,9 @@ module Conveyance
     # None.
     def landings: () -> Array[Landing]
 
+    # False.
+    def settled?: () -> bool
+
     # Whether `selection` has the file of one of the declarations.
     def within?: (_Selection selection) -> bool
 
