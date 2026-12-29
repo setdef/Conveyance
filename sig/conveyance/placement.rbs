@@ -12,19 +12,17 @@ module Conveyance
     def self.new: (claim: Claim, candidates: Candidates) -> instance
     def initialize: (claim: Claim, candidates: Candidates) -> void
 
-    # The landing on the nearest declaration. Nil when no declaration is nearest, or that one
-    # says something else.
+    # The landing on the nearest declaration, also when that one has an objection. Nil when
+    # no declaration is nearest.
     def landing: () -> Landing?
 
     # Whether `selection` has the file of its declaration, or of one that it could go onto
     # when none is nearest.
     def within?: (_Selection selection) -> bool
 
-    # Why there is no landing: nothing has the name, several files do, or the declaration
-    # says something else. Nil when there is one, and when a problem of the language already
-    # says why.
+    # Why the comment can't land: nothing has the name, several files do, or the declaration
+    # says something else. Nil when it can, and when a problem of the language already
+    # says why it can't.
     def problem: () -> Problem?
-
-    private def nearest_landing: () -> Landing?
   end
 end

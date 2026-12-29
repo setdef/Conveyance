@@ -19,14 +19,13 @@ module Conveyance
     # is in a run with all of its names or with none.
     def within?: (_Selection selection) -> bool
 
-    # A landing for each name that has a place for the comment, also when it stays because
-    # another name has none.
+    # A landing for each name with one nearest declaration, also when the comment stays.
     def landings: () -> Array[Landing]
 
-    # The move, or nil when the comment has no place to go for one of its names.
-    def move: () -> Move?
+    # The move onto all of those. It can be made only when there is no problem.
+    def move: () -> Move
 
-    # A problem for each name that has no place for the comment, except for those where a
+    # A problem for each name under which the comment can't land, except for those where a
     # problem of the language already says why.
     def problems: () -> Array[Problem]
   end

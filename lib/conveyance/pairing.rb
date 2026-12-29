@@ -10,13 +10,13 @@ module Conveyance
       @scope = Scope.new(selection, @decisions)
     end
 
-    def moves = @scope.decisions.filter_map(&:move)
+    def moves = @scope.decisions.select { |decision| decision.landings.reject(&:objection).size == decision.placements.size }.map(&:move)
 
     def problems = @scope.decisions.flat_map(&:problems) + contested.flat_map(&:problems)
 
     private def contested
       # A comment outside the run can want the declaration of one that moves.
-      Destination.among(@decisions.flat_map(&:landings)).select { |destination| @scope.cover_any?(destination.claims) }
+      Destination.among(@decisions.flat_map(&:landings).reject(&:objection)).select { |destination| @scope.cover_any?(destination.claims) }
     end
   end
 end

@@ -8,10 +8,7 @@ module Conveyance
 
     def landings = placements.filter_map(&:landing)
 
-    def move
-      found = landings
-      Move.new(comment:, landings: found) if found.size == placements.size
-    end
+    def move = Move.new(comment:, landings:)
 
     def problems = placements.filter_map(&:problem)
   end

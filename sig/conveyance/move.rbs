@@ -1,5 +1,5 @@
 module Conveyance
-  # A doc comment that moves, and everywhere that it goes.
+  # The move of a doc comment to everywhere that it goes.
   class Move < Data
     # The comment.
     attr_reader comment: Comment
