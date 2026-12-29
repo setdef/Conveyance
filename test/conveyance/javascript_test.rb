@@ -24,7 +24,7 @@ class JavaScriptTest < Minitest::Test
     found = plan(...)
 
     assert_empty found.problems.map(&:to_s)
-    found.moves.map { |move| "#{move.comment.name} #{move.comment.place.line} -> #{move.declaration.place.line}" }
+    found.moves.map { |move| "#{move.claim.name} #{move.comment.place.line} -> #{move.declaration.place.line}" }
   end
 
   def problems(...) = plan(...).problems.map(&:to_s)
@@ -305,7 +305,7 @@ class JavaScriptTest < Minitest::Test
     ["", "/** @type {{ tills: object }} */\n", "/** @type {import(\"./shop\").Shop} */\n"].each do |type|
       found = plan("#{type}const shop = { tills: {} };\n/** Counts them. */\nshop.tills.count = () => 1;\nexports.shop = shop;\n", ts, %w[cjs d.cts])
 
-      assert_includes found.moves.map { |move| move.comment.name.to_s }, "shop.tills.count", type
+      assert_includes found.moves.map { |move| move.claim.name.to_s }, "shop.tills.count", type
     end
   end
 
@@ -798,7 +798,7 @@ class JavaScriptTest < Minitest::Test
   def test_explains_only_the_comments_that_have_several_declarations_to_go_to
     js = "export function pay(/** How much. */ amount) {}\n/** Pays. */\nexport function refund() {}\n"
 
-    assert_empty language.read(sources(js, "export function pay(amount: number): void;\nexport function refund(): void;\n")).explained
+    assert_empty language.read(sources(js, "export function pay(amount: number): void;\nexport function refund(): void;\n")).comments.flat_map(&:explained)
   end
 
   def test_pairs_each_kind_of_file_with_its_declarations

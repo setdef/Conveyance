@@ -2,12 +2,12 @@
 
 module Conveyance
   class Placements < Data.define(:list)
-    def comments = list.map(&:comment)
+    def comments = list.map { |placement| placement.claim.comment }.uniq
 
     def moves = list.reject(&:objection).filter_map(&:move)
 
     def problems = list.select(&:objection).map(&:problem)
 
-    def without(comments) = with(list: list.reject { |placement| comments.include?(placement.comment) })
+    def unexplained = with(list: list.reject { |placement| placement.claim.explained? })
   end
 end

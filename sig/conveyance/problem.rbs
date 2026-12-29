@@ -18,6 +18,10 @@ module Conveyance
     def self.new: (place: Place, message: message) -> instance
     def initialize: (place: Place, message: message) -> void
 
+    # A problem at `place` about what has `name`. Its message has the name, then `parts`,
+    # which say what is wrong and what to do about it, without the last period.
+    def self.about: (_Name name, Place place, parts parts) -> Problem
+
     # The problem as the user reads it, such as
     # `lib/shop/invoice.rb:30: Shop::Invoice#void has no declaration. Declare
     # it in sig/shop/invoice.rbs.`.

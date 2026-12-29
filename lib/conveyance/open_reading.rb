@@ -10,7 +10,7 @@ module Conveyance
 
     def to_reading
       problems = @reading.problems.reject { |problem| @staying.include?(problem.place) }
-      @reading.with(comments: kept(@reading.comments), declarations: @staying.declarations, problems:, explained: kept(@reading.explained))
+      @reading.with(comments: kept(@reading.comments), declarations: @staying.declarations, problems:)
     end
 
     # No comment is sent to a file that is left alone.

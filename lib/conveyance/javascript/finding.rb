@@ -3,11 +3,9 @@
 module Conveyance
   class JavaScript
     class Finding < Data.define(:name, :comment, :addresses)
-      def comments = addresses.map { |address| comment.on(address.name) }
+      def comments = addresses.map { |address| comment.on([address.name], explained: address.explained) }
 
-      def explained = addresses.grep(ByHand).map { |address| comment.on(address.name) }
-
-      def problems(scope) = (comment.traits.objections(scope) + addresses.flat_map(&:objections)).map { |objection| comment.on(name).problem(objection) }
+      def problems(scope) = (comment.traits.objections(scope) + addresses.flat_map(&:objections)).map { |objection| comment.problem(name, objection) }
     end
   end
 end

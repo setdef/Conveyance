@@ -48,8 +48,8 @@ module Conveyance
       # None.
       def statements: () -> Array[Statement]
 
-      # `comment`, since the reason says why it has no one declaration.
-      def explained: (Comment comment) -> Array[Comment]
+      # The name, since the reason says why it has no one declaration.
+      def explained: () -> Array[_Name]
 
       # The reason.
       def objections: (DocComment _comment, _Home _home, Declarations _declarations) -> Array[parts]

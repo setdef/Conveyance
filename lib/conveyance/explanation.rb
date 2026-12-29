@@ -3,9 +3,9 @@
 module Conveyance
   class Explanation
     def initialize(moved, uncovered, before)
-      @moved = moved.uniq(&:name).to_h { |comment| [comment.name, comment] }
+      @moved = moved.flat_map(&:claims).uniq(&:name).to_h { |claim| [claim.name, claim] }
       @sharing = Sharing.new(@moved, before)
-      @rivalries = Namesakes.among(@moved.values + uncovered).slice(*@moved.keys)
+      @rivalries = Namesakes.among(@moved.values + uncovered.flat_map(&:claims)).slice(*@moved.keys)
     end
 
     def problems(differences)

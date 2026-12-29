@@ -1,16 +1,16 @@
 module Conveyance
-  # A comment, and where it could go: when several files declare its name, to the
+  # A comment under one of its names, and where it could go: when several files declare its name, to the
   # one among them that is a home of it.
   class Placement < Data
-    # The comment.
-    attr_reader comment: Comment
+    # The comment under the name.
+    attr_reader claim: Claim
 
     # The declarations it could go onto.
     attr_reader candidates: Candidates
 
     # Makes a placement.
-    def self.new: (comment: Comment, candidates: Candidates) -> instance
-    def initialize: (comment: Comment, candidates: Candidates) -> void
+    def self.new: (claim: Claim, candidates: Candidates) -> instance
+    def initialize: (claim: Claim, candidates: Candidates) -> void
 
     # The move onto the nearest declaration. Nil when no declaration is nearest.
     def move: () -> Move?

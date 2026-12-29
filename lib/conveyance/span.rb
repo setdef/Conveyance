@@ -6,7 +6,7 @@ module Conveyance
 
     def lines = text.gsub(/\n[ \t]{0,#{margin.size}}/, "\n").split("\n")
 
-    def comment(name:, text:, homes:) = Comment.new(place:, name:, notice: "", text:, lines:, homes:, removal:, revealed: "")
+    def comment(names:, explained:, text:, homes:) = Comment.new(place:, names:, explained:, notice: "", text:, lines:, homes:, removal:, revealed: "")
 
     def removal = Edit.new(place:, count: text.lines.size, lines: [before.rstrip, margin + after.lstrip].grep(/\S/))
 

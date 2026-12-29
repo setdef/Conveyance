@@ -15,7 +15,7 @@ class RbsTextTest < Minitest::Test
   def comment(text, notice = "")
     place = Conveyance::Place.new(file: "lib/shop.rb", line: 1)
     removal = Conveyance::Edit.new(place:, count: 1, lines: [])
-    Conveyance::Comment.new(place:, name: "Shop", notice:, text:, lines: text.split("\n").map { |line| line.gsub(/^(?=.)/, " ") }, homes: ["sig/shop.rbs"], removal:, revealed: "")
+    Conveyance::Comment.new(place:, names: ["Shop"], explained: [], notice:, text:, lines: text.split("\n").map { |line| line.gsub(/^(?=.)/, " ") }, homes: ["sig/shop.rbs"], removal:, revealed: "")
   end
 
   # The text once the edits that the block makes with its last declaration are in it.

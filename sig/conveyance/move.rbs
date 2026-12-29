@@ -1,15 +1,18 @@
 module Conveyance
-  # A doc comment, and the declaration it moves onto.
+  # A doc comment under one of its names, and the declaration it moves onto.
   class Move < Data
-    # The comment.
-    attr_reader comment: Comment
+    # The comment under the name.
+    attr_reader claim: Claim
 
     # The declaration.
     attr_reader declaration: _Declaration
 
     # Makes a move.
-    def self.new: (comment: Comment, declaration: _Declaration) -> instance
-    def initialize: (comment: Comment, declaration: _Declaration) -> void
+    def self.new: (claim: Claim, declaration: _Declaration) -> instance
+    def initialize: (claim: Claim, declaration: _Declaration) -> void
+
+    # The comment.
+    def comment: () -> Comment
 
     # The files the move takes the comment from and puts it in.
     def files: () -> Array[String]

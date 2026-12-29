@@ -1,0 +1,36 @@
+module Conveyance
+  # A doc comment as the documentation of one of its names. Two comments can claim one name,
+  # and two names one declaration, which can have only one comment.
+  class Claim < Data
+    # The comment.
+    attr_reader comment: Comment
+
+    # The name.
+    attr_reader name: _Name
+
+    # Makes a claim.
+    def self.new: (comment: Comment, name: _Name) -> instance
+    def initialize: (comment: Comment, name: _Name) -> void
+
+    # Where the comment starts.
+    def place: () -> Place
+
+    # What the comment says once it's on its declaration.
+    def text: () -> String
+
+    # Whether a problem of the language already says why there is no one declaration for the
+    # comment under this name.
+    def explained?: () -> bool
+
+    # Where the comment could go under this name: the ones of `declared` that have it.
+    def placement: (Declarations declared) -> Placement
+
+    # Whether only a declaration in a file that `left` leaves alone could take the
+    # comment: one of those `declared` has the name, or all homes are such files.
+    # Ask it of a name that no other file declares.
+    def only_for?: (Declarations declared, LeftAlone left) -> bool
+
+    # A problem where the comment starts, about this name, as Problem.about makes it.
+    def problem: (parts parts) -> Problem
+  end
+end

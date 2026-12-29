@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Placement < Data.define(:comment, :candidates)
+  class Placement < Data.define(:claim, :candidates)
     def move
       declaration = candidates.nearest
-      Move.new(comment:, declaration:) if declaration
+      Move.new(claim:, declaration:) if declaration
     end
 
-    def place = comment.place
+    def place = claim.place
 
     def within?(selection) = [place, *candidates.reach].any? { |spot| selection.include?(spot.file) }
 
-    def problem = comment.problem(objection.to_a)
+    def problem = claim.problem(objection.to_a)
 
     def objection
       move = self.move

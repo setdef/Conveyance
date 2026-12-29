@@ -7,7 +7,7 @@ module Conveyance
 
       private_constant :LEFT_OUT
 
-      def lost?(comment) = left_out.intersect?(comment.homes) && !declared.has?(comment.name)
+      def lost?(comment) = left_out.intersect?(comment.homes) && !declared.has?(comment.names.fetch(0))
 
       def problem(comment) = comment.problem(["would go to ", Path.new(file: (comment.homes & left_out).fetch(0)), LEFT_OUT])
     end

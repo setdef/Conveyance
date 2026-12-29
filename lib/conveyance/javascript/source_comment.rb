@@ -10,7 +10,9 @@ module Conveyance
 
       def to_s = traits.words.to_s
 
-      def on(name) = span.comment(name:, text: to_s, homes: [name.file])
+      def on(names, explained:) = span.comment(names:, explained:, text: to_s, homes: [names.fetch(0).file])
+
+      def problem(name, parts) = Problem.about(name, span.place, parts)
     end
   end
 end

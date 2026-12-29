@@ -14,7 +14,7 @@ module Conveyance
       def initialize: (name: _Name, statements: Array[Statement]) -> void
 
       # None, since the core says what is wrong with the declarations.
-      def explained: (Comment _comment) -> Array[Comment]
+      def explained: () -> Array[_Name]
 
       # What keeps `comment`, whose headers are `home`, from going onto the nearest of the
       # declarations, which are among `declarations`.

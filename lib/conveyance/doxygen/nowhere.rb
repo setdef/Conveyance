@@ -25,7 +25,7 @@ module Conveyance
 
       def statements = []
 
-      def explained(comment) = [comment]
+      def explained = [name]
 
       def objections(_comment, _home, _declarations) = [reason]
     end

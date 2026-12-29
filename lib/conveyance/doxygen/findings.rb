@@ -8,7 +8,7 @@ module Conveyance
         @declarations = Declarations.new(findings.map(&:destination), things)
       end
 
-      def reading = Reading.new(comments: @findings.map(&:to_comment), declarations: @declarations.to_a, problems: @findings.flat_map { |finding| finding.problems(@declarations) }, explained: @findings.flat_map(&:explained))
+      def reading = Reading.new(comments: @findings.map(&:to_comment), declarations: @declarations.to_a, problems: @findings.flat_map { |finding| finding.problems(@declarations) })
     end
   end
 end

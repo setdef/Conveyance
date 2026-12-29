@@ -165,7 +165,7 @@ class DoxygenTest < Minitest::Test
 
     assert_empty found.problems.map(&:to_s)
     assert_equal DEFINED.values, found.moves.map { |move| move.declaration.place.line }
-    assert_equal ["shop::Drawer::take", "shop::Till::Till", "shop::Till::~Till", "shop::Till::operator bool"], found.moves.first(4).map { |move| move.comment.name.to_s }
+    assert_equal ["shop::Drawer::take", "shop::Till::Till", "shop::Till::~Till", "shop::Till::operator bool"], found.moves.first(4).map { |move| move.claim.name.to_s }
   end
 
   def test_what_only_its_source_file_can_use_keeps_its_comment
@@ -610,10 +610,10 @@ class DoxygenTest < Minitest::Test
     reading = LANGUAGE.read(Conveyance::Sources.new("order.c" => code, "order.h" => "static inline LIB(int) pay(int a);\nLIB(int) refund(int a);\n"))
 
     assert_equal [1, 3], reading.problems.map { |problem| problem.place.line }
-    assert_equal reading.explained, reading.comments
+    assert_equal reading.comments.map(&:names), reading.comments.map(&:explained)
     unlike = LANGUAGE.read(Conveyance::Sources.new(in_order("/** Pays. */", "int pay(unsigned amount);\n")))
 
-    assert_equal [1, 1], [unlike.comments.size, unlike.explained.size]
+    assert_equal [1], unlike.comments.map { |comment| comment.explained.size }
     assert_equal [""], unlike.comments.map(&:notice)
   end
 

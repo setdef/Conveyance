@@ -23,9 +23,9 @@ module Conveyance
     # The comment's lines, without the margin that the first one has.
     def lines: () -> Array[String]
 
-    # It as a comment on what has the name `name`, for the core. `text` is what it says, without its
-    # marks, and `homes` are the files that it could go to. It has no notice, and hides no other.
-    def comment: (name: _Name, text: String, homes: Array[String]) -> Comment
+    # It as a comment on what has `names`, for the core, which takes `explained` as
+    # Comment#explained has it. `text` is what it says, without its marks, and `homes` are the files that it could go to. It has no notice, and hides no other.
+    def comment: (names: Array[_Name], explained: Array[_Name], text: String, homes: Array[String]) -> Comment
 
     # The edit that takes the comment out of the file, with its lines when nothing else
     # is on them.

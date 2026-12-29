@@ -3,7 +3,7 @@
 module Conveyance
   class Doxygen
     class Destination < Data.define(:name, :statements)
-      def explained(_comment) = []
+      def explained = []
 
       def objections(comment, home, declarations) = Objections.new(comment:).to_a + declarations.objections(comment, home.nearest(statements))
     end

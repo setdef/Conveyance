@@ -441,7 +441,7 @@ class RubyTest < Minitest::Test
     sig = "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n"
     left = new_texts(plan(lib, sig)).fetch("lib/shop.rb")
 
-    assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.map { |move| move.comment.name }
+    assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.map { |move| move.claim.name }
   end
 
   def test_a_startdoc_in_a_comment_stops_no_run_for_code_without_a_declaration

@@ -1,22 +1,22 @@
 module Conveyance
-  # The comments that would go onto one declaration, which can have only one.
+  # What claims one declaration, which can have only one comment.
   class Claims < Data
     # The declaration.
     attr_reader declaration: _Declaration
 
-    # The comments, at least one. The first is the one it gets.
-    attr_reader comments: Array[Comment]
+    # The claims, at least one. It gets the comment of the first.
+    attr_reader claims: Array[Claim]
 
     # Makes claims.
-    def self.new: (declaration: _Declaration, comments: Array[Comment]) -> instance
-    def initialize: (declaration: _Declaration, comments: Array[Comment]) -> void
+    def self.new: (declaration: _Declaration, claims: Array[Claim]) -> instance
+    def initialize: (declaration: _Declaration, claims: Array[Claim]) -> void
 
-    # A problem for each comment with the name of one before it, whatever the two
-    # say, and for each other that says something else than the first.
+    # A problem for each claim to the name of one before it, whatever the two
+    # comments say, and for each other whose comment says something else than the first.
     def problems: () -> Array[Problem]
 
-    private def clashes: () -> Array[Comment]
+    private def clashes: () -> Array[Claim]
     private def clash: () -> parts
-    private def first: () -> Comment
+    private def first: () -> Claim
   end
 end

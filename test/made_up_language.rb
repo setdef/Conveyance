@@ -38,7 +38,7 @@ class MadeUpLanguage
   end
 
   def render(sources)
-    commented = comments(sources).map { |comment| [comment.name, Conveyance::Entry.new(place: comment.place, text: comment.text)] }
+    commented = comments(sources).flat_map(&:claims).map { |claim| [claim.name, Conveyance::Entry.new(place: claim.place, text: claim.text)] }
     declared_entries(sources).merge(commented.to_h) { |_name, declaration, comment| declaration.with(text: comment.text + declaration.text) }
   end
 
@@ -52,14 +52,14 @@ class MadeUpLanguage
 
   private def comments(sources)
     all = every_comment(sources)
-    all.reject { |comment| comment.text.end_with?("?") && all.find { |other| other.name == comment.name } != comment }
+    all.reject { |comment| comment.text.end_with?("?") && all.find { |other| other.names == comment.names } != comment }
   end
 
   private def every_comment(sources)
     lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(place:, count: 1, lines: [])
-      names.split(",").map { |name| Conveyance::Comment.new(place:, name:, notice: "", text:, lines: [text], homes: [place.file.sub("lib/", "sig/")], removal:, revealed: text.start_with?("[") ? "Readers see %s whole" : "") }
+      names.split(",").map { |name| Conveyance::Comment.new(place:, names: [name], explained: [], notice: "", text:, lines: [text], homes: [place.file.sub("lib/", "sig/")], removal:, revealed: text.start_with?("[") ? "Readers see %s whole" : "") }
     end
   end
 

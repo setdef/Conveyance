@@ -45,9 +45,9 @@ module Conveyance
       # above the code below it.
       def mark_in: (Copy copy, Integer piece) -> void
 
-      # The comment as one on what has the name `name`, for the core. `homes` are the
+      # The comment as one on what has the name of `destination`, for the core. `homes` are the
       # headers that belong to its file.
-      def named: (_Name name, Array[String] homes) -> Comment
+      def bound_for: (Destination | Nowhere destination, Array[String] homes) -> Comment
 
       private def style: () -> CommentStyle
     end

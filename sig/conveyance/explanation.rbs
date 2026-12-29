@@ -2,7 +2,7 @@ module Conveyance
   # Why documentation would read differently after some moves, and what to do.
   class Explanation
     @sharing: Sharing
-    @moved: Hash[_Name, Comment]
+    @moved: Hash[_Name, Claim]
     @rivalries: Hash[_Name, Namesakes]
 
     # Explains what happens when the comments in `moved` do. `uncovered` has the

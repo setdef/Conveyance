@@ -1,20 +1,20 @@
 module Conveyance
-  # A declaration, and every comment that moves onto it.
+  # A declaration, and every claim to it of a comment that moves.
   class Destination < Data
     # The declaration.
     attr_reader declaration: _Declaration
 
-    # The comments, at least one. The first is the one it gets.
-    attr_reader comments: Array[Comment]
+    # The claims, at least one. It gets the comment of the first.
+    attr_reader claims: Array[Claim]
 
     # Makes a destination.
-    def self.new: (declaration: _Declaration, comments: Array[Comment]) -> instance
-    def initialize: (declaration: _Declaration, comments: Array[Comment]) -> void
+    def self.new: (declaration: _Declaration, claims: Array[Claim]) -> instance
+    def initialize: (declaration: _Declaration, claims: Array[Claim]) -> void
 
-    # The declarations that `moves` go onto, each with the comments of its moves.
+    # The declarations that `moves` go onto, each with the claims of its moves.
     def self.among: (Array[Move] moves) -> Array[Destination]
 
-    # What keeps the declaration from getting one comment for all of them, as
+    # What keeps the declaration from getting one comment for all the names, as
     # Claims#problems tells.
     def problems: () -> Array[Problem]
 

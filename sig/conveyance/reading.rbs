@@ -10,12 +10,8 @@ module Conveyance
     # What the language can't read, or can't move.
     attr_reader problems: Array[Problem]
 
-    # The comments for which a problem already says why they have no one place to
-    # go.
-    attr_reader explained: Array[Comment]
-
     # Makes a reading.
-    def self.new: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem], ?explained: Array[Comment]) -> instance
-    def initialize: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem], ?explained: Array[Comment]) -> void
+    def self.new: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> instance
+    def initialize: (comments: Array[Comment], declarations: Array[_Declaration], problems: Array[Problem]) -> void
   end
 end

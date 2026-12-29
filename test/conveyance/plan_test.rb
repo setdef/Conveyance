@@ -258,10 +258,6 @@ class PlanTest < Minitest::Test
     assert_equal ["sig/a.txt:1: pay again would read differently in the documentation after the move. Move its comment by hand, and look at how it reads there."], problems(files)
   end
 
-  def test_a_language_explains_no_comment_unless_it_says_so
-    assert_empty Conveyance::Reading.new(comments: [], declarations: [], problems: []).explained
-  end
-
   def test_reads_the_files_once_when_nothing_moves
     language = CountedLanguage.new
     Conveyance::Plan.new(language, Conveyance::Sources.new("lib/a.txt" => "", "sig/a.txt" => "pay\n"), left: NOTHING_LEFT)

@@ -4,7 +4,6 @@ module Conveyance
     # The comments that the run is about.
     attr_reader scope: Scope
 
-    @explained: Array[Comment]
     @placements: Placements
 
     # Pairs the comments and declarations of `reading`, for a run about the
@@ -20,7 +19,7 @@ module Conveyance
 
     # A problem for each comment of the run without a place to go, and for each
     # one whose declaration takes another text, also when the other comment
-    # that wants it isn't in the run. A comment that the reading explains gets
+    # that wants it isn't in the run. A name that the language explains gets
     # none of the first.
     def problems: () -> Array[Problem]
 

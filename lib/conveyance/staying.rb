@@ -10,7 +10,7 @@ module Conveyance
       open = Declarations.new(@declarations)
       declared = Declarations.new(reading.declarations)
       # A comment that documents two names stays whole when either makes it stay.
-      @places = reading.comments.reject { |comment| open.has?(comment.name) }.select { |comment| comment.only_for?(declared, left) }.to_set(&:place)
+      @places = reading.comments.flat_map(&:claims).reject { |claim| open.has?(claim.name) }.select { |claim| claim.only_for?(declared, left) }.to_set(&:place)
     end
 
     def include?(place) = @places.include?(place) || @left.include?(place.file)

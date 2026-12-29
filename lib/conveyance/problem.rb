@@ -2,6 +2,8 @@
 
 module Conveyance
   class Problem < Data.define(:place, :message)
+    def self.about(name, place, parts) = new(place:, message: ["#{name} ", *parts, "."])
+
     def to_s = line_from(".")
 
     def line_from(folder)

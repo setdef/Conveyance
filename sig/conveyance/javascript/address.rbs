@@ -15,8 +15,11 @@ module Conveyance
       # Whether there is a declaration.
       def known?: () -> bool
 
+      # None, since the core says what is wrong when the name has no one declaration.
+      def explained: () -> Array[Name]
+
       # The objections to sending a comment there, which are those that each of the
-      # declarations has. Each is as Comment#problem takes it.
+      # declarations has. Each is as Problem.about takes it.
       def objections: () -> Array[parts]
 
       # Whether no declaration there has another comment than one of those that say `texts`.

@@ -9,8 +9,8 @@ class ListingTest < Minitest::Test
 
   def move(name, line)
     place = Conveyance::Place.new(file: "lib/a.rb", line:)
-    comment = Conveyance::Comment.new(place:, name:, notice: "", text: "", lines: [], homes: [""], removal: Conveyance::Edit.new(place:, count: 1, lines: []), revealed: "")
-    Conveyance::Move.new(comment:, declaration: Declared.new(place: Conveyance::Place.new(file: "sig/a.rbs", line: 1)))
+    comment = Conveyance::Comment.new(place:, names: [name], explained: [], notice: "", text: "", lines: [], homes: [""], removal: Conveyance::Edit.new(place:, count: 1, lines: []), revealed: "")
+    Conveyance::Move.new(claim: Conveyance::Claim.new(comment:, name:), declaration: Declared.new(place: Conveyance::Place.new(file: "sig/a.rbs", line: 1)))
   end
 
   def test_lists_moves_by_place_and_those_at_one_place_in_the_order_given

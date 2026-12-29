@@ -1,13 +1,17 @@
 module Conveyance
-  # A doc comment in the implementation, as the documentation of one name. Code
-  # that defines several things together has a comment for each of them, all with
-  # the same removal.
+  # A doc comment in the implementation, once however many names it documents, as when
+  # code defines several things together. It moves or stays as a whole.
   class Comment < Data
     # Where the comment starts.
     attr_reader place: Place
 
-    # The name of what the comment documents, such as `Shop::Invoice#total`.
-    attr_reader name: _Name
+    # The names of what the comment documents, such as `Shop::Invoice#total`, each once and
+    # at least one. The first stands for the comment in a problem with all of it.
+    attr_reader names: Array[_Name]
+
+    # Those of the names for which a problem that the language gives already says why they have
+    # no one declaration.
+    attr_reader explained: Array[_Name]
 
     # The license notice to put above the comment, one line to a line, or the empty
     # string. It isn't part of what the comment says.
@@ -32,16 +36,11 @@ module Conveyance
     attr_reader revealed: String
 
     # Makes a comment.
-    def self.new: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> instance
-    def initialize: (place: Place, name: _Name, notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> void
+    def self.new: (place: Place, names: Array[_Name], explained: Array[_Name], notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> instance
+    def initialize: (place: Place, names: Array[_Name], explained: Array[_Name], notice: String, text: String, lines: Array[String], homes: Array[String], removal: Edit, revealed: String) -> void
 
-    # Where the comment could go: the ones of `declared` with its name.
-    def placement: (Declarations declared) -> Placement
-
-    # Whether only a declaration in a file that `left` leaves alone could take the
-    # comment: one of those `declared` has its name, or all its homes are such files.
-    # Ask it of a comment that no other file declares.
-    def only_for?: (Declarations declared, LeftAlone left) -> bool
+    # The comment under each of its names, in their order.
+    def claims: () -> Array[Claim]
 
     # The comment without the homes that `left` leaves alone, since no comment is
     # sent to one.
@@ -51,8 +50,8 @@ module Conveyance
     # Everything else about it stays the same.
     def before: (Edits edits) -> Comment
 
-    # A problem where the comment starts. Its message has the name, then `parts`,
-    # which say what is wrong and what to do about it, without the last period.
+    # A problem with all of the comment, where it starts. Its message has the first name, as
+    # Problem.about makes it.
     def problem: (parts parts) -> Problem
   end
 end

@@ -9,9 +9,7 @@ module Conveyance
 
       def comments = []
 
-      def explained = []
-
-      def problems(_scope) = [comment.on(name).problem([OBJECTION])]
+      def problems(_scope) = [comment.problem(name, [OBJECTION])]
     end
   end
 end

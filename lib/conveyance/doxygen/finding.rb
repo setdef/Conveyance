@@ -3,9 +3,7 @@
 module Conveyance
   class Doxygen
     class Finding < Data.define(:comment, :home, :destination)
-      def to_comment = comment.named(destination.name, home.headers)
-
-      def explained = destination.explained(to_comment)
+      def to_comment = comment.bound_for(destination, home.headers)
 
       def problems(declarations) = destination.objections(comment, home, declarations).map { |objection| to_comment.problem(objection) }
     end
