@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move doxygen` keeps the backslashes in the values in your `Doxyfile`, as Doxygen does. An alias such as `"part=\defgroup"`, in quotes and with one backslash, counts as its command, so a comment with `@part` stays where it is. It used to move onto the code below. An alias with two backslashes, such as `"part=\\defgroup"`, is text to Doxygen, so a comment with it now moves. A value in `PREDEFINED` with a backslash is left out, as the same value without quotes already was. In a comment too, a command behind three backslashes counts as one, as it does to Doxygen.
+
 ## [1.0.0] - 2026-12-29
 
 ### Changed

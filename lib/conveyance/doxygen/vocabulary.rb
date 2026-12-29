@@ -7,7 +7,7 @@ module Conveyance
       BANNER = %r{\A/\*{3}}
 
       # The commands that say what a comment is about, and those that open and close a group.
-      ELSEWHERE = /(?<![\\@])[\\@](?:(?:addtogroup|category|class|concept|def|defgroup|dir|enum|example|file|fn|idlexcept|interface|mainpage|module|name|namespace|package|page|property|protocol|struct|subpage|typedef|union|var|weakgroup)(?!\w)|[{}]|overload[ \t]+\S)/
+      ELSEWHERE = /#{Command::START}(?:(?:addtogroup|category|class|concept|def|defgroup|dir|enum|example|file|fn|idlexcept|interface|mainpage|module|name|namespace|package|page|property|protocol|struct|subpage|typedef|union|var|weakgroup)(?!\w)|[{}]|overload[ \t]+\S)/
 
       private_constant :BANNER, :ELSEWHERE
 

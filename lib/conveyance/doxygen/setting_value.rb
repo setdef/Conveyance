@@ -13,12 +13,11 @@ module Conveyance
         text.scan(/\G[#{between}]*((?:#{QUOTED}|[^#{between}"#])+)/).flatten.map { |written| new(written: written.to_s) }
       end
 
-      def to_path
-        # In a path, only the backslash in front of a quote is no part of it.
+      def to_s
+        # Doxygen takes out only the backslash in front of a quote, and keeps every other one, so
+        # that "part=\defgroup" stands for the command.
         written.delete_prefix('"').delete_suffix('"').gsub('\"', '"')
       end
-
-      def to_s = written.start_with?('"') ? written[1...-1].to_s.gsub(/\\(.)/, '\1') : written
     end
   end
 end

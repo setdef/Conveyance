@@ -24,7 +24,7 @@ module Conveyance
       def paths(name)
         # Whatever is below the last line that gives the setting could give it again.
         below = @text.rpartition(/^[ \t]*#{name}[ \t]*=/).last
-        below.match?(ELSEWHERE) ? [] : values(name).map(&:to_path)
+        below.match?(ELSEWHERE) ? [] : values(name).map(&:to_s)
       end
 
       def on?(name) = Switch.new(words: self[name]).on?

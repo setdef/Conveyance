@@ -5,7 +5,7 @@ module Conveyance
     class Aliases < Data.define(:texts)
       ALIAS = /([\w-]+)(?:\{.*?\})?=(.*)/m
 
-      COMMAND = /(?<![\\@])[\\@]([\w-]+)/
+      COMMAND = /#{Command::START}([\w-]+)/
 
       private_constant :ALIAS, :COMMAND
 

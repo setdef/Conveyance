@@ -18,6 +18,14 @@ class DoxyfileTest < Minitest::Test
     assert_equal %w[A], values("PREDEFINED = A\n# x PREDEFINED = B\n")
   end
 
+  def test_keeps_each_backslash_that_is_not_in_front_of_a_quote
+    text = <<~'DOXYFILE'
+      PREDEFINED = "A=a\b" "B=a\\b" C=a\b "D=\"d\""
+    DOXYFILE
+
+    assert_equal ['A=a\b', 'B=a\\\\b', 'C=a\b', 'D="d"'], values(text)
+  end
+
   def test_a_comment_goes_on_below_only_behind_a_value
     assert_equal %w[B], values("# x \\\nPREDEFINED = B\n")
     assert_equal %w[A], values("PREDEFINED = A # x \\\n  B\n")
@@ -31,7 +39,7 @@ class DoxyfileTest < Minitest::Test
   end
 
   def test_a_switch_is_on_with_each_word_that_doxygen_takes
-    assert_equal ([true] * 5) + ([false] * 4), %w[YES True 1 all "YES" 0 none maybe yess].map { |word| doxyfile("MACRO_EXPANSION = #{word}\n").on?("MACRO_EXPANSION") }
+    assert_equal ([true] * 5) + ([false] * 6), %w[YES True 1 all "YES" 0 none maybe yess \YES "\YES"].map { |word| doxyfile("MACRO_EXPANSION = #{word}\n").on?("MACRO_EXPANSION") }
   end
 
   def test_a_switch_counts_in_any_case
@@ -66,9 +74,45 @@ class DoxyfileTest < Minitest::Test
   end
 
   def test_knows_what_an_alias_stands_for
-    text = %(ALIASES = "part=@defgroup" "piece{1,2}=\\\\part{\\\\1}" broken in-cents==c\n)
+    text = %(ALIASES = "part=@defgroup" "piece{1,2}=\\part{\\1}" broken in-cents==c\n)
 
     assert_equal({ "part" => "@defgroup", "piece" => "\\part{\\1}", "in-cents" => "=c" }, Conveyance::Doxygen::Dialect.new(doxyfile(text)).vocabulary.aliases.texts)
+  end
+
+  def about_something_else?(value, comment) = Conveyance::Doxygen::Dialect.new(doxyfile("ALIASES = #{value}\n")).vocabulary.elsewhere?(comment, nil)
+
+  # Each of these is a value as a Doxyfile has it, and starts its command with an odd number of
+  # backslashes and at signs.
+  GROUPS = <<~'VALUES'.lines(chomp: true)
+    "part=\defgroup"
+    part=\defgroup
+    part="\defgroup"
+    "part=@defgroup"
+    "part=\\\defgroup"
+    "part=\\@defgroup"
+  VALUES
+
+  # The same with an even number, so that the command is text.
+  TEXTS = <<~'VALUES'.lines(chomp: true)
+    "part=\\defgroup"
+    part=\\defgroup
+    "part=\@defgroup"
+    "part=\\\\defgroup"
+  VALUES
+
+  def test_an_alias_can_start_its_command_with_one_backslash
+    GROUPS.each { |value| assert about_something_else?(value, "@part till"), value }
+    ['"func=\fn"', '"func{1}=\fn \1"', 'func{1}="\fn \1"', 'func=\fn', '"func=@fn"'].each do |value|
+      assert about_something_else?(value, "\\func{int due(int a)}"), value
+    end
+
+    assert about_something_else?('"head=\file"', "\\head till.c")
+  end
+
+  def test_two_backslashes_print_one_and_start_no_command
+    TEXTS.each { |value| refute about_something_else?(value, "@part till"), value }
+    refute about_something_else?('"part=\defgroup"', "\\\\part till")
+    assert about_something_else?('"part=\defgroup"', "\\\\\\part till")
   end
 
   def test_macros_count_only_where_doxygen_expands_them
@@ -76,7 +120,7 @@ class DoxyfileTest < Minitest::Test
   end
 
   def test_drops_values_that_could_do_anything_else
-    ["A=/* x */", "A=//x", "A=\\\\x", "A=@VALUE@", "A=$(HOME)", 'A=\\"x\\"'].each do |value|
+    ["A=/* x */", "A=//x", "A=\\\\x", "A=\\x", "A=@VALUE@", "A=$(HOME)", 'A=\\"x\\"'].each do |value|
       assert_equal "#{COMPILERS} \"B=1\"", settings("MACRO_EXPANSION = YES\nPREDEFINED = \"#{value}\" B=1\n")["PREDEFINED"], value
     end
   end

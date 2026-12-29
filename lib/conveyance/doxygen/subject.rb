@@ -5,7 +5,7 @@ module Conveyance
     class Subject < Data.define(:command)
       # Doxygen reads on to the end of the line, and on the next one behind a backslash. An open
       # parenthesis goes on there too, except behind \overload.
-      COMMAND = /(?<![\\@])[\\@](?<command>overload[ \t]+\S(?:\\\n|.)*+|(?:fn|var|property|namespace)\b(?:\\\n|[^\n(]|(?<list>\((?:[^()]++|\g<list>)*+(?:\)|\z)))*+)/
+      COMMAND = /#{Command::START}(?<command>overload[ \t]+\S(?:\\\n|.)*+|(?:fn|var|property|namespace)\b(?:\\\n|[^\n(]|(?<list>\((?:[^()]++|\g<list>)*+(?:\)|\z)))*+)/
 
       # Would start or end a comment.
       EDGE = %r{(?<=/)(?=\*)|(?<=\*)(?=/)}

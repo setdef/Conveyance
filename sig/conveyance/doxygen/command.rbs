@@ -1,0 +1,10 @@
+module Conveyance
+  class Doxygen
+    # How a command is written in a comment, or in the value of an alias.
+    module Command
+      # What a command starts with: a backslash or an at sign, behind any number of pairs of them.
+      # Doxygen prints each pair as one sign.
+      START: Regexp
+    end
+  end
+end

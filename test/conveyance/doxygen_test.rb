@@ -443,7 +443,7 @@ class DoxygenTest < Minitest::Test
   def about(command) = "/** \\#{command}\n * \\brief Pays. */"
 
   def test_a_comment_that_says_it_is_about_the_function_below_moves_as_it_is_written
-    ["fn int pay(int amount)", "fn pay(int)", "fn int pay(int amount);", "fn int pay(int a) \\brief Now.", "fn int \\\n * pay(int amount)", "overload int pay(int amount)"].each do |command|
+    ["fn int pay(int amount)", "fn pay(int)", "fn int pay(int amount);", "fn int pay(int a) \\brief Now.", "fn int \\\n * pay(int amount)", "overload int pay(int amount)", "\\\\fn int pay(int amount)"].each do |command|
       comment = about(command)
 
       assert_moved(in_order(comment), { "order.c" => in_order("")["order.c"].lstrip, "order.h" => "#{comment}\nint pay(int amount);\n" })
@@ -547,6 +547,29 @@ class DoxygenTest < Minitest::Test
 
   def test_a_command_in_an_alias_stays
     assert_stays(in_order(about("func int pay(int amount)")).merge("Doxyfile" => "ALIASES = func=@fn\n"))
+  end
+
+  def test_an_alias_with_one_backslash_in_quotes_stands_for_its_command
+    {
+      %q("func=\fn") => "/** \\func int due(int amount) */",
+      %q("func{1}=\fn \1") => "/** \\func{int due(int amount)} */",
+      %q("head=\file") => "/** \\head order.c */",
+      %q("part=\defgroup") => "/** @part money Money */",
+    }.each do |value, comment|
+      assert_stays(in_order(comment).merge("Doxyfile" => "ALIASES = #{value}\n"))
+    end
+  end
+
+  def test_a_command_behind_three_backslashes_is_one
+    assert_stays(in_order("/** \\\\\\defgroup money Money */"))
+  end
+
+  def test_an_alias_with_two_backslashes_stands_for_text
+    doxyfile = <<~'DOXYFILE'
+      ALIASES = "part=\\defgroup"
+    DOXYFILE
+
+    assert_equal ["order.c:1: pay -> order.h:1"], moves(in_order("/** Pays @part of it. */").merge("Doxyfile" => doxyfile))
   end
 
   def test_a_comment_that_only_mentions_such_a_command_moves

@@ -15,10 +15,8 @@ module Conveyance
       def self.new: (written: String) -> instance
       def initialize: (written: String) -> void
 
-      # What it says as a path or a pattern.
-      def to_path: () -> String
-
-      # What it says otherwise.
+      # What it says, as Doxygen reads it: without the quotes around it, and with each backslash
+      # that isn't in front of a quote.
       def to_s: () -> String
     end
   end
