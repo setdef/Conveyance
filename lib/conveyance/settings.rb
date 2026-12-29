@@ -9,9 +9,8 @@ module Conveyance
       mistake = RULE.mistakes(nodes).first
       raise FileError.about(FILE, mistake) if mistake
 
-      # RULE lets only `move` have nodes, which are kinds, and only `leave` have
-      # folders.
-      new(listed: nodes.flat_map(&:nodes).to_h { |kind| [kind.name, KindSettings.from(kind)] }, left: nodes.flat_map(&:folders))
+      said = nodes.to_h { |node| [node.name, node] }
+      new(listed: said["move"]&.nodes.to_a.to_h { |kind| [kind.name, KindSettings.from(kind)] }, left: said["leave"]&.folders.to_a)
     end
 
     def kinds = listed.keys

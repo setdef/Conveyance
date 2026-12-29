@@ -104,8 +104,8 @@ class SettingsTest < Minitest::Test
     assert_equal [], node("rdoc as=markdown").words.first.words
   end
 
-  def test_the_form_of_a_kind_is_its_first_value
-    assert_equal Conveyance::KindSettings.new(form: "written"), Conveyance::KindSettings.from(node("rdoc as=written as=markdown"))
+  def test_the_form_of_a_kind_is_its_first_as
+    assert_equal Conveyance::KindSettings.new(form: "written"), Conveyance::KindSettings.from(node("rdoc as to=sig as=written as=markdown"))
   end
 
   def left(text) = Conveyance::Settings.parse(text).left

@@ -19,7 +19,7 @@ module Conveyance
 
     def nodes = @node.children&.then { |document| self.class.all(document) }.to_a
 
-    def form = @entries.first&.value
+    def property(name) = @entries.grep(SettingsProperty).find { |property| property.name == name }&.value
 
     def folders = @entries.filter_map(&:folder)
   end

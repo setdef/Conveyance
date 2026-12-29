@@ -21,7 +21,7 @@ Add it to the schema and to `Settings::RULE` in one commit. There, its rule has 
 
 `MoveBlock`, which `init` writes a file with, has what `init` can choose: each kind with its form, and with braces on lines of their own when there are several. The rules have only what the schema uses: a node that can be there once, the nodes in it, a node with nothing in it, a node whose arguments are folders, one whose arguments are files and folders, and a property that has to be there and has a list of values. For anything else, extend the rules and the test that reads the schema.
 
-`Settings.parse` takes every node inside `move` for a kind: its one property, if it has one, is its form, and its nodes are its `from` and `to`. `KindSettings` has what the file says about one kind, so a word for a kind goes there.
+What a word means for a run is in one of two objects. `Settings.parse` reads `move` and `leave`. `KindSettings` reads what the file says about one kind, and writes it for `init`. So a word at the top of the file goes into the first, and a word for a kind into the second.
 
 ## Traps
 

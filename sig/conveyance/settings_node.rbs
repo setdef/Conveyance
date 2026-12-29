@@ -34,9 +34,8 @@ module Conveyance
     # The nodes in this one.
     def nodes: () -> Array[SettingsNode]
 
-    # The value of its first entry, which is the form of a kind that has forms, or
-    # nil without one.
-    def form: () -> String?
+    # The value of its first property `name`, or nil without one.
+    def property: (String name) -> String?
 
     # Its arguments, as the folders that they are.
     def folders: () -> Array[String]
