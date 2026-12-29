@@ -11,7 +11,7 @@ Conveyance is an app with a Ruby of its own, so it runs the same whichever Ruby 
 | Linux with musl | x86-64 | musl 1.2.5 or later, such as Alpine 3.20 |
 | Windows | x86-64 | Windows 11, or Windows Server 2025 |
 
-There is no build for a Mac with an Intel processor, or for Linux or Windows on ARM.
+There is no build for a Mac with an Intel processor, or for Linux or Windows on ARM. There, `gem install conveyance` [stops and says so](../how-to/install-conveyance.md#on-a-computer-without-a-build), and so does `bundle install` in a project that has Conveyance. `conveyance` from npm [exits with 127](command.md#exit-status).
 
 ## Ruby projects
 

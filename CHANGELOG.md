@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- On a computer that there is no build for, such as a Mac with an Intel processor, `gem install conveyance` and `bundle install` stop, say that Conveyance has no build for it, and print the command that lists the platforms it has builds for.
+
 ### Changed
 
 - When you run `conveyance` without a command, also with `--quiet`, a line below the short help says that no command was given, and that no file changed. So the log of a CI job that lacks its `check` ends with why the job failed. The exit status is 2, as before.

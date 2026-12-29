@@ -63,13 +63,15 @@ jobs:
       # Fledge writes a .sha256 file beside each file, and Cutter writes
       # SHA256SUMS for the release, so only the archive and the gem go in the
       # release's artifact. The packages for npm go in one of their own: a
-      # release with them would have mise take one for the archive.
+      # release with them would have mise take one for the archive. Each build
+      # writes the same gem for computers that no build is for, such as
+      # conveyance-1.0.0.gem, and the release takes this job's.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-x86_64-linux
           path: |
             tmp/dist/Conveyance-x86_64-linux.tar.gz
-            tmp/dist/conveyance-*-x86_64-linux-gnu.gem
+            tmp/dist/conveyance-*.gem
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

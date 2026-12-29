@@ -524,6 +524,15 @@ jobs:
           ruby:4.0-alpine@sha256:2683bb75460193a2a7c3bb63189929587a224bcdeeb01247361350a588969208
           sh -c 'ruby /project/tasks/check_app.rb conveyance-*-x86_64-linux-musl.gem'
         timeout-minutes: 5
+      # The gem that somebody gets on a computer that no build is for. Its
+      # name ends in the version, and that of each other gem in a platform.
+      - name: Check the gem for computers without a build
+        if: ${{ !cancelled() }}
+        run: >-
+          docker run --rm --init -v "$PWD:/project:ro" -w /project/tmp/check/x86_64-linux
+          ruby:4.0-slim@sha256:a8dbaa17068941812c9eeee3cfccf8ee4e46ca862eb70edf12659bc261b49f57
+          sh -c 'ruby /project/tasks/gem_without_build.rb conveyance-*[0-9].gem'
+        timeout-minutes: 5
       # The packages for npm are installed where a person has Node.js and no
       # Ruby, and the check runs on the Ruby that the package carries.
       - name: Check the package for npm with Node.js's image for glibc
@@ -543,10 +552,11 @@ jobs:
           /tmp/package/app/bin/ruby /project/tasks/check_app.rb setdef-conveyance-linux-x64-musl-[0-9]*.tgz'
         timeout-minutes: 5
       # Cutter publishes one artifact, so the archives and gems of every system
-      # go into one. Each file's name holds its platform, so no two files share
-      # a name. The packages for npm go into another, for the job that
-      # publishes them. Nothing is gathered in a run that can't release: a
-      # rerun of this job couldn't write the two artifacts again.
+      # go into one. No two files share a name: each holds its platform, but for
+      # the gem that has none, which one job alone uploads. The packages for npm
+      # go into another, for the job that publishes them. Nothing is gathered in
+      # a run that can't release: a rerun of this job couldn't write the two
+      # artifacts again.
       #
       # The merge keeps one main package of those that the builds wrote, and
       # Cutter publishes to npm only when they are the same.

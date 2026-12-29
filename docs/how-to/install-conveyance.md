@@ -2,7 +2,7 @@
 
 This guide shows you how to put the `conveyance` command on your computer or in your project. The app has its own Ruby inside. So nothing is compiled, and it runs the same whichever Ruby you have, or without one.
 
-There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64. [Compatibility](../reference/compatibility.md#systems) has the versions of each. Installed, Conveyance takes up about 110 to 135 MB.
+There are builds for macOS on Apple silicon, and for Linux and Windows on x86-64. [Compatibility](../reference/compatibility.md#systems) has the versions of each. On any other computer, [the gem doesn't install](#on-a-computer-without-a-build). Installed, Conveyance takes up about 110 to 135 MB.
 
 ## In a JavaScript project
 
@@ -71,7 +71,7 @@ If you can't update RubyGems, [install the gem for yourself](#for-yourself-with-
 
 ### Repair a `Gemfile.lock`
 
-An older RubyGems reads `x86_64-linux-gnu` in `Gemfile.lock` as `x86_64-linux`, a gem that doesn't exist. `bundle add` then fails with "can no longer be found in that source". `bundle install` can pass, and write the wrong name into `Gemfile.lock` the next time, so that it fails for everybody else.
+An older RubyGems reads `x86_64-linux-gnu` in `Gemfile.lock` as `x86_64-linux`, a gem that doesn't exist. `bundle add` and `bundle install` then fail. Or `bundle install` passes, and writes the wrong name into `Gemfile.lock` the next time, so that it fails for everybody else.
 
 The name is wrong when `Gemfile.lock` lists `conveyance (0.2.8-x86_64-linux)`, or a later version, without `-gnu` at the end. To put it right:
 
@@ -132,9 +132,36 @@ gem install conveyance
 ```
 <!-- SPDX-SnippetEnd -->
 
-It takes RubyGems 3.2 or later, which comes with Ruby 3.0 and later. `gem --version` prints yours. The Ruby that comes with macOS is older, and its `gem` says that it can't find a valid gem. Use another Ruby there, or one of the other ways on this page.
+It takes RubyGems 3.2 or later, which comes with Ruby 3.0 and later. `gem --version` prints yours. The Ruby that comes with macOS is older, and its `gem` can't install Conveyance. Use another Ruby there, or one of the other ways on this page.
 
 On Windows, RubyGems starts the command through a batch file, which changes the characters `&`, `|`, `<`, `>`, `^`, `%`, and quotes in what you type after it. If a path has one of these, run the command from Git Bash, which doesn't go through that file.
+
+### On a computer without a build
+
+On a computer that there is no build for, such as a Mac with an Intel processor, `gem install conveyance` and `bundle install` stop and install no command. Among what RubyGems prints, you read this, with your version and platform:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance 1.0.1 wasn't installed. This gem is for computers that conveyance has no build for, and has no app in it.
+
+This computer's platform is x86_64-darwin. To list the platforms that conveyance has builds for, run this ("ruby" in the list is this gem):
+
+    gem list --remote --exact conveyance
+
+If x86_64-darwin is in the list, run these in your project, whose Gemfile.lock lacks it:
+
+    bundle lock --add-platform x86_64-darwin
+    bundle install
+
+If it isn't, conveyance can't be installed on this computer.
+```
+<!-- SPDX-SnippetEnd -->
+
+On Windows with a Ruby from RubyInstaller and without MSYS2, you can read `MSYS2 could not be found` instead. Installing MSYS2 doesn't help, since there is no build for that computer.
 
 ## For yourself, with mise
 
