@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-29
+
 ### Added
 
 - On a computer that there is no build for, such as a Mac with an Intel processor, `gem install conveyance` and `bundle install` stop, say that Conveyance has no build for it, and print the command that lists the platforms it has builds for.
@@ -279,7 +281,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/setdef/Conveyance/releases/tag/v1.1.0
 [1.0.0]: https://github.com/setdef/Conveyance/releases/tag/v1.0.0
 [0.2.19]: https://github.com/setdef/Conveyance/releases/tag/v0.2.19
 [0.2.18]: https://github.com/setdef/Conveyance/releases/tag/v0.2.18
