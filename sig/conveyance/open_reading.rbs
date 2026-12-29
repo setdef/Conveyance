@@ -4,16 +4,21 @@ module Conveyance
   class OpenReading
     @reading: Reading
     @left: LeftAlone
-    @staying: Staying
+    @declared: Declarations[_Declaration]
+    @open: Declarations[_Declaration]
 
     # Takes what a language read, and what the project leaves alone.
     def initialize: (Reading reading, LeftAlone left) -> void
 
-    # The reading without the declarations in files that are left alone, and
-    # without the comments and problems that Staying has. The other comments
-    # have no home in a file that is left alone.
+    # The reading without the comments, declarations, and problems in files that are left
+    # alone. A comment that only such a file declares is left out too, with its problems, and
+    # so is one that nothing declares whose homes are all such files. The other comments have
+    # no home in a file that is left alone.
     def to_reading: () -> Reading
 
-    private def kept: (Array[Comment] comments) -> Array[Comment]
+    private def declarations: () -> Array[_Declaration]
+    private def keep?: (Comment comment) -> bool
+    private def only_left?: (Claim claim) -> bool
+    private def left_alone?: (Comment | _Declaration | Problem thing) -> bool
   end
 end

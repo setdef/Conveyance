@@ -25,11 +25,6 @@ module Conveyance
     # Where the comment could go under this name: the ones of `declared` that have it.
     def placement: (Declarations declared) -> Placement
 
-    # Whether only a declaration in a file that `left` leaves alone could take the
-    # comment: one of those `declared` has the name, or all homes are such files.
-    # Ask it of a name that no other file declares.
-    def only_for?: (Declarations declared, LeftAlone left) -> bool
-
     # A problem where the comment starts, about this name, as Problem.about makes it.
     def problem: (parts parts) -> Problem
   end

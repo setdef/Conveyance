@@ -10,8 +10,6 @@ module Conveyance
 
     def placement(declared) = Placement.new(claim: self, candidates: Candidates.new(declarations: declared.named(name), homes: comment.homes))
 
-    def only_for?(declared, left) = declared.has?(name) || comment.homes.all? { |home| left.include?(home) }
-
     def problem(parts) = Problem.about(name, place, parts)
   end
 end
