@@ -29,7 +29,7 @@ module DoxygenProject
     found.moves.map(&:to_s)
   end
 
-  def problems(files) = plan(files).problems.map(&:to_s)
+  def problems(files) = Plans.said(plan(files))
 
   # Asserts that a move changes the files into these, and that a second one has nothing
   # to do.

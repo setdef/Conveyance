@@ -15,8 +15,7 @@ module Conveyance
     # they are read. Empty when each comment is already on its declaration.
     attr_reader moves: Array[Move]
 
-    # Everything about the comments of the run that stops it, sorted by place:
-    # what couldn't be read, each comment without one place to go, and, when
+    # Everything about the comments of the run that stops it: what couldn't be read, each comment without one place to go, and, when
     # neither happens, each name whose documentation would read differently
     # after the move.
     attr_reader problems: Array[Problem]

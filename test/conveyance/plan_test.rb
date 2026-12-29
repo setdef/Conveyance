@@ -13,7 +13,7 @@ class PlanTest < Minitest::Test
 
   def moves(files) = plan(files).moves.map(&:to_s)
 
-  def problems(files) = plan(files).problems.map(&:to_s)
+  def problems(files) = Plans.said(plan(files))
 
   def test_moves_a_comment_onto_the_declaration_with_its_name
     files = { "lib/a.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay\nrefund\n" }
@@ -86,38 +86,38 @@ class PlanTest < Minitest::Test
     plan = only("lib/a.txt", files:)
 
     assert_equal [[], ["sig/a.txt", "lib/a.txt"]], [plan.problems, new_texts(plan).keys]
-    assert_equal ["lib/d.txt:1: void has no declaration. Declare it in sig/d.txt.", "lib/d.txt:3: unreadable"], only("lib/d.txt", files:).problems.map(&:to_s).reject { it.include?("pinned") }
+    assert_equal ["lib/d.txt:1: void has no declaration. Declare it in sig/d.txt.", "lib/d.txt:3: unreadable"], Plans.said(only("lib/d.txt", files:)).reject { it.include?("pinned") }
   end
 
   def test_a_comment_in_the_run_that_the_language_cannot_take_away_stops_it
     files = SPREAD.merge("lib/d.txt" => "cancel: Pinned. Keep.\n", "sig/d.txt" => "cancel\n")
 
-    assert_equal ["lib/d.txt:1: cancel is pinned."], only("sig/d.txt", files:).problems.map(&:to_s)
+    assert_equal ["lib/d.txt:1: cancel is pinned."], Plans.said(only("sig/d.txt", files:))
   end
 
   def test_a_problem_outside_does_not_keep_the_language_from_judging_those_inside
     files = { "lib/a.txt" => "!unreadable\n", "lib/d.txt" => "cancel: Pinned. Keep.\n", "sig/d.txt" => "cancel\n" }
 
-    assert_equal ["lib/d.txt:1: cancel is pinned."], only("lib/d.txt", files:).problems.map(&:to_s)
+    assert_equal ["lib/d.txt:1: cancel is pinned."], Plans.said(only("lib/d.txt", files:))
   end
 
   def test_a_comment_is_in_the_run_when_one_of_the_files_that_declare_it_is
     files = { "lib/a.txt" => "pay: Takes it.\n", "sig/b.txt" => "pay\n", "sig/c.txt" => "pay\n" }
 
-    assert_equal ["lib/a.txt:1: pay is declared at sig/b.txt:1 and sig/c.txt:1. Keep one of them, or move it to sig/a.txt."], only("sig/c.txt", files:).problems.map(&:to_s)
+    assert_equal ["lib/a.txt:1: pay is declared at sig/b.txt:1 and sig/c.txt:1. Keep one of them, or move it to sig/a.txt."], Plans.said(only("sig/c.txt", files:))
     assert_empty only("sig/a.txt", files:).problems
   end
 
   def test_a_comment_outside_that_wants_the_same_declaration_is_a_problem_of_the_one_inside
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Gives it.\n", "sig/a.txt" => "pay\n" }
 
-    assert_equal ["lib/b.txt:1: pay has another comment at lib/a.txt:1. Keep one of the two."], only("lib/a.txt", files:).problems.map(&:to_s)
+    assert_equal ["lib/b.txt:1: pay has another comment at lib/a.txt:1. Keep one of the two."], Plans.said(only("lib/a.txt", files:))
   end
 
   def test_a_comment_outside_with_another_name_on_the_same_declaration_is_a_problem_too
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it.\n", "sig/a.txt" => "pay,refund\n" }
 
-    assert_equal ["lib/b.txt:1: refund gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same."], only("lib/a.txt", files:).problems.map(&:to_s)
+    assert_equal ["lib/b.txt:1: refund gets a different comment at lib/a.txt:1 for the same declaration, sig/a.txt:1. Make the two the same."], Plans.said(only("lib/a.txt", files:))
   end
 
   def test_a_declaration_that_a_comment_does_not_go_onto_does_not_put_it_in_the_run

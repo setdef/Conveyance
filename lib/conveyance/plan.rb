@@ -10,7 +10,7 @@ module Conveyance
       @places = pairing.scope.places
       @moves = pairing.moves
       @rewrite = Rewrite.new(sources, @moves)
-      @problems = Obstacles.new(language, sources, pairing, reading.problems).before(@rewrite).sort_by(&:place)
+      @problems = Obstacles.new(language, sources, pairing, reading.problems).before(@rewrite)
     end
 
     def changes = @rewrite.changes

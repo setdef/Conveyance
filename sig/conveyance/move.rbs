@@ -11,6 +11,9 @@ module Conveyance
     def self.new: (comment: Comment, landings: Array[Landing]) -> instance
     def initialize: (comment: Comment, landings: Array[Landing]) -> void
 
+    # Where the comment starts.
+    def place: () -> Place
+
     # The files the move takes the comment from and puts it in.
     def files: () -> Array[String]
 

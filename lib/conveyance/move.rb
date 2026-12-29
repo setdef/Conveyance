@@ -2,7 +2,9 @@
 
 module Conveyance
   class Move < Data.define(:comment, :landings)
-    def files = [comment.place.file, *landings.map(&:file)]
+    def place = comment.place
+
+    def files = [place.file, *landings.map(&:file)]
 
     def to_s = lines_from(".").join("\n")
 

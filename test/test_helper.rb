@@ -14,4 +14,7 @@ NOTHING_LEFT = Conveyance::LeftAlone.new([], root: ".")
 module Plans
   # The plan that a run makes for the files of one language.
   def self.of(language, sources, selection: Conveyance::WholeProject.new, left: NOTHING_LEFT) = Conveyance::LanguageFiles.new(language:, sources:, left:).plan(selection)
+
+  # What a run says about a plan's problems.
+  def self.said(plan) = Conveyance::WholePlan.new(plans: [plan], unread: [], left_out: []).problems.map(&:to_s)
 end

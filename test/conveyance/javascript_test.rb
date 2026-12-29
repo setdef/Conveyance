@@ -27,7 +27,7 @@ class JavaScriptTest < Minitest::Test
     found.moves.flat_map(&:landings).map { |landing| "#{landing.claim.name} #{landing.claim.place.line} -> #{landing.declaration.place.line}" }
   end
 
-  def problems(...) = plan(...).problems.map(&:to_s)
+  def problems(...) = Plans.said(plan(...))
 
   # Asserts that a move makes the files into these, and that a second one has nothing
   # to do.

@@ -2,7 +2,7 @@
 
 module Conveyance
   class Listing < Data.define(:console, :from)
-    def moves(moves) = moves.sort_by.with_index { |move, order| [move.comment.place, order] }.flat_map { |move| move.lines_from(from) }.each { |line| console.line(line) }
+    def moves(moves) = Place.in_order(moves).flat_map { |move| move.lines_from(from) }.each { |line| console.line(line) }
 
     def revealed(moves) = Disclosure.new(moves:).lines.each { |line| note(line) }
 

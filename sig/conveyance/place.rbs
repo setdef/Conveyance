@@ -3,6 +3,12 @@ module Conveyance
   class Place < Data
     include Comparable
 
+    # Something at a place.
+    interface _Placed
+      # The place.
+      def place: () -> Place
+    end
+
     # The file's path from the project's root, with a `/` between folders on
     # every system, such as `lib/shop/invoice.rb`.
     attr_reader file: String
@@ -13,6 +19,9 @@ module Conveyance
     # Makes a place.
     def self.new: (file: String, line: Integer) -> instance
     def initialize: (file: String, line: Integer) -> void
+
+    # What has a place, sorted by it. Things at one place stay in their order.
+    def self.in_order: [T < _Placed] (Array[T] things) -> Array[T]
 
     # -1, 0, or 1, as this place sorts before, with, or after `other`.
     def <=>: (Place other) -> Integer?

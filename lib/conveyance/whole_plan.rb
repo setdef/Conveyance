@@ -12,7 +12,6 @@ module Conveyance
 
     def shortfall = Shortfall.new(places: plans.map(&:places).reduce(Set[], :|), problems: placed, unread:)
 
-    # Sorted with their order, so that those at one place stay in it.
-    private def placed = plans.flat_map(&:problems).sort_by.with_index { |problem, order| [problem.place, order] }
+    private def placed = Place.in_order(plans.flat_map(&:problems))
   end
 end
