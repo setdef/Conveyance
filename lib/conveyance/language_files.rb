@@ -3,9 +3,13 @@
 module Conveyance
   class LanguageFiles < Data.define(:language, :sources, :left)
     def self.in(project, language)
-      sources = language.layout.read(project) { |alone| language.read(alone) }
-      new(language:, sources:, left: project.left)
+      layout = language.layout
+      narrowed = layout.narrow(project)
+      sources = layout.read(narrowed) { |alone| language.read(alone) }
+      new(language:, sources:, left: narrowed.left)
     end
+
+    def left_out = left.left_out
 
     def plan(selection) = Plan.new(language, sources, selection:, left:)
   end

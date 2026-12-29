@@ -5,6 +5,9 @@ module Conveyance
       # Whether the folder `path` has a `package.json`.
       def root?: (String path) -> bool
 
+      # `project` itself, since no settings leave out a file of it.
+      def narrow: (Project project) -> Project
+
       # The files of `project` that PackageTree finds. Raises FileError as
       # Project#read_tree does.
       def read: (Project project) ?{ (Sources) -> void } -> Sources

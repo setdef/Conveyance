@@ -41,6 +41,8 @@ A project's `leave` lists files and folders that no run changes. Every language 
 
 **A signature file that is left alone is still read,** because a comment that only it declares has to stay without a problem, and nothing else says what it declares. One that the language can't read is passed over. Its declarations take no comment, and are taken out of what the language read before the core pairs anything.
 
+**The settings of a documentation tool can leave out more.** `_Layout#narrow` gives the project as those settings have it, and only that language sees it so. Everything above holds for these files too. Since nobody listed them for Conveyance, a run also says how many of them have a doc comment. A quiet run doesn't look, since it takes another reading of the files.
+
 **The trap:** the documentation that Conveyance compares before and after a move has nothing from an implementation file that is left alone. Where such a file has a comment on a method that a comment elsewhere is on too, nothing checks which of the two the pages print after the move.
 
 The other ways that were weighed:

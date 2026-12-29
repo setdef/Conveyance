@@ -15,10 +15,14 @@ module Conveyance
     @listing: Listing
     @quiet: bool
     @selection: _Selection
+    @omissions: Array[Omission]
 
     # Reports on the comments in `selection` with `listing`, and leaves out what
-    # `-q` leaves out when `quiet`.
-    def initialize: (listing: Listing, selection: _Selection, quiet: bool) -> void
+    # `-q` leaves out when `quiet`. In front of its last line, it says what `omissions` have.
+    def initialize: (listing: Listing, selection: _Selection, quiet: bool, ?omissions: Array[Omission]) -> void
+
+    # The report for a run of `plan`, which also says what the plan left out.
+    def about: (WholePlan plan) -> Report
 
     # The moves a run made. ExitStatus::DONE.
     def moved: (Array[Move] moves) -> Integer
@@ -39,6 +43,7 @@ module Conveyance
     # The moves a run made before a signal stopped its writing.
     def interrupted: (Array[Move] made) -> void
 
+    private def sum_up: (String text) -> void
     private def detail: (Array[Move] moves) -> void
   end
 end

@@ -1,0 +1,24 @@
+module Conveyance
+  class Doxygen
+    # A folder of a project that people could run Doxygen in, where the paths in a Doxyfile
+    # start.
+    class RunFolder < Data
+      # The project's root.
+      attr_reader root: String
+
+      # The path of the folder from there.
+      attr_reader folder: String
+
+      # Makes one.
+      def self.new: (root: String, folder: String) -> instance
+      def initialize: (root: String, folder: String) -> void
+
+      # Where `given` leads, from the project's root. Nil when that is outside of the project. A
+      # folder that the project is in counts as the root.
+      def path: (String given) -> String?
+
+      # Whether something is at `path`, from the project's root.
+      def lead?: (String path) -> bool
+    end
+  end
+end

@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # What the settings of a Doxyfile have Doxygen pass over when it runs in one folder. All paths
+    # are from the project's root.
+    class Exclusion
+      @patterns: FilePatterns
+
+      # The files and folders that `EXCLUDE` has.
+      attr_reader paths: Array[String]
+
+      # Takes `EXCLUDE` and `EXCLUDE_PATTERNS` from `settings`.
+      def initialize: (RunSettings settings) -> void
+
+      # Whether a pattern fits the file or folder `path` itself. None is asked about the root.
+      def fit?: (String path) -> bool
+
+      # Whether either setting is about `path` or a folder that it is in.
+      def cover?: (String path) -> bool
+    end
+  end
+end

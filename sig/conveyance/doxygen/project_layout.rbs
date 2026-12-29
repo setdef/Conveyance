@@ -8,6 +8,9 @@ module Conveyance
       # Whether the folder `path` has such a file.
       def root?: (String path) -> bool
 
+      # `project`, which leaves alone what its Doxyfile leaves out too.
+      def narrow: (Project project) -> Project
+
       # The source files, headers, and Doxyfiles of `project`.
       def read: (Project project) -> Sources
 

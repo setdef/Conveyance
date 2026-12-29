@@ -14,18 +14,17 @@ module Conveyance
     end
 
     def carry_out(action)
-      status = LISTED[action]
-      planned { |plan| status ? @report.would_move(plan.moves, status) : write(plan) }
-    end
-
-    private def write(plan)
-      @progress.doing("writing the files")
-      Transfer.new(project: @planning.project, plan:).report_to(@report)
-    end
-
-    private def planned
       plan = @planning.plan(@progress)
-      plan.problems.empty? ? yield(plan) : @report.refused(plan)
+      report = @report.about(plan)
+      return report.refused(plan) if plan.problems.any?
+
+      status = LISTED[action]
+      status ? report.would_move(plan.moves, status) : write(plan, report)
+    end
+
+    private def write(plan, report)
+      @progress.doing("writing the files")
+      Transfer.new(project: @planning.project, plan:).report_to(report)
     end
   end
 end

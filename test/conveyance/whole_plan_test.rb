@@ -11,7 +11,7 @@ class WholePlanTest < Minitest::Test
   def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), left: NOTHING_LEFT)
 
   # A plan for each of `projects`, which have the files of one language each.
-  def whole(*projects, unread: []) = Conveyance::WholePlan.new(plans: projects.map { |files| plan(files) }, unread:)
+  def whole(*projects, unread: []) = Conveyance::WholePlan.new(plans: projects.map { |files| plan(files) }, unread:, left_out: [])
 
   TILL = { "lib/till.txt" => "pay: Takes it.\n", "sig/till.txt" => "pay\n" }.freeze
 
@@ -20,6 +20,24 @@ class WholePlanTest < Minitest::Test
   LOST = { "lib/app.txt" => "void: Cancels.\nopen: Opens.\n", "sig/app.txt" => "open\n" }.freeze
 
   UNREAD = Conveyance::FileProblem.new(spot: Conveyance::Path.new(file: "lib/b.txt"), message: "not valid UTF-8.")
+
+  # What the settings of a documentation tool leave out.
+  LeftOut = Data.define(:settings, :files) do
+    def omission(selection) = Conveyance::Omission.new(settings:, files: files.select { |file| selection.include?(file) })
+  end
+
+  Only = Data.define(:files) do
+    def include?(file) = files.include?(file)
+  end
+
+  def test_says_how_many_files_are_left_out_and_where
+    left_out = [LeftOut.new(settings: "docs/settings", files: %w[lib/a.txt lib/b.txt]), LeftOut.new(settings: "other", files: [])]
+    said = -> (selection) { Conveyance::WholePlan.new(plans: [], unread: [], left_out:).omissions(selection).map { |omission| omission.line_from("shop") } }
+
+    assert_equal ["2 files with doc comments stay as they are, since they're left out in shop/docs/settings"], said.call(Conveyance::WholeProject.new)
+    assert_equal ["1 file with a doc comment stays as it is, since it's left out in shop/docs/settings"], said.call(Only.new(files: %w[lib/b.txt sig/b.txt]))
+    assert_empty said.call(Only.new(files: %w[lib/c.txt]))
+  end
 
   def test_a_name_in_two_languages_is_two_names
     both = whole(TILL, WEB)

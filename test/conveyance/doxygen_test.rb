@@ -580,7 +580,7 @@ class DoxygenTest < Minitest::Test
     lost.each do |code, header|
       files = { "a.c" => "/** Pays. */\nint pay(int a) { return a; }\n#{code}", "a.h" => "int pay(int a);\n#{header}" }
 
-      assert_equal "1 of 2 doc comments can't move, and this version moves the others only once it can", Conveyance::WholePlan.new(plans: [plan(files)], unread: []).shortfall.to_s, code
+      assert_equal "1 of 2 doc comments can't move, and this version moves the others only once it can", Conveyance::WholePlan.new(plans: [plan(files)], unread: [], left_out: []).shortfall.to_s, code
     end
   end
 

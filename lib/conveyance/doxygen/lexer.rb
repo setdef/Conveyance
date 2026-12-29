@@ -5,6 +5,8 @@ require "strscan"
 module Conveyance
   class Doxygen
     class Lexer
+      include Enumerable
+
       KINDS = { "directive" => Directive, "literal" => Literal }.freeze
 
       # Nothing but a blank line or a directive comes next.

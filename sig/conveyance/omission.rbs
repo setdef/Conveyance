@@ -1,0 +1,30 @@
+module Conveyance
+  # Files that are left out in the settings of a project's documentation tool, so that no run
+  # changes them.
+  interface _LeftOut
+    # Whether the file or folder `path` is one of them. It may not be there.
+    def include?: (String path) -> bool
+
+    # What to say about those in `selection`. Reads the files.
+    def omission: (_Selection selection) -> Omission
+  end
+
+  # What a run says about the files that it left alone for this reason.
+  class Omission < Data
+    # Those with a doc comment.
+    attr_reader files: Array[String]
+
+    # The path of the settings, from the project's root.
+    attr_reader settings: String
+
+    # Makes it.
+    def self.new: (files: Array[String], settings: String) -> instance
+    def initialize: (files: Array[String], settings: String) -> void
+
+    # Whether there is nothing to say.
+    def none?: () -> bool
+
+    # How many files there are, and where they are left out, with that path from `folder`.
+    def line_from: (String folder) -> String
+  end
+end

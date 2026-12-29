@@ -18,6 +18,9 @@ module Conveyance
     def self.new: (language: _Language, sources: Sources, left: LeftAlone) -> instance
     def initialize: (language: _Language, sources: Sources, left: LeftAlone) -> void
 
+    # What the language's documentation tool leaves out.
+    def left_out: () -> Array[_LeftOut]
+
     # The plan for the comments that have a file in `selection`. Raises what the
     # language raises when it can't read the files.
     def plan: (_Selection selection) -> Plan

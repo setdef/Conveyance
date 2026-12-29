@@ -1,13 +1,19 @@
 module Conveyance
   # The folder a project is in, and the only place Conveyance reads or writes.
   class Project
-    @root: String
+    @leave: Array[String]
 
     @reader: ProjectReader
 
     # A project whose root is the folder `root`, which leaves alone the files and
-    # folders of `leave`, paths from there.
-    def initialize: (String root, leave: Array[String]) -> void
+    # folders of `leave`, paths from there, and what `left_out` have.
+    def initialize: (String root, leave: Array[String], ?left_out: Array[_LeftOut]) -> void
+
+    # The path of the root.
+    attr_reader root: String
+
+    # The same project, which also leaves alone what `left_out` have.
+    def without: (Array[_LeftOut] left_out) -> Project
 
     # What the project leaves alone. No file of it is changed.
     def left: () -> LeftAlone

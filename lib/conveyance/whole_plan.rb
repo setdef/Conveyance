@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class WholePlan < Data.define(:plans, :unread)
+  class WholePlan < Data.define(:plans, :unread, :left_out)
+    def omissions(selection) = left_out.map { |one| one.omission(selection) }.reject(&:none?)
+
     def moves = plans.flat_map(&:moves)
 
     def problems = [*unread, *placed]

@@ -1,0 +1,16 @@
+module Conveyance
+  class Doxygen
+    # The runs of Doxygen that a project's Doxyfile could be for. It doesn't say in which folder
+    # Doxygen runs, where its paths start.
+    class LikelyRuns
+      @runs: Array[RunSettings]
+
+      # Takes the `doxyfile` in `file`, a path from the project's `root`.
+      def initialize: (Doxyfile doxyfile, file: String, root: String) -> void
+
+      # What Doxygen reads of `inventory` in each folder from which most of the paths in the
+      # Doxyfile lead to something. At least one.
+      def extents: (Inventory inventory) -> Array[Extent]
+    end
+  end
+end

@@ -82,6 +82,33 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 **Conveyance has Doxygen expand no other macro.** A project's headers can define one name in two ways, and with both branches there, neither is right.
 
+## Which files are left out
+
+A project says in its `Doxyfile` which files are its own to document, and `LeftOut` answers for each file whether it is one of the others. Doxygen could answer that itself only by running in the project with the project's `Doxyfile`, which it never gets. So Conveyance goes by the names of the files. `Input` says whether Doxygen reads one of them, `Exclusion` whether the settings have it passed over, and `Extent` puts the two together.
+
+**Two rules, and one that comes first.** What Doxygen reads is never left out. Of the rest, a file is left out when `EXCLUDE` or `EXCLUDE_PATTERNS` is about it, or when it is a source file and Doxygen reads others. The second rule asks for others because many projects build their pages from the headers alone. It spares headers because in a project with `INPUT = src`, no comment could move otherwise.
+
+**Doxygen's `EXCLUDE` is narrower than it looks.** It turns the setting into a list of files, and takes from a folder only what `FILE_PATTERNS` and `RECURSIVE` would have it read there. So Doxygen reads a file in an excluded folder when `INPUT` lists that file and `FILE_PATTERNS` doesn't fit it. `Reach` has how far Doxygen goes from what a setting lists, for `INPUT` and `EXCLUDE` alike. `Exclusion#cover?` is about everything in the folder, since a project whose pages come from the headers doesn't want new comments in a copied library either.
+
+**A pattern has to fit a name, or the whole path from the root of the disk.** That is why `vendor/*` fits nothing, in every version. `EXCLUDE_PATTERNS` is asked about each folder on the way too, so `vendor` leaves out a folder with that name.
+
+**Doxygen's answer can depend on what the `Doxyfile` doesn't say. A file is then left out only when it is left out in every case.** A check in CI would otherwise fail for what nobody can move at their desk.
+
+- **Capitals:** Doxygen doesn't go by them on macOS and Windows, and does on Linux. So they count in what leaves a file out, and not in what `FILE_PATTERNS` fits. `CASE_SENSE_NAMES = NO` is the same on each system. `YES` isn't: up to 1.13.2, it changes nothing on macOS and Windows.
+- **Links:** Doxygen 1.9.4 doesn't notice links, so it ignores `EXCLUDE_SYMLINKS`. It and 1.9.1 read what is behind a link to a folder under the name of the link, where 1.9.8 and later take the name of the folder. So `EXCLUDE` leaves out nothing through a link, a file that Doxygen finds through one is read, and `EXCLUDE_SYMLINKS` doesn't count. The exception is a file that `EXCLUDE` has under its real path. It is left out, though 1.9.1 and 1.9.4 read it when a link leads there too.
+- **The folder that Doxygen runs in,** where the paths start, isn't in the `Doxyfile`. It is the one of the `Doxyfile` or the project's root, by which has more of the paths. When both have as many, both have to leave a file out.
+- **Where the project is:** `*/test/*` fits every file of a clone in `~/test/shop`. Doxygen then has no pages at all. Such a pattern counts from the project's root on.
+
+**What isn't known leaves nothing out.** `RunSettings` has what a build or a shell fills in. When a line below a setting could bring another value from elsewhere, as an `@INCLUDE` does, `Doxyfile#paths` has one value that nobody knows. A value of `EXCLUDE` that isn't known is dropped alone. One of `INPUT` ends the rule about what Doxygen reads, since any file could be behind it.
+
+**The names are read before the files.** `NameTree` passes over what it can't list, because a folder that is left out must not stop a run, and which ones are left out isn't known yet.
+
+The other ways that were weighed:
+
+- **Have Doxygen list the files,** from copies of the settings about files alone. It would answer for this system, this version, and one folder to run in. It would also read the project's files as they are, where a command such as `\include` has it read any other file.
+- **A header that Doxygen doesn't read is left out as well.** This is what the settings say. A project with `INPUT = src` and its headers elsewhere would then pass the check with all of its comments in the source files.
+- **Read every file, and drop the comments of those that are left out.** Copied code that can't be taken apart would stop the run.
+
 ## What stays, and what stops
 
 **`Linkage` decides whether other files can use something,** by the rules of the language: `static`, an unnamed namespace, a type in a source file, and `main` keep it in its file, and so does a constant in C++ that no header declares. A comment on such a thing stays without a message. For anything else, a missing declaration is a problem.
@@ -122,4 +149,4 @@ Conveyance reads the `Doxyfile` nearest to the root, and passes on only what say
 
 - It doesn't read templates that are defined in files such as `.tpp`, `.inl`, or `.ipp`, and no message says so.
 - It doesn't move a comment on a parameter, and stops there.
-- It doesn't follow `@INCLUDE` in a `Doxyfile`, or take a value with a variable such as `$(HOME)` or `@VERSION@` in it.
+- It doesn't follow `@INCLUDE` in a `Doxyfile`, or go by a value with a variable such as `$(HOME)` or `@VERSION@` in it.

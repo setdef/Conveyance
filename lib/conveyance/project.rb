@@ -2,10 +2,15 @@
 
 module Conveyance
   class Project
-    def initialize(root, leave:)
+    attr_reader :root
+
+    def initialize(root, leave:, left_out: [])
       @root = root
-      @reader = ProjectReader.new(root, LeftAlone.new(leave, root:))
+      @leave = leave
+      @reader = ProjectReader.new(root, LeftAlone.new(leave, root:, left_out:))
     end
+
+    def without(left_out) = Project.new(root, leave: @leave, left_out:)
 
     def left = @reader.left
 

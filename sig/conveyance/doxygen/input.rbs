@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # What the settings of a Doxyfile have Doxygen read when it runs in one folder. All paths are
+    # from the project's root.
+    class Input
+      @known: bool
+
+      @paths: Array[String]
+
+      @reach: Reach
+
+      # What it passes over.
+      attr_reader exclusion: Exclusion
+
+      # Takes them from `settings`.
+      def initialize: (RunSettings settings) -> void
+
+      # Whether Doxygen reads `file`, which it can find under any of `names`. Never when the
+      # settings don't say where the files are, or have something that isn't known.
+      def read?: (String file, Array[String] names) -> bool
+
+      private def start?: (String name) -> bool
+    end
+  end
+end

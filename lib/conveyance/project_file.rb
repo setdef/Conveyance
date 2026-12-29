@@ -7,10 +7,16 @@ module Conveyance
     end
 
     def text
-      text = explaining { File.binread(path) }.force_encoding(Encoding::UTF_8)
+      text = bytes
       raise FileError.about(file, "not valid UTF-8. Save it as UTF-8") unless text.valid_encoding?
 
       text
+    end
+
+    def glimpse
+      bytes.scrub.encode(universal_newline: true)
+    rescue FileError
+      ""
     end
 
     def expect(read)
@@ -27,6 +33,8 @@ module Conveyance
       expect(since)
       explaining { draft.move_into_place }
     end
+
+    private def bytes = explaining { File.binread(path) }.force_encoding(Encoding::UTF_8)
 
     private def path = confined("a file")
   end

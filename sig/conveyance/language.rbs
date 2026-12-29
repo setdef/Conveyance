@@ -19,6 +19,10 @@ module Conveyance
     # Whether the folder `path` can be the root of such a project.
     def root?: (String path) -> bool
 
+    # `project` as the settings of the language's documentation tool have it: one that also leaves
+    # alone what they leave out. Nothing is a problem yet.
+    def narrow: (Project project) -> Project
+
     # The files of `project` that a run reads. Raises FileError as Project#read does.
     # The block says which of those left alone can be read, as for Project#read.
     def read: (Project project) ?{ (Sources) -> void } -> Sources

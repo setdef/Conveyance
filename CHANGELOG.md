@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `conveyance move doxygen` leaves alone the files that are left out in your `Doxyfile`: what `EXCLUDE` and `EXCLUDE_PATTERNS` list, and the source files that `INPUT`, `RECURSIVE`, and `FILE_PATTERNS` don't reach. When these reach none of your source files, as in a project whose pages come from the headers alone, the comments in the source files still move. So do comments whose header is only missing from `INPUT`. A value that a build fills in, such as `@CMAKE_SOURCE_DIR@/lib`, leaves nothing out. You no longer have to list the same folders under `leave`.
+- When files with doc comments are left out like this, `move`, `check`, and `move --dry-run` say how many, as in `conveyance: 3 files with doc comments stay as they are, since they're left out in Doxyfile`. `--quiet` leaves the line out, and exit statuses stay the same.
 - Conveyance no longer promises that a project's comments move together or not at all. This release still moves none when one can't move, and a later release can move those that can. To move all of the comments or none, run `conveyance check` first, and don't run `conveyance move` when it exits with 2.
 - When a comment can't move, the last line of a run says when this version moves the others, as in `conveyance: changed no file: 1 of 2 doc comments can't move, and this version moves the others only once it can`. It says `can't move` where it said `can't be placed`, and when none of the comments can move, it says only how many can't. A last line that counts problems ends with `and this version moves doc comments only once every problem is solved`.
 

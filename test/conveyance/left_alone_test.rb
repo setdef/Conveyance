@@ -45,6 +45,19 @@ class LeftAloneTest < Minitest::Test
     refute alone?([], "lib/a.rb")
   end
 
+  # What the settings of a documentation tool leave out.
+  LeftOut = Data.define(:files) do
+    def include?(file) = files.include?(file)
+  end
+
+  def test_takes_what_the_settings_of_another_tool_leave_out_too
+    keep("lib/a.rb", "lib/b.rb", "lib/c.rb", "sig/.keep")
+    project = Conveyance::Project.new(@root, leave: %w[lib/a.rb]).without([LeftOut.new(files: %w[lib/b.rb])])
+
+    assert_equal [true, true, false], %w[lib/a.rb lib/b.rb lib/c.rb].map { |file| project.left.include?(file) }
+    assert_equal %w[lib/c.rb], project.read("lib/**/*.rb", folders: %w[lib], declaring: []).map(&:first)
+  end
+
   def test_a_name_is_not_a_pattern
     keep("lib/[a]/b.rb", "lib/a/b.rb", "lib/c.rb")
 

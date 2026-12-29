@@ -1,0 +1,12 @@
+module Conveyance
+  class Doxygen
+    # The way from a file or folder up to the project's root.
+    module Steps
+      # The path of the root.
+      ROOT: String
+
+      # `path`, each folder that it is in from the innermost on, and the root last.
+      def self.of: (String path) -> Array[String]
+    end
+  end
+end

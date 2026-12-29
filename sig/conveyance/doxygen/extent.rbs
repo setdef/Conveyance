@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # Which files of a project are in its pages when Doxygen runs in one folder.
+    class Extent
+      @passed: Set[String]
+
+      @exclusion: Exclusion
+
+      @reaches: bool
+
+      # Finds those in `inventory` that Doxygen reads when it has `input`.
+      def initialize: (Input input, Inventory inventory) -> void
+
+      # Whether the file or folder `path` is left out: Doxygen reads nothing there, and either the
+      # settings have it pass over that, or it is a source file and Doxygen reads others.
+      def leave_out?: (String path) -> bool
+
+      private def unread?: (String path) -> bool
+    end
+  end
+end

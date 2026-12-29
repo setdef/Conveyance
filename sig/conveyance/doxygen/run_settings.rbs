@@ -1,0 +1,41 @@
+module Conveyance
+  class Doxygen
+    # What a Doxyfile says about files when Doxygen runs in one folder, where its paths start. It is
+    # as much as anyone can know without the build, the shell, or the other files that the Doxyfile
+    # is used with.
+    class RunSettings < Data
+      OPEN: Regexp
+
+      ABSOLUTE: Regexp
+
+      # The Doxyfile.
+      attr_reader doxyfile: Doxyfile
+
+      # The folder.
+      attr_reader start: RunFolder
+
+      # Makes them.
+      def self.new: (doxyfile: Doxyfile, start: RunFolder) -> instance
+      def initialize: (doxyfile: Doxyfile, start: RunFolder) -> void
+
+      # How many paths in the Doxyfile lead to something in the project.
+      def lead: () -> Integer
+
+      # Whether every value of the settings `names` is known.
+      def known?: (*String names) -> bool
+
+      # The setting `name` as a switch, which is neither on nor off when it isn't known.
+      def switch: (String name) -> Switch
+
+      # The known values of the setting `name` as patterns, for which capitals don't count with
+      # `fold`.
+      def patterns: (String name, fold: bool) -> FilePatterns
+
+      # Where the known values of the setting `name` lead, from the project's root. It leaves out
+      # those outside of the project. A folder that the project is in counts as the root.
+      def paths: (String name) -> Array[String]
+
+      private def known: (String name) -> Array[String]
+    end
+  end
+end

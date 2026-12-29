@@ -3,6 +3,8 @@ module Conveyance
     # Takes the text of a file apart as a C or C++ compiler would, so that a quote in a
     # comment or a `/*` in a string isn't taken for a start.
     class Lexer
+      include Enumerable[Part | Remark]
+
       KINDS: Hash[String, singleton(Part)]
 
       APART: Regexp

@@ -272,6 +272,13 @@ class ProjectTest < Minitest::Test
     assert_equal ["lib/a: #{why}", "lib/c: #{why}"], message.lines(chomp: true).sort
   end
 
+  def test_a_glimpse_of_a_file_stops_nothing
+    FileUtils.mkdir_p(File.join(@root, "lib"))
+    File.binwrite(File.join(@root, "lib/latin.rb"), "caf\xE9\r\nb\r\n")
+
+    assert_equal ["caf\uFFFD\nb\n", ""], %w[lib/latin.rb lib/gone.rb].map { |file| Conveyance::ProjectFile.new(root: @root, file:).glimpse }
+  end
+
   # Text that looks around as it is written.
   class Beside
     attr_reader :found

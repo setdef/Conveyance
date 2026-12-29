@@ -8,9 +8,15 @@ module Conveyance
     # What kept the files of the other languages from being read.
     attr_reader unread: Array[unread]
 
+    # What each language's documentation tool leaves out.
+    attr_reader left_out: Array[_LeftOut]
+
     # Makes a plan of plans.
-    def self.new: (plans: Array[Plan], unread: Array[unread]) -> instance
-    def initialize: (plans: Array[Plan], unread: Array[unread]) -> void
+    def self.new: (plans: Array[Plan], unread: Array[unread], left_out: Array[_LeftOut]) -> instance
+    def initialize: (plans: Array[Plan], unread: Array[unread], left_out: Array[_LeftOut]) -> void
+
+    # What to say about files in `selection` that are left out. Reads all of those files.
+    def omissions: (_Selection selection) -> Array[Omission]
 
     # The moves of every plan.
     def moves: () -> Array[Move]

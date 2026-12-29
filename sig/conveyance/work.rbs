@@ -17,7 +17,6 @@ module Conveyance
     # nothing. `move` moves them, and reports the moves.
     def carry_out: (String action) -> Integer
 
-    private def write: (WholePlan plan) -> Integer
-    private def planned: () { (WholePlan plan) -> Integer } -> Integer
+    private def write: (WholePlan plan, Report report) -> Integer
   end
 end

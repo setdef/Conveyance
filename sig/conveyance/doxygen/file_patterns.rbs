@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # Patterns such as `*.c` and `*/vendor/*`, which Doxygen compares with the name of a file or
+    # folder and with its whole path.
+    class FilePatterns
+      WILDCARDS: Integer
+
+      @patterns: Array[String]
+
+      @root: String
+
+      @fold: bool
+
+      # Takes `texts` as a Doxyfile has them, for the project at `root`. With `fold`, capitals
+      # don't count.
+      def initialize: (Array[String] texts, root: String, fold: bool) -> void
+
+      # Whether a pattern fits `path`, or there is none that has to.
+      def pass?: (String path) -> bool
+
+      # Whether a pattern fits `path`, from the project's root.
+      def fit?: (String path) -> bool
+
+      private def base: (String pattern) -> String
+      private def match?: (String pattern, String path) -> bool
+    end
+  end
+end

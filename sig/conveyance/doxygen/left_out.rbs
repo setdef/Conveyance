@@ -1,0 +1,29 @@
+module Conveyance
+  class Doxygen
+    # The files of a project that are left out in its Doxyfile. Where Doxygen's answer depends on
+    # the folder that it runs in, on the system, or on what the Doxyfile doesn't say, a file isn't
+    # one of them. An `_LeftOut`.
+    class LeftOut
+      @files: Set[String]
+
+      @extents: Array[Extent]
+
+      @commented: CommentedFiles
+
+      # The path of the Doxyfile.
+      attr_reader settings: String
+
+      # Those of `project`, or none when it has no Doxyfile.
+      def self.in: (Project project) -> Array[LeftOut]
+
+      # Takes the project's `root`, its files, and the path of its Doxyfile, which is read now.
+      def initialize: (root: String, inventory: Inventory, settings: String) -> void
+
+      # Whether the file or folder `path` is one of them.
+      def include?: (String path) -> bool
+
+      # What to say about those in `selection` that have a doc comment. Reads each up to there.
+      def omission: (_Selection selection) -> Omission
+    end
+  end
+end

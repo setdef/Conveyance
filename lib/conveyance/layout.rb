@@ -4,6 +4,8 @@ module Conveyance
   class Layout < Data.define(:folders, :patterns, :given, :declaring)
     def root?(path) = folders.all? { |folder| File.directory?(File.join(path, folder)) }
 
+    def narrow(project) = project
+
     def read(project, &)
       project.read(*patterns, folders:, declaring:, &)
     rescue FileError => error

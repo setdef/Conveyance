@@ -2,16 +2,19 @@
 
 module Conveyance
   class Report
-    def initialize(listing:, selection:, quiet:)
+    def initialize(listing:, selection:, quiet:, omissions: [])
       @selection = selection
       @summary = Summary.new(console: listing.console, quiet:)
       @listing = listing
       @quiet = quiet
+      @omissions = omissions
     end
+
+    def about(plan) = @quiet ? self : Report.new(listing: @listing, selection: @selection, quiet: false, omissions: plan.omissions(@selection))
 
     def moved(moves)
       detail(moves)
-      @summary.say(moves.empty? ? "every doc comment#{@selection} is on its declaration" : "moved #{Tally.comments(moves)}")
+      sum_up(moves.empty? ? "every#{' other' if @omissions.any?} doc comment#{@selection} is on its declaration" : "moved #{Tally.comments(moves)}")
       ExitStatus::DONE
     end
 
@@ -21,7 +24,7 @@ module Conveyance
 
       @listing.moves(moves)
       @listing.revealed(moves)
-      @summary.say("#{Tally.comments(moves)} would move")
+      sum_up("#{Tally.comments(moves)} would move")
       status
     end
 
@@ -32,18 +35,24 @@ module Conveyance
 
     def refused(obstacle)
       @listing.problems(obstacle.problems)
-      @summary.say("changed no file: #{obstacle.shortfall}")
+      sum_up("changed no file: #{obstacle.shortfall}")
       ExitStatus::PROBLEM
     end
 
     def stopped(made, problems)
       detail(made)
       @listing.problems(problems)
-      @summary.say("stopped with #{Tally.comments(made)} moved. Running the same command again finishes the move")
+      sum_up("stopped with #{Tally.comments(made)} moved. Running the same command again finishes the move")
       ExitStatus::PROBLEM
     end
 
     def interrupted(made) = detail(made)
+
+    private def sum_up(text)
+      @omissions.each { |omission| @summary.say(omission.line_from(@listing.from)) }
+      # How the run ended comes last.
+      @summary.say(text)
+    end
 
     private def detail(moves)
       @listing.moves(moves) unless @quiet

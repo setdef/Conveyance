@@ -72,6 +72,31 @@ class RunTest < Minitest::Test
 
   def said(text) = "conveyance: #{text}\n"
 
+  # What the settings of a documentation tool leave out.
+  LeftOut = Data.define(:files) do
+    def include?(file) = files.include?(file)
+
+    def omission(selection) = Conveyance::Omission.new(settings: "docs/settings", files: files.select { |file| selection.include?(file) })
+  end
+
+  # A layout that has such settings.
+  class Narrow < SimpleDelegator
+    def narrow(project) = project.without([LeftOut.new(files: %w[lib/b.txt])])
+  end
+
+  def test_says_in_front_of_the_last_line_what_is_left_out
+    keep("lib/b.txt", "refund: Gives it back.\n!Broken.\n")
+    language = MadeUpLanguage.new(layout: Narrow.new(LAYOUT))
+    left = "1 file with a doc comment stays as it is, since it's left out in docs/settings"
+    move = "lib/a.txt:1: pay -> sig/a.txt:1\n"
+
+    assert_equal [1, move, said(left) + said("1 doc comment would move")], run_in(@root, "check", language:)
+    assert_equal [1, move, ""], run_in(@root, "check", language:, quiet: true)
+    assert_equal [0, move, said(left) + said("moved 1 doc comment")], run_in(language:)
+    assert_equal [0, "", said(left) + said("every other doc comment is on its declaration")], run_in(language:)
+    assert_equal [0, "", said("every doc comment that --only names is on its declaration")], run_in(language:, paths: ["lib/a.txt"])
+  end
+
   def test_moves_each_comment_and_lists_the_moves
     assert_equal [0, "lib/a.txt:1: pay -> sig/a.txt:1\n", said("moved 1 doc comment")], run_in
     assert_equal ["", "pay: Takes it.\n"], texts

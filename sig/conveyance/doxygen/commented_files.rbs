@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # The files of a project that have a doc comment.
+    class CommentedFiles < Data
+      # The project's root.
+      attr_reader root: String
+
+      # What tells a doc comment from others.
+      attr_reader vocabulary: Vocabulary
+
+      # Makes it. No file is read yet.
+      def self.new: (root: String, vocabulary: Vocabulary) -> instance
+      def initialize: (root: String, vocabulary: Vocabulary) -> void
+
+      # Those of `files`. Reads each up to its first doc comment, also one that can't be taken
+      # apart into code.
+      def among: (Array[String] files) -> Array[String]
+    end
+  end
+end

@@ -9,6 +9,8 @@ module Conveyance
 
       def root?(path) = SIGNS.any? { |name| File.file?(File.join(path, name)) }
 
+      def narrow(project) = project.without(LeftOut.in(project))
+
       def read(project) = project.read_tree(SourceTree)
 
       def to_s = Series.new(items: SIGNS, word: "or").to_a.join
