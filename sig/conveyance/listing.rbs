@@ -20,5 +20,14 @@ module Conveyance
 
     # A line on standard error for each problem, in the order given.
     def problems: (Array[Problem | unread] problems) -> void
+
+    # A line on standard error for each of `omissions`.
+    def omissions: (Array[Omission] omissions) -> void
+
+    # What `init` wrote in the settings file, on standard error.
+    def settings: (MoveBlock block) -> void
+
+    # A line on standard error about the run as a whole, which starts with `conveyance:`.
+    def note: (String text) -> void
   end
 end

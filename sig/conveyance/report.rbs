@@ -11,15 +11,13 @@ module Conveyance
       def shortfall: () -> (Shortfall | Tally)
     end
 
-    @summary: Summary
     @listing: Listing
-    @quiet: bool
     @selection: _Selection
     @omissions: Array[Omission]
 
-    # Reports on the comments in `selection` with `listing`, and leaves out what
-    # `-q` leaves out when `quiet`. In front of its last line, it says what `omissions` have.
-    def initialize: (listing: Listing, selection: _Selection, quiet: bool, ?omissions: Array[Omission]) -> void
+    # Reports on the comments in `selection` with `listing`. In front of its last line, it says
+    # what `omissions` have.
+    def initialize: (Listing listing, ?selection: _Selection, ?omissions: Array[Omission]) -> void
 
     # The report for a run of `plan`, which also says what the plan left out.
     def about: (WholePlan plan) -> Report
@@ -45,6 +43,5 @@ module Conveyance
 
     private def settled: () -> String
     private def sum_up: (String text) -> void
-    private def detail: (Array[Move] moves) -> void
   end
 end

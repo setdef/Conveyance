@@ -9,7 +9,7 @@ module Conveyance
     def selection(paths, folder) = paths.empty? ? WholeProject.new : Selection.new(paths, root: folder.path, from: current)
 
     def report(folder, quiet:, selection: WholeProject.new)
-      Report.new(listing: Listing.new(console:, from: path_to(folder)), selection:, quiet:)
+      (quiet ? QuietReport : Report).new(Listing.new(console:, from: path_to(folder)), selection:)
     end
 
     def progress(quiet:) = Progress.new(console:, shown: !quiet)

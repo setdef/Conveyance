@@ -2,26 +2,24 @@
 
 module Conveyance
   class Report
-    def initialize(listing:, selection:, quiet:, omissions: [])
+    def initialize(listing, selection: WholeProject.new, omissions: [])
       @selection = selection
-      @summary = Summary.new(console: listing.console, quiet:)
       @listing = listing
-      @quiet = quiet
       @omissions = omissions
     end
 
-    def about(plan) = @quiet ? self : Report.new(listing: @listing, selection: @selection, quiet: false, omissions: plan.omissions(@selection))
+    def about(plan) = Report.new(@listing, selection: @selection, omissions: plan.omissions(@selection))
 
     def moved(moves)
-      detail(moves)
+      interrupted(moves)
       sum_up(moves.empty? ? settled : "moved #{Tally.comments(moves)}")
       ExitStatus::DONE
     end
 
     def would_move(moves, status)
-      # The list is why a check fails, so it prints when quiet too.
       return moved(moves) if moves.empty?
 
+      # The list is why a check fails, so a quiet report has it too.
       @listing.moves(moves)
       @listing.revealed(moves)
       sum_up("#{Tally.comments(moves)} would move")
@@ -29,7 +27,7 @@ module Conveyance
     end
 
     def wrote(block)
-      @summary.say("wrote #{Path.new(file: Settings::FILE).from(@listing.from)}:", *block.to_s.lines(chomp: true))
+      @listing.settings(block)
       ExitStatus::DONE
     end
 
@@ -40,27 +38,24 @@ module Conveyance
     end
 
     def stopped(made, problems)
-      detail(made)
+      interrupted(made)
       @listing.problems(problems)
       sum_up("stopped with #{Tally.comments(made)} moved. Running the same command again finishes the move")
       ExitStatus::PROBLEM
     end
 
-    def interrupted(made) = detail(made)
+    def interrupted(made)
+      @listing.moves(made)
+      @listing.revealed(made)
+    end
 
     # One that would go into a header that is left out stays, and isn't on its declaration.
     private def settled = @omissions.empty? ? "every doc comment#{@selection} is on its declaration" : "no other doc comment#{@selection} has to move"
 
     private def sum_up(text)
-      @omissions.each { |omission| @summary.say(omission.line_from(@listing.from)) }
+      @listing.omissions(@omissions)
       # How the run ended comes last.
-      @summary.say(text)
-    end
-
-    private def detail(moves)
-      @listing.moves(moves) unless @quiet
-      # Quiet or not, nobody publishes a hidden note without being told.
-      @listing.revealed(moves)
+      @listing.note(text)
     end
   end
 end
