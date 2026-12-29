@@ -38,7 +38,7 @@ document {
             node jsdoc description="The JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, as the project's TypeScript reads them, onto the declaration files beside them. They always move as they are written." {
                 max 1
             }
-            node doxygen description="The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written." {
+            node doxygen description="The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written. Files that the project's `Doxyfile` leaves out stay as they are." {
                 max 1
             }
         }

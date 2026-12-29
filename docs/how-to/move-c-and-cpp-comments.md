@@ -10,7 +10,7 @@ You need:
 
 You don't have to build the project first, or say where its include folders are. The comments that are in a header already stay there, so a library that is only headers has nothing to move.
 
-Conveyance reads every source file in the project, also those that your `Doxyfile` leaves out. If comments in some of them should stay, as in code that you copied from elsewhere or in examples, [leave those files alone](leave-files-alone.md) in the settings first.
+Conveyance leaves alone the files that your `Doxyfile` leaves out, as with `EXCLUDE`. If comments in other files should stay too, as in code that you copied from elsewhere or in examples, [leave those files alone](leave-files-alone.md#choose-what-to-list-in-a-c-or-c-project) first.
 
 ## 1. Write down what moves
 
@@ -78,7 +78,9 @@ If every line has an arrow, go on with the next step. If lines say what is wrong
 
 If there are too many for one sitting, [move the comments in parts](move-in-parts.md).
 
-If you expected more lines, look for [comments that Conveyance passes over](../reference/c-and-cpp.md#comments-that-move) without a word:
+If you expected more lines, look at the end of the output first. When your `Doxyfile` leaves out files with doc comments, a line there says how many. To have the comments in such a file move, take it out of `EXCLUDE`.
+
+Then look for [comments that Conveyance passes over](../reference/c-and-cpp.md#comments-that-move) without a word:
 
 - **Those with a command such as `\fn` or `\file`,** which [says what the comment is about](../reference/c-and-cpp.md#commands-that-keep-a-comment-in-place). If the function is right below the comment, take out `\fn` and what is behind it on its line, and the comment moves.
 - **Those above an `#include`.** They count as comments about the file. If one is about the function below, put it right above that function.

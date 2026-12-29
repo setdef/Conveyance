@@ -70,7 +70,7 @@ The JSDoc comments in `.js`, `.jsx`, `.mjs`, and `.cjs` files, as the project's 
 
 ### `doxygen`
 
-The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written.
+The Doxygen comments in C and C++ source files, such as `.c` and `.cpp`, onto the declarations in the project's headers. They always move as they are written. Files that the project's `Doxyfile` leaves out stay as they are.
 
 ## `leave`
 

@@ -41,6 +41,20 @@ lib/shop/till.rb:30: Shop::Till#empty has no declaration. Declare it in sig/shop
 
 A problem in a file starts with the place, or with the file alone when it is about the whole file. It says what is wrong, and then [what to do](../how-to/fix-what-stops-a-move.md). A run lists all that it finds, not only the first, also with `--quiet`. A minor release [can shorten that list](command.md#when-a-comment-cant-move) for `move --quiet`. What keeps a run from starting, such as a mistake on the command line or a word that the settings file can't have, is one line that starts with `conveyance:`.
 
+## Files that a `Doxyfile` leaves out
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance: 3 files with doc comments stay as they are, since they're left out in docs/Doxyfile
+```
+<!-- SPDX-SnippetEnd -->
+
+A run about `doxygen` comments says how many source files and headers with a doc comment [the project's `Doxyfile` leaves out](c-and-cpp.md#files-that-the-doxyfile-leaves-out). The line is in front of the summary, whatever the summary says. With `--only`, it counts the files among those that `--only` names. `--quiet` leaves it out. It doesn't change the exit status.
+
 ## Summaries
 
 The last line sums up the run. `--quiet` leaves it out.
@@ -49,13 +63,14 @@ The last line sums up the run. `--quiet` leaves it out.
 | - | - |
 | `conveyance: moved 4 doc comments` | 0 |
 | `conveyance: every doc comment is on its declaration` | 0 |
+| `conveyance: no other doc comment has to move`, after a line about [files that a `Doxyfile` leaves out](#files-that-a-doxyfile-leaves-out) | 0 |
 | `conveyance: 4 doc comments would move`, after `move --dry-run` | 0 |
 | `conveyance: 4 doc comments would move`, after `check` | 1 |
 | `conveyance: changed no file: 1 of 4 doc comments can't move, and this version moves the others only once it can` | 2 |
 | `conveyance: changed no file: 1 problem, and this version moves doc comments only once every problem is solved` | 2 |
 | `conveyance: stopped with 2 doc comments moved. Running the same command again finishes the move` | 2 |
 
-With `--only`, the second reads `every doc comment that --only names is on its declaration`.
+With `--only`, the second reads `every doc comment that --only names is on its declaration`, and the third `no other doc comment that --only names has to move`.
 
 ## Hidden text
 

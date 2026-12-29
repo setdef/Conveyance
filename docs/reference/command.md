@@ -52,7 +52,7 @@ Without a kind, it moves every kind that the project's settings list. In a proje
 
 To read `jsdoc` comments, Conveyance needs Node.js, and TypeScript 4.9 to 6.0, or 7.1 or a later 7. It looks for TypeScript in the project and in the folders above it, in `node_modules` or in what Yarn's Plug'n'Play installed. Pages that the JSDoc tool builds from `.js` files lose the comments that move.
 
-To read `doxygen` comments, Conveyance needs Doxygen 1.9.1 or later on your `PATH`. It gives Doxygen a copy of the project's files, and of the project's `Doxyfile` only the settings that say how to read code and comments, such as `PREDEFINED`.
+To read `doxygen` comments, Conveyance needs Doxygen 1.9.1 or later on your `PATH`. It gives Doxygen a copy of the project's files, and of the project's `Doxyfile` only the settings that say how to read code and comments, such as `PREDEFINED`. Files that the `Doxyfile` leaves out, as with `EXCLUDE`, stay as they are.
 
 <!--
 SPDX-SnippetBegin
@@ -225,7 +225,7 @@ Works on the project in this folder, not the current one. The folder has to be t
 
 ### `-q, --quiet`
 
-Leaves out the summary, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and a run that fails still says why.
+Leaves out the summary, how many files a `Doxyfile` leaves out, what a run is doing, and the moves that were made. `check` and `--dry-run` still list what would move, and a run that fails still says why.
 
 - **Commands:** every command
 

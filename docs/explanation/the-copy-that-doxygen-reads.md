@@ -1,6 +1,6 @@
 # About the copy that Doxygen reads
 
-Conveyance asks Doxygen what each comment in a C or C++ project documents. Doxygen never sees the project itself, though. Conveyance makes a copy of the code, changes it, and has Doxygen read that. This page is about why, and about what follows from it: why comments move that your pages have never shown, and why a macro in your code can stop a move.
+Conveyance asks Doxygen what each comment in a C or C++ project documents. Doxygen never sees the project itself, though. Conveyance makes a copy of the code, changes it, and has Doxygen read that. This page is about why, and about what follows from it: why comments move that your pages have never shown, why others stay because of your `Doxyfile`, and why a macro in your code can stop a move.
 
 ## Why Doxygen
 
@@ -38,7 +38,17 @@ That works when each branch is whole. When one says `long`, the other says `int`
 
 **Doxygen doesn't say where a comment is.** It says what the text of a function's documentation is, and not which lines it came from. With marks, the answer is plain: the function whose documentation has mark 12 is the one that comment 12 is about.
 
-The price is time, since Doxygen has to read the whole project, and a folder that appears in your project during a run and goes when it ends. On a Mac with Apple silicon, checking [muParser](https://github.com/beltoforion/muparser), with 28 files, takes about a second, and [lwIP](https://github.com/lwip-tcpip/lwip), with 482, takes about ten.
+The price is time, since Doxygen has to read all of that, and a folder that appears in your project during a run and goes when it ends. On a Mac with Apple silicon, checking [muParser](https://github.com/beltoforion/muparser), with 28 files, takes about a second, and [lwIP](https://github.com/lwip-tcpip/lwip), with 482, takes about ten.
+
+## Why some files aren't in it
+
+Many projects have code in them that isn't theirs, such as a copy of SQLite. Few people who run Conveyance there expect a change in it, and many have already told Doxygen that it isn't theirs to document, with `EXCLUDE` in the `Doxyfile`. So Conveyance leaves those files alone, and nobody has to list them twice.
+
+`INPUT` looks like the same thing from the other side, and it isn't. Many projects list only their headers there, or their headers and some examples, because the pages are about those. That doesn't make the source files somebody else's. The comments in them are just the ones that the pages lack. If Conveyance went by `INPUT`, they would stay in the source files, and the check would pass. So comments move that are in none of the files that your pages are built from, and only what somebody has excluded stays.
+
+Some `Doxyfile`s are templates, with paths such as `@CMAKE_SOURCE_DIR@/lib` that a build fills in. Conveyance can't know those, so they leave nothing out. A message about a file that isn't yours is easy to act on. A comment that stayed because of a wrong guess at a path is hard to notice.
+
+The reference has [the exact rules](../reference/c-and-cpp.md#files-that-the-doxyfile-leaves-out).
 
 ## Why a macro can stop a move
 

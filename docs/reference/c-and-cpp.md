@@ -9,7 +9,7 @@
 | Source files | `.c`, `.cc`, `.cpp`, `.cxx`, and `.c++` |
 | Headers | `.h`, `.hh`, `.hpp`, `.hxx`, and `.h++` |
 
-Conveyance reads them everywhere below the project's root, whatever `INPUT` and `EXCLUDE` in the project's `Doxyfile` say, except in:
+Conveyance reads them everywhere below the project's root, except in:
 
 - files and folders whose names start with a dot
 - a folder that a build wrote, which has `CMakeCache.txt`, `build.ninja`, or `meson-private` in it
@@ -17,6 +17,8 @@ Conveyance reads them everywhere below the project's root, whatever `INPUT` and 
 - folders of installed packages: `node_modules`, `vcpkg_installed`, and `vendor/bundle`
 - a folder of vcpkg's, which has `.vcpkg-root` in it
 - an unpacked app of Conveyance's
+
+Files that [the project's `Doxyfile` leaves out](#files-that-the-doxyfile-leaves-out) stay as they are, like those under [`leave`](settings.md#leave).
 
 A folder is a project's root when it has `.config/conveyance/config.kdl`, `Doxyfile`, `CMakeLists.txt`, `meson.build`, `configure.ac`, or `Makefile` in it.
 
@@ -102,10 +104,24 @@ A `Doxyfile` is optional. Conveyance takes the one nearest to the root, by any o
 | `JAVADOC_BANNER` | Whether a comment that starts with a row of stars is a doc comment |
 | `ENABLED_SECTIONS` | Which sections between `\cond` and `\endcond` are documented |
 | `CPP_CLI_SUPPORT` and `TYPEDEF_HIDES_STRUCT` | How Doxygen reads the code |
+| `EXCLUDE`, `EXCLUDE_PATTERNS`, and `CASE_SENSE_NAMES` | [Which files stay as they are](#files-that-the-doxyfile-leaves-out) |
 
 No other setting counts. Conveyance doesn't follow `@INCLUDE`, and leaves out a value in `PREDEFINED` or `ENABLED_SECTIONS` that has a `\`, an `@`, a quote, a comment, or a variable such as `$(HOME)` in it.
 
 `__attribute__`, `__declspec`, and `__extension__` don't need an entry in `PREDEFINED`.
+
+### Files that the `Doxyfile` leaves out
+
+`EXCLUDE` and `EXCLUDE_PATTERNS` leave out the source files and headers that they list or fit, and everything in such a folder. The comments in these files stay, and no comment goes onto a declaration in them. A comment on what only such a header declares stays in the source file, without a message. A run says [how many files with doc comments](output.md#files-that-a-doxyfile-leaves-out) are left out.
+
+`INPUT`, `RECURSIVE`, and `FILE_PATTERNS` leave nothing out. With `INPUT = include`, the comments in `src` move all the same, and with `INPUT = src`, the headers in `include` take them. A file in a folder under `EXCLUDE` is left out also when `INPUT` lists it.
+
+Conveyance reads the two settings like this:
+
+- **A path** in `EXCLUDE` starts from the folder of the `Doxyfile` or from the project's root: from the one where more of the paths in `INPUT` and `EXCLUDE` lead to something. When both have as many, a file is left out only when it is left out from both.
+- **A pattern** in `EXCLUDE_PATTERNS` has to fit the name of a file or folder, or its whole path from the root of the disk. `vendor` and `*/vendor/*` leave out what is in a folder `vendor`, and `vendor/*` leaves out nothing.
+- **Capitals** count on every system. With `CASE_SENSE_NAMES = NO`, they don't count in `EXCLUDE_PATTERNS`.
+- **A value that a build fills in** leaves nothing out. That is any value with a `$`, `@`, `%`, `{`, `}`, `\`, or `[!` in it, such as `@CMAKE_SOURCE_DIR@/lib`. A setting with a line such as `@INCLUDE` below it leaves nothing out either.
 
 ## Doxygen
 

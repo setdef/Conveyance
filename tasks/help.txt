@@ -15,9 +15,10 @@ Flags:
   -C, --project <dir>  Works on the project in this folder, not the current one.
                        The folder has to be the project's root, since Conveyance
                        doesn't look in the folders above it.
-  -q, --quiet          Leaves out the summary, what a run is doing, and the
-                       moves that were made. `check` and `--dry-run` still list
-                       what would move, and a run that fails still says why.
+  -q, --quiet          Leaves out the summary, how many files a `Doxyfile`
+                       leaves out, what a run is doing, and the moves that were
+                       made. `check` and `--dry-run` still list what would move,
+                       and a run that fails still says why.
       --no-input       Never asks a question. Only `init` asks any, and with
                        this flag it says what is missing instead.
   -h, --help           Print help, or a command's help after its name

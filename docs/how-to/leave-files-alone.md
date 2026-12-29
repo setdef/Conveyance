@@ -34,7 +34,33 @@ A path may lead to nothing. So you can list a folder that is only there after a 
 
 ## Choose what to list in a C or C++ project
 
-Many C and C++ projects have libraries of other people in folders such as `third_party` or `extern`. List them, or Conveyance moves the comments there too. If there are doc comments in your example programs, list their folder as well. No header declares the functions of an example, so each comment on one would stop the move:
+Conveyance already leaves alone what your `Doxyfile` leaves out, such as a folder under `EXCLUDE`. Run `conveyance check` to see whether there is any:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+conveyance: 3 files with doc comments stay as they are, since they're left out in Doxyfile
+```
+<!-- SPDX-SnippetEnd -->
+
+Look for others that should stay. Many C and C++ projects have libraries of other people in folders such as `third_party` or `extern`, and Conveyance moves the comments there too when nothing leaves them out. If there are doc comments in your example programs, their folder counts as well. No header declares the functions of an example, so each comment on one would stop the move.
+
+If your pages can do without those files, add them to `EXCLUDE` in the `Doxyfile`. Doxygen and Conveyance both pass over them then:
+
+<!--
+SPDX-SnippetBegin
+SPDX-License-Identifier: MIT-0
+SPDX-SnippetCopyrightText: 2026 setdef
+-->
+```text
+EXCLUDE = third_party src/sqlite3.c examples
+```
+<!-- SPDX-SnippetEnd -->
+
+If you want them on your pages, or have no `Doxyfile`, list them after `leave`:
 
 <!--
 SPDX-SnippetBegin
@@ -47,7 +73,9 @@ leave "third_party" "src/sqlite3.c" "examples"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Conveyance doesn't go by `EXCLUDE` in your `Doxyfile`, so what is there has to be here too. You don't have to list Git submodules, the packages that npm, vcpkg, or Bundler installed, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
+If a file under `EXCLUDE` or `EXCLUDE_PATTERNS` isn't left alone, look up [how Conveyance reads the two](../reference/c-and-cpp.md#files-that-the-doxyfile-leaves-out). A pattern such as `vendor/*` fits nothing, for example, and `*/vendor/*` does.
+
+You don't have to list Git submodules, the packages that npm, vcpkg, or Bundler installed, or the folders that CMake, Ninja, and Meson build in. [Conveyance passes over those](../reference/c-and-cpp.md#files).
 
 ## Choose what to list for generated signatures
 
