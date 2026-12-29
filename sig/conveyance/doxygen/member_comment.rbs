@@ -8,13 +8,15 @@ module Conveyance
 
       @code: CommentedCode
 
-      # Takes the comment, what it is on, and the code below it.
-      def initialize: (DocComment comment, JoinedMembers joined, CommentedCode code) -> void
+      @headers: HeaderView
+
+      # Takes what the comment is on, and the comment.
+      def initialize: (JoinedMembers joined, SourceComment found) -> void
 
       # Where it goes, or nil when it stays.
-      def destination: (HeaderView headers) -> (Destination | Nowhere)?
+      def destination: () -> (Destination | Nowhere)?
 
-      private def undeclared: (Name name, HeaderView headers) -> (Destination | Nowhere)?
+      private def undeclared: (Name name) -> (Destination | Nowhere)?
     end
   end
 end

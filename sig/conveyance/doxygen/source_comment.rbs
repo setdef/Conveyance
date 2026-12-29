@@ -1,0 +1,20 @@
+module Conveyance
+  class Doxygen
+    # A doc comment in a source file, with everything that decides where it goes but what it
+    # is on.
+    class SourceComment < Data
+      # The comment.
+      attr_reader comment: DocComment
+
+      # The code below it.
+      attr_reader code: CommentedCode
+
+      # What the headers have for its file.
+      attr_reader headers: HeaderView
+
+      # Makes one.
+      def self.new: (comment: DocComment, code: CommentedCode, headers: HeaderView) -> instance
+      def initialize: (comment: DocComment, code: CommentedCode, headers: HeaderView) -> void
+    end
+  end
+end

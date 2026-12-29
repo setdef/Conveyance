@@ -3,8 +3,8 @@
 module Conveyance
   class Doxygen
     class StrayComment < Data.define(:comment)
-      def destination(_comment, code, headers)
-        code.undocumented(headers) unless comment.surroundings.hidden? || comment.subject
+      def destination(found)
+        found.code.undocumented(found.headers) unless comment.surroundings.hidden? || comment.subject
       end
     end
   end

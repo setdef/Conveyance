@@ -15,9 +15,9 @@ module Conveyance
         code = @written.below(comment)
         return if code.unit_test.macro? && !comment.elsewhere?
 
-        headers = HeaderView.new(records: @records, written: @written, home:)
+        found = SourceComment.new(comment:, code:, headers: HeaderView.new(records: @records, written: @written, home:))
         # Doxygen can show it on what only this file can use too, which has no place for it.
-        @marks.of(comment).filter_map { |thing| thing.destination(comment, code, headers) }.first
+        @marks.of(comment).filter_map { |thing| thing.destination(found) }.first
       end
     end
   end

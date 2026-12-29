@@ -2,9 +2,8 @@ module Conveyance
   class Doxygen
     # What a comment can be on.
     interface _Commented
-      # Where `comment`, which is on it and has `code` below, goes among `headers`, or nil when it
-      # stays.
-      def destination: (DocComment comment, CommentedCode code, HeaderView headers) -> (Destination | Nowhere)?
+      # Where `found`, which is on it, goes, or nil when it stays.
+      def destination: (SourceComment found) -> (Destination | Nowhere)?
     end
 
     # Something that Doxygen documents, with marks in its documentation.

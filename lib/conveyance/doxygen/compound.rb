@@ -16,7 +16,7 @@ module Conveyance
 
       def name = @scope.name
 
-      def destination(_comment, _code, headers) = headers.opening(name)
+      def destination(found) = found.headers.opening(name)
 
       def marks = @definition.marks
 

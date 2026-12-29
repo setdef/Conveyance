@@ -18,9 +18,8 @@ module Conveyance
       # Its name.
       def name: () -> String
 
-      # Where `comment`, which is on it and has `code` below, goes among `headers`, or nil when it
-      # stays.
-      def destination: (DocComment _comment, CommentedCode _code, HeaderView headers) -> (Destination | Nowhere)?
+      # Where `found`, which is on it, goes, or nil when it stays.
+      def destination: (SourceComment found) -> (Destination | Nowhere)?
 
       # The halves of marks in its documentation.
       def marks: () -> Array[[ Mark, String ]]

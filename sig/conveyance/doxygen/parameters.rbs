@@ -14,7 +14,7 @@ module Conveyance
 
       # Why a comment on them has no declaration to go to, or nil when only its file can use the
       # function.
-      def destination: (DocComment _comment, CommentedCode _code, HeaderView _headers) -> Nowhere?
+      def destination: (SourceComment _found) -> Nowhere?
     end
   end
 end

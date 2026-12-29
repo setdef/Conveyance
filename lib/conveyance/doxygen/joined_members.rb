@@ -5,7 +5,7 @@ module Conveyance
     class JoinedMembers < Data.define(:name, :members)
       def to_thing = Thing.new(name:, records: members)
 
-      def destination(comment, code, headers) = MemberComment.new(comment, self, code).destination(headers)
+      def destination(found) = MemberComment.new(self, found).destination
 
       def marks = members.flat_map(&:marks)
 

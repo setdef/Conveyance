@@ -9,9 +9,9 @@ module Conveyance
       def self.new: (comment: DocComment) -> instance
       def initialize: (comment: DocComment) -> void
 
-      # Where it goes among `headers`, with `code` below it, or nil when it stays, since nothing is
-      # declared there, or since the comment says that it is about something else.
-      def destination: (DocComment _comment, CommentedCode code, HeaderView headers) -> (Destination | Nowhere)?
+      # Where it goes, as it is in `found`, or nil when it stays, since nothing is declared below
+      # it, or since it says that it is about something else.
+      def destination: (SourceComment found) -> (Destination | Nowhere)?
     end
   end
 end
