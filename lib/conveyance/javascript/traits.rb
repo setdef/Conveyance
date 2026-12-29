@@ -10,7 +10,7 @@ module Conveyance
 
       def documentation? = words.documentation? && !(apart && words.notice?)
 
-      def objections(scope) = stake.objections + Objections.new(traits: self).to_a + scope.objections(links)
+      def objections(scope) = stake.objections + SlashComment.new(words:, snippet:).objections + scope.objections(links)
     end
   end
 end

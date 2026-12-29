@@ -45,6 +45,9 @@ module Conveyance
       # above the code below it.
       def mark_in: (Copy copy, Integer piece) -> void
 
+      # What there is in it against moving it, as Comment#problem takes it.
+      def objections: () -> Array[parts]
+
       # The comment as one on what has the name of `destination`, for the core. `homes` are the
       # headers that belong to its file.
       def bound_for: (Destination | Nowhere destination, Array[String] homes) -> Comment

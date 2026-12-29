@@ -17,6 +17,8 @@ module Conveyance
 
       def mark_in(copy, piece) = (subject || style).mark_in(copy, piece, mark)
 
+      def objections = SlashComment.new(words:, snippet: surroundings.snippet?).objections
+
       def bound_for(destination, homes) = span.comment(names: [destination.name], explained: destination.explained, text: words.to_s, homes:)
 
       private def style = CommentStyle.of(span.text)

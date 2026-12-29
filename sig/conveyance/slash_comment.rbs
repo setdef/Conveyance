@@ -1,0 +1,34 @@
+module Conveyance
+  # A doc comment that starts with a slash, as JavaScript, C, and C++ have them. What has to
+  # stay beside the code is the same in each.
+  class SlashComment < Data
+    # What such a comment says. Each language has other directives and notices.
+    interface _Words
+      # Whether it has a license or copyright notice.
+      def notice?: () -> bool
+
+      # Whether a line of it is for a tool.
+      def directive?: () -> bool
+    end
+
+    NOTICE: String
+
+    DIRECTIVE: String
+
+    SNIPPET: String
+
+    # What it says.
+    attr_reader words: _Words
+
+    # Whether it is in an SPDX snippet.
+    attr_reader snippet: bool
+
+    # Makes one.
+    def self.new: (words: _Words, snippet: bool) -> instance
+    def initialize: (words: _Words, snippet: bool) -> void
+
+    # What there is in it against moving it, as Comment#problem takes it. A person has to
+    # decide about each.
+    def objections: () -> Array[parts]
+  end
+end

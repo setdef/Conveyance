@@ -5,7 +5,7 @@ module Conveyance
     class Destination < Data.define(:name, :statements)
       def explained = []
 
-      def objections(comment, home, declarations) = Objections.new(comment:).to_a + declarations.objections(comment, home.nearest(statements))
+      def objections(comment, home, declarations) = comment.objections + declarations.objections(comment, home.nearest(statements))
     end
   end
 end
