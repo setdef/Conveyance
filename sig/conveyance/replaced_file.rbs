@@ -1,0 +1,19 @@
+module Conveyance
+  # A file in a project whose text a run replaces. Its methods raise FileError, naming the
+  # file, when it can't be read or written, or is a link to a file outside the project.
+  class ReplacedFile < ProjectFile
+    # Raises FileError when the file no longer says `read`.
+    def expect: (String read) -> void
+
+    # A draft for the file, which exists. It isn't written yet.
+    def draft: () -> Draft
+
+    # Writes `text` in the draft, without changing the file.
+    def fill: (Draft draft, String text) -> void
+
+    # Puts the draft in the file's place, unless the file no longer says
+    # `since`, which raises FileError. A run that is stopped leaves the file with
+    # either its old text or the draft's.
+    def replace: (Draft draft, since: String) -> void
+  end
+end
