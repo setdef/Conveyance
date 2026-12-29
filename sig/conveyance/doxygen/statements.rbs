@@ -4,13 +4,10 @@ module Conveyance
     class Statements
       @found: Array[Statement]
 
-      @free: Array[Statement]
-
       @whole: WholeLines
 
-      # Takes the statements in their order, each with the name of the class that it is in or nil, and
-      # the lines of the file.
-      def initialize: (Hash[Statement, String?] classes, Lines lines) -> void
+      # Takes the statements in their order, and the lines of the file.
+      def initialize: (Array[Statement] found, Lines lines) -> void
 
       # Those whose code matches `pattern`, in their order.
       def like: (Regexp pattern) -> Array[Statement]

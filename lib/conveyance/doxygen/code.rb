@@ -10,7 +10,7 @@ module Conveyance
         @copy = Copy.new
         @branches = Branches.new(@copy)
         @draft = Draft.new(lines, 0)
-        @statements = {}
+        @statements = []
         @in_call = false
       end
 
@@ -49,8 +49,7 @@ module Conveyance
       end
 
       private def record(blocks)
-        type = blocks.type
-        @draft.statement(type).tap { |statement| @statements[statement] = type }
+        @draft.statement(blocks.type).tap { |statement| @statements << statement }
       end
     end
   end

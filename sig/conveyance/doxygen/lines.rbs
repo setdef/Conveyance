@@ -23,9 +23,9 @@ module Conveyance
       # The line numbered `number`, taken for one statement.
       def whole: (Integer number) -> Statement
 
-      # The statement whose code is `code`, which ends with `to` bytes of the text in front of what
-      # is next. Space around the code is no part of it.
-      def statement: (String code, Integer to) -> Statement
+      # The statement whose code is `code`, in the class `type` or in none, which ends with `to` bytes
+      # of the text in front of what is next. Space around the code is no part of it.
+      def statement: (String code, String? type, Integer to) -> Statement
 
       private def text: (Integer number) -> String
     end

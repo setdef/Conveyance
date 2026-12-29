@@ -7,6 +7,9 @@ module Conveyance
       # Its code.
       attr_reader code: TightCode
 
+      # The name of the class whose body it is in, or nil.
+      attr_reader type: String?
+
       # Where a comment above it goes.
       attr_reader site: Site
 
@@ -14,11 +17,14 @@ module Conveyance
       attr_reader ending: Spot
 
       # Makes one.
-      def self.new: (code: TightCode, site: Site, ending: Spot) -> instance
-      def initialize: (code: TightCode, site: Site, ending: Spot) -> void
+      def self.new: (code: TightCode, type: String?, site: Site, ending: Spot) -> instance
+      def initialize: (code: TightCode, type: String?, site: Site, ending: Spot) -> void
 
       # Whether its code matches `pattern`.
       def match?: (Regexp pattern) -> bool
+
+      # Whether it is outside of every class.
+      def free?: () -> bool
 
       # Whether it takes over names of another class or namespace.
       def using?: () -> bool
