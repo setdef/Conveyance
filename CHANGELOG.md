@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-29
+
 ### Changed
 
+- From this release on, a change that breaks something that the documentation promises raises the major version. Your settings file and your commands from 0.2.19 work as they are. If your `Gemfile` or `package.json` limits Conveyance to a range such as `~> 0.2.8` or `^0.2.8`, change that to get this release.
+- Every 1.x release promises this when a comment can't move: `conveyance move` and `conveyance check` exit with 2, and say which comments can't move, why, and what to do. With `--quiet`, `move` says at least that some can't. `check` and `move --dry-run` don't change any file. No comment is lost, none goes onto something that it isn't about, and the code stays the same.
+- A minor release can change what happens to the other comments when one can't move. This release moves none of them, and doesn't list the moves that could be made. How many lines `move --quiet` prints then can change too. To move all of the comments or none with any 1.x release, run `conveyance check` first, and don't run `conveyance move` when it exits with 2.
+- A minor release can move comments that this one leaves where they are, or leave some alone that this one moves, as when it learns to read more of what people write. So `conveyance check` can fail after an update in a project where it passed before.
 - `conveyance move doxygen` moves a doc comment with `\fn`, `\var`, `\property`, or `\namespace`, or with `\overload` and a function behind it, when Doxygen takes that for the thing right below the comment. The comment moves as it is written. It used to stay without a message, so `conveyance check doxygen` can now find moves and problems in a project where it passed. A comment whose command names something else stays.
 - In a C or C++ header, a comment with one of these commands counts as the one on the declaration right below it. When the source file has a different comment, the move stops. It used to put that above the declaration as a second one.
 
@@ -260,7 +266,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.19...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/setdef/Conveyance/releases/tag/v1.0.0
 [0.2.19]: https://github.com/setdef/Conveyance/releases/tag/v0.2.19
 [0.2.18]: https://github.com/setdef/Conveyance/releases/tag/v0.2.18
 [0.2.17]: https://github.com/setdef/Conveyance/releases/tag/v0.2.17
