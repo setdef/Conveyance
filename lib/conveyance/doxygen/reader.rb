@@ -5,13 +5,15 @@ module Conveyance
     class Reader
       def initialize(press)
         @press = press
-        @surveys = {}
+        @surveys = {} #: Hash[Array[[String, String]], Survey]
       end
 
       def survey(sources)
-        # Doxygen takes most of the time of a run, which asks more than once about the same
-        # files.
-        @surveys[sources.to_a] ||= read(CodeProject.new(sources))
+        # Doxygen takes most of the time of a run, which asks more than once in a row about
+        # the same files. A survey of a big project takes a gigabyte, so only the last stays.
+        files = sources.to_a
+        @surveys = { files => @surveys.fetch(files) { read(CodeProject.new(sources)) } }
+        @surveys.fetch(files)
       end
 
       private def read(project)

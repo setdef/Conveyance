@@ -9,7 +9,8 @@ module Conveyance
       # Has `press` ask Doxygen.
       def initialize: (Press press) -> void
 
-      # What is in `sources`. The same sources are read once.
+      # What is in `sources`. The same sources are read once when it is
+      # asked about them twice in a row.
       def survey: (Sources sources) -> Survey
 
       private def read: (CodeProject project) -> Survey
