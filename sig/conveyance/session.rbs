@@ -29,8 +29,11 @@ module Conveyance
     # Selection.new does.
     def selection: (Array[String] paths, ProjectFolder folder) -> _Selection
 
+    # What lists the lines about the project in `folder`.
+    def listing: (ProjectFolder folder) -> Listing
+
     # The report on the project in `folder`.
-    def report: (ProjectFolder folder, quiet: bool, ?selection: _Selection) -> Report
+    def report: (ProjectFolder folder, quiet: bool, selection: _Selection) -> Report
 
     # What says how far a run has got, after a second, and never when `quiet`.
     def progress: (quiet: bool) -> Progress

@@ -1,12 +1,9 @@
 module Conveyance
-  # A report without what `-q` leaves out: the moves that a run made, what it wrote or left
-  # out, and how it ended.
+  # A report without what `-q` leaves out: the moves that a run made, what is left out, and how
+  # it ended.
   class QuietReport < Report
     # The same report, since it doesn't say what a plan left out.
     def about: (WholePlan _plan) -> Report
-
-    # ExitStatus::DONE.
-    def wrote: (MoveBlock _block) -> Integer
 
     # Only what Listing#revealed has about the moves that a run made.
     def interrupted: (Array[Move] made) -> void

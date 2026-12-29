@@ -4,7 +4,9 @@ module Conveyance
   class Init < Data.define(:command, :quiet, :asks)
     def answer(session)
       root = session.project_folder(command.folder)
-      session.report(root, quiet:).wrote(NewSettings.new(session:, command:, prompt: prompt(session)).write_in(root))
+      block = NewSettings.new(session:, command:, prompt: prompt(session)).write_in(root)
+      session.listing(root).settings(block) unless quiet
+      ExitStatus::DONE
     rescue Unready => error
       session.refuse(error.message)
     end

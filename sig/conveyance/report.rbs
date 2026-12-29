@@ -17,7 +17,7 @@ module Conveyance
 
     # Reports on the comments in `selection` with `listing`. In front of its last line, it says
     # what `omissions` have.
-    def initialize: (Listing listing, ?selection: _Selection, ?omissions: Array[Omission]) -> void
+    def initialize: (Listing listing, selection: _Selection, ?omissions: Array[Omission]) -> void
 
     # The report for a run of `plan`, which also says what the plan left out.
     def about: (WholePlan plan) -> Report
@@ -27,9 +27,6 @@ module Conveyance
 
     # The moves a run would make. `status`, or ExitStatus::DONE when there are none.
     def would_move: (Array[Move] moves, Integer status) -> Integer
-
-    # The settings file that `init` wrote. ExitStatus::DONE.
-    def wrote: (MoveBlock block) -> Integer
 
     # What kept a run from changing a file. ExitStatus::PROBLEM.
     def refused: (_Obstacle obstacle) -> Integer

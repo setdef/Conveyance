@@ -2,7 +2,7 @@
 
 module Conveyance
   class Report
-    def initialize(listing, selection: WholeProject.new, omissions: [])
+    def initialize(listing, selection:, omissions: [])
       @selection = selection
       @listing = listing
       @omissions = omissions
@@ -24,11 +24,6 @@ module Conveyance
       @listing.revealed(moves)
       sum_up("#{Tally.comments(moves)} would move")
       status
-    end
-
-    def wrote(block)
-      @listing.settings(block)
-      ExitStatus::DONE
     end
 
     def refused(obstacle)

@@ -4,8 +4,6 @@ module Conveyance
   class QuietReport < Report
     def about(_plan) = self
 
-    def wrote(_block) = ExitStatus::DONE
-
     def interrupted(made)
       # Quiet or not, nobody publishes a hidden note without being told.
       @listing.revealed(made)
