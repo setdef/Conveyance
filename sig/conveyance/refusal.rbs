@@ -10,9 +10,12 @@ module Conveyance
     # The command that the wrong word comes after, or nil.
     attr_reader command: String?
 
+    # Every command there is.
+    attr_reader commands: Array[String]
+
     # Makes a refusal.
-    def self.new: (reason: String, command: String?) -> instance
-    def initialize: (reason: String, command: String?) -> void
+    def self.new: (reason: String, command: String?, commands: Array[String]) -> instance
+    def initialize: (reason: String, command: String?, commands: Array[String]) -> void
 
     # What is wrong, without a period, with the word that is wrong, and the words to choose from
     # where there are few. For `--check`, which 0.1.0 has, the command that does

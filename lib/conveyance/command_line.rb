@@ -27,7 +27,7 @@ module Conveyance
       # A flag in front of the command isn't read as one of the command's.
       front = @words.take_while { |word| word != @topic }
       command = @topic unless front.any? { |word| reason.end_with?(word) }
-      Refusal.new(reason:, command:)
+      Refusal.new(reason:, command:, commands: GRAMMAR.commands)
     end
 
     private def mistake(message) = Mistake.new(message:, command: @topic)

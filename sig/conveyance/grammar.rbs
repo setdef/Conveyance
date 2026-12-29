@@ -20,6 +20,9 @@ module Conveyance
     # The same for one word by itself, or nil when that raises.
     def alone: (String word) -> Ferro::UsageLib::Parse::ParseOutput?
 
+    # The names of the commands, in the order of the spec.
+    def commands: () -> Array[String]
+
     # Whether `word` is the name of a command.
     def command?: (String word) -> bool
 

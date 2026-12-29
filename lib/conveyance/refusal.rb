@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class Refusal < Data.define(:reason, :command)
+  class Refusal < Data.define(:reason, :command, :commands)
     # What usage-lib says of a word that isn't one of the choices.
     CHOICE = /\AInvalid choice for (?<choice>arg kind|option as): (?<word>.*), expected one of (?<words>.*)/m
 
@@ -24,7 +24,7 @@ module Conveyance
       return "--check is a command now: conveyance check rdoc --as=markdown" if word[/[^=]*/] == "--check"
       return "#{command || 'conveyance'} has no #{word} flag" if word.start_with?("-")
 
-      "#{shown(word)} isn't a command. The commands: move, check, init, help"
+      "#{shown(word)} isn't a command. The commands: #{commands.join(', ')}"
     end
   end
 end

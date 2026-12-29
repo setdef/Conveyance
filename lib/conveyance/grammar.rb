@@ -19,6 +19,8 @@ module Conveyance
       nil
     end
 
+    def commands = @commands.keys
+
     def command?(word) = @commands.key?(word)
 
     def help_page(command) = Ferro::UsageLib::Docs::Cli.render_help(@spec, @commands.fetch(command.to_s, @root), true)
