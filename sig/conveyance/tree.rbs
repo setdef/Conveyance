@@ -16,7 +16,6 @@ module Conveyance
     def read_entry_into: (Gathering texts) -> void
 
     private def pass_over_into: (Gathering texts) -> void
-    private def follow_into: (Gathering texts) -> String
     private def read_file_into: (Gathering texts) -> void
     private def names: () -> Array[String]
     private def signs: () -> Array[String]

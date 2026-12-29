@@ -93,7 +93,7 @@ class RunTest < Minitest::Test
     assert_equal [1, move, said(left) + said("1 doc comment would move")], run_in(@root, "check", language:)
     assert_equal [1, move, ""], run_in(@root, "check", language:, quiet: true)
     assert_equal [0, move, said(left) + said("moved 1 doc comment")], run_in(language:)
-    assert_equal [0, "", said(left) + said("every other doc comment is on its declaration")], run_in(language:)
+    assert_equal [0, "", said(left) + said("no other doc comment has to move")], run_in(language:)
     assert_equal [0, "", said("every doc comment that --only names is on its declaration")], run_in(language:, paths: ["lib/a.txt"])
   end
 

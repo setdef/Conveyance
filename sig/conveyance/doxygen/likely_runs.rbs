@@ -8,9 +8,9 @@ module Conveyance
       # Takes the `doxyfile` in `file`, a path from the project's `root`.
       def initialize: (Doxyfile doxyfile, file: String, root: String) -> void
 
-      # What Doxygen reads of `inventory` in each folder from which most of the paths in the
-      # Doxyfile lead to something. At least one.
-      def extents: (Inventory inventory) -> Array[Extent]
+      # What Doxygen passes over in each folder from which most of the paths in the Doxyfile lead to
+      # something. At least one.
+      def exclusions: () -> Array[Exclusion]
     end
   end
 end

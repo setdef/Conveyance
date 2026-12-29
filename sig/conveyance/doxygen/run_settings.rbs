@@ -6,8 +6,6 @@ module Conveyance
     class RunSettings < Data
       OPEN: Regexp
 
-      ABSOLUTE: Regexp
-
       # The Doxyfile.
       attr_reader doxyfile: Doxyfile
 
@@ -20,9 +18,6 @@ module Conveyance
 
       # How many paths in the Doxyfile lead to something in the project.
       def lead: () -> Integer
-
-      # Whether every value of the settings `names` is known.
-      def known?: (*String names) -> bool
 
       # The setting `name` as a switch, which is neither on nor off when it isn't known.
       def switch: (String name) -> Switch

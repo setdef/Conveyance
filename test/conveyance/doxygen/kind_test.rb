@@ -56,7 +56,7 @@ class DoxygenKindTest < Minitest::Test
     assert_equal [0, move, "#{LEFT}conveyance: 1 doc comment would move\n"], run_in("dry-run")
     assert_equal [0, move, "#{LEFT}conveyance: moved 1 doc comment\n"], run_in("move")
     assert_equal ["/** Zips. */\nint zip(int a) { return a; }\n", "int zip(int a);\n"], %w[vendor/lib.c vendor/lib.h].map { |file| File.read(File.join(@root, file)) }
-    assert_equal [0, "", "#{LEFT}conveyance: every other doc comment is on its declaration\n"], run_in("check")
+    assert_equal [0, "", "#{LEFT}conveyance: no other doc comment has to move\n"], run_in("check")
     assert_equal [0, "", ""], run_in("check", quiet: true)
   end
 
@@ -64,7 +64,7 @@ class DoxygenKindTest < Minitest::Test
     vendored
 
     assert_equal [1, "a.c:1: pay -> a.h:1\n", "conveyance: 1 doc comment would move\n"], run_in("check", paths: ["a.c"])
-    assert_equal [0, "", "#{LEFT}conveyance: every other doc comment that --only names is on its declaration\n"], run_in("check", paths: ["vendor"])
+    assert_equal [0, "", "#{LEFT}conveyance: no other doc comment that --only names has to move\n"], run_in("check", paths: ["vendor"])
   end
 
   def test_the_last_line_is_still_how_a_stopped_run_ended
@@ -74,8 +74,10 @@ class DoxygenKindTest < Minitest::Test
     assert_equal ["a.c:1: pay has no declaration. Declare it in a.h.\n", LEFT, "conveyance: changed no file: 1 of 1 doc comment can't move\n"], run_in("move").last.lines
   end
 
-  def test_comments_move_into_a_header_that_input_does_not_reach
-    keep("Doxyfile", text: "INPUT = src\n")
+  # Pages from the headers and some examples say nothing about the other source files.
+  def test_what_input_does_not_reach_moves
+    keep("Doxyfile", text: "INPUT = include examples\n")
+    keep("examples/shop.c", text: "int main(void) { return 0; }\n")
     keep("src/till.c", text: "/** Pays. */\nint pay(int a) { return a; }\n")
     keep("include/till.h", text: "int pay(int a);\n")
 
@@ -87,7 +89,7 @@ class DoxygenKindTest < Minitest::Test
     keep("src/till.c", text: "/** Pays. */\nint pay(int a) { return a; }\n")
     keep("include/till.h", text: "/** Pays, it says. */\nint pay(int a);\n")
 
-    assert_equal [0, "", "#{LEFT}conveyance: every other doc comment is on its declaration\n"], run_in("check")
+    assert_equal [0, "", "#{LEFT}conveyance: no other doc comment has to move\n"], run_in("check")
   end
 
   def test_the_kind_has_one_form

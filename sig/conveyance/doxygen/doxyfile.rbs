@@ -7,8 +7,6 @@ module Conveyance
 
       ELSEWHERE: Regexp
 
-      UNKNOWN: String
-
       @text: String
 
       @settings: Hash[String, Array[Setting]]
@@ -23,8 +21,8 @@ module Conveyance
       # The values of the setting `name`, none when the file doesn't have it.
       def []: (String name) -> Array[String]
 
-      # The same as paths or patterns. When something from elsewhere could change them, such as a
-      # file that the Doxyfile includes, there is one `@` in the place of all.
+      # The same as paths or patterns. None when something from elsewhere could change them, such as
+      # a file that the Doxyfile includes.
       def paths: (String name) -> Array[String]
 
       # Whether the setting `name` is on, as it is with `YES`.

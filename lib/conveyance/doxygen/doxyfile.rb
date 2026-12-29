@@ -10,10 +10,7 @@ module Conveyance
       # shell fills in.
       ELSEWHERE = /\n[ \t]*(?:@(?!INCLUDE_PATH\b)|\$)/
 
-      # A value that nobody knows, as such a word is one.
-      UNKNOWN = "@"
-
-      private_constant :UNFINISHED, :ELSEWHERE, :UNKNOWN
+      private_constant :UNFINISHED, :ELSEWHERE
 
       def self.in(texts) = new(texts.fetch(DoxyfileName.nearest(texts.keys), ""))
 
@@ -27,7 +24,7 @@ module Conveyance
       def paths(name)
         # Whatever is below the last line that gives the setting could give it again.
         below = @text.rpartition(/^[ \t]*#{name}[ \t]*=/).last
-        below.match?(ELSEWHERE) ? [UNKNOWN] : values(name).map(&:to_path)
+        below.match?(ELSEWHERE) ? [] : values(name).map(&:to_path)
       end
 
       def on?(name) = Switch.new(words: self[name]).on?

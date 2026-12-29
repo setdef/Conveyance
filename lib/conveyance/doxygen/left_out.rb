@@ -6,22 +6,22 @@ module Conveyance
       attr_reader :settings
 
       def self.in(project)
-        inventory = Inventory.of(project)
-        settings = DoxyfileName.nearest(inventory.files)
-        settings ? [new(root: project.root, inventory:, settings:)] : []
+        files = project.read_tree(NameTree).map(&:first)
+        settings = DoxyfileName.nearest(files)
+        settings ? [new(root: project.root, files:, settings:)] : []
       end
 
-      def initialize(root:, inventory:, settings:)
+      def initialize(root:, files:, settings:)
         doxyfile = Doxyfile.new(ProjectFile.new(root:, file: settings).glimpse)
-        @files = inventory.files
+        @files = files
         @settings = settings
-        @extents = LikelyRuns.new(doxyfile, file: settings, root:).extents(inventory)
+        @exclusions = LikelyRuns.new(doxyfile, file: settings, root:).exclusions
         @commented = CommentedFiles.new(root:, vocabulary: Dialect.new(doxyfile).vocabulary)
       end
 
       def include?(path)
-        # What says all of this is read too.
-        Steps.of(settings).none?(path) && @extents.all? { |extent| extent.leave_out?(path) }
+        # The Doxyfile is read wherever it is.
+        Steps.of(settings).none?(path) && @exclusions.all? { |exclusion| exclusion.cover?(path) }
       end
 
       def omission(selection) = Omission.new(settings:, files: @commented.among(@files.select { |file| selection.include?(file) && include?(file) }))

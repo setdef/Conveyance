@@ -3,20 +3,20 @@
 module Conveyance
   class Doxygen
     class NameTree < SourceTree
-      def read_into(_inventory)
+      def read_into(_texts)
         super
       rescue FileError
         # What can't be listed, or leads out of the project, stops a run only where it isn't left
         # out, and that isn't known yet.
       end
 
-      private def pass_over_into(_inventory)
+      private def pass_over_into(_texts)
         # Its names are of no use, since no run changes it whatever the Doxyfile says.
       end
 
-      private def follow_into(inventory) = inventory.link(file, Pathname(super).relative_path_from(File.realpath(root)).to_s)
-
-      private def take_into(inventory) = inventory.add(file)
+      private def take_into(texts)
+        texts[file] = ""
+      end
     end
   end
 end

@@ -15,9 +15,6 @@ module Conveyance
       # don't count.
       def initialize: (Array[String] texts, root: String, fold: bool) -> void
 
-      # Whether a pattern fits `path`, or there is none that has to.
-      def pass?: (String path) -> bool
-
       # Whether a pattern fits `path`, from the project's root.
       def fit?: (String path) -> bool
 

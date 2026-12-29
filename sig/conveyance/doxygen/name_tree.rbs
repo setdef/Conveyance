@@ -1,17 +1,13 @@
 module Conveyance
   class Doxygen
-    # The same files as SourceTree finds, by their names alone. It passes over what can't be
-    # listed, and over a link to a folder outside of the project.
+    # The same files as SourceTree finds, each with an empty text, since none is read. It passes over
+    # what can't be listed, and over a link to a folder outside of the project.
     class NameTree < SourceTree
-      # Adds everything below this folder to `inventory`. Never raises FileError.
-      def read_into: (Inventory inventory) -> void
+      # Adds everything below this folder to `texts`. Never raises FileError.
+      def read_into: (Gathering texts) -> void
 
-      # Does the same for a listed name.
-      def read_entry_into: (Inventory inventory) -> void
-
-      private def pass_over_into: (Inventory inventory) -> void
-      private def follow_into: (Inventory inventory) -> void
-      private def take_into: (Inventory inventory) -> void
+      private def pass_over_into: (Gathering texts) -> void
+      private def take_into: (Gathering texts) -> void
     end
   end
 end

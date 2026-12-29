@@ -7,18 +7,9 @@ module Conveyance
       # ways: a backslash, and a ! at the start of a set.
       OPEN = /[$@%{}\\]|\[!/
 
-      # On any system, since a Doxyfile is for all of them.
-      ABSOLUTE = %r{\A(?:/|[A-Za-z]:)}
-
-      private_constant :OPEN, :ABSOLUTE
+      private_constant :OPEN
 
       def lead = (paths("INPUT") + paths("EXCLUDE")).count { |path| start.lead?(path) }
-
-      def known?(*names)
-        given = names.flat_map { |name| doxyfile.paths(name) }
-        # A path from the root of another computer's disk says nothing here.
-        given.none?(OPEN) && given.grep(ABSOLUTE).all? { |path| File.exist?(path) }
-      end
 
       def switch(name) = Switch.new(words: known(name))
 

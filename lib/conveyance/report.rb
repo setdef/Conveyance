@@ -14,7 +14,7 @@ module Conveyance
 
     def moved(moves)
       detail(moves)
-      sum_up(moves.empty? ? "every#{' other' if @omissions.any?} doc comment#{@selection} is on its declaration" : "moved #{Tally.comments(moves)}")
+      sum_up(moves.empty? ? settled : "moved #{Tally.comments(moves)}")
       ExitStatus::DONE
     end
 
@@ -47,6 +47,9 @@ module Conveyance
     end
 
     def interrupted(made) = detail(made)
+
+    # One that would go into a header that is left out stays, and isn't on its declaration.
+    private def settled = @omissions.empty? ? "every doc comment#{@selection} is on its declaration" : "no other doc comment#{@selection} has to move"
 
     private def sum_up(text)
       @omissions.each { |omission| @summary.say(omission.line_from(@listing.from)) }

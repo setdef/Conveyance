@@ -15,8 +15,6 @@ module Conveyance
         @fold = fold
       end
 
-      def pass?(path) = @patterns.empty? || fit?(path)
-
       def fit?(path) = @patterns.any? { |pattern| match?(pattern, File.basename(path)) || match?(pattern, "#{base(pattern)}/#{path}") }
 
       private def base(pattern)

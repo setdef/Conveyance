@@ -4,9 +4,9 @@ module Conveyance
     # the folder that it runs in, on the system, or on what the Doxyfile doesn't say, a file isn't
     # one of them. An `_LeftOut`.
     class LeftOut
-      @files: Set[String]
+      @files: Array[String]
 
-      @extents: Array[Extent]
+      @exclusions: Array[Exclusion]
 
       @commented: CommentedFiles
 
@@ -17,7 +17,7 @@ module Conveyance
       def self.in: (Project project) -> Array[LeftOut]
 
       # Takes the project's `root`, its files, and the path of its Doxyfile, which is read now.
-      def initialize: (root: String, inventory: Inventory, settings: String) -> void
+      def initialize: (root: String, files: Array[String], settings: String) -> void
 
       # Whether the file or folder `path` is one of them.
       def include?: (String path) -> bool

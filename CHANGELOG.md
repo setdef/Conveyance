@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `conveyance move doxygen` leaves out only what `EXCLUDE` or `EXCLUDE_PATTERNS` lists in your `Doxyfile`. With 0.2.19, source files that `INPUT`, `RECURSIVE`, and `FILE_PATTERNS` don't reach stayed as they were when these settings reached others. With `INPUT = include examples`, no comment in `src/` moved, and `conveyance check` passed. Now those comments move, so the check can fail until you run `conveyance move`.
+- A file in an excluded folder is left out also when `INPUT` lists it by its name.
+- After a line about files that are left out, a run with nothing else to move ends with `conveyance: no other doc comment has to move`. It used to say that every other doc comment is on its declaration, which isn't true of one whose header is excluded.
+
 ## [0.2.19] - 2026-12-29
 
 ### Changed

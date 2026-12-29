@@ -8,9 +8,9 @@ module Conveyance
         @runs = [File.dirname(file), Steps::ROOT].uniq.map { |folder| RunSettings.new(doxyfile:, start: RunFolder.new(root:, folder:)) }
       end
 
-      def extents(inventory)
+      def exclusions
         most = @runs.map(&:lead).max
-        @runs.select { |run| run.lead == most }.map { |run| Extent.new(Input.new(run), inventory) }
+        @runs.select { |run| run.lead == most }.map { |run| Exclusion.new(run) }
       end
     end
   end
