@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-29
+
 ### Changed
 
 - `conveyance move doxygen` leaves alone the files that are left out in your `Doxyfile`: what `EXCLUDE` and `EXCLUDE_PATTERNS` list, and the source files that `INPUT`, `RECURSIVE`, and `FILE_PATTERNS` don't reach. When these reach none of your source files, as in a project whose pages come from the headers alone, the comments in the source files still move. So do comments whose header is only missing from `INPUT`. A value that a build fills in, such as `@CMAKE_SOURCE_DIR@/lib`, leaves nothing out. You no longer have to list the same folders under `leave`.
@@ -247,7 +249,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `-C` works on the project in another folder, `-q` prints only why the exit status isn't 0, and `--help` and `--version` print the help and the version.
 - The app for Linux on x64 and for macOS on Apple silicon runs on a computer without Ruby.
 
-[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.18...HEAD
+[Unreleased]: https://github.com/setdef/Conveyance/compare/v0.2.19...HEAD
+[0.2.19]: https://github.com/setdef/Conveyance/releases/tag/v0.2.19
 [0.2.18]: https://github.com/setdef/Conveyance/releases/tag/v0.2.18
 [0.2.17]: https://github.com/setdef/Conveyance/releases/tag/v0.2.17
 [0.2.16]: https://github.com/setdef/Conveyance/releases/tag/v0.2.16
