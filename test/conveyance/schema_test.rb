@@ -74,7 +74,13 @@ class SchemaTest < Minitest::Test
   end
 
   def test_the_example_of_a_kind_is_settings_that_list_it
-    PROGRAM.each { |kind| assert_equal [kind.label], Conveyance::Settings.parse(kind.example).kinds }
+    PROGRAM.each { |kind| assert_equal [kind.label], Conveyance::Settings.parse(Conveyance::MoveBlock.example(kind).to_s).kinds }
+  end
+
+  def test_the_remedy_for_a_kind_is_settings_that_list_it_in_each_form
+    listed = kinds.map { |kind| kind.remedy.split(" or ").map { |text| Conveyance::Settings.parse(text).listed.transform_values(&:form) } }
+
+    assert_equal PROGRAM.map { |kind| (kind.forms.empty? ? [nil] : kind.forms).map { |form| { kind.label => form } } }, listed
   end
 
   def test_the_command_line_takes_the_kinds_and_forms_that_the_settings_do

@@ -23,8 +23,6 @@ class RunTest < Minitest::Test
 
     def layout = LAYOUT
 
-    def example = "move { rdoc as=markdown }"
-
     def question = "Move the comments in .txt files?"
 
     def forms = %w[markdown written]
@@ -208,8 +206,6 @@ class RunTest < Minitest::Test
     def label = "jsdoc"
 
     def layout = LAYOUT
-
-    def example = "move { jsdoc }"
 
     def question = "Move the comments in .web files?"
 

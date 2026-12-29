@@ -95,7 +95,7 @@ class DoxygenKindTest < Minitest::Test
   def test_the_kind_has_one_form
     kind = Conveyance::Doxygen::Kind.new
 
-    assert_equal ["doxygen", "move { doxygen }", []], [kind.label, kind.example, kind.forms]
+    assert_equal ["doxygen", []], [kind.label, kind.forms]
     assert_equal "Move the Doxygen comments in C and C++ source files onto the declarations in their headers?", kind.question
   end
 end

@@ -15,6 +15,6 @@ module Conveyance
 
     def kinds = listed.keys
 
-    def of(kind) = listed.fetch(kind.label) { raise FileError.about(FILE, "nothing in it says to move #{kind.label}, such as #{kind.example}") }
+    def of(kind) = listed.fetch(kind.label) { raise FileError.about(FILE, "nothing in it says to move #{kind.label}, such as #{MoveBlock.example(kind)}") }
   end
 end

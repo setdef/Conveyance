@@ -8,6 +8,9 @@ module Conveyance
     def self.new: (kinds: Hash[String, KindSettings]) -> instance
     def initialize: (kinds: Hash[String, KindSettings]) -> void
 
+    # One that moves `kind` alone, for a message, in the first of its forms.
+    def self.example: (_Kind kind) -> MoveBlock
+
     # The block on one line for one kind, and with a line for each of several.
     def to_s: () -> String
   end

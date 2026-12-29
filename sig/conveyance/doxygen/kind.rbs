@@ -8,9 +8,6 @@ module Conveyance
       # Where a C or C++ project keeps its files.
       def layout: () -> ProjectLayout
 
-      # Settings that move them.
-      def example: () -> String
-
       # What `init` asks about them.
       def question: () -> String
 

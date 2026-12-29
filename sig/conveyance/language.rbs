@@ -51,9 +51,6 @@ module Conveyance
     # is the root of one.
     def layout: () -> _Layout
 
-    # A settings file that moves it, for a message.
-    def example: () -> String
-
     # What `init` asks to find out whether a project moves it, for an answer of yes or
     # no.
     def question: () -> String

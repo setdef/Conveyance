@@ -7,8 +7,6 @@ module Conveyance
 
       def layout = PackageLayout.new
 
-      def example = "move { jsdoc }"
-
       def question = "Move the JSDoc comments in .js files onto the .d.ts files beside them?"
 
       def forms = []

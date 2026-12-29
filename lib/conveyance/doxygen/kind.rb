@@ -7,8 +7,6 @@ module Conveyance
 
       def layout = ProjectLayout.new
 
-      def example = "move { doxygen }"
-
       def question = "Move the Doxygen comments in C and C++ source files onto the declarations in their headers?"
 
       def forms = []

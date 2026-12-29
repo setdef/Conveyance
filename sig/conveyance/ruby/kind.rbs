@@ -9,9 +9,6 @@ module Conveyance
       # `sig`.
       def layout: () -> Layout
 
-      # Settings that move them.
-      def example: () -> String
-
       # What `init` asks about them.
       def question: () -> String
 
