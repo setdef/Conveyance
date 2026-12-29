@@ -23,7 +23,7 @@ module Conveyance
     def explained?: () -> bool
 
     # Where the comment could go under this name: the ones of `declared` that have it.
-    def placement: (Declarations declared) -> Placement
+    def placement: (Declarations declared) -> (Landing | Unsettled)
 
     # A problem where the comment starts, about this name, as Problem.about makes it.
     def problem: (parts parts) -> Problem

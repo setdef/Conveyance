@@ -6,10 +6,10 @@ module Conveyance
 
     def within?(selection) = selection.include?(place.file) || placements.any? { |placement| placement.within?(selection) }
 
-    def landings = placements.filter_map(&:landing)
+    def landings = placements.flat_map(&:landings)
 
     def move = Move.new(comment:, landings:)
 
-    def problems = placements.filter_map(&:problem)
+    def problems = placements.reject { |placement| placement.claim.explained? }.filter_map(&:problem)
   end
 end

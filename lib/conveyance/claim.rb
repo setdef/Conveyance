@@ -8,7 +8,7 @@ module Conveyance
 
     def explained? = comment.explained.include?(name)
 
-    def placement(declared) = Placement.new(claim: self, candidates: Candidates.new(declarations: declared.named(name), homes: comment.homes))
+    def placement(declared) = Candidates.new(declarations: declared.named(name), homes: comment.homes).settle(self)
 
     def problem(parts) = Problem.about(name, place, parts)
   end

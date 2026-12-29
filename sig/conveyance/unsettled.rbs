@@ -1,17 +1,28 @@
 module Conveyance
-  # Candidates of which none is nearest: there are none, or several files have one and
-  # the homes don't settle which.
+  # A comment that has no one declaration to go to for one of its names: there is none, or
+  # several files have one and the comment's homes don't settle which.
   class Unsettled < Data
-    # The candidates.
+    # The comment under the name.
+    attr_reader claim: Claim
+
+    # The declarations.
     attr_reader candidates: Candidates
 
-    # Holds them.
-    def self.new: (candidates: Candidates) -> instance
-    def initialize: (candidates: Candidates) -> void
+    # Makes it.
+    def self.new: (claim: Claim, candidates: Candidates) -> instance
+    def initialize: (claim: Claim, candidates: Candidates) -> void
 
-    # Why the comment that they are for can't move, and what to do about it.
-    def objection: () -> parts
+    # None.
+    def landings: () -> Array[Landing]
 
+    # Whether `selection` has the file of one of the declarations.
+    def within?: (_Selection selection) -> bool
+
+    # Why the comment can't move, and what to do about it.
+    def problem: () -> Problem
+
+    private def objection: () -> parts
+    private def places: () -> Array[Place]
     private def homes: () -> parts
   end
 end

@@ -6,11 +6,11 @@ module Conveyance
     attr_reader comment: Comment
 
     # Where it could go, for each of its names in their order.
-    attr_reader placements: Array[Placement]
+    attr_reader placements: Array[Landing | Unsettled]
 
     # Makes a decision.
-    def self.new: (comment: Comment, placements: Array[Placement]) -> instance
-    def initialize: (comment: Comment, placements: Array[Placement]) -> void
+    def self.new: (comment: Comment, placements: Array[Landing | Unsettled]) -> instance
+    def initialize: (comment: Comment, placements: Array[Landing | Unsettled]) -> void
 
     # Where the comment starts.
     def place: () -> Place

@@ -11,8 +11,14 @@ module Conveyance
     def self.new: (claim: Claim, declaration: _Declaration) -> instance
     def initialize: (claim: Claim, declaration: _Declaration) -> void
 
+    # This one.
+    def landings: () -> Array[Landing]
+
     # The declaration's file.
     def file: () -> String
+
+    # Whether `selection` has that file.
+    def within?: (_Selection selection) -> bool
 
     # The landing as a line of a run's output, such as
     # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`, with each path
@@ -21,6 +27,6 @@ module Conveyance
 
     # Why the declaration can't take the comment, which is that it has another
     # one. Nil when it can.
-    def objection: () -> parts?
+    def problem: () -> Problem?
   end
 end

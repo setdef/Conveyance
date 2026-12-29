@@ -11,10 +11,10 @@ module Conveyance
     def self.new: (declarations: Array[_Declaration], homes: Array[String]) -> instance
     def initialize: (declarations: Array[_Declaration], homes: Array[String]) -> void
 
-    # The one to use: the first in the only home that has any, or else, when no
-    # home has one, the first in the only file that does. Nil when there is no such
-    # file.
-    def nearest: () -> _Declaration?
+    # Where `claim`, whose candidates these are, goes: onto the first in the only home that has
+    # any, or else, when no home has one, the first in the only file that does. Unsettled when
+    # there is no such file.
+    def settle: (Claim claim) -> (Landing | Unsettled)
 
     # Where each is.
     def places: () -> Array[Place]
@@ -22,9 +22,7 @@ module Conveyance
     # Whether a home has a declaration.
     def at_home?: () -> bool
 
-    # Where the nearest declaration is, or each of them when none is nearest.
-    def reach: () -> Array[Place]
-
+    private def nearest: () -> _Declaration?
     private def at_home: () -> Array[Array[_Declaration]]
     private def by_file: () -> Hash[String, Array[_Declaration]]
   end
