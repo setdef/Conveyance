@@ -201,15 +201,15 @@ The [changelog](../../CHANGELOG.md) says what changed. `conveyance --version` pr
 | npm | `npm install --save-dev @setdef/conveyance@latest` |
 | pnpm | `pnpm add --save-dev @setdef/conveyance@latest` |
 | Yarn | `yarn add --dev @setdef/conveyance@latest` |
-| Bundler | `bundle update conveyance`, once the `Gemfile` has no upper limit |
+| Bundler | `bundle update conveyance`, once the range in the `Gemfile` has that version |
 | RubyGems | `gem update conveyance` |
 | mise | `mise upgrade` |
 | An archive | The archive of the latest release, in place of the old folder |
 
 > [!WARNING]
-> `npm update`, `pnpm update`, and Yarn 1's `yarn upgrade` can leave you on an old version without a word. When you add Conveyance 0.2.8, `package.json` gets `^0.2.8`, which ends before 0.3.0, and these commands stay in that range.
+> `npm update`, `pnpm update`, and Yarn 1's `yarn upgrade` can leave you on an old version without a word. They stay in the range that `package.json` has, and one from before 1.0.0, such as `^0.2.8`, ends before 0.3.0. The commands in the table write a new range. One such as `^1.0.0` has every 1.x version.
 
-Most versions of Bundler write such a range too: `~> 0.2.8`. Take it out of the line in the `Gemfile`, once:
+Most versions of Bundler write a range too. If yours is from before 1.0.0, such as `~> 0.2.8`, change it in the `Gemfile`, once:
 
 <!--
 SPDX-SnippetBegin
@@ -217,11 +217,13 @@ SPDX-License-Identifier: MIT-0
 SPDX-SnippetCopyrightText: 2026 setdef
 -->
 ```ruby
-gem "conveyance", group: :development
+gem "conveyance", "~> 1.0", group: :development
 ```
 <!-- SPDX-SnippetEnd -->
 
-From then on, `bundle update conveyance` gets the newest version, and `Gemfile.lock` keeps everybody on the same one in between.
+From then on, `bundle update conveyance` gets the newest 1.x version, and `Gemfile.lock` keeps everybody on the same one in between.
+
+A version with a higher first number can break something that you rely on. Read the changelog before you change the range for one.
 
 pnpm 11 and mise wait until a release is a day old. pnpm stays on the version that you have until then, without a message.
 
