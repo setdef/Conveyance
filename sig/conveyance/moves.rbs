@@ -1,0 +1,20 @@
+module Conveyance
+  # Moves that are made together.
+  class Moves
+    include Enumerable[Move]
+
+    @moves: Array[Move]
+
+    # Holds `moves`.
+    def initialize: (Array[Move] moves) -> void
+
+    # Yields each move.
+    def each: () { (Move) -> void } -> void
+
+    # The comment of each.
+    def comments: () -> Array[Comment]
+
+    # The declarations that the comments land on.
+    def destinations: () -> Array[Destination]
+  end
+end

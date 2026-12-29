@@ -5,7 +5,7 @@ module Conveyance
     attr_reader :original, :finished
 
     def initialize(sources, moves)
-      destinations = Destination.among(moves.flat_map(&:landings))
+      destinations = moves.destinations
       additions = destinations.flat_map(&:additions)
       @sources = sources
       @signatures = additions.map { |edit| edit.place.file }
@@ -13,7 +13,7 @@ module Conveyance
       # declaration, where a documentation tool prints it twice. The
       # documentation to match is the one without the copy.
       @original = sources.revise(Edits.new(destinations.flat_map(&:copies)))
-      @edits = Edits.new(additions + moves.map { |move| move.comment.removal })
+      @edits = Edits.new(additions + moves.comments.map(&:removal))
       @finished = sources.revise(@edits)
     end
 

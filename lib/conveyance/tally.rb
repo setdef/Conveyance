@@ -4,7 +4,7 @@ module Conveyance
   class Tally < Data.define(:number, :noun)
     def self.of(noun, things) = new(number: things.size, noun:)
 
-    def self.comments(moves) = of("doc comment", moves)
+    def self.comments(things) = of("doc comment", things)
 
     def pronoun = (number == 1) ? "it" : "they"
 

@@ -26,6 +26,6 @@ class RewriteTest < Minitest::Test
     declaration = Declared.new(addition: edit("shop.txt", 1, 0, "documentation"))
     move = Moved.new(comment:, landings: [Landed.new(claim: Claimed.new(comment:), declaration:)])
 
-    assert_equal ["documentation\ndeclaration\ncode\n"], Conveyance::Rewrite.new(sources, [move]).changes.map(&:after)
+    assert_equal ["documentation\ndeclaration\ncode\n"], Conveyance::Rewrite.new(sources, Conveyance::Moves.new([move])).changes.map(&:after)
   end
 end

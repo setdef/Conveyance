@@ -13,7 +13,7 @@ module Conveyance
     attr_reader finished: Sources
 
     # Makes every edit of `moves` in `sources`. It doesn't write a file.
-    def initialize: (Sources sources, Array[Move] moves) -> void
+    def initialize: (Sources sources, Moves moves) -> void
 
     # The `comments` of `finished`, each with the place that it had before the moves.
     # Everything else about them is as it was.

@@ -20,8 +20,8 @@ module Conveyance
     # The number of `things`, one of which is called `noun`.
     def self.of: (String noun, _Sized things) -> Tally
 
-    # The doc comments that `moves` take from the implementation, one for each move.
-    def self.comments: (Array[Move] moves) -> Tally
+    # The number of `things`, one for each doc comment.
+    def self.comments: (_Sized things) -> Tally
 
     # The word that stands for the things, `it` for one and `they` for another
     # number.
