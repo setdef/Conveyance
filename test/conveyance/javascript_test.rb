@@ -12,7 +12,7 @@ class JavaScriptTest < Minitest::Test
   # What Conveyance finds in one module, `lib/shop.js` unless the ending says
   # otherwise.
   def plan(implementation, declarations, endings = %w[js d.ts])
-    Conveyance::Plan.new(language, sources(implementation, declarations, endings), left: NOTHING_LEFT)
+    Plans.of(language, sources(implementation, declarations, endings))
   end
 
   def sources(implementation, declarations, endings = %w[js d.ts])
@@ -821,7 +821,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_a_run_about_one_file_moves_its_comments_and_passes_over_a_problem_elsewhere
     files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.d.ts" => "export const one: number;\n", "b.js" => "/** Two. */\nexport const two = 2;\n", "b.d.ts" => "export {};\n" }
-    plan = -> (chosen) { Conveyance::Plan.new(language, Conveyance::Sources.new(files), selection: Only.new(files: [chosen]), left: NOTHING_LEFT) }
+    plan = -> (chosen) { Plans.of(language, Conveyance::Sources.new(files), selection: Only.new(files: [chosen])) }
 
     ["a.js", "a.d.ts"].each { |chosen| assert_equal [["a.js:1: one -> a.d.ts:1"], []], [plan.(chosen).moves.map(&:to_s), plan.(chosen).problems], chosen }
     assert_equal ["b.js:1: two has no declaration. Declare it in b.d.ts."], plan.("b.js").problems.map(&:to_s)
@@ -829,7 +829,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_two_modules_can_export_the_same_name
     files = { "a.js" => "/** One. */\nexport default 1;\n", "a.d.ts" => "declare const one: number;\nexport default one;\n", "b.js" => "/** Two. */\nexport default 2;\n", "b.d.ts" => "export {};\n" }
-    plan = Conveyance::Plan.new(language, Conveyance::Sources.new(files), left: NOTHING_LEFT)
+    plan = Plans.of(language, Conveyance::Sources.new(files))
 
     assert_equal ["b.js:1: default has no declaration. Declare it in b.d.ts."], plan.problems.map(&:to_s)
     assert_equal ["a.js:1: default -> a.d.ts:1"], plan.moves.map(&:to_s)
@@ -838,7 +838,7 @@ class JavaScriptTest < Minitest::Test
   def test_two_scripts_can_declare_the_same_name
     files = { "a.js" => "/** One. */\nfunction pay() {}\n", "a.d.ts" => "declare function pay(): void;\n", "b.js" => "/** Two. */\nfunction pay() {}\n", "b.d.ts" => "declare function pay(): void;\n" }
 
-    assert_equal ["a.js:1: pay -> a.d.ts:1", "b.js:1: pay -> b.d.ts:1"], Conveyance::Plan.new(language, Conveyance::Sources.new(files), left: NOTHING_LEFT).moves.map(&:to_s)
+    assert_equal ["a.js:1: pay -> a.d.ts:1", "b.js:1: pay -> b.d.ts:1"], Plans.of(language, Conveyance::Sources.new(files)).moves.map(&:to_s)
   end
 
   def test_a_script_beside_the_declarations_of_a_module_exports_nothing
@@ -847,7 +847,7 @@ class JavaScriptTest < Minitest::Test
 
   def test_two_files_can_have_one_declaration_file
     files = { "a.js" => "/** One. */\nexport const one = 1;\n", "a.jsx" => "/** Two. */\nexport const two = 2;\n", "a.d.ts" => "export const one: number;\nexport const two: number;\n" }
-    plan = Conveyance::Plan.new(language, Conveyance::Sources.new(files), left: NOTHING_LEFT)
+    plan = Plans.of(language, Conveyance::Sources.new(files))
 
     assert_equal [["a.js:1: one -> a.d.ts:1", "a.jsx:1: two -> a.d.ts:2"], []], [plan.moves.map(&:to_s), plan.problems]
   end

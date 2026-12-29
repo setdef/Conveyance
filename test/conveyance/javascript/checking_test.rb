@@ -36,7 +36,7 @@ class CheckingTest < Minitest::Test
     declarations = files.keys.to_h { |file| [file.sub(/\.(m?)js\z/, '.d.\1ts'), TS] }
     VERSIONS.each do |typescript|
       reader = PinnedTypeScript::Reader.new(typescript, root: @root)
-      plan = Conveyance::Plan.new(Conveyance::JavaScript.new(reader:), Conveyance::Sources.new(files.merge(declarations)), left: NOTHING_LEFT)
+      plan = Plans.of(Conveyance::JavaScript.new(reader:), Conveyance::Sources.new(files.merge(declarations)))
       found = plan.problems.to_h { |problem| problem.to_s.match(/\A([^:]+):.* (?:because of|depend on the settings in) (.+?)(?:, and Conveyance can't read all of those, since it reads only inside the project)?\. Move/).captures }
 
       assert_equal causes, found, typescript.path
@@ -91,7 +91,7 @@ class CheckingTest < Minitest::Test
     VERSIONS.each do |typescript|
       keep files.merge("tsconfig.json" => settings)
       before = mistakes(typescript)
-      plan = Conveyance::Plan.new(Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root)), Conveyance::Sources.new(files), left: NOTHING_LEFT)
+      plan = Plans.of(Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root)), Conveyance::Sources.new(files))
       keep new_texts(plan)
 
       assert_equal [%w[Shop pay], []], [plan.moves.flat_map { |move| move.comment.names.map(&:to_s) }, plan.problems]
@@ -106,7 +106,7 @@ class CheckingTest < Minitest::Test
     ts = "import { Drawer, Coin } from \"./drawer.js\";\ndeclare function help(): void;\nexport function pay(): void;\n"
     VERSIONS.map do |typescript|
       language = Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root))
-      Conveyance::Plan.new(language, Conveyance::Sources.new("shop.js" => js, "shop.d.ts" => ts), left: NOTHING_LEFT).problems.map { |problem| problem.to_s[/links to (\w+), which nothing else/, 1] }
+      Plans.of(language, Conveyance::Sources.new("shop.js" => js, "shop.d.ts" => ts)).problems.map { |problem| problem.to_s[/links to (\w+), which nothing else/, 1] }
     end.uniq
   end
 

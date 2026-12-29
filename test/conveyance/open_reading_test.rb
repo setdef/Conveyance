@@ -20,7 +20,7 @@ class OpenReadingTest < Minitest::Test
   def plan(files, selection: Conveyance::WholeProject.new)
     files.each { |file, text| File.write(File.join(@root, file), text) }
     left = Conveyance::LeftAlone.new(%w[lib/kept sig/kept], root: @root)
-    Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), selection:, left:)
+    Plans.of(MadeUpLanguage.new, Conveyance::Sources.new(files), selection:, left:)
   end
 
   def outcome(files, selection = Conveyance::WholeProject.new) = plan(files, selection:).then { |made| [made.moves.map(&:to_s), made.problems.map(&:to_s), new_texts(made)] }

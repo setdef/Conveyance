@@ -19,7 +19,7 @@ module DoxygenProject
 
   LANGUAGE = Conveyance::Doxygen.new(reader: READER)
 
-  def plan(files, left: NOTHING_LEFT) = Conveyance::Plan.new(LANGUAGE, Conveyance::Sources.new(files), left:)
+  def plan(files, left: NOTHING_LEFT) = Plans.of(LANGUAGE, Conveyance::Sources.new(files), left:)
 
   # Each move of a project without problems.
   def moves(files)

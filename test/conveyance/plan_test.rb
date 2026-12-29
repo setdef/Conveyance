@@ -7,7 +7,7 @@ require_relative "../made_up_language"
 class PlanTest < Minitest::Test
   include NewTexts
 
-  def plan(files) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), left: NOTHING_LEFT)
+  def plan(files) = Plans.of(MadeUpLanguage.new, Conveyance::Sources.new(files))
 
   def changes(files) = new_texts(plan(files))
 
@@ -57,7 +57,7 @@ class PlanTest < Minitest::Test
     def include?(file) = files.include?(file)
   end
 
-  def only(*chosen, files:) = Conveyance::Plan.new(MadeUpLanguage.new, Conveyance::Sources.new(files), selection: Only.new(files: chosen), left: NOTHING_LEFT)
+  def only(*chosen, files:) = Plans.of(MadeUpLanguage.new, Conveyance::Sources.new(files), selection: Only.new(files: chosen))
 
   SPREAD = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "refund: Gives it back.\n", "sig/a.txt" => "pay\n", "sig/c.txt" => "refund\n" }.freeze
 
@@ -136,7 +136,7 @@ class PlanTest < Minitest::Test
     language = MadeUpLanguage.new
     def language.render(_sources) = raise("rendered")
 
-    assert_empty Conveyance::Plan.new(language, Conveyance::Sources.new("sig/a.txt" => "pay: Takes it.\n"), left: NOTHING_LEFT).problems
+    assert_empty Plans.of(language, Conveyance::Sources.new("sig/a.txt" => "pay: Takes it.\n")).problems
   end
 
   def test_a_comment_already_on_its_declaration_only_leaves_the_implementation
@@ -266,7 +266,7 @@ class PlanTest < Minitest::Test
 
   def test_reads_the_files_once_when_nothing_moves
     language = CountedLanguage.new
-    Conveyance::Plan.new(language, Conveyance::Sources.new("lib/a.txt" => "", "sig/a.txt" => "pay\n"), left: NOTHING_LEFT)
+    Plans.of(language, Conveyance::Sources.new("lib/a.txt" => "", "sig/a.txt" => "pay\n"))
 
     assert_equal 1, language.readings
   end
@@ -283,7 +283,7 @@ class PlanTest < Minitest::Test
 
   def test_revises_the_sources_once_for_each_side_of_the_comparison
     sources = CountedSources.new("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n")
-    Conveyance::Plan.new(MadeUpLanguage.new, sources, left: NOTHING_LEFT).changes
+    Plans.of(MadeUpLanguage.new, sources).changes
 
     assert_equal 2, sources.revisions
   end

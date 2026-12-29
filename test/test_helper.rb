@@ -10,3 +10,8 @@ require "minitest/autorun"
 
 # What a plan of a project without `leave` leaves alone.
 NOTHING_LEFT = Conveyance::LeftAlone.new([], root: ".")
+
+module Plans
+  # The plan that a run makes for the files of one language.
+  def self.of(language, sources, selection: Conveyance::WholeProject.new, left: NOTHING_LEFT) = Conveyance::LanguageFiles.new(language:, sources:, left:).plan(selection)
+end
