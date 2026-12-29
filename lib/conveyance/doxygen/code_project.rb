@@ -4,16 +4,16 @@ module Conveyance
   class Doxygen
     class CodeProject
       def initialize(sources)
-        @sources = sources
-        @dialect = Dialect.new(Doxyfile.in(sources))
+        @texts = sources.to_h
+        @dialect = Dialect.new(Doxyfile.in(@texts))
       end
 
       def settings = @dialect.settings
 
       def files
         # A disk gives the files in any order, and the messages are the same with this one.
-        texts = @sources.to_h.select { |path, _text| path.match?(SourcePath::CODE) }.sort.to_h
-        Files.new(texts, @dialect.vocabulary)
+        code = @texts.keys.grep(SourcePath::CODE).sort
+        Files.new(@texts.slice(*code), @dialect.vocabulary)
       end
     end
   end

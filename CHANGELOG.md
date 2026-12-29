@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conveyance no longer promises that a project's comments move together or not at all. This release still moves none when one can't move, and a later release can move those that can. To move all of the comments or none, run `conveyance check` first, and don't run `conveyance move` when it exits with 2.
 - When a comment can't move, the last line of a run says when this version moves the others, as in `conveyance: changed no file: 1 of 2 doc comments can't move, and this version moves the others only once it can`. It says `can't move` where it said `can't be placed`, and when none of the comments can move, it says only how many can't. A last line that counts problems ends with `and this version moves doc comments only once every problem is solved`.
 
+### Fixed
+
+- `conveyance move doxygen` reads the settings in a `Doxyfile` as Doxygen does in three more cases: a switch that is on with `TRUE`, `1`, or `ALL`, values with commas between them, and a comment that ends in `\`, which used to hide the line below it.
+
 ## [0.2.18] - 2026-12-28
 
 ### Fixed

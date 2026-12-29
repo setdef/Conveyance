@@ -18,6 +18,22 @@ class DoxyfileTest < Minitest::Test
     assert_equal %w[A], values("PREDEFINED = A\n# x PREDEFINED = B\n")
   end
 
+  def test_a_comment_goes_on_below_only_behind_a_value
+    assert_equal %w[B], values("# x \\\nPREDEFINED = B\n")
+    assert_equal %w[A], values("PREDEFINED = A # x \\\n  B\n")
+    assert_equal %w[A B], values("PREDEFINED = A \\ \t\n  B # x\n")
+  end
+
+  def test_commas_part_the_values_of_every_setting_but_the_macros
+    assert_equal %w[A B C], doxyfile("ENABLED_SECTIONS = A,B, C\n")["ENABLED_SECTIONS"]
+    assert_equal ["A,B"], doxyfile("ENABLED_SECTIONS = \"A,B\"\n")["ENABLED_SECTIONS"]
+    assert_equal ["A(x,y)=x"], values("PREDEFINED = A(x,y)=x\n")
+  end
+
+  def test_a_switch_is_on_with_each_word_that_doxygen_takes
+    assert_equal ([true] * 5) + ([false] * 4), %w[YES True 1 all "YES" 0 none maybe yess].map { |word| doxyfile("MACRO_EXPANSION = #{word}\n").on?("MACRO_EXPANSION") }
+  end
+
   def test_a_switch_counts_in_any_case
     text = "MACRO_EXPANSION = yes\nTYPEDEF_HIDES_STRUCT = NO\n"
 
@@ -27,8 +43,8 @@ class DoxyfileTest < Minitest::Test
   def test_the_one_nearest_to_the_root_counts
     sources = { "a/b/Doxyfile" => "PREDEFINED = C", "docs/lib.Doxyfile" => "PREDEFINED = B", "docs/Doxyfile.in" => "PREDEFINED = \\\r\n  \\\r\n  A\r\nALIASES = B\r\n", "doxyfile.c" => "" }
 
-    assert_equal %w[A], Conveyance::Doxygen::Doxyfile.in(Conveyance::Sources.new(sources.except("doxyfile.c")))["PREDEFINED"]
-    assert_empty Conveyance::Doxygen::Doxyfile.in(Conveyance::Sources.new("order.c" => "PREDEFINED = A"))["PREDEFINED"]
+    assert_equal %w[A], Conveyance::Doxygen::Doxyfile.in(Conveyance::Sources.new(sources.except("doxyfile.c")).to_h)["PREDEFINED"]
+    assert_empty Conveyance::Doxygen::Doxyfile.in({ "order.c" => "PREDEFINED = A" })["PREDEFINED"]
   end
 
   def test_knows_the_names_that_people_give_it

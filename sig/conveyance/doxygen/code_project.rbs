@@ -2,7 +2,7 @@ module Conveyance
   class Doxygen
     # The code of a project, and what its Doxyfile says about it.
     class CodeProject
-      @sources: Sources
+      @texts: Hash[String, String]
 
       @dialect: Dialect
 

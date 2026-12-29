@@ -6,19 +6,19 @@ module Conveyance
 
       @adds: bool
 
-      @values: Array[String]
+      @values: Array[SettingValue]
 
       # What it is called, such as `PREDEFINED`.
       attr_reader name: String
 
-      # The settings in `text`, in their order.
+      # The settings in `text`, in their order. Each has to be on one line.
       def self.all: (String text) -> Array[Setting]
 
       # Takes the parts of the line.
       def initialize: (MatchData parts) -> void
 
       # Its values, behind the ones `before` it when it adds to them.
-      def after: (Array[String] before) -> Array[String]
+      def after: (Array[SettingValue] before) -> Array[SettingValue]
     end
   end
 end

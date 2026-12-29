@@ -3,10 +3,19 @@ module Conveyance
     # The settings that a project has for Doxygen. Conveyance reads them, and Doxygen never gets
     # the file, which could have it run other programs.
     class Doxyfile
+      UNFINISHED: Regexp
+
+      ELSEWHERE: Regexp
+
+      UNKNOWN: String
+
+      @text: String
+
       @settings: Hash[String, Array[Setting]]
 
-      # The one of a project's `sources` that is nearest to the root, or one without settings.
-      def self.in: (Sources sources) -> Doxyfile
+      # The one of a project's `texts`, each under its path, that is for all of the project, or one
+      # without settings.
+      def self.in: (Hash[String, String] texts) -> Doxyfile
 
       # Takes the text of the file.
       def initialize: (String text) -> void
@@ -14,8 +23,14 @@ module Conveyance
       # The values of the setting `name`, none when the file doesn't have it.
       def []: (String name) -> Array[String]
 
-      # Whether the setting `name` is `YES`.
+      # The same as paths or patterns. When something from elsewhere could change them, such as a
+      # file that the Doxyfile includes, there is one `@` in the place of all.
+      def paths: (String name) -> Array[String]
+
+      # Whether the setting `name` is on, as it is with `YES`.
       def on?: (String name) -> bool
+
+      private def values: (String name) -> Array[SettingValue]
     end
   end
 end

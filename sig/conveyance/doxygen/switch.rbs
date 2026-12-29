@@ -1,0 +1,25 @@
+module Conveyance
+  class Doxygen
+    # A setting of a Doxyfile that is on or off.
+    class Switch < Data
+      ON: Array[String]
+
+      OFF: Array[String]
+
+      # What the file has for it.
+      attr_reader words: Array[String]
+
+      # Makes one.
+      def self.new: (words: Array[String]) -> instance
+      def initialize: (words: Array[String]) -> void
+
+      # Whether it is on, as with `YES`.
+      def on?: () -> bool
+
+      # Whether it is off, as with `NO`. One without a word isn't.
+      def off?: () -> bool
+
+      private def word: () -> String
+    end
+  end
+end

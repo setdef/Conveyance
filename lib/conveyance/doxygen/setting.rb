@@ -9,12 +9,13 @@ module Conveyance
 
       attr_reader :name
 
-      def self.all(text) = text.gsub("\\\n", " ").each_line.filter_map { |line| line.match(LINE)&.then { |parts| new(parts) } }
+      def self.all(text) = text.each_line.filter_map { |line| line.match(LINE)&.then { |parts| new(parts) } }
 
       def initialize(parts)
         @name = parts[:name].to_s
         @adds = parts[:plus] == "+"
-        @values = SettingValue.all(parts[:text].to_s).map(&:to_s)
+        # A macro has commas between its parameters.
+        @values = SettingValue.all(parts[:text].to_s, commas: name != "PREDEFINED")
       end
 
       def after(before) = @adds ? before + @values : @values
