@@ -2,6 +2,9 @@ module Conveyance
   # What a node of the settings file can have in it when its arguments are files and
   # folders, at least one. Each mistake says how to write it.
   class SettingsPathsRule < SettingsFoldersRule
-    EXAMPLE: String
+    # How to write every file and folder after one word.
+    def once: () -> String
+
+    private def example: () -> String
   end
 end

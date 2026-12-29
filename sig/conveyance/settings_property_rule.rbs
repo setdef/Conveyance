@@ -8,6 +8,7 @@ module Conveyance
     def self.new: (name: String, values: Array[String]) -> instance
     def initialize: (name: String, values: Array[String]) -> void
 
+    include SettingsPart
     include _SettingsPart
 
     private def texts: () -> Array[String]

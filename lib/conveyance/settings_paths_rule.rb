@@ -2,12 +2,12 @@
 
 module Conveyance
   class SettingsPathsRule < SettingsFoldersRule
-    EXAMPLE = 'such as leave "lib/vendor" "sig/generated"'
+    def once = ". Write every file and folder after one #{name}, #{example}"
 
-    private_constant :EXAMPLE
+    private def needed = "a file or folder, #{example}"
 
-    private def needed = "a file or folder, #{EXAMPLE}"
+    private def refusal(word) = "#{super}, only files and folders, #{example}"
 
-    private def refusal(word) = "#{super}, only files and folders, #{EXAMPLE}"
+    private def example = %(such as #{name} "lib/vendor" "sig/generated")
   end
 end

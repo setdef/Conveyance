@@ -14,25 +14,38 @@ module Conveyance
     # The word's name.
     def name: () -> String
 
+    # What a message adds when the word is there more than once: how to write it once, or
+    # the empty string when nothing has to be said about that.
+    def once: () -> String
+
+    # How to write the word where it goes, and each word in it, by their names, for a
+    # message that says that one is in the wrong place.
+    def remedies: () -> Hash[String, String]
+
     # The word as a person writes it, or a choice of every way to write it.
     def to_s: () -> String
   end
 
   # What a node of the settings file can have in it, or the whole file.
   class SettingsRule < Data
+    # How to write the word where it goes, as a message has it behind `Write`, or nil when
+    # it is enough to list what the wrong place can have.
+    attr_reader remedy: String?
+
     # The words that it can have in it, each of them once. Without any, nothing can be
     # in it.
     attr_reader parts: Array[_SettingsPart]
 
     # Makes a rule.
-    def self.new: (name: String, ?parts: Array[_SettingsPart]) -> instance
-    def initialize: (name: String, ?parts: Array[_SettingsPart]) -> void
+    def self.new: (name: String, ?remedy: String?, ?parts: Array[_SettingsPart]) -> instance
+    def initialize: (name: String, ?remedy: String?, ?parts: Array[_SettingsPart]) -> void
 
     # What one word has wrong comes first, in the order of the file, and then the words
     # that are there more than once or not at all.
+    include SettingsPart
     include _SettingsPart
 
-    private def mistakes_of: (_SettingsWord word) -> Array[String]
-    private def missing: (Array[String] names) -> Array[String]
+    private def mistakes_of: (_SettingsWord word, _SettingsPart? part) -> Array[String]
+    private def missing: (Array[_SettingsPart?] there) -> Array[String]
   end
 end

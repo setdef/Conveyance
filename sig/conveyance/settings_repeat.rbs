@@ -1,21 +1,18 @@
 module Conveyance
   # A word that is there more than once in one place of the settings file.
   class SettingsRepeat < Data
-    # How to write once each word that takes several values.
-    ADVICE: Hash[String, String]
-
-    # The word's name.
-    attr_reader name: String
+    # What the word can be.
+    attr_reader part: _SettingsPart
 
     # How many times it is there.
     attr_reader times: Integer
 
     # Makes a repeat.
-    def self.new: (name: String, times: Integer) -> instance
-    def initialize: (name: String, times: Integer) -> void
+    def self.new: (part: _SettingsPart, times: Integer) -> instance
+    def initialize: (part: _SettingsPart, times: Integer) -> void
 
-    # The repeats among `names`, those of the words that are in one place.
-    def self.among: (Array[String] names) -> Array[SettingsRepeat]
+    # The repeats among `parts`, which has what each word in one place can be.
+    def self.among: (Array[_SettingsPart] parts) -> Array[SettingsRepeat]
 
     # What is wrong, without a period, and how to write it where there is a way.
     def to_s: () -> String

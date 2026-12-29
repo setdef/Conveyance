@@ -1,13 +1,9 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class SettingsRepeat < Data.define(:name, :times)
-    ADVICE = { "leave" => ". Write every file and folder after one leave, such as leave \"lib/vendor\" \"sig/generated\"" }.freeze
+  class SettingsRepeat < Data.define(:part, :times)
+    def self.among(parts) = parts.tally.reject { |_part, times| times == 1 }.map { |part, times| new(part:, times:) }
 
-    private_constant :ADVICE
-
-    def self.among(names) = names.tally.reject { |_name, times| times == 1 }.map { |name, times| new(name:, times:) }
-
-    def to_s = "#{name} is there #{times} times#{ADVICE[name]}"
+    def to_s = "#{part.name} is there #{times} times#{part.once}"
   end
 end

@@ -53,9 +53,14 @@ class SchemaTest < Minitest::Test
 
   def words_in(definition) = definition.children.nodes.map { |node| node.name.value }
 
+  # The rule without its remedies, which the schema doesn't have.
+  def stated(rule)
+    rule.is_a?(Conveyance::SettingsPropertyRule) ? rule : rule.with(remedy: nil, parts: rule.parts.map { |part| stated(part) })
+  end
+
   def test_the_schema_has_the_words_and_values_that_conveyance_accepts
     assert_equal ["info", "node"], words_in(SCHEMA).uniq
-    assert_equal Conveyance::Settings::RULE.parts, inside(SCHEMA, "node").map { |node| rule(node) }
+    assert_equal Conveyance::Settings::RULE.parts.map { |part| stated(part) }, inside(SCHEMA, "node").map { |node| rule(node) }
   end
 
   def kinds = Conveyance::Settings::RULE.parts.first.parts

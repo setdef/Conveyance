@@ -1,0 +1,13 @@
+module Conveyance
+  # What holds for a word of the settings file unless its rule says something else.
+  module SettingsPart
+    # False, since a file can leave the word out.
+    def required?: () -> bool
+
+    # The empty string, since the name of a word is enough to know how to write it once.
+    def once: () -> String
+
+    # None, since it is enough to list what the wrong place can have.
+    def remedies: () -> Hash[String, String]
+  end
+end

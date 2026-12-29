@@ -58,6 +58,7 @@ class SettingsTest < Minitest::Test
 
   def test_refuses_a_word_it_does_not_know
     assert_mistake "the file can't have ignore, only move or leave", 'ignore "lib/shop/vendor"'
+    assert_mistake "the file can't have ignore, only move or leave", "ignore a\nignore b"
     assert_mistake "move can't have tsdoc, only rdoc, jsdoc, or doxygen", "move { tsdoc; }"
     assert_mistake "rdoc can't have markup=tomdoc, only as=markdown or as=written, from, or to", "move { rdoc markup=tomdoc }"
   end
@@ -94,6 +95,7 @@ class SettingsTest < Minitest::Test
     assert_mistake "as is there 2 times", "move { rdoc as=written as=markdown }"
     assert_mistake "rdoc is there 3 times", "move { rdoc as=markdown; rdoc as=markdown; rdoc as=written; }"
     assert_mistake "move is there 2 times", "move { rdoc as=markdown }\nmove"
+    assert_mistake "move is there 2 times", "move\nmove\nleave a\nleave b"
   end
 
   def node(text) = Conveyance::SettingsNode.all(Ferro::Kdl::KdlDocument.parse(text)).first
@@ -124,7 +126,7 @@ class SettingsTest < Minitest::Test
     assert_mistake "leave can't have 1, only files and folders, #{example}", "leave 1"
     assert_mistake "leave can't have under, only files and folders, #{example}", "leave under=lib"
     assert_mistake "leave can't have lib, only files and folders, #{example}", "leave { lib; }"
-    assert_mistake "leave is there 2 times. Write every file and folder after one leave, #{example}", %(leave "a"\nleave "b")
+    assert_mistake "leave is there 2 times. Write every file and folder after one leave, #{example}", %(leave "a"\nleave "b"\nmove\nmove)
   end
 
   def test_says_where_leave_goes

@@ -1,25 +1,24 @@
 # frozen_string_literal: true
 
 module Conveyance
-  class SettingsRule < Data.define(:name, :parts)
-    def initialize(name:, parts: []) = super
+  class SettingsRule < Data.define(:name, :remedy, :parts)
+    include SettingsPart
+
+    def initialize(name:, remedy: nil, parts: []) = super
 
     def allows?(word) = word.to_s == name
 
-    def required? = false
+    def remedies = parts.map(&:remedies).reduce({ name => remedy }.compact, :merge)
 
     def mistakes(words)
-      names = words.map(&:name)
-      words.flat_map { |word| mistakes_of(word) } + SettingsRepeat.among(names).map(&:to_s) + missing(names)
+      there = words.map { |word| parts.find { |part| part.allows?(word) } }
+      words.zip(there).flat_map { |word, part| mistakes_of(word, part) } + SettingsRepeat.among(there.compact).map(&:to_s) + missing(there)
     end
 
     def to_s = name
 
-    private def mistakes_of(word)
-      part = parts.find { |candidate| candidate.allows?(word) }
-      part ? part.mistakes(word.words) : [SettingsStray.new(rule: self, word:).to_s]
-    end
+    private def mistakes_of(word, part) = part ? part.mistakes(word.words) : [SettingsStray.new(rule: self, word:).to_s]
 
-    private def missing(names) = parts.filter_map { |part| "#{name} needs #{part}" if part.required? && !names.include?(part.name) }
+    private def missing(there) = (parts.select(&:required?) - there).map { |part| "#{name} needs #{part}" }
   end
 end
