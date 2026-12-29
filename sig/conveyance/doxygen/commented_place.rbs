@@ -1,0 +1,28 @@
+module Conveyance
+  class Doxygen
+    # Where the comments of a file stand, as it is read from top to bottom: in which branches,
+    # blocks, and sections.
+    class CommentedPlace
+      @copy: Copy
+
+      @branches: Branches
+
+      @sections: Sections
+
+      # Starts at the top of a file. The copy in `code` gets what starts or ends a section.
+      def initialize: (Code code) -> void
+
+      # Whether it is in a branch that is off on every computer.
+      def off?: () -> bool
+
+      # Passes a comment with the text `text`, in any style.
+      def pass: (String text) -> void
+
+      # Passes `section`, a `cond` or an `endcond`, which is the piece numbered `piece` in the copy.
+      def enter: (String section, Integer piece) -> void
+
+      # What a comment stands in here.
+      def surroundings: () -> Surroundings
+    end
+  end
+end

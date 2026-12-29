@@ -8,24 +8,18 @@ module Conveyance
 
       @code: Code
 
-      @branches: Branches
-
       @waiting: Waiting
 
-      @sections: Sections
+      @place: CommentedPlace
 
-      # Starts at the top of a file. `number` is another one for each file of a project. The copy in
-      # `code` gets what starts or ends a section, and `waiting` each comment that is about code.
+      # Starts at the top of a file. `number` is another one for each file of a project. `code`
+      # gets each comment, and `waiting` each that is about code.
       def initialize: (Integer number, Vocabulary vocabulary, Code code, Waiting waiting) -> void
 
       # Takes a comment in any style, which comes next.
       def take: (Remark remark) -> void
 
       private def comment: (String text, Words words, Integer piece) -> DocComment
-
-      private def surroundings: () -> Surroundings
-
-      private def hide: (String section, Integer piece) -> void
     end
   end
 end
