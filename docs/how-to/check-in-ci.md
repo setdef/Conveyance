@@ -14,7 +14,7 @@ conveyance check
 ```
 <!-- SPDX-SnippetEnd -->
 
-It exits with 0 when every comment is on its declaration, with 1 when some would move, and with 2 when there is a problem. ([Exit status](../reference/command.md#exit-status)) It prints the reason, so the log says what to do. Without a [settings file](../reference/settings.md) in the repository, it doesn't know what to check, and exits with 2.
+It exits with 0 when every comment is on its declaration, with 1 when some would move, and with 2 when there is a problem. ([Exit status](../reference/command.md#exit-status)) It prints the reason, so the log says what to do. A command from npm or RubyGems that can't start Conveyance exits with [126 or 127](../reference/command.md#exit-status). Without a [settings file](../reference/settings.md) in the repository, it doesn't know what to check, and exits with 2.
 
 ## GitHub Actions, for a Ruby project
 
@@ -129,4 +129,4 @@ task(:conveyance) { sh "conveyance", "check" }
 ```
 <!-- SPDX-SnippetEnd -->
 
-`rake` prints the command and stops when it exits with 1 or 2.
+`rake` prints the command and stops when it exits with anything but 0.

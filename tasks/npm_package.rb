@@ -39,8 +39,13 @@ class NpmPackage
 
   def platform = PLATFORMS.fetch(node_platform)
 
+  # The status of a command that can't start its app because the app isn't
+  # there. A check of doc comments exits with 0, 1, or 2.
+  NOT_THERE = 127
+
   # Raises AppCheck::Failure unless npm installs this computer's package and no
-  # other, `npx` runs it too, and a computer without a package is told.
+  # other, `npx` runs it too, and somebody whose computer has no package, or who
+  # left out optional dependencies, is told.
   def install(folder)
     registry = NpmRegistry.new(Dir[File.join(File.dirname(path), "*.tgz")])
     publishable(registry.manifests.values)
@@ -49,15 +54,16 @@ class NpmPackage
       npm(folder, url, project, "npm", "install", "--save-dev", NAME)
       installs_one_package(project)
       runs_without_an_install(folder, url)
+      says_there_is_no_build(folder)
+      says_its_package_is_not_installed(folder, url)
     end
-    says_there_is_no_package(folder)
   end
 
   def app(folder) = File.join(folder, "project", "node_modules", "@setdef", "conveyance-#{node_platform}", "app")
 
   def ruby(folder) = File.join(app(folder), "bin", "ruby")
 
-  def command(folder) = [File.join(folder, "project", "node_modules", ".bin", "conveyance")]
+  def command(folder, project = "project") = [File.join(folder, project, "node_modules", ".bin", "conveyance")]
 
   # npm's command is a script for Node.
   def environment(folder) = Environment.cleared(home: folder, path: [tools], inherited: @inherited)
@@ -105,15 +111,27 @@ class NpmPackage
     fail!("npx #{NAME} --version printed #{version.inspect}") unless version.start_with?("conveyance ")
   end
 
-  private def says_there_is_no_package(folder)
+  private def says_there_is_no_build(folder)
     other = File.join(__dir__, "npm_other_arch.cjs")
     environment = environment(folder).merge("NODE_OPTIONS" => "--require \"#{other}\"")
-    out, err, status = Open3.capture3(environment, *command(folder), unsetenv_others: true)
-    # Fledge 0.35.0's command exits with 1, and #113 asks for a status that
-    # doesn't mean that a comment would move.
-    return if out.empty? && !status.success? && err.match?(/\Aconveyance: there is no build for \w+-riscv64(-musl)?\.\n\z/)
+    message = /\Aconveyance: there is no build for \w+-riscv64(-musl)?\.\n\z/
+    cannot_start("on a processor without a package", command(folder), environment, message)
+  end
 
-    fail!("on a processor without a package, expected a message that says so, and got #{[out, err, status.exitstatus].inspect}")
+  private def says_its_package_is_not_installed(folder, url)
+    project = make(folder, "bare", "package.json" => "{}\n")
+    npm(folder, url, project, "npm", "install", "--save-dev", "--omit=optional", NAME)
+    message = "conveyance: the package #{NAME}-#{node_platform} isn't installed. Install again, with optional dependencies.\n"
+    cannot_start("without its platform's package", command(folder, "bare"), environment(folder), message)
+  end
+
+  # Raises unless +command+ says +message+, a String or a Regexp, and nothing
+  # else, and exits with NOT_THERE.
+  private def cannot_start(where, command, environment, message)
+    out, err, status = Open3.capture3(environment, *command, unsetenv_others: true)
+    return if out.empty? && message === err && status.exitstatus == NOT_THERE
+
+    fail!("#{where}, expected a message that says so and status #{NOT_THERE}, and got #{[out, err, status.exitstatus].inspect}")
   end
 
   # Runs npm or npx against the registry at +url+, and returns what it printed.
@@ -142,6 +160,6 @@ class NpmPackage
     def ruby(folder) = File.join(app(folder), "ruby", "bin", "ruby.exe")
 
     # cmd.exe takes a / in a command's path for the start of a switch.
-    def command(folder) = ["#{super.first}.cmd".tr("/", "\\")]
+    def command(folder, project = "project") = ["#{super.first}.cmd".tr("/", "\\")]
   end
 end

@@ -2,7 +2,6 @@
 
 require "tmpdir"
 require_relative "app_check"
-require_relative "gem_platform"
 require_relative "jsdoc_check"
 require_relative "typescript_packages"
 
@@ -14,7 +13,6 @@ task :build do
   # fledge runs on its own Ruby, so it takes nothing of the bundle that
   # `bundle exec rake` put in the environment.
   Bundler.with_unbundled_env { sh "fledge", "build", "--out", BUILD_OUT }
-  Dir[File.join(BUILD_OUT, "*.gem")].each { |gem| GemPlatform.new(gem).normalize }
 end
 
 # The path of the app that `rake build` built.

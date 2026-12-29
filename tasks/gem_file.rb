@@ -14,6 +14,10 @@ class GemFile
   # computer.
   PLATFORMS = %w[arm64-darwin x64-mingw-ucrt x86_64-linux-gnu x86_64-linux-musl].freeze
 
+  # The last RubyGems that takes a gem for musl on a system with glibc too,
+  # where its command can't run. The gem for musl has to refuse it.
+  TAKES_MUSL_ON_GLIBC = Gem::Version.new("3.3.20")
+
   attr_reader :path
 
   # +gem+ is the `gem` command of the person who installs the app, +platforms+
@@ -58,14 +62,20 @@ class GemFile
 
   def words = AppCheck::WORDS
 
-  # RubyGems.org takes a gem's platform, and the name of its file there, from
-  # the platform as the gem has it written.
   private def publishable
-    written = Gem::Package.new(path).spec.original_platform.to_s
-    return if @platforms.include?(written) && path.end_with?("-#{written}.gem")
+    specification = Gem::Package.new(path).spec
+    # RubyGems.org takes a gem's platform, and the name of its file there, from
+    # the platform as the gem has it written.
+    written = specification.original_platform.to_s
+    unless @platforms.include?(written) && path.end_with?("-#{written}.gem")
+      fail!("its platform is #{written.inspect}, and a release's gems have one of #{@platforms.join(', ')}, in the file's name too")
+    end
+    return unless written.end_with?("-musl") && specification.required_rubygems_version.satisfied_by?(TAKES_MUSL_ON_GLIBC)
 
-    raise AppCheck::Failure, "its platform is #{written.inspect}, and a release's gems have one of #{@platforms.join(', ')}, in the file's name too"
+    fail!("it lets RubyGems #{TAKES_MUSL_ON_GLIBC} install it, which does so on glibc too; a gem for musl requires 3.3.21 or later")
   end
+
+  private def fail!(message) = raise(AppCheck::Failure, message)
 
   private def gem_command = @gem ||= Environment.program("gem", path: @inherited.fetch("PATH"), extensions:)
 

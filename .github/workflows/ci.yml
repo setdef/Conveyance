@@ -164,11 +164,6 @@ jobs:
       # npm.
       - run: fledge build --target x64-mingw-ucrt --out tmp/dist/windows
         timeout-minutes: 10
-      # Fledge writes a platform that RubyGems doesn't have for Windows. The
-      # runner's own RubyGems, 3.4, reads it as the right one and would leave
-      # the gem as it is, so the script runs on the Ruby that mise installed.
-      - run: ruby tasks/gem_platform.rb tmp/dist/windows/conveyance-*-x64-mingw-ucrt.gem
-        timeout-minutes: 5
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archive-x64-mingw-ucrt
@@ -194,10 +189,6 @@ jobs:
       - if: steps.gems.outputs.cache-hit == 'true'
         run: fledge build --target arm64-darwin --out tmp/dist/mac
         timeout-minutes: 10
-      # As for Windows above.
-      - if: steps.gems.outputs.cache-hit == 'true'
-        run: ruby tasks/gem_platform.rb tmp/dist/mac/conveyance-*-arm64-darwin.gem
-        timeout-minutes: 5
       - if: steps.gems.outputs.cache-hit == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

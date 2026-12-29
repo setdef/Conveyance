@@ -46,8 +46,8 @@ class GemFileTest < Minitest::Test
     end
   end
 
-  # Fledge's gems for macOS, Windows, and musl have -gnu after their platform,
-  # which RubyGems.org would keep.
+  # RubyGems reads arm64-darwin-gnu as arm64-darwin, and RubyGems.org keeps it
+  # as written.
   def test_refuses_a_gem_whose_platform_is_not_one_of_a_releases
     Dir.mktmpdir do |folder|
       path = build(folder, platform: "arm64-darwin-gnu", file: "conveyance-1.2.3-arm64-darwin.gem")
@@ -64,6 +64,29 @@ class GemFileTest < Minitest::Test
       path = build(folder, platform: "x86_64-linux-musl", file: "conveyance-1.2.3-x86_64-linux.gem")
 
       assert_raises(AppCheck::Failure) { GemFile.new(path, shell: Shell.new).install(folder) }
+    end
+  end
+
+  # RubyGems before 3.3.21 takes a gem for musl on a system with glibc too,
+  # where its command can't run.
+  def test_refuses_a_gem_for_musl_that_an_older_rubygems_would_install_for_glibc
+    Dir.mktmpdir do |folder|
+      path = build(folder, platform: "x86_64-linux-musl")
+      shell = Shell.new
+      failure = assert_raises(AppCheck::Failure) { GemFile.new(path, shell:).install(folder) }
+
+      assert_match(/3\.3\.21/, failure.message)
+      assert_empty shell.calls
+    end
+  end
+
+  def test_installs_a_gem_for_musl_that_requires_a_rubygems_that_knows_musl
+    Dir.mktmpdir do |folder|
+      path = build(folder, platform: "x86_64-linux-musl", rubygems: ">= 3.3.21")
+      shell = Shell.new
+      GemFile.new(path, gem: "/opt/ruby/bin/gem", inherited: { "PATH" => "" }, shell:).install(folder)
+
+      assert_equal 1, shell.calls.size
     end
   end
 
@@ -94,11 +117,12 @@ class GemFileTest < Minitest::Test
   end
 
   # The path of a gem of +platform+, built in +folder+, and named +file+.
-  private def build(folder, platform:, file: nil)
+  private def build(folder, platform:, file: nil, rubygems: ">= 0")
     specification = Gem::Specification.new do |spec|
       spec.name = "conveyance"
       spec.version = "1.2.3"
       spec.platform = platform
+      spec.required_rubygems_version = rubygems
       spec.summary = "A gem for a test"
       spec.authors = ["setdef"]
       spec.bindir = "exe"

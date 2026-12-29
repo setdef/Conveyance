@@ -13,12 +13,20 @@ class NpmPackageTest < Minitest::Test
   WINDOWS = "tmp/dist/setdef-conveyance-win32-x64-1.2.3.tgz"
 
   # The command of a main package, which says what the one that Fledge writes
-  # says on a processor without a package.
+  # says on a processor without a package, and where npm left the computer's
+  # package out.
   COMMAND = <<~JS
     #!/usr/bin/env node
-    if (process.arch === "riscv64") {
-      console.error(`conveyance: there is no build for ${process.platform}-${process.arch}.`);
-      process.exit(1);
+    function fail(reason) {
+      console.error(`conveyance: ${reason}`);
+      process.exit(127);
+    }
+    if (process.arch === "riscv64") fail(`there is no build for ${process.platform}-${process.arch}.`);
+    const name = "@setdef/conveyance-linux-x64";
+    try {
+      require.resolve(`${name}/package.json`);
+    } catch {
+      fail(`the package ${name} isn't installed. Install again, with optional dependencies.`);
     }
     console.log("conveyance 1.2.3");
   JS
@@ -65,6 +73,20 @@ class NpmPackageTest < Minitest::Test
 
   def test_fails_a_command_that_says_nothing_of_a_processor_without_a_package
     assert_fails(/without a package/, command: "#!/usr/bin/env node\nconsole.log('conveyance 1.2.3');\n")
+  end
+
+  # 1 is the status of a check that finds comments to move, and 2 that of one
+  # that finds a problem.
+  def test_fails_a_command_that_exits_as_a_check_does_on_a_processor_without_a_package
+    [1, 2].each do |status|
+      assert_fails(/without a package/, command: COMMAND.sub("process.exit(127)", "process.exit(#{status})"))
+    end
+  end
+
+  def test_fails_a_command_that_says_nothing_of_the_package_that_npm_left_out
+    silent = COMMAND.sub("fail(`the package ${name} isn't installed. Install again, with optional dependencies.`)", "process.exit(1)")
+
+    assert_fails(/without its platform's package/, command: silent)
   end
 
   private def assert_fails(message, **)

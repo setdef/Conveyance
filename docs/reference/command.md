@@ -256,6 +256,8 @@ In a [CI job](../how-to/check-in-ci.md) or a [Git hook](../how-to/check-before-a
 | `0` | Conveyance did what the command line asks for. After `check`, that means that no doc comment would move. |
 | `1` | After `check` only: at least one doc comment would move, and there is no problem. |
 | `2` | There is a problem, such as a comment that can't move or a mistake on the command line, and standard error says what it is. |
+| `126` | The command that npm or RubyGems installs can't start the app, which is there, such as a program that may not run. The command says so on standard error. |
+| `127` | The command that npm or RubyGems installs can't find the app, as when npm left out the package of your platform, or there is none. The command says so on standard error. |
 | `130` | Ctrl-C (SIGINT) stopped the run. Run the same command again to finish. |
 | `143` | SIGTERM stopped the run. Run the same command again to finish. |
 
