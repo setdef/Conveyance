@@ -9,18 +9,26 @@ module Conveyance
     end
 
     protected def read_entry_into(texts)
-      return if texts.leaves?(file)
+      return pass_over_into(texts) if texts.leaves?(file)
       return read_into(texts) if explaining { File.lstat(full) }.directory?
 
       # Only a link can be a folder here.
-      File.directory?(full) ? confined("a folder") : read_file_into(texts)
+      File.directory?(full) ? follow_into(texts) : read_file_into(texts)
     end
+
+    private def pass_over_into(_texts)
+      # Nothing that is left alone is read here.
+    end
+
+    private def follow_into(_texts) = confined("a folder")
 
     private def read_file_into(_texts)
       # The patterns of a Layout find the files.
     end
 
-    private def names = explaining { Dir.children(full) }.reject { |name| name.start_with?(".") || InstalledFolder.new(root:, path: path_of(name)).installed? }
+    private def names = explaining { Dir.children(full) }.reject { |name| name.start_with?(".") || InstalledFolder.new(root:, path: path_of(name), signs:).installed? }
+
+    private def signs = []
 
     private def path_of(name) = Pathname(file).join(name).to_s
   end

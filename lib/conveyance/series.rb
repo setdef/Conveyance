@@ -2,6 +2,8 @@
 
 module Conveyance
   class Series < Data.define(:items, :word)
+    def self.of_files(files) = new(items: files.map { |file| Path.new(file:) }, word: "or")
+
     def to_a
       return joined(" #{word} ") if items.size < 3
 

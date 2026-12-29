@@ -18,9 +18,7 @@ module Conveyance
         end
       end
 
-      private def headers = paths.select { |path| path.match?(SourcePath::HEADER) && File.file?(File.join(root, path)) }
-
-      private def paths = [file, *Dir.glob("#{GivenFolder.literally(file)}/**/*", base: root)]
+      private def headers = [file, *Dir.glob("#{GivenFolder.literally(file)}/**/*", base: root)].grep(SourcePath::HEADER)
     end
   end
 end

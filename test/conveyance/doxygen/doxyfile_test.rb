@@ -34,8 +34,8 @@ class DoxyfileTest < Minitest::Test
   def test_knows_the_names_that_people_give_it
     names = %w[Doxyfile docs/doxyfile docs/Doxyfile.in lwip.Doxyfile Doxyfile-api doxygen.cfg docs/doxygen.config.in doxy.conf]
 
-    assert_equal names, names.grep(Conveyance::Doxygen::Doxyfile::NAME)
-    assert_empty %w[Doxyfiles/order.c doxygen.css mydoxygen.cfg notdoxyfile].grep(Conveyance::Doxygen::Doxyfile::NAME)
+    assert_equal names, names.grep(Conveyance::Doxygen::DoxyfileName::PATTERN)
+    assert_empty %w[Doxyfiles/order.c doxygen.css mydoxygen.cfg notdoxyfile].grep(Conveyance::Doxygen::DoxyfileName::PATTERN)
   end
 
   def settings(text) = Conveyance::Doxygen::Dialect.new(doxyfile(text)).settings

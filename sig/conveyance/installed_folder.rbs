@@ -1,10 +1,8 @@
 module Conveyance
   # A folder of a project that can be one a tool installed in, such as
-  # `node_modules`. No run reads what is in such a folder.
+  # `node_modules`, or another project. No run reads what is in such a folder.
   class InstalledFolder < Data
-    NAMES: Array[String]
-
-    BUNDLE: Regexp
+    NAME: Regexp
 
     SIGNS: Array[String]
 
@@ -14,13 +12,16 @@ module Conveyance
     # The folder, from the root.
     attr_reader path: String
 
+    # Files and folders at the top of one that a language passes over too.
+    attr_reader signs: Array[String]
+
     # Names a folder. Nothing is looked at yet.
-    def self.new: (root: String, path: String) -> instance
+    def self.new: (root: String, path: String, signs: Array[String]) -> instance
 
-    def initialize: (root: String, path: String) -> void
+    def initialize: (root: String, path: String, signs: Array[String]) -> void
 
-    # Whether a tool installed what is in the folder, going by its name or by a
-    # file at its top.
+    # Whether a tool installed what is in the folder, going by its name or by what
+    # is at its top, which can be one of `signs`.
     def installed?: () -> bool
   end
 end

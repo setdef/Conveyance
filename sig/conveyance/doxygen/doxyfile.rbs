@@ -3,9 +3,6 @@ module Conveyance
     # The settings that a project has for Doxygen. Conveyance reads them, and Doxygen never gets
     # the file, which could have it run other programs.
     class Doxyfile
-      # Matches the path of such a file, such as `docs/Doxyfile.in`.
-      NAME: Regexp
-
       @settings: Hash[String, Array[Setting]]
 
       # The one of a project's `sources` that is nearest to the root, or one without settings.

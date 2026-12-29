@@ -7,11 +7,11 @@ module Conveyance
 
       FILE: Regexp
 
-      # As every Tree does. Of what is left alone, it adds the headers that can be read.
-      def read_entry_into: (Gathering texts) -> void
-
+      # Adds the headers there that can be read.
+      private def pass_over_into: (Gathering texts) -> void
       private def read_file_into: (Gathering texts) -> void
-      private def names: () -> Array[String]
+      private def take_into: (Gathering texts) -> void
+      private def signs: () -> Array[String]
     end
   end
 end

@@ -1,0 +1,12 @@
+module Conveyance
+  class Doxygen
+    # The names that people give the settings for Doxygen.
+    module DoxyfileName
+      # Matches the path of such a file, such as `docs/Doxyfile.in`.
+      PATTERN: Regexp
+
+      # The one of `paths` that is for all of a project, or nil when none has such a name.
+      def self.nearest: (Enumerable[String] paths) -> String?
+    end
+  end
+end

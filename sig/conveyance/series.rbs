@@ -7,6 +7,9 @@ module Conveyance
     # The word before the last, such as `or`.
     attr_reader word: String
 
+    # A choice among `files`.
+    def self.of_files: (Array[String] files) -> Series[Path]
+
     # Makes a series.
     def self.new: [U] (items: Array[U], word: String) -> Series[U]
     def initialize: (items: Array[T], word: String) -> void

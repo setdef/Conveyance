@@ -15,7 +15,7 @@ module Conveyance
       end
 
       # A folder with a manifest is a project by itself.
-      private def names = super.reject { |name| File.exist?(File.join(full, name, MANIFEST)) }
+      private def signs = [MANIFEST]
     end
   end
 end

@@ -3,13 +3,9 @@
 module Conveyance
   class Doxygen
     class Doxyfile
-      NAME = %r{(?:\A|/)(?:(?:[^/]+\.)?doxyfile(?:[._-][^/]+)?|doxy(?:gen)?\.(?:cfg|conf|config)(?:\.in)?)\z}i
-
       def self.in(sources)
-        # A project can have several, for different pages. The one nearest to the root is
-        # the one for all of it.
-        file = sources.map(&:first).grep(NAME).min_by { |path| [path.count("/"), path] }
-        new(sources.to_h[file].to_s)
+        texts = sources.to_h
+        new(texts[DoxyfileName.nearest(texts.keys)].to_s)
       end
 
       def initialize(text)

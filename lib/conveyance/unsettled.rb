@@ -13,6 +13,6 @@ module Conveyance
       found
     end
 
-    private def homes = Series.new(items: candidates.homes.map { |home| Path.new(file: home) }, word: "or").to_a
+    private def homes = Series.of_files(candidates.homes).to_a
   end
 end
