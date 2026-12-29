@@ -5,8 +5,10 @@ module Conveyance
     LINES: Array[String]
 
     # Says on standard error what Conveyance does, what each command does, and how
-    # to get the help. Returns ExitStatus::PROBLEM, so that a CI job that lacks its
-    # `check` doesn't pass.
+    # to get the help. Its last line, also with `--quiet`, says that no command
+    # was given and that no file changed, so a CI job's log ends with why the job
+    # failed. Returns ExitStatus::PROBLEM, so that a CI job that lacks its `check`
+    # doesn't pass.
     def answer: (Session session) -> Integer
   end
 end

@@ -10,6 +10,8 @@ module Conveyance
       "  conveyance check  lists those that would move, and exits with 1 if there are any",
       "",
       "Every command and flag: conveyance --help",
+      "",
+      "conveyance: no command was given, so no file changed",
     ].freeze
 
     private_constant :LINES

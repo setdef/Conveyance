@@ -112,7 +112,7 @@ class CommandLineTest < Minitest::Test
     assert_equal run_of(folder: "hooks"), request("-C=hooks", *MOVE)
   end
 
-  def test_a_command_line_without_a_command_gets_a_short_help_and_fails
+  def test_a_command_line_without_a_command_gets_a_short_help_and_says_why_it_fails
     introduction = <<~TEXT
       Conveyance moves each doc comment onto the signature it documents, and keeps it there.
 
@@ -121,6 +121,8 @@ class CommandLineTest < Minitest::Test
         conveyance check  lists those that would move, and exits with 1 if there are any
 
       Every command and flag: conveyance --help
+
+      conveyance: no command was given, so no file changed
     TEXT
 
     [[], ["-q"], ["-C", "gems/shop"], ["-C", "help"]].each { |words| assert_equal [2, "", introduction], answer(*words), words.join(" ") }

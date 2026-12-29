@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- When you run `conveyance` without a command, also with `--quiet`, a line below the short help says that no command was given, and that no file changed. So the log of a CI job that lacks its `check` ends with why the job failed. The exit status is 2, as before.
+
 ### Fixed
 
 - `conveyance move doxygen` keeps the backslashes in the values in your `Doxyfile`, as Doxygen does. An alias such as `"part=\defgroup"`, in quotes and with one backslash, counts as its command, so a comment with `@part` stays where it is. It used to move onto the code below. An alias with two backslashes, such as `"part=\\defgroup"`, is text to Doxygen, so a comment with it now moves. A value in `PREDEFINED` with a backslash is left out, as the same value without quotes already was. In a comment too, a command behind three backslashes counts as one, as it does to Doxygen.
