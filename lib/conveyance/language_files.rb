@@ -5,8 +5,10 @@ module Conveyance
     def self.in(project, language)
       layout = language.layout
       narrowed = layout.narrow(project)
-      sources = layout.read(narrowed) { |alone| language.read(alone) }
-      new(language:, sources:, left: narrowed.left)
+      text = layout.read(narrowed) { |alone| language.read(alone) }
+      raise FileError, text.unread.map(&:problem) if text.unread.any?
+
+      new(language:, sources: text.sources, left: narrowed.left)
     end
 
     def left_out = left.left_out

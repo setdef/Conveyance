@@ -20,7 +20,7 @@ class DoxygenSourceTreeTest < Minitest::Test
     end
   end
 
-  def files(*left) = LAYOUT.read(Conveyance::Project.new(@root, leave: left)).map(&:first).sort
+  def files(*left) = LAYOUT.read(Conveyance::Project.new(@root, leave: left)).sources.map(&:first).sort
 
   def test_reads_source_files_headers_and_settings_for_doxygen_wherever_they_are
     code = %w[a.c a.h docs/Doxyfile lib/b.cc lib/b.hh lib/c.cpp lib/c.hpp lib/d.cxx lib/d.hxx lib/e.c++ lib/e.h++ lib/F.C lib/F.H]
@@ -74,7 +74,7 @@ class DoxygenSourceTreeTest < Minitest::Test
   def test_reads_nothing_from_a_left_header_with_an_open_brace
     keep("vendor/open.h", text: "BLOCK {\n/** Logs. */\nvoid log(void);\n")
 
-    assert_equal "", LAYOUT.read(Conveyance::Project.new(@root, leave: ["vendor"]))["vendor/open.h"]
+    assert_equal "", LAYOUT.read(Conveyance::Project.new(@root, leave: ["vendor"])).sources["vendor/open.h"]
   end
 
   def test_a_project_is_known_by_what_is_at_its_root

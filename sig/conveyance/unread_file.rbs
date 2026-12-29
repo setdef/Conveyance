@@ -1,0 +1,25 @@
+module Conveyance
+  # A file or a folder of a project that a run goes on without, since it can't read it.
+  class UnreadFile < Data
+    # Its path from the project's root.
+    attr_reader file: String
+
+    # What is in the file, which can be anything, such as text that isn't UTF-8 or code with
+    # a mistake. Nil when nobody can tell, as with a folder.
+    attr_reader text: String?
+
+    # What is wrong with it.
+    attr_reader problem: FileProblem
+
+    # Makes one.
+    def self.new: (file: String, text: String?, problem: FileProblem) -> instance
+    def initialize: (file: String, text: String?, problem: FileProblem) -> void
+
+    # The same, with what FileProblem#told_by makes of the problem.
+    def told_by: (Hash[String, String] given) -> UnreadFile
+
+    # Whether each of `words`, which are ASCII, can be in the file. True when nobody can tell
+    # what is in it.
+    def mentions?: (Array[String] words) -> bool
+  end
+end

@@ -5,6 +5,7 @@ module Conveyance
     def initialize(left)
       @left = left
       @texts = {}
+      @unread = []
     end
 
     def leaves?(file) = @left.include?(file)
@@ -21,6 +22,19 @@ module Conveyance
       # A file that is left alone is passed over.
     end
 
-    def sources = Sources.new(@texts)
+    def take(locations, root)
+      FileError.gather(locations) { |location| location.read_into(self) }
+    rescue FileError => error
+      error.problems.each { |problem| miss(ProjectFile.new(root:, file: problem.file), problem) }
+    end
+
+    private def miss(location, problem)
+      file = location.file
+      @unread << UnreadFile.new(file:, text: location.raw, problem:)
+      # An empty file declares nothing, and what belongs to it still does.
+      self[file] = "" unless location.folder?
+    end
+
+    def found = ProjectText.new(sources: Sources.new(@texts), unread: @unread)
   end
 end

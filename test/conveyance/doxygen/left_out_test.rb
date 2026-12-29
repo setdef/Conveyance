@@ -156,7 +156,7 @@ class DoxygenLeftOutTest < Minitest::Test
     keep("vendor/latin.c", "src/more/latin.c", text: "/** Caf\xE9 */\n")
 
     assert_empty left("EXCLUDE = vendor src/more") - [*VENDOR, "vendor/latin.c", "src/more/latin.c"]
-    assert_equal (SHOP + %w[Doxyfile]).sort - %w[vendor/deep/crc.c vendor/zip.c], LAYOUT.read(@project).map(&:first).sort
+    assert_equal (SHOP + %w[Doxyfile]).sort - %w[vendor/deep/crc.c vendor/zip.c], LAYOUT.read(@project).sources.map(&:first).sort
     assert_equal %w[src/more/latin.c vendor/latin.c], documented.sort
   end
 
@@ -169,7 +169,7 @@ class DoxygenLeftOutTest < Minitest::Test
 
   def test_the_doxyfile_is_read_wherever_it_is
     assert_equal SHOP.sort, left("RECURSIVE = YES\nPREDEFINED = A\nEXCLUDE = ../", in_file: "docs/Doxyfile")
-    assert_includes LAYOUT.read(@project).map(&:first), "docs/Doxyfile"
+    assert_includes LAYOUT.read(@project).sources.map(&:first), "docs/Doxyfile"
   end
 
   def test_knows_which_of_them_have_a_doc_comment

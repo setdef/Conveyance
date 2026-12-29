@@ -6,7 +6,7 @@ module Conveyance
       attr_reader :settings
 
       def self.in(project)
-        files = project.read_tree(NameTree).map(&:first)
+        files = project.read_tree(NameTree).sources.map(&:first)
         settings = DoxyfileName.nearest(files)
         settings ? [new(root: project.root, files:, settings:)] : []
       end

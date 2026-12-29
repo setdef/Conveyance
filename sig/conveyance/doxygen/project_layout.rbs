@@ -12,7 +12,7 @@ module Conveyance
       def narrow: (Project project) -> Project
 
       # The source files, headers, and Doxyfiles of `project`.
-      def read: (Project project) -> Sources
+      def read: (Project project) -> ProjectText
 
       # The names of those files, for a message.
       def to_s: () -> String

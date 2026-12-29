@@ -11,6 +11,9 @@ module Conveyance
     def self.new: (spot: Path | Place, message: String) -> instance
     def initialize: (spot: Path | Place, message: String) -> void
 
+    # The file.
+    def file: () -> String
+
     # This problem, or when `given` has the folder that it is about, with the word
     # of the settings that gives it, a problem of the settings file that says so.
     def told_by: (Hash[String, String] given) -> FileProblem

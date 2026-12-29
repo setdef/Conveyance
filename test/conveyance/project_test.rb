@@ -42,19 +42,23 @@ class ProjectTest < Minitest::Test
     keep("lib/a.txt", "other")
     FileUtils.mkdir(File.join(@root, "lib", "folder.rb"))
 
-    sources = read("lib/**/*.rb", "sig/**/*.rbs")
+    found = read("lib/**/*.rb", "sig/**/*.rbs")
 
-    assert_equal %w[lib/a.rb lib/b/c.rb sig/a.rbs], sources.map { |file, _text| file }
-    assert_equal "naïve\r\n", sources["lib/a.rb"]
+    assert_equal %w[lib/a.rb lib/b/c.rb sig/a.rbs], found.sources.map { |file, _text| file }
+    assert_equal "naïve\r\n", found.sources["lib/a.rb"]
   end
 
   def test_refuses_a_file_that_is_not_utf_8
     keep("lib/a.rb", "na\xEFve")
 
-    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
+    found = read("lib/*.rb")
 
-    assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", error.message
+    assert_equal "lib/a.rb: not valid UTF-8. Save it as UTF-8.", unread(found)
+    assert_equal ["na\xEFve", ""], [found.unread.fetch(0).text, found.sources["lib/a.rb"]]
   end
+
+  # What is wrong with each file that wasn't read.
+  def unread(found) = found.unread.map { |file| file.problem.to_s }.join("\n")
 
   def test_finds_a_file_that_two_patterns_match_once
     keep("lib/a.rb", "a")
@@ -82,9 +86,10 @@ class ProjectTest < Minitest::Test
     File.write(outside, "secret")
     File.symlink(outside, File.join(@root, "lib", "b.rb"))
 
-    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
+    found = read("lib/*.rb")
 
-    assert_equal "lib/b.rb: a link to a file outside the project. Remove the link.", error.message
+    assert_equal "lib/b.rb: a link to a file outside the project. Remove the link.", unread(found)
+    assert_equal [nil, ""], [found.unread.fetch(0).text, found.sources["lib/b.rb"]]
   end
 
   def test_refuses_to_write_through_a_link_out_of_the_project
@@ -101,9 +106,7 @@ class ProjectTest < Minitest::Test
     FileUtils.mkdir_p(File.join(@root, "lib"))
     File.symlink("gone.rb", File.join(@root, "lib", "a.rb"))
 
-    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
-
-    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that.", error.message
+    assert_equal "lib/a.rb: #{Errno::ENOENT.new.message}. Fix that.", unread(read("lib/*.rb"))
   end
 
   def test_writes_each_file_and_leaves_nothing_else_behind
@@ -120,16 +123,18 @@ class ProjectTest < Minitest::Test
     keep("lib/a.rb", "na\xEFve")
     keep("lib/b.rb", "na\xEFve")
 
-    error = assert_raises(Conveyance::FileError) { read("lib/*.rb") }
+    keep("lib/c.rb", "c")
 
-    assert_equal ["lib/a.rb", "lib/b.rb"], error.problems.map { |problem| problem.spot.to_s }
-    assert_equal error.problems.join("\n"), error.message
+    found = read("lib/*.rb")
+
+    assert_equal ["lib/a.rb", "lib/b.rb"], found.unread.map(&:file)
+    assert_equal "c", found.sources["lib/c.rb"]
   end
 
   def test_writes_no_file_when_one_changed_after_it_was_read
     keep("sig/a.rbs", "old")
     keep("lib/a.rb", "old")
-    read = read("sig/*.rbs", "lib/*.rb")
+    read = read("sig/*.rbs", "lib/*.rb").sources
     keep("lib/a.rb", "saved by an editor")
 
     error = assert_raises(Conveyance::FileError) { @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) }
@@ -141,7 +146,7 @@ class ProjectTest < Minitest::Test
   def test_keeps_a_change_saved_while_it_wrote_the_files_before
     keep("sig/a.rbs", "old")
     keep("lib/a.rb", "old")
-    read = read("sig/*.rbs", "lib/*.rb")
+    read = read("sig/*.rbs", "lib/*.rb").sources
 
     error = assert_raises(Conveyance::FileError) do
       @project.write(revisions({ "sig/a.rbs" => "new", "lib/a.rb" => "new" }, read)) { keep("lib/a.rb", "saved by an editor") }
@@ -226,7 +231,7 @@ class ProjectTest < Minitest::Test
     assert_match(/\A\./, beside.found.first)
   end
 
-  def folder_error(*folders) = assert_raises(Conveyance::FileError) { read("lib/**/*.rb", folders:) }.message
+  def folder_error(*folders) = unread(read("lib/**/*.rb", folders:))
 
   def outward(link)
     FileUtils.mkdir_p([File.dirname(File.join(@root, link)), File.join(@folder, "elsewhere")])
@@ -248,7 +253,9 @@ class ProjectTest < Minitest::Test
   def test_refuses_a_folder_that_is_itself_a_link_out_of_the_project
     outward("lib")
 
-    assert_equal "lib: a link to a folder outside the project. Remove the link.", folder_error("lib")
+    error = assert_raises(Conveyance::FileError) { read("lib/**/*.rb", folders: ["lib"]) }
+
+    assert_equal "lib: a link to a folder outside the project. Remove the link.", error.message
   end
 
   def test_reads_past_links_that_stay_in_the_project_and_what_no_pattern_matches
@@ -257,7 +264,7 @@ class ProjectTest < Minitest::Test
     File.symlink("gone", File.join(@root, "lib", "dangling"))
     outward("lib/.hidden")
 
-    assert_equal(["lib/a.rb"], read("lib/**/*.rb", folders: ["lib"]).map { |file, _text| file })
+    assert_equal(["lib/a.rb"], read("lib/**/*.rb", folders: ["lib"]).sources.map { |file, _text| file })
   end
 
   def test_names_every_folder_it_cannot_list
@@ -270,6 +277,12 @@ class ProjectTest < Minitest::Test
 
     why = "#{Errno::EACCES.new.message}. Fix that."
     assert_equal ["lib/a: #{why}", "lib/c: #{why}"], message.lines(chomp: true).sort
+  end
+
+  def test_a_folder_that_it_cannot_read_is_no_empty_file
+    outward("lib/shop")
+
+    assert_empty read("lib/**/*.rb", folders: ["lib"]).sources.to_a
   end
 
   def test_a_glimpse_of_a_file_stops_nothing

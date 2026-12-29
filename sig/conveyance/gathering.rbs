@@ -4,6 +4,7 @@ module Conveyance
   class Gathering
     @left: LeftAlone
     @texts: Hash[String, String]
+    @unread: Array[UnreadFile]
 
     # Starts without a file, in a project that leaves `left` alone.
     def initialize: (LeftAlone left) -> void
@@ -18,7 +19,13 @@ module Conveyance
     # or when the block raises FileError for sources with that file alone.
     def offer: (ProjectFile location) ?{ (Sources) -> void } -> void
 
-    # What was gathered.
-    def sources: () -> Sources
+    # Takes what is at `locations` in the project whose root is the folder `root`, without
+    # what can't be read.
+    def take: (Array[Tree | ProjectFile] locations, String root) -> void
+
+    # What was gathered, and what couldn't be read.
+    def found: () -> ProjectText
+
+    private def miss: (ProjectFile location, FileProblem problem) -> void
   end
 end

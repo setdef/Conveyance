@@ -1,5 +1,5 @@
 module Conveyance
-  # A file in a project. All methods but #glimpse raise FileError, naming the file, when it
+  # A file in a project. All methods but #glimpse and #raw raise FileError, naming the file, when it
   # can't be read or written, or is a link to a file outside the project.
   class ProjectFile < Location
     # Puts what the file says in `texts`, under its path. Raises what #text
@@ -12,6 +12,13 @@ module Conveyance
     # The same with newlines alone, for a look that must not stop a run: with a sign in the
     # place of what isn't valid UTF-8, or the empty string when the file can't be read.
     def glimpse: () -> String
+
+    # What the file says, whether that is UTF-8 or not. Nil when it can't be read, or is
+    # outside of the project.
+    def raw: () -> String?
+
+    # Whether it is a folder.
+    def folder?: () -> bool
 
     # Raises FileError when the file no longer says `read`.
     def expect: (String read) -> void

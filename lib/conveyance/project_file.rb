@@ -19,6 +19,14 @@ module Conveyance
       ""
     end
 
+    def raw
+      bytes
+    rescue FileError
+      nil
+    end
+
+    def folder? = File.directory?(full)
+
     def expect(read)
       raise FileError.about(file, "changed after Conveyance read it. Check the change") unless text == read
     end

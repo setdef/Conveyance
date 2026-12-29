@@ -6,6 +6,8 @@ module Conveyance
       given = folders.map { |file| GivenFolder.new(root:, file:) }
       paths = [*given, *left.locations] #: Array[GivenFolder]
       FileError.gather(paths, &:expect_inside)
+    rescue FileError => error
+      raise SettingsError, error.problems
     end
   end
 end

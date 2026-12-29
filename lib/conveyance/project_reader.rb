@@ -17,18 +17,16 @@ module Conveyance
       alone, others = @matches.files(patterns).partition { |location| @left.include?(location.file) }
       gathering = gather(trees + others)
       (alone & @matches.files(declaring)).each { |location| gathering.offer(location, &) }
-      gathering.sources
+      gathering.found
     end
 
     def read_tree(kind)
       @paths.expect_inside
-      gather([kind.new(root: @root, file: ".")]).sources
+      gather([kind.new(root: @root, file: ".")]).found
     end
 
     private def gather(locations)
-      gathering = Gathering.new(@left)
-      FileError.gather(locations) { |location| location.read_into(gathering) }
-      gathering
+      Gathering.new(@left).tap { |gathering| gathering.take(locations, @root) }
     end
   end
 end

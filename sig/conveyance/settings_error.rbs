@@ -1,0 +1,6 @@
+module Conveyance
+  # A mistake in the settings, such as a path that leads out of the project. It stops a run
+  # before anything moves, whatever kinds of comments the run is about.
+  class SettingsError < FileError
+  end
+end

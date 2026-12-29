@@ -19,12 +19,12 @@ module Conveyance
     def left: () -> LeftAlone
 
     # The text of every file that matches a pattern, such as `lib/**/*.rb`, in
-    # the order of the patterns, and by path for each. Raises FileError, naming
+    # the order of the patterns, and by path for each. ProjectText#unread has
     # every file that can't be read, isn't valid UTF-8, or is a link to a file
-    # outside the project. It also names every folder below `folders`, or one of
+    # outside the project, and every folder below `folders`, or one of
     # them, that can't be listed or is a link to a folder outside the project.
     # A folder of `folders` that isn't a path from the root, or leads out of the
-    # project, raises before anything is read, with every such folder. A file that
+    # project, raises FileError before anything is read, with every such folder. A file that
     # two patterns match is read once.
     #
     # Nothing that is left alone is a problem, and no file or folder of it is
@@ -32,13 +32,13 @@ module Conveyance
     # read when it can be, and the block, when one is given, doesn't raise
     # FileError for sources with that file alone. Raises FileError also for a path of `left` that isn't
     # from the root, leads out of the project, or isn't spelled as it is on disk.
-    def read: (*String patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> Sources
+    def read: (*String patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> ProjectText
 
     # The text of every file that a tree of the class `kind` finds from the root, by
-    # path. Raises FileError, naming every file and folder that can't be read or that
+    # path. ProjectText#unread has every file and folder that can't be read or that
     # leads out of the project. It passes over what is left alone, and checks the
     # paths of `left` as `read` does.
-    def read_tree: (singleton(Tree) kind) -> Sources
+    def read_tree: (singleton(Tree) kind) -> ProjectText
 
     # Makes each of `revisions` in turn, and yields its file's path once it is
     # written. When a file no longer says what it did when it was read, raises

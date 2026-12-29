@@ -28,7 +28,7 @@ class LeftAloneTest < Minitest::Test
 
   def read(*paths, declaring: [], &)
     project = Conveyance::Project.new(@root, leave: paths)
-    project.read("lib/**/*.rb", "sig/**/*.rbs", folders: %w[lib sig], declaring:, &).map { |file, _text| file }.sort
+    project.read("lib/**/*.rb", "sig/**/*.rbs", folders: %w[lib sig], declaring:, &).sources.map { |file, _text| file }.sort
   end
 
   def refusals(*paths) = assert_raises(Conveyance::FileError) { read(*paths) }.message.lines(chomp: true)
@@ -55,7 +55,7 @@ class LeftAloneTest < Minitest::Test
     project = Conveyance::Project.new(@root, leave: %w[lib/a.rb]).without([LeftOut.new(files: %w[lib/b.rb])])
 
     assert_equal [true, true, false], %w[lib/a.rb lib/b.rb lib/c.rb].map { |file| project.left.include?(file) }
-    assert_equal %w[lib/c.rb], project.read("lib/**/*.rb", folders: %w[lib], declaring: []).map(&:first)
+    assert_equal %w[lib/c.rb], project.read("lib/**/*.rb", folders: %w[lib], declaring: []).sources.map(&:first)
   end
 
   def test_a_name_is_not_a_pattern

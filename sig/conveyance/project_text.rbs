@@ -1,0 +1,17 @@
+module Conveyance
+  # What a run could read of a project, and what it couldn't.
+  class ProjectText < Data
+    # The files. Each one that couldn't be read is empty.
+    attr_reader sources: Sources
+
+    # The files and folders that couldn't be read.
+    attr_reader unread: Array[UnreadFile]
+
+    # Makes it.
+    def self.new: (sources: Sources, unread: Array[UnreadFile]) -> instance
+    def initialize: (sources: Sources, unread: Array[UnreadFile]) -> void
+
+    # The same, with what UnreadFile#told_by makes of each unread file.
+    def told_by: (Hash[String, String] given) -> ProjectText
+  end
+end

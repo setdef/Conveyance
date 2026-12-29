@@ -25,9 +25,9 @@ class PackageTreeTest < Minitest::Test
 
   def link(to, from) = File.symlink(to, File.join(@root, from))
 
-  def texts(*left) = LAYOUT.read(Conveyance::Project.new(@root, leave: left)).to_h
+  def texts(*left) = LAYOUT.read(Conveyance::Project.new(@root, leave: left)).sources.to_h
 
-  def error = assert_raises(Conveyance::FileError) { texts }.message.lines(chomp: true).sort
+  def error = LAYOUT.read(Conveyance::Project.new(@root, leave: [])).unread.map { |file| file.problem.to_s }.sort
 
   def test_reads_each_file_that_has_declarations_beside_it
     pairs = %w[till.js till.d.ts lib/a.mjs lib/a.d.mts lib/b/c.cjs lib/b/c.d.cts lib/d.jsx lib/d.d.ts dist/e.js dist/e.d.ts]

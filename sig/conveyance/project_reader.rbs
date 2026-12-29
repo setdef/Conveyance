@@ -13,10 +13,10 @@ module Conveyance
     def initialize: (String root, LeftAlone left) -> void
 
     # As Project#read does, with the patterns in one array.
-    def read: (Array[String] patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> Sources
+    def read: (Array[String] patterns, folders: Array[String], declaring: Array[String]) ?{ (Sources) -> void } -> ProjectText
 
     # As Project#read_tree does.
-    def read_tree: (singleton(Tree) kind) -> Sources
+    def read_tree: (singleton(Tree) kind) -> ProjectText
 
     private def gather: (Array[Tree | ProjectFile] locations) -> Gathering
   end
