@@ -3,7 +3,7 @@ module Conveyance
     # The code of a file, while it is read: the copy for Doxygen and the statements, side by
     # side.
     class Code
-      @in_call: bool
+      @call: CallInFront
 
       @draft: Draft
 

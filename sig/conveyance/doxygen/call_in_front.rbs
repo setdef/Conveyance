@@ -1,0 +1,21 @@
+module Conveyance
+  class Doxygen
+    # The call of a macro without a semicolon that can be in front of the next code, so that Doxygen
+    # would take both for one declaration.
+    class CallInFront
+      @copy: Copy
+
+      @goes_on: bool
+
+      # Starts at the top of a file, whose copy is `copy`.
+      def initialize: (Copy copy) -> void
+
+      # Passes the end of the statement in `draft`. A comment behind that is still a part of it.
+      def pass: (Draft draft) -> void
+
+      # Ends the call in the copy when `code`, which comes next, isn't a part of it. Returns whether
+      # `draft` ends there too, since it has nothing but the call.
+      def end_above: (String code, Draft draft) -> bool
+    end
+  end
+end
