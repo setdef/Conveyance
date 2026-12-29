@@ -4,6 +4,10 @@ module Conveyance
   class ProjectFile < Location
     def read_into(texts)
       texts[file] = text
+    rescue FileError => error
+      # An empty file declares nothing, and what belongs to it still does.
+      texts[file] = ""
+      texts.miss(error, raw)
     end
 
     def text
@@ -18,14 +22,6 @@ module Conveyance
     rescue FileError
       ""
     end
-
-    def raw
-      bytes
-    rescue FileError
-      nil
-    end
-
-    def folder? = File.directory?(full)
 
     def expect(read)
       raise FileError.about(file, "changed after Conveyance read it. Check the change") unless text == read
@@ -43,6 +39,12 @@ module Conveyance
     end
 
     private def bytes = explaining { File.binread(path) }.force_encoding(Encoding::UTF_8)
+
+    private def raw
+      bytes
+    rescue FileError
+      nil
+    end
 
     private def path = confined("a file")
   end

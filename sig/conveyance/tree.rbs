@@ -3,10 +3,10 @@ module Conveyance
   # `lib/**/*.rb` looks through. Names that start with a dot are left out,
   # and so are the folders that a tool installed in.
   class Tree < Folder
-    # Goes through the tree. Raises FileError, naming every folder below that can't be
-    # listed and every link below it to a folder outside the project. The caller
-    # checks that the folder itself leads nowhere outside. It passes over what `texts` leaves alone. It adds no text to `texts`, which is
-    # for a subclass that chooses files.
+    # Goes through the tree. `texts` misses each folder that can't be listed, and each link
+    # below this one to a folder outside the project. The caller checks that the folder
+    # itself leads nowhere outside. It passes over what `texts` leaves alone, and doesn't add
+    # any text to `texts`, which a subclass does that chooses files.
     def read_into: (Gathering texts) -> void
 
     # A copy for another path in the same project.

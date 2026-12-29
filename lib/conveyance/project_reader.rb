@@ -26,7 +26,7 @@ module Conveyance
     end
 
     private def gather(locations)
-      Gathering.new(@left).tap { |gathering| gathering.take(locations, @root) }
+      Gathering.new(@left).tap { |gathering| locations.each { |location| location.read_into(gathering) } }
     end
   end
 end

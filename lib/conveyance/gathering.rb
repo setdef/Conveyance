@@ -22,19 +22,13 @@ module Conveyance
       # A file that is left alone is passed over.
     end
 
-    def take(locations, root)
-      FileError.gather(locations) { |location| location.read_into(self) }
-    rescue FileError => error
-      error.problems.each { |problem| miss(ProjectFile.new(root:, file: problem.file), problem) }
+    def miss(error, text = nil)
+      error.problems.each { |problem| @unread << UnreadFile.new(file: problem.file, text:, problem:) }
     end
 
-    private def miss(location, problem)
-      file = location.file
-      @unread << UnreadFile.new(file:, text: location.raw, problem:)
-      # An empty file declares nothing, and what belongs to it still does.
-      self[file] = "" unless location.folder?
+    def found
+      # Folders of the settings can be inside one another.
+      ProjectText.new(sources: Sources.new(@texts), unread: @unread.uniq)
     end
-
-    def found = ProjectText.new(sources: Sources.new(@texts), unread: @unread)
   end
 end

@@ -19,13 +19,11 @@ module Conveyance
     # or when the block raises FileError for sources with that file alone.
     def offer: (ProjectFile location) ?{ (Sources) -> void } -> void
 
-    # Takes what is at `locations` in the project whose root is the folder `root`, without
-    # what can't be read.
-    def take: (Array[Tree | ProjectFile] locations, String root) -> void
+    # Takes note of the files or folders that `error` is about, which can't be read. `text`
+    # is what is in the file, when anybody can tell.
+    def miss: (FileError error, ?String? text) -> void
 
-    # What was gathered, and what couldn't be read.
+    # What was gathered, and what couldn't be read, each once.
     def found: () -> ProjectText
-
-    private def miss: (ProjectFile location, FileProblem problem) -> void
   end
 end

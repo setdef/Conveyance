@@ -11,7 +11,7 @@ module Conveyance
         # What a link in the project leads to is read where it is.
         return confined("a file") if File.symlink?(full)
 
-        FileError.gather([file, home]) { |path| ProjectFile.new(root:, file: path).read_into(texts) }
+        [file, home].each { |path| ProjectFile.new(root:, file: path).read_into(texts) }
       end
 
       # A folder with a manifest is a project by itself.

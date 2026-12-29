@@ -5,7 +5,9 @@ module Conveyance
     def read_into(texts)
       # Dir.glob passes over a folder it can't list, and a link to a folder,
       # without a word.
-      FileError.gather(names) { |name| with(file: path_of(name)).read_entry_into(texts) }
+      names.each { |name| with(file: path_of(name)).read_entry_into(texts) }
+    rescue FileError => error
+      texts.miss(error)
     end
 
     protected def read_entry_into(texts)
@@ -14,6 +16,8 @@ module Conveyance
 
       # Only a link can be a folder here.
       File.directory?(full) ? confined("a folder") : read_file_into(texts)
+    rescue FileError => error
+      texts.miss(error)
     end
 
     private def pass_over_into(_texts)
