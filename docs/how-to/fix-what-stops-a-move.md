@@ -29,7 +29,7 @@ In C and C++, the header often has one sentence and the source file has the deta
 
 Two comments are about one name, and a declaration has room for one. This happens when two files open a class and both describe it, or when two methods of one name are in the branches of an `if`. In C and C++, it happens when a function is written once for each system, in the branches of an `#if` or in files such as `unix.c` and `windows.c`. Put what matters from both into one comment, and delete the other. What is true on one system alone is worth a sentence there.
 
-In JavaScript, two doc comments one above the other count as two for the code below them. Join them.
+In JavaScript, C, and C++, two doc comments one above the other count as two for the code below them, also when one of them has a `\fn`. Join them.
 
 ### `gets a different comment at … for the same declaration`
 
@@ -49,6 +49,7 @@ Conveyance compared the documentation before and after the move, and one entry w
 
 - If the message is about a writer without a comment, such as `Till#total=`, the signature file has one `attr_accessor` for two methods, and the comment on the reader would end up on both. Declare them apart, with `attr_reader` and `attr_writer`, or give both methods the same comment.
 - If the message is about a C or C++ variable, look for a declaration of several, such as `extern int paid, owed;`. Doxygen gives a comment there to the first alone. Declare each on a line of its own.
+- If the message is about a method of a C++ class template, look for a `\fn` with the template's parameters in the name, as in `\fn T Drawer<T>::take(T a)`. Doxygen doesn't find the method by that name inside of the class. Write `\fn T Drawer::take(T a)`.
 - Otherwise, move the comment by hand, and look at the page.
 
 ### `not valid UTF-8`, `No such file or directory`, or `Permission denied`

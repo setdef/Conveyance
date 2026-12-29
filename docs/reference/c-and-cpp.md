@@ -49,7 +49,8 @@ These comments stay in the source file, and Conveyance doesn't mention them:
 - a comment on a function that several branches of an `#if` start in different ways, when the first makes it `static`, or when the comment is in a later one and each ends inside the parentheses of the parameters
 - a comment inside a function, or on a value of an array
 - a comment above a `;` by itself, or above the `}` of a block
-- a comment that says itself what it is about, with `\file`, `\fn`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
+- a comment that says itself what it is about, with `\file`, `\defgroup`, `\class`, or [another such command](#commands-that-keep-a-comment-in-place)
+- a comment with `\fn` or [one of four other commands](#commands-that-move-with-a-comment), when that isn't about the code right below
 - a comment above an `#include`, since it is about the file
 - a row of slashes with a title, such as `//////////// Payments ////////////`
 - a comment on a unit test: on a macro of GoogleTest, Catch2, doctest, Boost.Test, Check, CppUTest, or Unity, or on one that has `TEST` or `SCENARIO` as a word of its name, such as `SHOP_TEST(pays)`. In a file that includes `unity.h`, that is also a `void` function whose name starts with `test`, `spec`, or `should`, unless a header declares it. Other functions in a test file are like those in any file.
@@ -84,14 +85,34 @@ When the declaration has the same comment already, the comment only leaves the s
 - the comment is in a branch of an `#if` that writes part of a declaration in another way than the first
 - the comment is on a namespace that several headers open, and none of them has the name of the source file
 - the comment has a license notice or a directive for a tool besides the documentation
+- a comment with `\fn` has the parameters of a class template in the name, as in `\fn T Drawer<T>::take(T a)`, since Doxygen doesn't take that for the method inside of the class
 
 ## Commands that keep a comment in place
 
 A comment with one of these says itself what it is about, so the code below it doesn't count. A `\` or an `@` can start them:
 
-`\addtogroup`, `\category`, `\class`, `\concept`, `\def`, `\defgroup`, `\dir`, `\enum`, `\example`, `\file`, `\fn`, `\idlexcept`, `\interface`, `\mainpage`, `\module`, `\name`, `\namespace`, `\overload` with a function behind it, `\package`, `\page`, `\property`, `\protocol`, `\struct`, `\subpage`, `\typedef`, `\union`, `\var`, `\weakgroup`, `\{`, and `\}`
+`\addtogroup`, `\category`, `\class`, `\concept`, `\def`, `\defgroup`, `\dir`, `\enum`, `\example`, `\file`, `\idlexcept`, `\interface`, `\mainpage`, `\module`, `\name`, `\package`, `\page`, `\protocol`, `\struct`, `\subpage`, `\typedef`, `\union`, `\weakgroup`, `\{`, and `\}`
 
 An alias in the `Doxyfile` counts as what it stands for.
+
+### Commands that move with a comment
+
+A comment with `\fn`, `\var`, `\property`, `\namespace`, or `\overload` with a function behind it moves when Doxygen takes the command for the thing right below the comment. It moves as it is written, with the command, and what stops any other comment stops it too. When the command is about something else, the comment stays, and Conveyance doesn't mention it.
+
+These are examples of a comment above `int pay(int amount)`:
+
+| The comment has | What happens |
+| - | - |
+| `\fn int pay(int amount)`, `\fn int pay(int a)`, or `\fn pay(int)` | It moves. The names of the parameters don't matter. |
+| `\fn int refund(int amount)` | It stays, since it is about another function. |
+| `\fn int pay(long amount)` | It stays, since the types of the parameters differ. |
+| `\fn pay` | It stays. Doxygen takes a name alone only for a function without parameters, or for the one method of that name in its class, as in `\fn Till::pay`. |
+| `\fn int pay(int amount)`, and a second command that says what the comment is about | It stays. |
+| An alias for `\fn` | It stays. |
+
+With overloads, the comment goes onto the declaration of the one that it names. A comment with one of these commands also stays above an `#include`, among the parameters, and behind the code.
+
+In a header, such a comment right above the declaration that it names is the comment on that declaration.
 
 ## The project's `Doxyfile`
 

@@ -82,7 +82,7 @@ If you expected more lines, look at the end of the output first. When your `Doxy
 
 Then look for [comments that Conveyance passes over](../reference/c-and-cpp.md#comments-that-move) without a word:
 
-- **Those with a command such as `\fn` or `\file`,** which [says what the comment is about](../reference/c-and-cpp.md#commands-that-keep-a-comment-in-place). If the function is right below the comment, take out `\fn` and what is behind it on its line, and the comment moves.
+- **Those with a command such as `\file` or `\fn`,** which [says what the comment is about](../reference/c-and-cpp.md#commands-that-keep-a-comment-in-place). A comment with `\fn` moves when [the function that it names is right below](../reference/c-and-cpp.md#commands-that-move-with-a-comment). If that function is there and the comment stays, the parameters may have changed since. Correct them behind `\fn`, and the comment moves.
 - **Those above an `#include`.** They count as comments about the file. If one is about the function below, put it right above that function.
 - **Those that start with a row of stars,** as in `/*****`. Doxygen passes over them too, unless your `Doxyfile` has `JAVADOC_BANNER = YES`.
 - **Those in [files with other endings](../reference/c-and-cpp.md#files),** such as `.tpp` and `.inl`, where many C++ projects define their templates.
