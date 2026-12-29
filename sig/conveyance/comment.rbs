@@ -42,6 +42,9 @@ module Conveyance
     # The comment under each of its names, in their order.
     def claims: () -> Array[Claim]
 
+    # What becomes of the comment among `declared`.
+    def decision: (Declarations declared) -> Decision
+
     # The comment without the homes that `left` leaves alone, since no comment is
     # sent to one.
     def homed_outside: (LeftAlone left) -> Comment

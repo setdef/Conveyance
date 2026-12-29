@@ -38,10 +38,10 @@ module Conveyance
       # moves in `manner`. The mark that ends its snippet is at the end.
       def carried: (RDoc::Comment comment, _Manner manner) -> RbsComment
 
-      # The comment that moves, as the documentation of `name`, when `carried` is what
+      # The comment that moves, as the documentation of `names`, when `carried` is what
       # goes to the signature file, and `homes` are the signature files that match
       # its file.
-      def comment_on: (String name, RbsComment carried, Array[String] homes) -> Comment
+      def comment_on: (Array[String] names, RbsComment carried, Array[String] homes) -> Comment
 
       private def staying: () -> Array[String]
     end

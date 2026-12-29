@@ -1,31 +1,23 @@
 module Conveyance
-  # A doc comment under one of its names, and the declaration it moves onto.
+  # A doc comment that moves, and everywhere that it goes.
   class Move < Data
-    # The comment under the name.
-    attr_reader claim: Claim
+    # The comment.
+    attr_reader comment: Comment
 
-    # The declaration.
-    attr_reader declaration: _Declaration
+    # Where it goes, for each of its names in their order.
+    attr_reader landings: Array[Landing]
 
     # Makes a move.
-    def self.new: (claim: Claim, declaration: _Declaration) -> instance
-    def initialize: (claim: Claim, declaration: _Declaration) -> void
-
-    # The comment.
-    def comment: () -> Comment
+    def self.new: (comment: Comment, landings: Array[Landing]) -> instance
+    def initialize: (comment: Comment, landings: Array[Landing]) -> void
 
     # The files the move takes the comment from and puts it in.
     def files: () -> Array[String]
 
-    # The move on one line, such as
-    # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`.
+    # A line for each landing.
     def to_s: () -> String
 
-    # The same line, with each path as Path#from shows it from `folder`.
-    def line_from: (String folder) -> String
-
-    # Why the declaration can't take the comment, which is that it has another
-    # one. Nil when it can.
-    def objection: () -> parts?
+    # The same lines, with each path as Path#from shows it from `folder`.
+    def lines_from: (String folder) -> Array[String]
   end
 end

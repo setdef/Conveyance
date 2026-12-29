@@ -24,7 +24,7 @@ class JavaScriptTest < Minitest::Test
     found = plan(...)
 
     assert_empty found.problems.map(&:to_s)
-    found.moves.map { |move| "#{move.claim.name} #{move.comment.place.line} -> #{move.declaration.place.line}" }
+    found.moves.flat_map(&:landings).map { |landing| "#{landing.claim.name} #{landing.claim.place.line} -> #{landing.declaration.place.line}" }
   end
 
   def problems(...) = plan(...).problems.map(&:to_s)
@@ -305,7 +305,7 @@ class JavaScriptTest < Minitest::Test
     ["", "/** @type {{ tills: object }} */\n", "/** @type {import(\"./shop\").Shop} */\n"].each do |type|
       found = plan("#{type}const shop = { tills: {} };\n/** Counts them. */\nshop.tills.count = () => 1;\nexports.shop = shop;\n", ts, %w[cjs d.cts])
 
-      assert_includes found.moves.map { |move| move.claim.name.to_s }, "shop.tills.count", type
+      assert_includes found.moves.flat_map { |move| move.comment.names.map(&:to_s) }, "shop.tills.count", type
     end
   end
 
@@ -1099,6 +1099,14 @@ class JavaScriptTest < Minitest::Test
     assert_equal({ "Till" => "A till.", "Till#total" => "Reads.\nWrites.\nThe total.", "Till#open" => "" }, said.to_h { |name, entry| [name.to_s, entry.text] })
     assert_equal "Reads.", language.render(sources(js.sub("Writes", "Reads"), "export class Till {\n  total: number;\n}\n")).values.last.text
     assert_equal %w[lib/shop.d.ts:2 lib/shop.d.ts:4 lib/shop.d.ts:5], said.values.map { |entry| entry.place.to_s }
+  end
+
+  def test_reads_a_comment_on_two_things_once
+    js = "/** Settles. */\nexports.pay = exports.give = function () {};\n"
+    ts = "export const pay: () => void;\nexport const give: () => void;\n"
+
+    assert_equal [%w[pay give]], language.read(sources(js, ts)).comments.map { |comment| comment.names.map(&:to_s) }
+    assert_moved [js, ts], ["exports.pay = exports.give = function () {};\n", "/** Settles. */\nexport const pay: () => void;\n/** Settles. */\nexport const give: () => void;\n"]
   end
 
   def test_a_comment_takes_no_notice_along_and_reveals_nothing

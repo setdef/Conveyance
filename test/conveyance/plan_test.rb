@@ -37,7 +37,7 @@ class PlanTest < Minitest::Test
     files = { "lib/a.txt" => "pay,refund: Settles.\n", "sig/a.txt" => "pay\nrefund\n" }
 
     assert_equal({ "lib/a.txt" => "", "sig/a.txt" => "pay: Settles.\nrefund: Settles.\n" }, changes(files))
-    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1", "lib/a.txt:1: refund -> sig/a.txt:2"], moves(files)
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1\nlib/a.txt:1: refund -> sig/a.txt:2"], moves(files)
   end
 
   def test_a_project_whose_comments_have_all_moved_has_nothing_to_do
@@ -78,7 +78,7 @@ class PlanTest < Minitest::Test
   def test_a_comment_on_two_names_moves_whole
     files = { "lib/a.txt" => "pay,refund: Settles.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "refund\n" }
 
-    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1", "lib/a.txt:1: refund -> sig/b.txt:1"], only("sig/b.txt", files:).moves.map(&:to_s)
+    assert_equal ["lib/a.txt:1: pay -> sig/a.txt:1\nlib/a.txt:1: refund -> sig/b.txt:1"], only("sig/b.txt", files:).moves.map(&:to_s)
   end
 
   def test_only_the_problems_of_the_comments_in_the_run_count
@@ -165,6 +165,12 @@ class PlanTest < Minitest::Test
     assert_equal ["lib/a.txt:1: pay has a different comment on its declaration, sig/a.txt:1. Keep one of the two."], problems(files)
   end
 
+  def test_says_nothing_more_about_a_name_whose_problem_the_language_explains
+    files = { "lib/a.txt" => "pay,refund: Apart. By hand.\nvoid: Voids it.\n", "sig/a.txt" => "pay\n" }
+
+    assert_equal ["lib/a.txt:1: pay is apart.", "lib/a.txt:2: void has no declaration. Declare it in sig/a.txt."], problems(files)
+  end
+
   def test_two_different_comments_on_one_name_stop_every_move
     files = { "lib/a.txt" => "pay: Takes it.\n", "lib/b.txt" => "pay: Charges.\n", "sig/a.txt" => "pay\n" }
 
@@ -229,7 +235,7 @@ class PlanTest < Minitest::Test
     moved = plan("lib/a.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n")
     unplaced = plan("lib/c.txt" => "pay: Takes it.\n", "sig/a.txt" => "pay\n", "sig/b.txt" => "pay\n")
 
-    assert_equal ["x/lib/a.txt:1: pay -> x/sig/a.txt:1"], moved.moves.map { it.line_from("x") }
+    assert_equal ["x/lib/a.txt:1: pay -> x/sig/a.txt:1"], moved.moves.flat_map { it.lines_from("x") }
     assert_equal ["x/lib/c.txt:1: pay is declared at x/sig/a.txt:1 and x/sig/b.txt:1. Keep one of them, or move it to x/sig/c.txt."], unplaced.problems.map { it.line_from("x") }
   end
 

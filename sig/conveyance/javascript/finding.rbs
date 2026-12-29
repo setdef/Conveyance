@@ -15,8 +15,15 @@ module Conveyance
       def self.new: (name: Name, comment: SourceComment, addresses: Array[Address]) -> instance
       def initialize: (name: Name, comment: SourceComment, addresses: Array[Address]) -> void
 
-      # The comment, once for each address.
-      def comments: () -> Array[Comment]
+      # This finding, with the addresses of `other` too, which has the same comment on something
+      # else.
+      def +: (Finding other) -> Finding
+
+      # Where the comment stands, which tells it apart from every other.
+      def span: () -> Span
+
+      # The comment for the core, or nil when it doesn't go anywhere.
+      def to_comment: () -> Comment?
 
       # What keeps the comment from moving to a file with `scope`.
       def problems: (Scope scope) -> Array[Problem]

@@ -11,7 +11,7 @@ module Conveyance
       def documentation = Documentation.new(declarations:, subjects: @pairs.flat_map(&:subjects))
 
       def reading
-        Reading.new(comments: @pairs.flat_map(&:findings).flat_map(&:comments), declarations:, problems: @pairs.flat_map(&:problems))
+        Reading.new(comments: @pairs.flat_map(&:comments), declarations:, problems: @pairs.flat_map(&:problems))
       end
 
       private def declarations = @pairs.flat_map(&:declarations)

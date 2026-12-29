@@ -2,18 +2,18 @@
 
 module Conveyance
   class Scope
-    attr_reader :placements, :places
+    attr_reader :decisions, :places
 
-    def initialize(selection, placements)
+    def initialize(selection, decisions)
       @selection = selection
-      # A comment that documents two names moves whole.
-      @places = placements.select { |placement| placement.within?(selection) }.to_set(&:place)
-      @placements = Placements.new(placements.select { |placement| @places.include?(placement.place) })
+      @places = decisions.select { |decision| decision.within?(selection) }.to_set(&:place)
+      # An edit takes whole lines, so two comments that start on one line are in a run together.
+      @decisions = decisions.select { |decision| @places.include?(decision.place) }
     end
 
-    def comments = placements.comments
+    def comments = decisions.map(&:comment)
 
-    def cover_any?(comments) = @places.intersect?(comments.map(&:place))
+    def cover_any?(claims) = claims.any? { |claim| @places.include?(claim.place) }
 
     def objections(found)
       counted = found.select { |problem| concerns?(problem.place) }

@@ -7,9 +7,14 @@ module Conveyance
 
       private_constant :LEFT_OUT
 
-      def lost?(comment) = left_out.intersect?(comment.homes) && !declared.has?(comment.names.fetch(0))
+      def problems(comment) = lost(comment).map { |name| Problem.about(name, comment.place, ["would go to ", Path.new(file: (comment.homes & left_out).fetch(0)), LEFT_OUT]) }
 
-      def problem(comment) = comment.problem(["would go to ", Path.new(file: (comment.homes & left_out).fetch(0)), LEFT_OUT])
+      def take(comment)
+        names = comment.names - lost(comment)
+        comment.with(names:) if names.any?
+      end
+
+      private def lost(comment) = left_out.intersect?(comment.homes) ? comment.names.reject { |name| declared.has?(name) } : []
     end
   end
 end

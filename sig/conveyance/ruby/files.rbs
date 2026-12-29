@@ -18,8 +18,7 @@ module Conveyance
       # them.
       def declarations: () -> Array[Declaration]
 
-      # The doc comments in the Ruby files, once for each name one documents, each
-      # with its homes in `folders`.
+      # The doc comments in the Ruby files, each once and with its homes in `folders`.
       def comments: (SourceFolders folders) -> Array[DocComment]
 
       # What the documentation of all the files that RDoc reads says under each name.

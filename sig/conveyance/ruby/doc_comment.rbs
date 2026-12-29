@@ -1,9 +1,9 @@
 module Conveyance
   class Ruby
-    # A comment that RDoc prints, as the documentation of one name.
+    # A comment that RDoc prints.
     class DocComment < Data
-      # The name.
-      attr_reader name: String
+      # The names of what RDoc prints it for.
+      attr_reader names: Array[String]
 
       # What RDoc reads the comment as.
       attr_reader comment: RDoc::Comment
@@ -18,14 +18,14 @@ module Conveyance
       attr_reader homes: Array[String]
 
       # Makes a doc comment.
-      def self.new: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> instance
-      def initialize: (name: String, comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> void
+      def self.new: (names: Array[String], comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> instance
+      def initialize: (names: Array[String], comment: RDoc::Comment, block: CommentBlock, manner: _Manner, homes: Array[String]) -> void
 
       # Whether it is a copyright notice for the file, which RDoc prints all the
       # same.
       def header?: () -> bool
 
-      # What keeps it from moving, as far as its lines show.
+      # What keeps it from moving, as far as its lines show, under each name.
       def problems: () -> Array[Problem]
 
       # The comment to move.

@@ -164,8 +164,8 @@ class DoxygenTest < Minitest::Test
     found = plan({ "till.cpp" => "#include \"till.hpp\"\nnamespace shop {\n#{code.join}}\n", "till.hpp" => TILL })
 
     assert_empty found.problems.map(&:to_s)
-    assert_equal DEFINED.values, found.moves.map { |move| move.declaration.place.line }
-    assert_equal ["shop::Drawer::take", "shop::Till::Till", "shop::Till::~Till", "shop::Till::operator bool"], found.moves.first(4).map { |move| move.claim.name.to_s }
+    assert_equal DEFINED.values, found.moves.flat_map(&:landings).map { |landing| landing.declaration.place.line }
+    assert_equal ["shop::Drawer::take", "shop::Till::Till", "shop::Till::~Till", "shop::Till::operator bool"], found.moves.first(4).flat_map { |move| move.comment.names.map(&:to_s) }
   end
 
   def test_what_only_its_source_file_can_use_keeps_its_comment

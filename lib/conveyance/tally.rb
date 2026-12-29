@@ -4,10 +4,7 @@ module Conveyance
   class Tally < Data.define(:number, :noun)
     def self.of(noun, things) = new(number: things.size, noun:)
 
-    def self.comments(moves)
-      # A comment that documents two names makes two moves.
-      of("doc comment", moves.map { |move| move.comment.place }.uniq)
-    end
+    def self.comments(moves) = of("doc comment", moves)
 
     def pronoun = (number == 1) ? "it" : "they"
 

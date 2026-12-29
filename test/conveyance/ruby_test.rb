@@ -392,6 +392,22 @@ class RubyTest < Minitest::Test
     assert_problems [objection], lib, "class Till\n", "sig/bank.rbs": "class Bank\nend\n", ".rdoc_options": "exclude: [sig/shop]"
   end
 
+  def test_names_only_the_names_of_a_comment_that_rdoc_leaves_no_place_for
+    lib = "class Till\n  # A sum.\n  attr_reader :cash, :card\nend\n"
+    lost = plan(lib, "class Till\nend\n", "sig/a.rbs": "class Till\n  attr_reader cash: Integer\nend\n", ".rdoc_options": "exclude: [sig/shop]")
+
+    assert_equal ["lib/shop.rb:2: Till#card would go to sig/shop.rbs, which RDoc leaves out of the documentation. Change that in .rdoc_options or a .document file."], lost.problems.map(&:to_s)
+    assert_equal ["lib/shop.rb:2"], lost.places.map(&:to_s)
+  end
+
+  def test_reads_a_comment_on_several_names_once_and_has_each_name_in_a_problem
+    lib = "module Till\n  module_function\n\n  # A sum.\n  # brakeman:ignore\n  def pay = 1\n\n  def count = 1\nend\n"
+    reading = Conveyance::Ruby::Kind.new.language("markdown", nil).read(Conveyance::Sources.new("lib/till.rb" => lib, "sig/till.rbs" => "", ".rdoc_options" => "visibility: :private\n"))
+
+    assert_equal [["Till#pay", "Till.pay"]], reading.comments.map(&:names)
+    assert_equal ["Till#pay", "Till.pay"], reading.problems.map { |problem| problem.to_s[/Till\S+/] }
+  end
+
   def test_moves_a_comment_past_a_signature_file_that_rdoc_leaves_out
     plan = plan("# Pays.\nclass Till\nend\n", "class Till\nend\n", "sig/a.rbs": "class Till\nend\n", ".rdoc_options": "exclude: [sig/shop]")
 
@@ -441,7 +457,7 @@ class RubyTest < Minitest::Test
     sig = "class Till\n  def pay: () -> Integer\n  def count: () -> Integer\nend\n"
     left = new_texts(plan(lib, sig)).fetch("lib/shop.rb")
 
-    assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.map { |move| move.claim.name }
+    assert_equal ["Till#count"], plan(left.sub("  def count", "  # Counts.\n  def count"), sig).moves.flat_map { |move| move.comment.names }
   end
 
   def test_a_startdoc_in_a_comment_stops_no_run_for_code_without_a_declaration

@@ -11,7 +11,7 @@ module Conveyance
 
       def declaration = Declaration.new(site:, names: names | names.map(&:plain), comments:, foreign:)
 
-      def findings(home) = comments.select { |comment| comment.traits.says }.map { |comment| parameter ? ParameterFinding.new(name:, comment:) : Finding.new(name:, comment:, addresses: home.addresses(names)) }
+      def findings(home) = comments.select { |comment| comment.traits.says }.map { |comment| parameter ? ParameterFinding.new(name:, comment:, addresses: []) : Finding.new(name:, comment:, addresses: home.addresses(names)) }
 
       def free?(home, scope)
         texts = comments.map(&:to_s)

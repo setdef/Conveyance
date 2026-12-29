@@ -94,7 +94,7 @@ class CheckingTest < Minitest::Test
       plan = Conveyance::Plan.new(Conveyance::JavaScript.new(reader: PinnedTypeScript::Reader.new(typescript, root: @root)), Conveyance::Sources.new(files), left: NOTHING_LEFT)
       keep new_texts(plan)
 
-      assert_equal [%w[Shop pay], []], [plan.moves.map { |move| move.claim.name.to_s }, plan.problems]
+      assert_equal [%w[Shop pay], []], [plan.moves.flat_map { |move| move.comment.names.map(&:to_s) }, plan.problems]
       assert_equal 2, before.scan("error TS").size, before
       assert_equal before, mistakes(typescript)
     end

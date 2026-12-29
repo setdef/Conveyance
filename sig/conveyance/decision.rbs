@@ -1,0 +1,33 @@
+module Conveyance
+  # What becomes of a doc comment: it moves onto a declaration for each of its names, or
+  # stays where it is.
+  class Decision < Data
+    # The comment.
+    attr_reader comment: Comment
+
+    # Where it could go, for each of its names in their order.
+    attr_reader placements: Array[Placement]
+
+    # Makes a decision.
+    def self.new: (comment: Comment, placements: Array[Placement]) -> instance
+    def initialize: (comment: Comment, placements: Array[Placement]) -> void
+
+    # Where the comment starts.
+    def place: () -> Place
+
+    # Whether `selection` has the comment's file, or one that has a place for it. A comment
+    # is in a run with all of its names or with none.
+    def within?: (_Selection selection) -> bool
+
+    # A landing for each name that has a place for the comment, also when it stays because
+    # another name has none.
+    def landings: () -> Array[Landing]
+
+    # The move, or nil when the comment has no place to go for one of its names.
+    def move: () -> Move?
+
+    # A problem for each name that has no place for the comment, except for those where a
+    # problem of the language already says why.
+    def problems: () -> Array[Problem]
+  end
+end

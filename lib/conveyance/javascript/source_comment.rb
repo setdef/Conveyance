@@ -10,7 +10,10 @@ module Conveyance
 
       def to_s = traits.words.to_s
 
-      def on(names, explained:) = span.comment(names:, explained:, text: to_s, homes: [names.fetch(0).file])
+      def bound_for(addresses)
+        names = addresses.map(&:name)
+        span.comment(names:, explained: addresses.flat_map(&:explained), text: to_s, homes: names.map(&:file).uniq)
+      end
 
       def problem(name, parts) = Problem.about(name, span.place, parts)
     end

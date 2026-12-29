@@ -1,0 +1,26 @@
+module Conveyance
+  # A doc comment under one of its names, and the declaration that it goes to for that name.
+  class Landing < Data
+    # The comment under the name.
+    attr_reader claim: Claim
+
+    # The declaration.
+    attr_reader declaration: _Declaration
+
+    # Makes a landing.
+    def self.new: (claim: Claim, declaration: _Declaration) -> instance
+    def initialize: (claim: Claim, declaration: _Declaration) -> void
+
+    # The declaration's file.
+    def file: () -> String
+
+    # The landing as a line of a run's output, such as
+    # `lib/shop/invoice.rb:12: Shop::Invoice#total -> sig/shop/invoice.rbs:9`, with each path
+    # as Path#from shows it from `folder`.
+    def line_from: (String folder) -> String
+
+    # Why the declaration can't take the comment, which is that it has another
+    # one. Nil when it can.
+    def objection: () -> parts?
+  end
+end

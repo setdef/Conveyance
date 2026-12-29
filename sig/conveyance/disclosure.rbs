@@ -12,7 +12,5 @@ module Conveyance
     # A sentence, without a period, for each place where they find it, with how many
     # comments it is about. None when nothing was hidden.
     def lines: () -> Array[String]
-
-    private def comments: () -> Array[Comment]
   end
 end

@@ -14,12 +14,27 @@ A language asks the tools of that language. It doesn't answer from a syntax tree
 
 ## How a move goes
 
-1. The language reads the project into comments and declarations. A comment that documents two attributes is there twice, once under each name.
+1. The language reads the project into comments and declarations. [A comment that documents two attributes is there once,](#one-comment-several-names) with both names.
 2. The core gives each comment a declaration with its name. When several files have one, the comment goes to its *home*, the signature file that matches its file. A language can give a comment several homes, for a project that keeps signatures in several folders. Then the comment goes to one only when one of them alone declares its name. Then it chooses the comments that the run is about. `--only` can name either of a comment's two files, so this can't happen before a comment has a declaration, and reading less of the project would change what each comment documents. A comment that isn't chosen can still want the declaration of one that is, so the core looks for such clashes among all of them.
 3. The core asks the language what taking the comments out would break, makes every edit in memory, then has the language render the files as they were and as they would be. If the text under any name differs, the move stops. The core also has the language read the files as they would be. A comment that turns up only then was hidden by the one that moves, and the user has to choose between them. Two that say the same make no difference to the documentation, so only this second reading finds them. It costs time only in a run that moves something.
 4. Only then does the core write, signature files first. A run that stops leaves a comment in both places, never in neither.
 
 A comment that is in both places already, with the same text, needs only to leave the implementation. That is how the next run finishes a move that stopped. To compare documentation then, the core renders the project without the copies on the declarations, since a tool prints both.
+
+## One comment, several names
+
+One line of code can define two attributes, and the comment above it is on both. **The comment moves whole or stays whole,** since it can't leave the implementation for one name alone. So the language gives a `Comment` once, with all its names, and `Decision` says what becomes of it. Everything that is about comments, such as how many moved, goes by decisions and moves.
+
+**What depends on a name too is in a `Claim`,** the comment under one of its names. Two comments can claim one name, and two names one declaration, so clashes are among claims. A message is about a name as well, because that is what a person looks for. So a comment that can't move can have a line for each of its names.
+
+**The language puts the names together,** because only it knows how its tool tells comments apart. RDoc has one object for a comment on several attributes. TypeScript has it again for each thing that it is on, and then where it stands in the file shows that it is one. Its line alone isn't enough in every language: in a C file, two comments can start on one line.
+
+The other ways that were weighed:
+
+- **A comment for each name.** That is how the tools answer, and it is simple as long as only names count. But every part of the core that is about comments then has to put them together again, and all it has for that is the line that they start on.
+- **A list of names, each with the comment that is on it.** The comment would be there once, but without its names. Whatever is decided over all of them would start with a search through the list.
+- **The core puts the names together as it takes what a language read.** That is one place too. But the core has only the line and the text to go by.
+- **A comment made of one comment for each name.** Both would answer the same questions, and the text and the edit would still be there for each name.
 
 ## A run in several languages
 
@@ -62,7 +77,7 @@ The other ways to take a language that were weighed:
 ## What to know before you change it
 
 - **The core never loads a language's tools.** A test loads the core alone and fails if RDoc, RBS, or Prism comes with it.
-- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move. When that problem says why the comment has no one declaration to go to, the language also lists the comment as explained, so the core doesn't judge the declaration that it would have taken.
+- **A language raises `FileError` for a file it can't read,** with the problems of every such file in one error. It returns a problem for a comment it can read but can't move. When that problem says why the comment has no one declaration to go to, the comment also has the name among its `explained` ones, so the core doesn't judge the declaration that it would have taken.
 - **The words on the command line and in [the settings file](settings.md) choose the language and its form.** A *kind*, such as `rdoc`, is the name of one tool's reading of the comments, and it makes the language for the form that `as` or `--as` gives. A kind without forms gets none. The kind's layout recognizes the projects that have it and reads their files. The core passes the form on without knowing what it means.
 - **A name is whatever the language makes it.** The core compares names and prints them. JavaScript's have the module in them, because two modules can export the same name.
 - **Two languages can't change the same file.** Each plans its new text from what the file said, so the second would undo the first. No two kinds share files: a second reading of the comments in `.rb` files, such as YARD's, needs a rule for this first.

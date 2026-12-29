@@ -2,20 +2,23 @@
 
 module Conveyance
   class Placement < Data.define(:claim, :candidates)
-    def move
-      declaration = candidates.nearest
-      Move.new(claim:, declaration:) if declaration
+    def landing
+      nearest = nearest_landing
+      nearest unless nearest&.objection
     end
 
-    def place = claim.place
+    def within?(selection) = candidates.reach.any? { |place| selection.include?(place.file) }
 
-    def within?(selection) = [place, *candidates.reach].any? { |spot| selection.include?(spot.file) }
+    def problem
+      return if claim.explained?
 
-    def problem = claim.problem(objection.to_a)
+      objection = (one = nearest_landing) ? one.objection : Unsettled.new(candidates:).objection
+      claim.problem(objection) if objection
+    end
 
-    def objection
-      move = self.move
-      move ? move.objection : Unsettled.new(candidates:).objection
+    private def nearest_landing
+      declaration = candidates.nearest
+      Landing.new(claim:, declaration:) if declaration
     end
   end
 end

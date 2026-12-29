@@ -18,6 +18,11 @@ module Conveyance
         @findings = @subjects.flat_map { |subject| subject.findings(home) }
       end
 
+      def comments
+        # A comment can be on two things, as in `exports.pay = exports.give = () => {}`.
+        findings.group_by(&:span).values.filter_map { |same| same.inject(:+).to_comment }
+      end
+
       def problems = findings.flat_map { |finding| finding.problems(@scope) }
     end
   end

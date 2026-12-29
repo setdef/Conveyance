@@ -17,7 +17,11 @@ module Conveyance
 
       def comments(folders)
         implementation = @texts.implementation
-        Documentation.new(@options, implementation.values).subjects.flat_map { |subject| subject.doc_comments(implementation, @manner, folders) }.reject(&:header?)
+        found = Documentation.new(@options, implementation.values).comments.map do |comment, names|
+          file = comment.location.relative_name
+          DocComment.new(names:, comment:, block: implementation.fetch(file).block_at(comment.line), manner: @manner, homes: folders.homes(file))
+        end
+        found.reject(&:header?)
       end
 
       def entries = Documentation.new(@options, @texts.to_a).entries { |subject| @texts.said_of(subject, @manner) }

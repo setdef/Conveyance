@@ -10,7 +10,8 @@ require_relative "test_helper"
 # whose text is "Hidden." is left out, and one whose text is "Doubled." is there
 # twice. The place of an entry is the last one that has its name. A comment whose
 # text ends in "?" is documentation only when it is the first on its name. A
-# comment whose text starts with "[" shows readers something that was hidden.
+# comment whose text starts with "[" shows readers something that was hidden. For one that
+# starts with "Apart.", a problem says why its names have no one declaration.
 class MadeUpLanguage
   attr_reader :layout
 
@@ -56,10 +57,10 @@ class MadeUpLanguage
   end
 
   private def every_comment(sources)
-    lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.flat_map do |place, line|
+    lines(sources, "lib/").reject { |_place, line| line.start_with?("!") }.map do |place, line|
       names, text = line.split(": ", 2)
       removal = Conveyance::Edit.new(place:, count: 1, lines: [])
-      names.split(",").map { |name| Conveyance::Comment.new(place:, names: [name], explained: [], notice: "", text:, lines: [text], homes: [place.file.sub("lib/", "sig/")], removal:, revealed: text.start_with?("[") ? "Readers see %s whole" : "") }
+      Conveyance::Comment.new(place:, names: names.split(","), explained: text.start_with?("Apart.") ? names.split(",") : [], notice: "", text:, lines: [text], homes: [place.file.sub("lib/", "sig/")], removal:, revealed: text.start_with?("[") ? "Readers see %s whole" : "")
     end
   end
 
@@ -71,6 +72,11 @@ class MadeUpLanguage
   end
 
   private def problems(sources)
+    apart = comments(sources).select { |comment| comment.explained.any? }.map { |comment| comment.problem(["is apart"]) }
+    apart + unreadable(sources)
+  end
+
+  private def unreadable(sources)
     lines(sources, "lib/").select { |_place, line| line.start_with?("!") }.map do |place, line|
       Conveyance::Problem.new(place:, message: line.delete_prefix("!"))
     end

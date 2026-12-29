@@ -18,9 +18,8 @@ module Conveyance
       # What it says, without its marks.
       def to_s: () -> String
 
-      # The comment as the documentation of `names`, for the core, which takes `explained` as
-      # Comment#explained has it.
-      def on: (Array[Name] names, explained: Array[Name]) -> Comment
+      # The comment as the documentation of what has the names of `addresses`, for the core.
+      def bound_for: (Array[Address] addresses) -> Comment
 
       # A problem where it starts, about `name`, as Problem.about makes it.
       def problem: (Name name, parts parts) -> Problem

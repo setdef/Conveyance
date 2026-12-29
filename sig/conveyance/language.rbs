@@ -73,8 +73,9 @@ module Conveyance
     # Where the files of the project that it is for are.
     def layout: () -> _Layout
 
-    # The doc comments and declarations in `sources`. A comment that documents
-    # several names is there once for each. The sources can be a revision of some
+    # The doc comments and declarations in `sources`. A comment is there once, with
+    # every name that it documents. When two are on one name, the one that comes first
+    # counts as the first on it. The sources can be a revision of some
     # that were read before. Raises FileError, with every such file
     # in it, when the language's tools can't read some.
     def read: (Sources sources) -> Reading

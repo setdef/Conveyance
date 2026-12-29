@@ -2,12 +2,10 @@
 
 module Conveyance
   class JavaScript
-    class ParameterFinding < Data.define(:name, :comment)
+    class ParameterFinding < Finding
       OBJECTION = "has a comment of its own. Write it as a @param tag in the comment of the function"
 
       private_constant :OBJECTION
-
-      def comments = []
 
       def problems(_scope) = [comment.problem(name, [OBJECTION])]
     end

@@ -11,8 +11,8 @@ module Conveyance
     def self.new: (declaration: _Declaration, claims: Array[Claim]) -> instance
     def initialize: (declaration: _Declaration, claims: Array[Claim]) -> void
 
-    # The declarations that `moves` go onto, each with the claims of its moves.
-    def self.among: (Array[Move] moves) -> Array[Destination]
+    # The declarations of `landings`, each with every claim that lands there.
+    def self.among: (Array[Landing] landings) -> Array[Destination]
 
     # What keeps the declaration from getting one comment for all the names, as
     # Claims#problems tells.
@@ -21,9 +21,6 @@ module Conveyance
     # The edits that put the first comment on the declaration. None when it is there
     # already, as it is after a run that stopped early.
     def additions: () -> Array[Edit]
-
-    # The edits that take the comments out of the implementation.
-    def removals: () -> Array[Edit]
 
     # The edits that take the declaration's comment off it, or none when it has
     # no comment.

@@ -14,12 +14,14 @@ module Conveyance
       def self.new: (left_out: Array[String], declared: Declarations[Declaration]) -> instance
       def initialize: (left_out: Array[String], declared: Declarations[Declaration]) -> void
 
-      # Whether `comment` has nowhere to go, because RDoc leaves out the only file that
-      # can have its declaration.
-      def lost?: (Comment comment) -> bool
+      # What to do about each lost name of `comment`: one with nowhere to go, because RDoc
+      # leaves out the only file that can have its declaration.
+      def problems: (Comment comment) -> Array[Problem]
 
-      # What to do about a lost comment.
-      def problem: (Comment comment) -> Problem
+      # The comment without its lost names, or nil when it has no other.
+      def take: (Comment comment) -> Comment?
+
+      private def lost: (Comment comment) -> Array[_Name]
     end
   end
 end

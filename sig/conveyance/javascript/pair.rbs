@@ -17,6 +17,9 @@ module Conveyance
       # have it, one answer for each file.
       def initialize: (Array[Answer] answers) -> void
 
+      # The comments that could move, each once, with every name that it has a place for.
+      def comments: () -> Array[Comment]
+
       # What keeps a comment where it is, apart from a lack of declarations.
       def problems: () -> Array[Problem]
     end
